@@ -88,7 +88,8 @@ Its last level cannot be won, because the game is not finished.
 - In **Prague**, Marinel gets around the map by underground, and the map hints at lines A, B and C.
 - **The house** is reached through a Macrospore hotline phone booth: booths in any unlocked town connect to the house, and the house's booth leads back out. The hotline is domestic only, so Brazil and New York are reached by plane. It keeps the fridge, lab and kiln one call away in both acts.
 - **Real names:** Score, Excalibur, Invex and Escom stay. Origin is fictionalised as **Orion Systems** (working name); it has no Czechoslovak connotations and still exists.
-- The **computer history exhibition** and two **school classrooms** stay as optional flavor; specifics later.
+- The **computer history exhibition** stays as optional flavor; specifics later.
+- Two **school classrooms** give puzzle hints: chemistry (flame colours, Act 1) and physics (carbon and diamond, Act 2).
 - Radio hosts **"The Richard Johns Night Show"**, a wink at a real broadcaster with a changed name.
 - A short **dream trip to Elba** in Napoleon's time replaces Francouz's cave.
 

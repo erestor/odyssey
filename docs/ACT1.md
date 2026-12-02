@@ -175,5 +175,6 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 ## Optional flavor
 
 - The computer history exhibition at Invex, from the 1970s to just after the time of the story.
-- One more classroom besides chemistry, which has a role in the Brazil hint: physics (Professor Houšková) or geography (Professor Gorodecká).
+- The school has two classrooms besides informatics, and both give hints: chemistry for Brazil in Act 1, and physics (Professor Houšková) for
+  Uvula's diamond in Act 2. The geography classroom from the screen notes is dropped.
 - The *Score* stand at Invex. The notes say Luke's address is learned there, which makes it a good seed for Act 2.

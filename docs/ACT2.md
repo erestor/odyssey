@@ -132,6 +132,9 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   2. Sleep three times while the shares keep falling.
   3. The shares then soar and gold turns cheap. Sell the shares and buy gold.
   4. Leave the pile of gold in front of the cave. The next day Uvula is delirious with joy and answers everything.
+- **Gem hint:** Uvula mentions wanting something that sparkles. At the grammar school in Brno, Professor Houšková holds up a pencil and a picture of a
+  diamond: "The same element. The difference is a bad day in a very hot place." A student adds "And enormous pressure, Professor," and she
+  answers: "In this school there's plenty of that."
 - **Gem:**
   1. Put three pencils into the kiln in the house. They fuse into a diamond.
   2. Give it to Uvula for a plastic **ice cube tray**, needed for Ice. The old notes call it a plastic bottle.
