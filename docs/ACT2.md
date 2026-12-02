@@ -3,7 +3,7 @@
 Detail of the second act, merged from `story.txt` and `screens.txt`. The high-level storyline is in [STORY.md](STORY.md),
 the first act in [ACT1.md](ACT1.md).
 
-Steps are taken from the old notes. Lines marked **Proposal** are new suggestions and are not agreed yet.
+Steps are taken from the old notes, with the changes agreed since.
 
 ## Flow
 
@@ -17,11 +17,15 @@ Steps are taken from the old notes. Lines marked **Proposal** are new suggestion
 | 6 | Radio | Olda's address. |
 | 7 | Mr. Olda | The finale. |
 
-- **Proposal:** every contact starts by stonewalling on Olda's orders, so each puzzle is about winning their trust.
+- Every contact starts by stonewalling on Olda's orders, so each puzzle is about winning their trust. Luke is too much of a fan to obey.
+- **Opening:** at Luke's, an answering machine plays Olda's warning: "A man with a Macrospore briefcase is coming. Tell him nothing." Luke
+  looks at Marinel, then at the briefcase. There is no tutorial.
 
 ## Rules
 
 - **Time** passes when the player clicks the bed in the house, as with the jet lag in Act 1.
+- **Phone booths** place local calls and lead home, inside the country only. Calling home from a New York payphone gets a recording: "Your
+  hotline plan does not include international calls."
 - **The wallet** holds enough money for both the video rental and the pizza, in either order.
 
 ## Prague map
@@ -56,7 +60,9 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 
 - **Where:** an ordinary family house, and his room with posters and a computer.
 - **Address:** learned at the *Score* stand at Invex.
-- **Puzzle:** none, he is available first and nothing is needed.
+- **Puzzle:** none, he is available first and nothing is needed. He says: "You busted the Pirate? That's the coolest thing ever. I'm not
+  supposed to tell you anything... but I don't know anything anyway."
+- **Result:** he points to Peter Lee, who knows the simulator maniacs, and asks for the whole story of the bust in return.
 
 ### 2. Peter Lee
 
@@ -64,7 +70,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 - **Steps:**
   1. Order him a beer. When he finishes it, order the next drink, and so on through everything the barman has.
   2. While he is drunk, talk a cheque out of him to pay the bill.
-- **Assumption:** "B.L." and "Brus Lí" in the notes are Peter Lee.
+- **Name:** "B.L." and "Brus Lí" in the notes are Peter Lee.
 
 ### 3. Penguin
 
@@ -85,7 +91,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   3. Finish the game and write the password it shows on the card.
   4. Post the card to the maker (the mailbox is next to the pizza window). A warm invitation to tour their headquarters comes back.
   5. Give Bob the invitation.
-- **Proposal:** finish the game the same way as the games reviewed for Ludvík.
+- The game is finished the same way as the games reviewed for Ludvík, through a short cheat or password puzzle.
 
 ### 5. Kennedy (New York)
 
@@ -96,12 +102,16 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   3. Pretend to go for money. Instead, call the clerk from the phone booth opposite.
   4. While the clerk is away at the telephone, take the ticket from the counter.
   5. Persuade the attendant to let you on the plane.
-  6. In New York, talk to nobody and walk straight through all the checks. Two policemen throw you in jail.
+  6. In New York, walk through the checks. The stolen ticket is made out to someone else, and Marinel is pulled aside. An officer empties his
+     pockets one item at a time, growing more alarmed with each: the water pistol, the fishing rod, the pencilled police badge, the knife and
+     the Brazilian bullet launcher. Two policemen throw him in jail.
   7. Break the prison bread. There is a file inside.
-  8. File through the bars and get past the sleeping guards.
+  8. File through the bars and get past the sleeping guards, taking back the wallet and the briefcase on the way. The weapons stay with the
+     police, as nothing needs them later.
   9. Persuade the taxi driver to take you to Kennedy on someone else's account.
-  10. Talk to Kennedy, then return home.
-- **Take along:** the empty cola can from the trash can, needed for Cpt. Vlada.
+  10. Talk to Kennedy. The flight home is automatic.
+- **Take along:** the empty cola can from the trash can, needed for Cpt. Vlada. It cannot be left behind: Marinel will not leave for home without
+  it, saying "Something tells me I shouldn't walk past a perfectly good empty can."
 
 ### 6. Fuk
 
@@ -124,8 +134,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   4. Leave the pile of gold in front of the cave. The next day Uvula is delirious with joy and answers everything.
 - **Gem:**
   1. Put three pencils into the kiln in the house. They fuse into a diamond.
-  2. Give it to Uvula for a **plastic bottle**.
-- **Proposal:** the "plastic bottle" is really the plastic ice cube tray needed for Ice, which the notes give no other source.
+  2. Give it to Uvula for a plastic **ice cube tray**, needed for Ice. The old notes call it a plastic bottle.
 
 ### 8. Cpt. Vlada
 
@@ -136,7 +145,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   2. Try to take a Pepsi from the ice box. The nerd guarding it says to forget it.
   3. Shove him, take the Pepsi and pour it into the cola can.
 - **Steps:** ring, announce a free tasting of pizza with cola, walk in, serve it, and start asking once Vlada has eaten.
-- **Assumption:** "Cpt. Zrada" in the screen notes is a joke name for Cpt. Vlada.
+- **Name:** "Cpt. Zrada" in the screen notes is a joke name for Cpt. Vlada.
 
 ### 9. Ice
 
@@ -162,11 +171,14 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 
 - **Who:** a contributor to *Score* who is never seen, a twist on a real contributor nicknamed "TV". Radio runs a tiny pirate station at night
   and speaks only on air, reading coded messages to the *Score* staff since Olda went into hiding.
+- **How Radio knows:** Olda cannot resist requesting songs. He never misses the show and sent in a request with his new whereabouts, which
+  Radio hides in the dedications for the staff.
 - **Show:** "The Richard Johns Night Show", on an unlicensed Prague frequency with made-up call letters. It is a wink at a real broadcaster with a
   changed name. The songs and bands in the dedications are invented.
 - **Steps:**
   1. After the interview Andrew grumbles that the blackout killed his old receiver, just before tonight's broadcast. He had been listening to Radio
-     and tosses Marinel the remains, muttering: "Only listen to the dedications." The electrician still gets his water, but has nothing Marinel needs.
+     and tosses Marinel the remains, muttering: "Only listen to the dedications." He adds that Olda moved last week, that he is still sending the proofs to the old
+     place, but that Olda never misses the show. The electrician still gets his water, but has nothing Marinel needs.
   2. Take the wreck back to Fuk, who grumbles about what happened to a perfectly good receiver and rebuilds it.
   3. The part he fits needs an odd old battery that no shop sells any more.
   4. In the house lab, combine ammonium chloride, manganese dioxide, zinc, a carbon rod, sulphuric acid and copper to make it.
@@ -198,8 +210,3 @@ Jacket, pillow, four pencils, kiln, cassette, *Falcon* box, empty bottle, fridge
 The mouse hole stays as a joke. If Marinel looks inside, he says: "Thirty years ago, there'd have been something in here."
 
 Three pencils go into the kiln, so the fourth must survive for writing.
-
-## Gaps to solve
-
-1. **Phone booths** now lead home, but are also used for calls. **Proposal:** a booth offers both. New York gets one too once Marinel has seen
-   Kennedy, which allows going back for the cola can.

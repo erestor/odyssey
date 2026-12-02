@@ -2,7 +2,7 @@
 
 Detail of the first act, merged from `story.txt` and `screens.txt`. The high-level storyline is in [STORY.md](STORY.md).
 
-Steps are taken from the old notes. Lines marked **Proposal** are new suggestions and are not agreed yet.
+Steps are taken from the old notes, with the changes agreed since.
 
 ## Flow
 
@@ -23,7 +23,7 @@ Ludvík comes before Kleisner, because Kleisner wants a receipt that only Ludví
 - **Motive:** he got out of *Excalibur*, could not write about what he had seen, and sent a letter to Macrospore in New York instead.
 - **Puzzle:** none. He has second thoughts at the door, but talks anyway.
 - **Result:** he knows only two former colleagues, Ted Johnson and Silver.
-- **Proposal:** use him as the tutorial (talking, the map, the phone booth) and let him set up the Pirate's hold on *Excalibur*.
+- **Tutorial:** he teaches talking, the map and the phone booth, and sets up the Pirate's hold on *Excalibur*.
 
 #### Dream: Elba
 
@@ -50,7 +50,7 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   3. Go with him to Silver's flat. Silver knows nothing.
   4. The three of them quarrel, and something slips out about Dolphine.
   5. A bit more digging unlocks Dolphine's address.
-- **Assumption:** "Med Johnson" in the screen notes is Ted Johnson.
+- **Name:** "Med Johnson" in the screen notes is Ted Johnson.
 
 ### 3. Dolphine
 
@@ -60,12 +60,12 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   2. Join the crowd at the prize draw. When some people leave, a wallet stays behind, holding only an ID card.
   3. Other people win the T-shirt, floppy disks, sound card and the game *Odyssey*. Nobody claims the first prize.
   4. Claim it with the ID card. The prize is a computer, with a deed of gift.
-  5. In pavilion A, buy floppy disks, sit down at the Silicon Graphics supercomputer and browse the pictures.
-  6. A saleswoman asks whether Marinel wants to buy it. Say yes. She is stunned, and he copies a picture of a girl to a disk.
+  5. In pavilion A, buy floppy disks, sit down at the Silicon Graphics supercomputer and browse the pictures, among them a
+     showcase 3D render of a heroine.
+  6. A saleswoman asks whether Marinel wants to buy it. Say yes. She is stunned, and he copies the picture to a disk.
   7. She recovers and Marinel flees. On the way the disk brushes against a magnet.
   8. Give Dolphine the disk. The corrupted data has turned into an SVGA dungeon game that credits him as the author everywhere.
   9. Give him the deed of gift too. He reveals the addresses of his two superiors.
-- **Proposal:** make the picture a showcase 3D render of a heroine, which suits Silicon Graphics and avoids a pin-up gag.
 
 ### 4. Martin Ludvík
 
@@ -93,12 +93,12 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 - **Where:** nobody is home at his villa at first. Later he is in the park on Slovanské náměstí, among the fallen leaves.
 - **First talk:** he only speaks about his captured friend Dundy. He pays for the rescue: the ticket to Brazil, and cash that covers the coin
   for the fisherman and later the carnival mask.
-- **After the rescue:** he says the Pirate's main contact is Shadow of the Beast.
-- **Proposal:** Dundy gives the name on the way home, and Haquel, now willing to help, gives the address. Both then matter.
+- **After the rescue:** Dundy has named the Pirate's main contact on the way home, Shadow of the Beast. Haquel, now willing to help, gives
+  the address.
 
 ### 7. Brazil: rescue Dundy
 
-Locations: dusty jungle airfield, tropical market, street of huts, jungle map, village, chief's tent, research station (three scientists),
+Locations: dusty jungle airfield, tropical market, street of huts, jungle map, village, chief's house, research station (three scientists),
 river, terrorist camp.
 
 1. At the market, the vegetable seller will tell where the village and the research station are, for five potatoes.
@@ -110,12 +110,12 @@ river, terrorist camp.
 7. Use the rod to catch a small fish, then to fish out an ammunition magazine. A piranha surfaces, and Marinel deals with it wittily.
 8. Trade the fish to the villagers for wood. After long deliberation the scientists decide it is the wrong wood.
 9. Promise to bring whatever they ask for, if they build him a weapon.
-10. The village now has a campfire and a half-built tent. Throw lithium sulphate into the fire. It burns carmine red,
+10. The village now has a campfire and a half-built hut. Throw lithium sulphate into the fire. It burns carmine red,
     and the villagers fetch wood from the rare tree.
 11. Give it to the scientists and get a bullet launcher.
 12. Load it with the magazine and fire into the bush at the terrorist camp. The guard goes to look and falls into a pit.
 13. Terrorists sleep in two huts. Dundy sits tied up and unguarded in the third.
-14. A knife drops out of the launcher. Cut him free. The return to Brno is automatic.
+14. A knife drops out of the launcher. Cut him free. On the way home Dundy names Shadow of the Beast. The return to Brno is automatic.
 
 The house lab also holds copper sulphate (green), table salt (yellow) and potassium chloride (pink-violet), so the player has to choose.
 
@@ -132,7 +132,7 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
   water pistol, pays by the page, and the miserable fee just covers another ticket. It echoes the game prices in the ending.
   - A game is finished through a short puzzle, such as finding a cheat or a password, so it needs no minigame.
   - It repeats with a new game each time, so the player never runs out of tickets.
-- **Proposal:** replace the tepees from the screen notes with a village that fits Brazil, and keep the parody aimed at adventure game clichés.
+- The village fits Brazil and replaces the tepees from the screen notes. The parody is aimed at adventure game clichés.
 
 ### 8. Shadow of the Beast
 
@@ -140,14 +140,14 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 - **Steps:**
   1. He ignores all questions. The calendar shows an appointment at 16:00.
   2. Buy a carnival mask in the shop.
-  3. Arrive at 16:00 and claim to be Dolphine. He lets Marinel in and leaves for the appointment.
-  4. The computer wants a password. Rub a pencil over the notepad to reveal its imprint.
-  5. At the DOS prompt, type `format c:` and press Enter.
-  6. Shadow comes back for his umbrella. Threaten to press Enter unless he says where the Pirate is. He refuses.
-  7. Press Enter. The disk is not formatted yet. Repeat the threat. He gives in, but lies.
-  8. Press Enter again and wipe the disk. Shadow moults with grief, and every feather carries the Pirate's real address.
-- **Proposal:** the lie in step 7 is the fake pirate house on Charvatská street, which the screen notes list without a purpose.
-- **Proposal:** make 16:00 an event in the story instead of a running clock, for example by letting Marinel wait on a park bench.
+  3. Click a park bench to wait until 16:00. It moves time on in Brno as the bed does in the house.
+  4. Arrive and claim to be Dolphine. He lets Marinel in and leaves for the appointment.
+  5. The computer wants a password. Rub a pencil over the notepad to reveal its imprint.
+  6. At the DOS prompt, type `format c:` and press Enter.
+  7. Shadow comes back for his umbrella. Threaten to press Enter unless he says where the Pirate is. He refuses.
+  8. Press Enter. The disk is not formatted yet. Repeat the threat. He gives in, but lies, and names a house on Charvatská street.
+  9. Leave the computer waiting for the last Enter, warn him that you will be back, and go to Charvatská. It is the wrong house.
+  10. Return, press Enter and wipe the disk. Shadow moults with grief, and every feather carries the Pirate's real address.
 
 ### 9. The Pirate
 
@@ -156,12 +156,15 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
   2. Use it on the gang on Cejl, search them and get the wallet and the briefcase back.
   3. Pay the debt and buy a police badge.
   4. Write "software" on the badge with a pencil.
-  5. The Pirate is not home. Pick up a leaf in the park, write him a message on it and leave it on his door.
-  6. He arrives. Talk tough and show the badge. He says there is no evidence and locks himself in.
+  5. The Pirate is not home. Pick up a leaf in the park, write on it something he cannot resist, such as "Your hundred blank disks have
+     arrived", and leave it on his door. The message brings him rushing home.
+  6. He arrives. Talk tough and flash the badge. The bluff fails: he says there is no evidence and locks himself in.
   7. From a phone booth, call him (his name is on the doorbell) and arrange to meet in front of the house at 14:00.
-  8. Call the real police for 14:00.
+  8. Call the real Software Police for the same time.
   9. At the newsstand, buy the newspaper with the Pirate's advert offering games for sale.
-  10. Show an officer of the software police the advert, give him money and send him to buy a game. He returns with the Pirate under arrest.
+  10. The officers arrive and notice the pencilled badge first, so for a moment Marinel is the suspect.
+  11. Show an officer the advert, give him money and send him to buy a game. He returns with the Pirate under arrest, and keeps both the change
+      and the game.
 - **After the arrest:** the Pirate's confession beat from [STORY.md](STORY.md).
 
 ## Locations open from the start
@@ -174,7 +177,3 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 - The computer history exhibition at Invex, from the 1970s to just after the time of the story.
 - One more classroom besides chemistry, which has a role in the Brazil hint: physics (Professor Houšková) or geography (Professor Gorodecká).
 - The *Score* stand at Invex. The notes say Luke's address is learned there, which makes it a good seed for Act 2.
-
-## Gaps to solve
-
-1. **The Pirate's message.** The leaf on the door has no effect, since he arrives anyway. **Proposal:** the message is what brings him home.

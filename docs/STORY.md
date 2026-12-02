@@ -47,14 +47,15 @@ Nobody can write against him. Marinel works down the hierarchy:
 
 The Pirate is arrested and Marinel returns to the original job: deliver the price list to Mr. Olda. But the arrest made Olda paranoid.
 He holds a leaked copy of the unpublished game, fears the Pirate's network and customer records, and now a Macrospore agent is looking for him.
-So he went into hiding and told his staff to stonewall.
+So he told his staff to stonewall, then moved in a hurry without giving anyone, not even his deputy, the new address.
 
 ## Act 2: Mr. Olda (Prague)
 
 The mirror of Act 1. The scattered *Score* staff and freelancers each hide in their own obsession and will not point Marinel at Olda.
-It shows what the Pirate's reach cost people. Marinel earns their trust one subculture at a time:
+It shows what the Pirate's reach cost people. The act opens with Olda's warning on Luke's answering machine, which turns the hero of Act 1 into
+today's threat. Marinel earns their trust one subculture at a time:
 
-- **Luke and Peter Lee** know nothing, but point to two simulator maniacs.
+- **Luke**, too much of a fan to obey, and **Peter Lee** know nothing, but point to two simulator maniacs.
 - **Penguin and Bob**, flight simulator fans, give the addresses of Kennedy and Fuk.
 - **Kennedy** (New York side trip, with a jail break) and **Fuk** (ZX Spectrum musician).
 - **Uvula and Cpt. Vlada** (the gold-hungry cave dweller and the pizza-loving captain).
@@ -85,7 +86,7 @@ Its last level cannot be won, because the game is not finished.
   flat, which suits the lab and the kiln.
 - **Travel** between Prague and Brno is possible by train at any time, as an alternative to the booths, with a station on both maps.
 - In **Prague**, Marinel gets around the map by underground, and the map hints at lines A, B and C.
-- **The house** is reached through a Macrospore hotline phone booth: booths in any unlocked town connect to the house, and the house's booth leads back out. There is no booth in Brazil. It keeps the fridge, lab and kiln one call away in both acts.
+- **The house** is reached through a Macrospore hotline phone booth: booths in any unlocked town connect to the house, and the house's booth leads back out. The hotline is domestic only, so Brazil and New York are reached by plane. It keeps the fridge, lab and kiln one call away in both acts.
 - **Real names:** Score, Excalibur, Invex and Escom stay. Origin is fictionalised as **Orion Systems** (working name); it has no Czechoslovak connotations and still exists.
 - The **computer history exhibition** and two **school classrooms** stay as optional flavor; specifics later.
 - Radio hosts **"The Richard Johns Night Show"**, a wink at a real broadcaster with a changed name.
@@ -93,9 +94,6 @@ Its last level cannot be won, because the game is not finished.
 
 ## Open questions
 
-- Where do the phone booths reach? Brno is first reached by train, and Brazil has no booth, but New York is undecided.
-- Why is an American arrested in New York for walking quietly through the checks?
-- The final quest of Act 1 has a fake badge, the real police and the software police. Are the last two the same?
-- Why do the editor-in-chief and deputy of *Score* not have their publisher's address?
+- None at the high level.
 
 The acts are detailed in [ACT1.md](ACT1.md) and [ACT2.md](ACT2.md).
