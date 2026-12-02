@@ -1,0 +1,172 @@
+# Act 1: The Pirate
+
+Detail of the first act, merged from `story.txt` and `screens.txt`. The high-level storyline is in [STORY.md](STORY.md).
+
+Steps are taken from the old notes. Lines marked **Proposal** are new suggestions and are not agreed yet.
+
+## Flow
+
+Napoleon → Elba dream → Ted Johnson and Silver → Dolphine → Martin Ludvík → Jan Kleisner → Haquel → Brazil (Dundy) → Haquel → Shadow of the Beast → the Pirate
+
+Ludvík comes before Kleisner, because Kleisner wants a receipt that only Ludvík can give.
+
+## Quests
+
+### 1. Napoleon
+
+- **Where:** his address is the first one Marinel knows.
+- **Puzzle:** none, he talks normally.
+- **Result:** he knows only two former colleagues, Ted Johnson and Silver.
+- **Proposal:** use him as the tutorial (talking, the map, the phone booth) and let him set up the Pirate's hold on *Excalibur*.
+
+#### Dream: Elba
+
+A short dream trip to the island of Elba in the days of the real Napoleon, during his exile (1814 to 1815). Nobody flies there.
+It replaces Francouz's cave from the screen notes, which was based on the Frenchman's cave in a Jules Verne novel.
+
+- The dream is **required**. It is the early hint of the puppet master.
+- Jet lag catches up with Marinel after talking to Napoleon of *Excalibur*, and he says he is tired. The player has to click the bed in the
+  flat. Ted Johnson appears on the map only after Marinel has slept.
+- The Emperor, plotting his return, only talks once Marinel gets rid of his British watchdog, Colonel Campbell. Marinel forges a
+  letter calling the colonel to Italy, using the diary for the handwriting and candle wax for the seal.
+- In return the Emperor explains how to keep ruling through others from far away: "Give your marshals gifts they cannot refuse, and they can
+  never speak against you." Then Marinel wakes up.
+- On the Emperor's desk, among the candles and maps, lies one floppy disk. Nobody on Elba finds it strange. The player sees the same label
+  again at the Pirate's lair.
+- The hint is indirect: it says that someone absent pulls the strings, not who. Kleisner later confirms the dark force, and the trail ends at the Pirate.
+
+### 2. Ted Johnson and Silver
+
+- **Where:** Ted wanders the inner ring of Brno streets (Ruská). John Gold lives in a block of flats.
+- **Steps:**
+  1. Tell Ted that Silver has great new games.
+  2. When he asks from which companies, answer LucasArts, then Sierra.
+  3. Go with him to Gold's flat. Gold knows nothing.
+  4. The three of them quarrel, and something slips out about Dolphine.
+  5. A bit more digging unlocks Dolphine's address.
+- **Assumption:** John Gold is Silver, and "Med Johnson" in the screen notes is Ted Johnson.
+
+### 3. Dolphine
+
+- **Where:** a windowless shack with a small door. Only his eye shows in the peephole. The solution is at the Invex fair.
+- **Steps:**
+  1. At the ESCOM stand (pavilion B), fill in a survey ticket and drop it into the aquarium.
+  2. Join the crowd at the prize draw. When some people leave, a wallet stays behind, holding only an ID card.
+  3. Other people win the T-shirt, floppy disks, sound card and the game *Odyssey*. Nobody claims the first prize.
+  4. Claim it with the ID card. The prize is a computer, with a deed of gift.
+  5. In pavilion A, buy floppy disks, sit down at the Silicon Graphics supercomputer and browse the pictures.
+  6. A saleswoman asks whether Marinel wants to buy it. Say yes. She is stunned, and he copies a picture of a girl to a disk.
+  7. She recovers and Marinel flees. On the way the disk brushes against a magnet.
+  8. Give Dolphine the disk. The corrupted data has turned into an SVGA dungeon game that credits him as the author everywhere.
+  9. Give him the deed of gift too. He reveals the addresses of his two superiors.
+- **Proposal:** make the picture a showcase 3D render of a heroine, which suits Silicon Graphics and avoids a pin-up gag.
+
+### 4. Martin Ludvík
+
+- **Where:** his house has doorbells, and he comes down when Marinel rings. The way there leads through Cejl.
+- **Steps:**
+  1. A street gang attacks on Cejl. Talking does not help, and then the Black Sheriffs arrive and join the gang.
+  2. Marinel wakes up on the same spot without his wallet and the Macrospore briefcase with the price list. Everything else stays with him.
+     A water pistol lies next to him. Take it.
+  3. Threaten Ludvík with the water pistol. He tells everything, including how to find Haquel.
+  4. Persuade him to hand over an *Excalibur* subscription receipt.
+
+### 5. Jan Kleisner
+
+- **Where:** the computer classroom of the grammar school on Slovanské náměstí, in an endless conversation with Professor Urbánek.
+- **Steps:**
+  1. Switch on a computer, start Pascal, write a program and run it. Urbánek loses all interest in Kleisner.
+  2. Kleisner is furious and demands things, above all proof that Marinel subscribes to *Excalibur*.
+  3. Show Ludvík's receipt. He would like the moon too, but lets it go.
+  4. He reveals that a dark force controls them all, and drops dead.
+
+### 6. Haquel P. Tickwa
+
+- **Where:** nobody is home at his villa at first. Later he is in the park on Slovanské náměstí, among the fallen leaves.
+- **First talk:** he only speaks about his captured friend Dundy. He pays for the rescue: the ticket to Brazil, and cash that covers the coin
+  for the fisherman and later the carnival mask.
+- **After the rescue:** he says the Pirate's main contact is Shadow of the Beast.
+- **Proposal:** Dundy gives the name on the way home, and Haquel, now willing to help, gives the address. Both then matter.
+
+### 7. Brazil: rescue Dundy
+
+Locations: dusty jungle airfield, tropical market, street of huts, jungle map, village, chief's tent, research station (three scientists),
+river, terrorist camp.
+
+1. At the market, the vegetable seller will tell where the village and the research station are, for five potatoes.
+2. The street is littered with hundreds of potatoes. Pick them up and pay him.
+3. The scientists need a rare wood that the villagers have, and will not talk about anything else.
+4. The villagers want fish but are afraid to go to the river.
+5. At the river stands a fisherman with a rod and a submachine gun. Persuade him and give him a coin. He leaves the rod behind.
+6. Follow him. He goes straight to the terrorists.
+7. Use the rod to catch a small fish, then to fish out an ammunition magazine. A piranha surfaces, and Marinel deals with it wittily.
+8. Trade the fish to the villagers for wood. After long deliberation the scientists decide it is the wrong wood.
+9. Promise to bring whatever they ask for, if they build him a weapon.
+10. The village now has a campfire and a half-built tent. Throw lithium sulphate into the fire. It burns carmine red,
+    and the villagers fetch wood from the rare tree.
+11. Give it to the scientists and get a bullet launcher.
+12. Load it with the magazine and fire into the bush at the terrorist camp. The guard goes to look and falls into a pit.
+13. Terrorists sleep in two huts. Dundy sits tied up and unguarded in the third.
+14. A knife drops out of the launcher. Cut him free. The return to Brno is automatic.
+
+The flat's lab also holds copper sulphate (green), table salt (yellow) and potassium chloride (pink-violet), so the player has to choose.
+
+#### Preparing for the trip
+
+- There is **no phone booth in Brazil**, so the lithium sulphate has to be packed before flying.
+- **Hint, step 1:** Haquel shows Dundy's last postcard: the people there only trust a man whose fire burns red, and Dundy wishes he had paid
+  attention in chemistry.
+- **Hint, step 2:** in the chemistry classroom Professor Jarošová teaches flame tests: lithium burns carmine red, copper green, table salt
+  yellow, potassium violet.
+- Before boarding without the chemical, Marinel thinks twice and voices his doubts. The player can still go.
+- Marinel can fly home and back again, but another ticket costs money, which takes a side quest. Haquel pays only for the first trip.
+- **Side quest: game reviews for Ludvík.** Marinel finishes a game on the computer in the flat and writes a review. Ludvík, still wary of the
+  water pistol, pays by the page, and the miserable fee just covers another ticket. It echoes the game prices in the ending.
+  - A game is finished through a short puzzle, such as finding a cheat or a password, so it needs no minigame.
+  - It repeats with a new game each time, so the player never runs out of tickets.
+- **Proposal:** replace the tepees from the screen notes with a village that fits Brazil, and keep the parody aimed at adventure game clichés.
+
+### 8. Shadow of the Beast
+
+- **Where:** a house next to the shopping street. In his hall there is a calendar, and a computer with a notepad on the desk.
+- **Steps:**
+  1. He ignores all questions. The calendar shows an appointment at 16:00.
+  2. Buy a carnival mask in the shop.
+  3. Arrive at 16:00 and claim to be Dolphine. He lets Marinel in and leaves for the appointment.
+  4. The computer wants a password. Rub a pencil over the notepad to reveal its imprint.
+  5. At the DOS prompt, type `format c:` and press Enter.
+  6. Shadow comes back for his umbrella. Threaten to press Enter unless he says where the Pirate is. He refuses.
+  7. Press Enter. The disk is not formatted yet. Repeat the threat. He gives in, but lies.
+  8. Press Enter again and wipe the disk. Shadow moults with grief, and every feather carries the Pirate's real address.
+- **Proposal:** the lie in step 7 is the fake pirate house on Charvatská street, which the screen notes list without a purpose.
+- **Proposal:** make 16:00 an event in the story instead of a running clock, for example by letting Marinel wait on a park bench.
+
+### 9. The Pirate
+
+- **Steps:**
+  1. Buy tear gas on credit at the pawnshop.
+  2. Use it on the gang on Cejl, search them and get the wallet and the briefcase back.
+  3. Pay the debt and buy a police badge.
+  4. Write "software" on the badge with a pencil.
+  5. The Pirate is not home. Pick up a leaf in the park, write him a message on it and leave it on his door.
+  6. He arrives. Talk tough and show the badge. He says there is no evidence and locks himself in.
+  7. From a phone booth, call him (his name is on the doorbell) and arrange to meet in front of the house at 14:00.
+  8. Call the real police for 14:00.
+  9. At the newsstand, buy the newspaper with the Pirate's advert offering games for sale.
+  10. Show an officer of the software police the advert, give him money and send him to buy a game. He returns with the Pirate under arrest.
+- **After the arrest:** the Pirate's confession beat from [STORY.md](STORY.md).
+
+## Locations open from the start
+
+- **Invex**, at the Brno exhibition centre.
+- **The grammar school** on Slovanské náměstí.
+
+## Optional flavor
+
+- The computer history exhibition at Invex, from the 1970s to just after the time of the story.
+- One more classroom besides chemistry, which has a role in the Brazil hint: physics (Professor Houšková) or geography (Professor Gorodecká).
+- The *Score* stand at Invex. The notes say Luke's address is learned there, which makes it a good seed for Act 2.
+
+## Gaps to solve
+
+1. **The Pirate's message.** The leaf on the door has no effect, since he arrives anyway. **Proposal:** the message is what brings him home.
