@@ -10,12 +10,18 @@ Napoleon → Elba dream → Ted Johnson and Silver → Dolphine → Martin Ludv�
 
 Ludvík comes before Kleisner, because Kleisner wants a receipt that only Ludvík can give.
 
+## Travel
+
+- Marinel starts in the house in Prague, the safe house left by the previous agent.
+- He first reaches Brno by train. The station on each map leads to the other city, and he can always take the train instead of a booth.
+
 ## Quests
 
 ### 1. Napoleon
 
-- **Where:** his address is the first one Marinel knows.
-- **Puzzle:** none, he talks normally.
+- **Where:** his Brno address is on the back of the letter from the briefing.
+- **Motive:** he got out of *Excalibur*, could not write about what he had seen, and sent a letter to Macrospore in New York instead.
+- **Puzzle:** none. He has second thoughts at the door, but talks anyway.
 - **Result:** he knows only two former colleagues, Ted Johnson and Silver.
 - **Proposal:** use him as the tutorial (talking, the map, the phone booth) and let him set up the Pirate's hold on *Excalibur*.
 
@@ -26,25 +32,25 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 
 - The dream is **required**. It is the early hint of the puppet master.
 - Jet lag catches up with Marinel after talking to Napoleon of *Excalibur*, and he says he is tired. The player has to click the bed in the
-  flat. Ted Johnson appears on the map only after Marinel has slept.
+  house. Ted Johnson appears on the map only after Marinel has slept.
 - The Emperor, plotting his return, only talks once Marinel gets rid of his British watchdog, Colonel Campbell. Marinel forges a
   letter calling the colonel to Italy, using the diary for the handwriting and candle wax for the seal.
 - In return the Emperor explains how to keep ruling through others from far away: "Give your marshals gifts they cannot refuse, and they can
   never speak against you." Then Marinel wakes up.
-- On the Emperor's desk, among the candles and maps, lies one floppy disk. Nobody on Elba finds it strange. The player sees the same label
-  again at the Pirate's lair, which is seen from the inside at some point.
+- On the Emperor's desk, among the candles and maps, lies one floppy disk. Nobody on Elba finds it strange. It carries the label of the
+  leaked disks, which the player sees again at the Pirate's lair (seen from the inside at some point) and at Olda's.
 - The hint is indirect: it says that someone absent pulls the strings, not who. Kleisner later confirms the dark force, and the trail ends at the Pirate.
 
 ### 2. Ted Johnson and Silver
 
-- **Where:** Ted wanders the inner ring of Brno streets (Ruská). John Gold lives in a block of flats.
+- **Where:** Ted wanders the inner ring of Brno streets (Ruská). Silver lives in a block of flats.
 - **Steps:**
   1. Tell Ted that Silver has great new games.
   2. When he asks from which companies, answer LucasArts, then Sierra.
-  3. Go with him to Gold's flat. Gold knows nothing.
+  3. Go with him to Silver's flat. Silver knows nothing.
   4. The three of them quarrel, and something slips out about Dolphine.
   5. A bit more digging unlocks Dolphine's address.
-- **Assumption:** John Gold is Silver, and "Med Johnson" in the screen notes is Ted Johnson.
+- **Assumption:** "Med Johnson" in the screen notes is Ted Johnson.
 
 ### 3. Dolphine
 
@@ -66,7 +72,8 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 - **Where:** his house has doorbells, and he comes down when Marinel rings. The way there leads through Cejl.
 - **Steps:**
   1. A street gang attacks on Cejl. Talking does not help, and then the Black Sheriffs arrive and join the gang.
-  2. Marinel wakes up on the same spot without his wallet and the Macrospore briefcase with the price list. Everything else stays with him.
+  2. Marinel wakes up on the same spot without his wallet and the Macrospore briefcase with the sealed price list and a sealed review copy
+     of the unpublished game. Everything else stays with him.
      A water pistol lies next to him. Take it.
   3. Threaten Ludvík with the water pistol. He tells everything, including how to find Haquel.
   4. Persuade him to hand over an *Excalibur* subscription receipt.
@@ -78,7 +85,8 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   1. Switch on a computer, start Pascal, write a program and run it. Urbánek loses all interest in Kleisner.
   2. Kleisner is furious and demands things, above all proof that Marinel subscribes to *Excalibur*.
   3. Show Ludvík's receipt. He would like the moon too, but lets it go.
-  4. He reveals that a dark force controls them all, and drops dead.
+  4. He reveals that a dark force controls them all, and drops dead. He fakes it, theatrically, to escape the Pirate's grip. The player learns
+     this only in the credits, where someone offers him a new game at his funeral and he sits up.
 
 ### 6. Haquel P. Tickwa
 
@@ -109,7 +117,7 @@ river, terrorist camp.
 13. Terrorists sleep in two huts. Dundy sits tied up and unguarded in the third.
 14. A knife drops out of the launcher. Cut him free. The return to Brno is automatic.
 
-The flat's lab also holds copper sulphate (green), table salt (yellow) and potassium chloride (pink-violet), so the player has to choose.
+The house lab also holds copper sulphate (green), table salt (yellow) and potassium chloride (pink-violet), so the player has to choose.
 
 #### Preparing for the trip
 
@@ -120,7 +128,7 @@ The flat's lab also holds copper sulphate (green), table salt (yellow) and potas
   yellow, potassium violet.
 - Before boarding without the chemical, Marinel thinks twice and voices his doubts. The player can still go.
 - Marinel can fly home and back again, but another ticket costs money, which takes a side quest. Haquel pays only for the first trip.
-- **Side quest: game reviews for Ludvík.** Marinel finishes a game on the computer in the flat and writes a review. Ludvík, still wary of the
+- **Side quest: game reviews for Ludvík.** Marinel finishes a game on the computer in the house and writes a review. Ludvík, still wary of the
   water pistol, pays by the page, and the miserable fee just covers another ticket. It echoes the game prices in the ending.
   - A game is finished through a short puzzle, such as finding a cheat or a password, so it needs no minigame.
   - It repeats with a new game each time, so the player never runs out of tickets.

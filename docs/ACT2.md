@@ -21,8 +21,34 @@ Steps are taken from the old notes. Lines marked **Proposal** are new suggestion
 
 ## Rules
 
-- **Time** passes when the player clicks the bed in the flat, as with the jet lag in Act 1.
+- **Time** passes when the player clicks the bed in the house, as with the jet lag in Act 1.
 - **The wallet** holds enough money for both the video rental and the pizza, in either order.
+
+## Prague map
+
+- Marinel travels around Prague by underground, and the map hints at lines A (green), B (yellow) and C (red).
+- He can always take the train to Brno instead of using a booth.
+
+| Location | Station | Line |
+|---|---|---|
+| Mr. Olda's office (Dejvice) | Dejvická | A |
+| Andrew's tenement (Malá Strana) | Malostranská | A |
+| Marinel's house | Strašnická | A |
+| Luke's family house | Skalka | A |
+| Orion Systems and the stock exchange | Náměstí Republiky | B |
+| Vision shop and Video-Boss rental | Národní třída | B |
+| Peter Lee's bar | Anděl | B |
+| Bob's shack | Radlická | B |
+| Penguin's house | Nové Butovice | B |
+| Basketball court | Invalidovna | B |
+| Fuk's bunker | Českomoravská | B |
+| Train station to Brno | Hlavní nádraží | C |
+| Pizza window and mailbox | I. P. Pavlova | C |
+| Uvula's cave | Vyšehrad | C |
+| Cpt. Vlada's house | Roztyly | C |
+| Ice's block of flats (Jižní Město) | Háje | C |
+
+The airport has no underground station. It sits at the edge of the map, a bus ride from Dejvická. Kennedy lives in New York.
 
 ## Quests
 
@@ -65,7 +91,7 @@ Steps are taken from the old notes. Lines marked **Proposal** are new suggestion
 
 - **Where:** a luxury villa with a trash can out front, and a hall full of statues and candlesticks.
 - **Steps:**
-  1. Take the jacket from the wardrobe in the flat.
+  1. Take the jacket from the wardrobe in the house.
   2. At the airport, fill in a ticket order form and read the clerk's name tag.
   3. Pretend to go for money. Instead, call the clerk from the phone booth opposite.
   4. While the clerk is away at the telephone, take the ticket from the counter.
@@ -85,26 +111,26 @@ Steps are taken from the old notes. Lines marked **Proposal** are new suggestion
   2. Bring it to Fuk. He already has it, but appreciates the effort.
   3. Praise his music for the ZX Spectrum.
   4. Ask him to play the violin, and praise the dreadful result.
-  5. One of the cassettes from the flat unexpectedly holds *Sample Tracker III* for the ZX Spectrum. Give it to him.
+  5. One of the cassettes from the house unexpectedly holds *Sample Tracker III* for the ZX Spectrum. Give it to him.
 
 ### 7. Uvula
 
 - **Where:** a cave with skulls and a sign asking for gold. Uvula has a human head and a spider's body.
 - **Name:** the character is Uvula. "Odula" in the screen notes was a twist referencing the Czech translation of Tolkien's Shelob.
 - **Gold:**
-  1. Rip open the pillow in the flat and invest the money found inside at the stock exchange.
+  1. Rip open the pillow in the house and invest the money found inside at the stock exchange.
   2. Sleep three times while the shares keep falling.
   3. The shares then soar and gold turns cheap. Sell the shares and buy gold.
   4. Leave the pile of gold in front of the cave. The next day Uvula is delirious with joy and answers everything.
 - **Gem:**
-  1. Put three pencils into the kiln in the flat. They fuse into a diamond.
+  1. Put three pencils into the kiln in the house. They fuse into a diamond.
   2. Give it to Uvula for a **plastic bottle**.
 - **Proposal:** the "plastic bottle" is really the plastic ice cube tray needed for Ice, which the notes give no other source.
 
 ### 8. Cpt. Vlada
 
 - **Where:** a small family house with a garden and an intercom.
-- **Pizza:** take the wallet from the flat's table and order a pizza at the pizza window, paying from the wallet. Marinel keeps it.
+- **Pizza:** order a pizza at the pizza window, paying from the wallet recovered in Act 1. Marinel keeps it.
 - **Cola:**
   1. Take the empty cola can to the basketball court and join the game.
   2. Try to take a Pepsi from the ice box. The nerd guarding it says to forget it.
@@ -124,7 +150,7 @@ Steps are taken from the old notes. Lines marked **Proposal** are new suggestion
 ### 10. Andrew
 
 - **Where:** a tenement in Malá Strana with dog mess on the street, and dogs and cats about.
-- **Preparation:** take the empty bottle from the fridge in the flat and fill it at the tap.
+- **Preparation:** take the empty bottle from the fridge in the house and fill it at the tap.
 - **Steps:**
   1. While Andrew is out, let yourself in with the key from under the doormat.
   2. Blow the fuses, hidden behind the shoes in the shoe cabinet.
@@ -136,27 +162,38 @@ Steps are taken from the old notes. Lines marked **Proposal** are new suggestion
 
 - **Who:** a contributor to *Score* who is never seen, a twist on a real contributor nicknamed "TV". Radio runs a tiny pirate station at night
   and speaks only on air, reading coded messages to the *Score* staff since Olda went into hiding.
+- **Show:** "The Richard Johns Night Show", on an unlicensed Prague frequency with made-up call letters. It is a wink at a real broadcaster with a
+  changed name. The songs and bands in the dedications are invented.
 - **Steps:**
   1. After the interview Andrew grumbles that the blackout killed his old receiver, just before tonight's broadcast. He had been listening to Radio
-     and tosses Marinel the remains. The electrician still gets his water, but has nothing Marinel needs.
+     and tosses Marinel the remains, muttering: "Only listen to the dedications." The electrician still gets his water, but has nothing Marinel needs.
   2. Take the wreck back to Fuk, who grumbles about what happened to a perfectly good receiver and rebuilds it.
   3. The part he fits needs an odd old battery that no shop sells any more.
-  4. In the flat's lab, combine ammonium chloride, manganese dioxide, zinc, a carbon rod, sulphuric acid and copper to make it.
-  5. Click the bed to wait for the night broadcast. Between two songs, Radio reads Mr. Olda's address.
+  4. In the house lab, combine ammonium chloride, manganese dioxide, zinc, a carbon rod, sulphuric acid and copper to make it.
+  5. Click the bed to wait for the night broadcast. The address of Mr. Olda is hidden in the song dedications, which draw on people and
+     details Marinel met along the way. Anyone else hears only a bad late-night music show.
 
 ### 12. Mr. Olda
 
 - **Where:** a very "computerised" high-rise office building in Dejvice. His door stands ajar, but only after 6 o'clock.
-- **Finale:** the shooter is the Pirate's cracked copy with an unwinnable last level (see [STORY.md](STORY.md)).
+- **Finale:** the shooter is a leaked pre-release of Macrospore's unpublished game, so its last level is not finished (see [STORY.md](STORY.md)).
   1. After 6, Olda switches on his computer and forgets to shut the door. Marinel gives him bad advice until his character dies, and Olda
      complains that the last level cannot be won anyway.
   2. Marinel spots the same label as on the floppy disk from Elba.
-  3. He buys an original at the Vision shop, at a painful price paid from his stock exchange winnings.
-  4. Olda asks how much. Marinel looks at the price list, takes a pencil and decides what it says.
+  3. He opens the Macrospore briefcase and hands Olda the finished game, a sealed review copy.
+  4. Olda asks how much. He breaks the seal on the price list, braced for the usual robbery, and reads the new, lower price.
+     After a long silence: "At that price... I might even have bought it."
+- **Why Olda hides:** he holds a stolen pre-release, which the Pirate's customer records could reveal, and a Macrospore agent is looking for him.
 
-## Items from the flat
+## Flavor
 
-Jacket, wallet, pillow, four pencils, kiln, cassette, *Falcon* box, empty bottle, fridge, tap, chemistry lab.
+- **The Vision shop** sells original games. The old notes give it no role, so it is a place to see what originals cost.
+
+## Items from the house
+
+It is the safe house of the previous agent, which explains its odd contents.
+
+Jacket, pillow, four pencils, kiln, cassette, *Falcon* box, empty bottle, fridge, tap, chemistry lab.
 
 The mouse hole stays as a joke. If Marinel looks inside, he says: "Thirty years ago, there'd have been something in here."
 

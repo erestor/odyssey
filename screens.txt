@@ -103,9 +103,9 @@ Slovanské náměstí: park, lavičky, později Haquel, listí
 Ruská: Med Johnson
 Mapa Brna: něco jako mapa Prahy, lokace postupně, plus nádraží které znameá
 cestu do Prahy
-Dům Johna Golda: panelák, zvonky, dveře.
-Dveře Johna Golda: kukátko, znovek, klika
-Byt J.G: John, Med Johnson, počítač, pohovka, TV, cokoliv
+Dům Silvera: panelák, zvonky, dveře.
+Dveře Silvera: kukátko, znovek, klika
+Byt Silvera: Silver, Med Johnson, počítač, pohovka, TV, cokoliv
 Mapa veletrhu Invex - pavilon Sigma, A a B
 Sigma 1: Výstava časopisu Score - SEGY, PC-CD, moc lidí, od někoho zjistit
 Lukovu adresu
