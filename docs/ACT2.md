@@ -1,0 +1,168 @@
+# Act 2: Mr. Olda
+
+Detail of the second act, merged from `story.txt` and `screens.txt`. The high-level storyline is in [STORY.md](STORY.md),
+the first act in [ACT1.md](ACT1.md).
+
+Steps are taken from the old notes. Lines marked **Proposal** are new suggestions and are not agreed yet.
+
+## Flow
+
+| Stage | Contacts | What they give |
+|---|---|---|
+| 1 | Luke, Peter Lee | They know nothing, but know two simulator maniacs. |
+| 2 | Penguin → Bob | They would rather not talk, but give the addresses of Kennedy and Fuk. |
+| 3 | Kennedy, Fuk | They think hard, do not know where Olda lives, and give more addresses. |
+| 4 | Uvula, Cpt. Vlada | The two at the top might know. |
+| 5 | Ice → Andrew | Ice says the only way to Andrew is a power cut. |
+| 6 | Radio | Olda's address. |
+| 7 | Mr. Olda | The finale. |
+
+- **Proposal:** every contact starts by stonewalling on Olda's orders, so each puzzle is about winning their trust.
+
+## Rules
+
+- **Time** passes when the player clicks the bed in the flat, as with the jet lag in Act 1.
+- **The wallet** holds enough money for both the video rental and the pizza, in either order.
+
+## Quests
+
+### 1. Luke
+
+- **Where:** an ordinary family house, and his room with posters and a computer.
+- **Address:** learned at the *Score* stand at Invex.
+- **Puzzle:** none, he is available first and nothing is needed.
+
+### 2. Peter Lee
+
+- **Where:** a bar with a colourful sign, a barman and a few empty tables.
+- **Steps:**
+  1. Order him a beer. When he finishes it, order the next drink, and so on through everything the barman has.
+  2. While he is drunk, talk a cheque out of him to pay the bill.
+- **Assumption:** "B.L." and "Brus Lí" in the notes are Peter Lee.
+
+### 3. Penguin
+
+- **Where:** a house shaped like a penguin, surrounded by model planes. Orion Systems has a glass building next to the stock exchange.
+- **Steps:**
+  1. At Orion Systems, ask for an empty box of the game *Strike Captain*. A woman greets Marinel at the door and does not let him look around.
+  2. Draw "II" on the box with a pencil and change the year.
+  3. Ring Penguin's bell and show him the box.
+  4. Praise the game, and ask for the interview before he can switch on his computer. After some hesitation he agrees.
+  5. He hands over a **gamer's recommendation**.
+
+### 4. Bob
+
+- **Where:** a wooden shack with a computer and a fireplace.
+- **Steps:**
+  1. Fill in the recommendation with your own name and knock. Bob wants more proof.
+  2. At home, an original box of the flight simulator *Falcon* holds a registration card.
+  3. Finish the game and write the password it shows on the card.
+  4. Post the card to the maker (the mailbox is next to the pizza window). A warm invitation to tour their headquarters comes back.
+  5. Give Bob the invitation.
+- **Proposal:** finish the game the same way as the games reviewed for Ludvík.
+
+### 5. Kennedy (New York)
+
+- **Where:** a luxury villa with a trash can out front, and a hall full of statues and candlesticks.
+- **Steps:**
+  1. Take the jacket from the wardrobe in the flat.
+  2. At the airport, fill in a ticket order form and read the clerk's name tag.
+  3. Pretend to go for money. Instead, call the clerk from the phone booth opposite.
+  4. While the clerk is away at the telephone, take the ticket from the counter.
+  5. Persuade the attendant to let you on the plane.
+  6. In New York, talk to nobody and walk straight through all the checks. Two policemen throw you in jail.
+  7. Break the prison bread. There is a file inside.
+  8. File through the bars and get past the sleeping guards.
+  9. Persuade the taxi driver to take you to Kennedy on someone else's account.
+  10. Talk to Kennedy, then return home.
+- **Take along:** the empty cola can from the trash can, needed for Cpt. Vlada.
+
+### 6. Fuk
+
+- **Where:** a bunker outside. Inside there are electronic parts, bits of robots, old and new computers, a violin and a piano.
+- **Steps:**
+  1. Rent a cyberpunk film at the Video-Boss rental shop.
+  2. Bring it to Fuk. He already has it, but appreciates the effort.
+  3. Praise his music for the ZX Spectrum.
+  4. Ask him to play the violin, and praise the dreadful result.
+  5. One of the cassettes from the flat unexpectedly holds *Sample Tracker III* for the ZX Spectrum. Give it to him.
+
+### 7. Uvula
+
+- **Where:** a cave with skulls and a sign asking for gold. Uvula has a human head and a spider's body.
+- **Name:** the character is Uvula. "Odula" in the screen notes was a twist referencing the Czech translation of Tolkien's Shelob.
+- **Gold:**
+  1. Rip open the pillow in the flat and invest the money found inside at the stock exchange.
+  2. Sleep three times while the shares keep falling.
+  3. The shares then soar and gold turns cheap. Sell the shares and buy gold.
+  4. Leave the pile of gold in front of the cave. The next day Uvula is delirious with joy and answers everything.
+- **Gem:**
+  1. Put three pencils into the kiln in the flat. They fuse into a diamond.
+  2. Give it to Uvula for a **plastic bottle**.
+- **Proposal:** the "plastic bottle" is really the plastic ice cube tray needed for Ice, which the notes give no other source.
+
+### 8. Cpt. Vlada
+
+- **Where:** a small family house with a garden and an intercom.
+- **Pizza:** take the wallet from the flat's table and order a pizza at the pizza window, paying from the wallet. Marinel keeps it.
+- **Cola:**
+  1. Take the empty cola can to the basketball court and join the game.
+  2. Try to take a Pepsi from the ice box. The nerd guarding it says to forget it.
+  3. Shove him, take the Pepsi and pour it into the cola can.
+- **Steps:** ring, announce a free tasting of pizza with cola, walk in, serve it, and start asking once Vlada has eaten.
+- **Assumption:** "Cpt. Zrada" in the screen notes is a joke name for Cpt. Vlada.
+
+### 9. Ice
+
+- **Where:** a repulsive, tasteless block of flats in Jižní Město.
+- **Ice cube:** fill the plastic tray with water and put it into the fridge.
+- **Steps:**
+  1. Throw the ice at the third floor. It flies to the right window, second from the left. Hide.
+  2. Ice looks out, sees nobody and runs downstairs.
+  3. Tell him it is THE interview for *Score*. He gives in.
+
+### 10. Andrew
+
+- **Where:** a tenement in Malá Strana with dog mess on the street, and dogs and cats about.
+- **Preparation:** take the empty bottle from the fridge in the flat and fill it at the tap.
+- **Steps:**
+  1. While Andrew is out, let yourself in with the key from under the doormat.
+  2. Blow the fuses, hidden behind the shoes in the shoe cabinet.
+  3. Leave and lock the door, or Andrew calls the police when he comes back.
+  4. Andrew comes home and calls an electrician. Throw water on the electrician, who conducts it nicely and passes out.
+  5. Ring. When Andrew asks who it is, say "the electrician". The interview can start.
+
+### 11. Radio
+
+- **Who:** a contributor to *Score* who is never seen, a twist on a real contributor nicknamed "TV". Radio runs a tiny pirate station at night
+  and speaks only on air, reading coded messages to the *Score* staff since Olda went into hiding.
+- **Steps:**
+  1. After the interview Andrew grumbles that the blackout killed his old receiver, just before tonight's broadcast. He had been listening to Radio
+     and tosses Marinel the remains. The electrician still gets his water, but has nothing Marinel needs.
+  2. Take the wreck back to Fuk, who grumbles about what happened to a perfectly good receiver and rebuilds it.
+  3. The part he fits needs an odd old battery that no shop sells any more.
+  4. In the flat's lab, combine ammonium chloride, manganese dioxide, zinc, a carbon rod, sulphuric acid and copper to make it.
+  5. Click the bed to wait for the night broadcast. Between two songs, Radio reads Mr. Olda's address.
+
+### 12. Mr. Olda
+
+- **Where:** a very "computerised" high-rise office building in Dejvice. His door stands ajar, but only after 6 o'clock.
+- **Finale:** the shooter is the Pirate's cracked copy with an unwinnable last level (see [STORY.md](STORY.md)).
+  1. After 6, Olda switches on his computer and forgets to shut the door. Marinel gives him bad advice until his character dies, and Olda
+     complains that the last level cannot be won anyway.
+  2. Marinel spots the same label as on the floppy disk from Elba.
+  3. He buys an original at the Vision shop, at a painful price paid from his stock exchange winnings.
+  4. Olda asks how much. Marinel looks at the price list, takes a pencil and decides what it says.
+
+## Items from the flat
+
+Jacket, wallet, pillow, four pencils, kiln, cassette, *Falcon* box, empty bottle, fridge, tap, chemistry lab.
+
+The mouse hole stays as a joke. If Marinel looks inside, he says: "Thirty years ago, there'd have been something in here."
+
+Three pencils go into the kiln, so the fourth must survive for writing.
+
+## Gaps to solve
+
+1. **Phone booths** now lead home, but are also used for calls. **Proposal:** a booth offers both. New York gets one too once Marinel has seen
+   Kennedy, which allows going back for the cola can.

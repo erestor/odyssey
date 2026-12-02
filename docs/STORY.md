@@ -49,8 +49,8 @@ It shows what the Pirate's reach cost people. Marinel earns their trust one subc
 - **Luke and Peter Lee** know nothing, but point to two simulator maniacs.
 - **Penguin and Bob**, flight simulator fans, give the addresses of Kennedy and Fuk.
 - **Kennedy** (New York side trip, with a jail break) and **Fuk** (ZX Spectrum musician).
-- **Uvula and Cpt. Vlada** (the stock exchange dragon and the pizza-loving captain).
-- **Ice and Andrew**, reachable only through a power cut.
+- **Uvula and Cpt. Vlada** (the gold-hungry cave dweller and the pizza-loving captain).
+- **Ice and Andrew**; Ice reveals that Andrew can only be reached through a power cut.
 - **Radio**, the long shot: the half-radios that broadcast Olda's address.
 - **Mr. Olda**, the finale (see Ending).
 
@@ -76,4 +76,4 @@ Mr. Olda is a gamer who just wants to finish his shooter in peace, and the shoot
 
 ## Open questions
 
-- None at the high level. Act 1 is detailed in [ACT1.md](ACT1.md); Act 2 is next.
+- None at the high level. The acts are detailed in [ACT1.md](ACT1.md) and [ACT2.md](ACT2.md).

@@ -32,7 +32,7 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 - In return the Emperor explains how to keep ruling through others from far away: "Give your marshals gifts they cannot refuse, and they can
   never speak against you." Then Marinel wakes up.
 - On the Emperor's desk, among the candles and maps, lies one floppy disk. Nobody on Elba finds it strange. The player sees the same label
-  again at the Pirate's lair.
+  again at the Pirate's lair, which is seen from the inside at some point.
 - The hint is indirect: it says that someone absent pulls the strings, not who. Kleisner later confirms the dark force, and the trail ends at the Pirate.
 
 ### 2. Ted Johnson and Silver
