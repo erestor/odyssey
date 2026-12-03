@@ -59,7 +59,7 @@ The night broadcast in Act 2, a variant of the house in the dark.
 
 ### Chemistry lab
 - **Objects:** metal dish on a tripod with a burner and an asbestos gauze, where the battery is mixed.
-- **Take:** lithium sulphate, copper sulphate, table salt, potassium chloride (Act 1, can be taken again);
+- **Take:** lithium sulphate, copper sulphate, table salt, potassium chloride (Act 1, only one at a time, can be swapped or taken again);
   ammonium chloride, manganese dioxide, zinc, carbon rod, sulphuric acid (Act 2, once Fuk asks for the battery).
 - **Containers:** flasks with ammonium chloride and sulphuric acid, glasses with manganese dioxide, zinc, the carbon rod and copper sulphate, a tube
   with lithium sulphate, salt cellars with table salt and potassium chloride.
@@ -77,6 +77,7 @@ In Act 1 only the house, the station and, after Haquel pays the trip, the airpor
 - **People:** clerk behind the counter with a name tag, attendant at the gate.
 - **Objects:** order forms, name tag (look for the phone number), ticket on the counter (while the clerk is away), phone booth opposite, gate, doors out.
 - **Scenery:** crowds, departures board, with Brazil in Act 1 and New York in Act 2.
+- **Gates:** Brazil is closed for good after Dundy's rescue. In Act 2 only the gate to New York is open, until the one trip there is made.
 - **Get:** Brazil ticket (Act 1), stolen New York ticket (Act 2).
 - **Rules:** in Act 2 the clerk only takes a man in a jacket seriously, which gives the jacket its purpose. The attendant is persuaded in a dialog.
 - **Exits:** Prague map, plane (by ticket).
@@ -272,7 +273,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 ### Village
 - **People:** villagers.
 - **Rule:** the villagers refuse fish from the market, only the fresh one from the river counts.
-- **Objects:** three huts, one of them the chief's. Later a campfire and a half-built hut.
+- **Objects:** three huts, one of them the chief's. Later a campfire and a half-built hut. A wrong chemical colours the fire, but the villagers shrug.
 - **Get:** ordinary wood (for the fish), rare wood (after the red fire).
 - **Exits:** chief's house, jungle map.
 - **Look:** in the style of *Hero's Quest 3*.
@@ -481,7 +482,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Receipt | Ludvík | Kleisner | gone |
 | Chip card | Kleisner | Haquel's gate | gone |
 | Cash and coin | Haquel | mask, fisherman | gone |
-| Lithium sulphate | lab | village fire | gone |
+| Lithium sulphate (or a wrong salt) | lab | village fire | gone |
 | Potatoes, fish, both woods | Brazil | see ACT1 | gone |
 | Rod, launcher, knife | Brazil | river, camp, ropes | taken by the New York police |
 | Magazine | river | launcher | gone |

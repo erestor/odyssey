@@ -30,7 +30,8 @@ Steps are taken from the old notes, with the changes agreed since.
   hotline plan does not include international calls."
 - **Public places** are on the map from the start of the act: the pizza window with the mailbox, Orion Systems and the stock exchange, the Vision
   shop and Video-Boss, and the basketball court.
-- **The wallet** holds enough money for both the video rental and the pizza, in either order. It never covers a plane ticket.
+- **The wallet** holds enough money for both the video rental and the pizza, in either order. It never covers a plane ticket, and a ticket to New York costs
+  more than one to Brazil, so review fees from Act 1 do not cover it either. Marinel flies to New York only once.
 
 ## Prague map
 

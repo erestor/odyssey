@@ -124,7 +124,7 @@ river, terrorist camp.
 13. Terrorists sleep in two huts. Dundy sits tied up and unguarded in the third.
 14. A knife drops out of the launcher. Cut him free. On the way home Dundy names Shadow of the Beast. The return to Brno is automatic.
 
-The house lab also holds copper sulphate (green), table salt (yellow) and potassium chloride (pink-violet), so the player has to choose.
+The house lab also holds copper sulphate (green), table salt (yellow) and potassium chloride (pink-violet), so the player has to choose one.
 
 #### Preparing for the trip
 
@@ -133,13 +133,17 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
   attention in chemistry.
 - **Hint, step 2:** in the chemistry classroom Professor Jarošová teaches flame tests: lithium burns carmine red, copper green, table salt
   yellow, potassium violet.
-- Before boarding without the chemical, Marinel thinks twice and voices his doubts. The player can still go.
+- Marinel takes only one of the four chemicals at a time: "One jar is suspicious enough at customs." He can swap it in the lab. A wrong one burns
+  in the wrong colour, the villagers shrug, and he has to fly again.
+- Before boarding without any of the chemicals, Marinel thinks twice and voices his doubts. The player can still go.
 - Marinel can fly home and back again, but another ticket costs more than his wallet ever holds, so it takes a side quest.
   The reviews are needed for nothing else. Haquel pays only for the first trip.
 - **Side quest: game reviews for Ludvík.** Marinel finishes a game on the computer in the house and saves a review on the floppy disk. Ludvík, still wary of the
   water pistol, pays by the page, and the miserable fee just covers another ticket. It echoes the game prices in the ending.
   - A game is finished through a short puzzle, such as finding a cheat or a password, so it needs no minigame.
+  - A review can be written early, but Ludvík pays only once Marinel can reach him, and he is gone in Act 2.
   - It repeats with a new game each time, so the player never runs out of tickets.
+- After Dundy's rescue there are no more flights to Brazil.
 - The village fits Brazil and replaces the tepees from the screen notes. The parody is aimed at adventure game clichés.
 
 ### 8. Shadow of the Beast
