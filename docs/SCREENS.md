@@ -47,9 +47,15 @@ Cabin of a 747 with passengers, stewardesses and something in the windows.
   - *Letter slot*: the invitation from the maker of *Falcon* lands here after a sleep.
   - *Mouse hole:* joke only.
 - **Take:** four pencils, floppy disk, empty bottle, jacket, cassette, registration card.
+- **Call** at the start of Act 2: the boss on the hotline sends Marinel to the *Score* stand.
 - **Exits:** lab, Prague map.
 - **Changed from the notes:** the wallet is not on the table but carried from the start, because the gang has to steal it. The flashlight is
   dropped with the mouse hole puzzle.
+
+### House at night
+The night broadcast in Act 2, a variant of the house in the dark.
+- **Objects:** receiver. Radio speaks and plays, and is never seen.
+- **Exits:** none until the broadcast ends, then morning.
 
 ### Chemistry lab
 - **Objects:** metal dish on a tripod with a burner and an asbestos gauze, where the battery is mixed.
@@ -63,7 +69,7 @@ Cabin of a 747 with passengers, stewardesses and something in the windows.
 
 ### Map of Prague
 Places appear as they become known, sharp on a typical view of Prague, blurred as if seen through glass, by the metro lines in [ACT2.md](ACT2.md).
-In Act 1 only the house, the station and, after Haquel pays the trip, the airport.
+In Act 1 only the house, the station and, after Haquel pays the trip, the airport. The public places listed in ACT2 appear at the start of Act 2.
 
 ## Prague airport (both acts)
 
@@ -72,7 +78,7 @@ In Act 1 only the house, the station and, after Haquel pays the trip, the airpor
 - **Objects:** order forms, name tag (look for the phone number), ticket on the counter (while the clerk is away), phone booth opposite, gate, doors out.
 - **Scenery:** crowds, departures board, with Brazil in Act 1 and New York in Act 2.
 - **Get:** Brazil ticket (Act 1), stolen New York ticket (Act 2).
-- **Rules:** the clerk only takes a man in a jacket seriously, which gives the jacket its purpose. The attendant is persuaded in a dialog.
+- **Rules:** in Act 2 the clerk only takes a man in a jacket seriously, which gives the jacket its purpose. The attendant is persuaded in a dialog.
 - **Exits:** Prague map, plane (by ticket).
 - **Merged:** the airport exterior of the notes has nothing to do in it, so its planes landing and taking off are only an arrival animation.
 
@@ -132,6 +138,7 @@ Built on the layout of the dropped Francouz's cave.
 Pavilions Sigma, A and B. Entrance to the fair is free for "the press".
 
 ### Sigma: *Score* stand
+- **When:** open in both acts.
 - **People:** stand keeper, who knows Luke's address; a big crowd of visitors.
 - **Scenery:** Sega consoles, PC with a CD drive, a pile of *Score* issues.
 - **Exits:** exhibition, map of Invex.
@@ -168,17 +175,17 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 ### Ludvík's house
 - **People:** Ludvík, after ringing.
 - **Objects:** doorbells, door.
-- **Get:** Haquel's address, receipt, fee for a review (saved on the floppy disk).
+- **Get:** receipt, fee for a review (saved on the floppy disk).
 - **Exits:** Cejl.
 
 ### Slovanské náměstí
-- **People:** Haquel, after Marinel has been at his villa.
+- **People:** Haquel, after Marinel has read the note on his door.
 - **Objects:** benches (wait for 16:00 and 14:00), leaves.
 - **Take:** leaf.
 - **Get:** Brazil ticket, cash, coin, look at the postcard (Haquel).
 - **Exits:** school, Brno map.
-- **Rule:** waiting on the bench is offered only when Marinel is ready: for 16:00 once he has the mask, for 14:00 once both calls are made
-  and he has the newspaper. Otherwise he says what he still misses, in a hint.
+- **Rule:** waiting on the bench is offered only when Marinel is ready: for 16:00 once he has the mask, for 14:00 the next day, dozing on the bench overnight,
+  once both calls are made and he has the newspaper. Otherwise he says what he still misses, in a hint.
 
 ### School
 - **Objects:** entrance.
@@ -191,6 +198,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 ### Informatics
 - **People:** Kleisner, Professor Urbánek.
 - **Objects:** computer (switch on, start Pascal, write a program, run it).
+- **Take:** chip card, after Kleisner "dies".
 - **Scenery:** Pascal on the monitors.
 
 ### Chemistry
@@ -202,13 +210,14 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **Objects:** pencil and picture of a diamond. The hint is given in Act 2, before that she lectures about something else.
 
 ### Haquel's villa
-- **Objects:** bell, door, note on the gate: "I'm in the park, with the leaves." It sends the player to Slovanské náměstí.
+- **Objects:** gate with a card reader (opened by Kleisner's chip card), bell, door, note on the door: "I'm in the park, with the leaves." It sends
+  the player to Slovanské náměstí.
 
 ### Street
 - **People:** newsagent, pawnbroker in a window, passers-by.
 - **Objects:** shop, pawnshop window (tear gas on credit, badge), newsstand (newspaper), phone booth, phone directory.
 - **Get:** tear gas, police badge, newspaper.
-- **Directory:** gives the numbers of the Pirate (the name is on his bell) and of the Software Police.
+- **Directory:** gives Haquel's address (after Kleisner's last word) and the numbers of the Pirate (the name is on his bell) and of the Software Police.
 - **Exits:** shop, Shadow's and the Pirate's houses, Brno map.
 - **Changed from the notes:** tear gas and badge move from the shop to the pawnshop, as the quest says. A window saves an interior.
 
@@ -247,7 +256,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 
 ### Market
 - **People:** vegetable seller; fruit, fish and meat sellers.
-- **Rule:** everything can be bought with small change, and Marinel eats it or gives it away on the spot. Only the coin is never spent here.
+- **Rule:** everything can be bought with small change, which is separate from Haquel's cash, and Marinel eats it or gives it away on the spot. Only the coin is never spent here.
 - **Scenery:** stalls, crowd. In the style of *Hero's Quest 3* and *Indy 4*.
 - **Exits:** airfield, street of huts, jungle map.
 
@@ -262,6 +271,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 
 ### Village
 - **People:** villagers.
+- **Rule:** the villagers refuse fish from the market, only the fresh one from the river counts.
 - **Objects:** three huts, one of them the chief's. Later a campfire and a half-built hut.
 - **Get:** ordinary wood (for the fish), rare wood (after the red fire).
 - **Exits:** chief's house, jungle map.
@@ -469,6 +479,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Deed of gift | Invex B | Dolphine | gone |
 | Water pistol | Cejl | Ludvík | taken by the New York police |
 | Receipt | Ludvík | Kleisner | gone |
+| Chip card | Kleisner | Haquel's gate | gone |
 | Cash and coin | Haquel | mask, fisherman | gone |
 | Lithium sulphate | lab | village fire | gone |
 | Potatoes, fish, both woods | Brazil | see ACT1 | gone |

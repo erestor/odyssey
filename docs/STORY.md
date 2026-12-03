@@ -1,6 +1,6 @@
 # Odyssey: Story
 
-High-level storyline, merged from the old notes in `story.txt` and `screens.txt`. Details (puzzles, dialogs, screens) come later.
+High-level storyline, merged from the old notes in `story.txt` and `screens.txt`. Dialogs come later.
 
 ## Premise
 
@@ -35,7 +35,8 @@ Nobody can write against him. Marinel works down the hierarchy:
    Afterwards a required dream takes Marinel to Napoleon's exile on Elba, an early hint of the puppet master.
 2. **Ted Johnson and Silver**, small fry; one of them lets Dolphine's name slip.
 3. **Dolphine**, the big shot. Gives up the two main names in exchange for his dream, his own game credit.
-4. **Jan Kleisner and Martin Ludvík**, editor-in-chief and publisher. Under pressure Kleisner admits a dark force controls them, then drops dead.
+4. **Jan Kleisner and Martin Ludvík**, editor-in-chief and publisher. Under pressure Kleisner admits a dark force controls them, then drops dead
+   in the middle of naming Haquel. The phone directory completes the name, and the chip card he drops opens Haquel's gate.
    He fakes it, to escape the Pirate's grip.
 5. **Haquel P. Tickwa**, will not talk until his friend is rescued.
 6. **Dundy**, a whistle-blower kidnapped by the Pirate's hired "terrorists" in Brazil (side trip). Knows who is the Pirate's main contact.

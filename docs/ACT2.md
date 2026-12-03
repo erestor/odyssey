@@ -20,13 +20,17 @@ Steps are taken from the old notes, with the changes agreed since.
 - Every contact starts by stonewalling on Olda's orders, so each puzzle is about winning their trust. Luke is too much of a fan to obey.
 - **Opening:** at Luke's, an answering machine plays Olda's warning: "A man with a Macrospore briefcase is coming. Tell him nothing." Luke
   looks at Marinel, then at the briefcase. There is no tutorial.
+- **The way to Luke:** back in the house, the boss calls on the hotline, praises the arrest and sends Marinel to the *Score* stand at Invex, which
+  stays open.
 
 ## Rules
 
 - **Time** passes when the player clicks the bed in the house, as with the jet lag in Act 1.
 - **Phone booths** place local calls and lead home, inside the country only. Calling home from a New York payphone gets a recording: "Your
   hotline plan does not include international calls."
-- **The wallet** holds enough money for both the video rental and the pizza, in either order.
+- **Public places** are on the map from the start of the act: the pizza window with the mailbox, Orion Systems and the stock exchange, the Vision
+  shop and Video-Boss, and the basketball court.
+- **The wallet** holds enough money for both the video rental and the pizza, in either order. It never covers a plane ticket.
 
 ## Prague map
 
@@ -97,7 +101,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 
 - **Where:** a luxury villa with a trash can out front, and a hall full of statues and candlesticks.
 - **Steps:**
-  1. Take the jacket from the wardrobe in the house.
+  1. Take the jacket from the wardrobe in the house. Without it the clerk does not take Marinel seriously.
   2. At the airport, fill in a ticket order form and read the clerk's name tag.
   3. Pretend to go for money. Instead, call the clerk from the phone booth opposite.
   4. While the clerk is away at the telephone, take the ticket from the counter.
@@ -185,7 +189,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   2. Take the wreck back to Fuk, who grumbles about what happened to a perfectly good receiver and rebuilds it.
   3. The part he fits needs an odd old battery that no shop sells any more. He gives Marinel a copper wire for it.
   4. In the house lab, combine ammonium chloride, manganese dioxide, zinc, a carbon rod, sulphuric acid and the copper wire to make it.
-  5. Click the bed to wait for the night broadcast. The address of Mr. Olda is hidden in the song dedications, which draw on people and
+  5. Click the bed to wait for the night broadcast, heard in the house at night. The address of Mr. Olda is hidden in the song dedications, which draw on people and
      details Marinel met along the way. Anyone else hears only a bad late-night music show.
 
 ### 12. Mr. Olda

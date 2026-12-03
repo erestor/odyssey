@@ -8,7 +8,8 @@ Steps are taken from the old notes, with the changes agreed since.
 
 Napoleon → Elba dream → Ted Johnson and Silver → Dolphine → Martin Ludvík → Jan Kleisner → Haquel → Brazil (Dundy) → Haquel → Shadow of the Beast → the Pirate
 
-Ludvík comes before Kleisner, because Kleisner wants a receipt that only Ludvík can give.
+Ludvík comes before Kleisner, because Kleisner wants a receipt that only Ludvík can give. Kleisner comes before Haquel, because only he gives
+the way to him.
 
 ## Travel
 
@@ -75,7 +76,8 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   2. Marinel wakes up on the same spot without his wallet and the Macrospore briefcase with the sealed price list and a sealed review copy
      of the unpublished game. Everything else stays with him.
      A water pistol lies next to him. Take it.
-  3. Threaten Ludvík with the water pistol. He tells everything, including how to find Haquel.
+  3. Threaten Ludvík with the water pistol. He tells everything he knows, but only Kleisner knows everyone's
+     secrets, and Kleisner wants proof of a subscription.
   4. Persuade him to hand over an *Excalibur* subscription receipt.
 
 ### 5. Jan Kleisner
@@ -85,13 +87,18 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   1. Switch on a computer, start Pascal, write a program and run it. Urbánek loses all interest in Kleisner.
   2. Kleisner is furious and demands things, above all proof that Marinel subscribes to *Excalibur*.
   3. Show Ludvík's receipt. He would like the moon too, but lets it go.
-  4. He reveals that a dark force controls them all, and drops dead. He fakes it, theatrically, to escape the Pirate's grip. The player learns
-     this only in the credits, where someone offers him a new game at his funeral and he sits up.
+  4. He reveals that a dark force controls them all: "It already took one of us. Ask his friend, ask... Tick... Tick..." and drops dead in the
+     middle of the name. It sounds like a heart ticking its last, but it is Tickwa. A chip card falls out of his pocket.
+  5. Look the name up in the phone directory on the shopping street to get the address of the villa of Haquel P. Tickwa.
+- **The truth:** he fakes his death, theatrically, to escape the Pirate's grip. The player learns
+  this only in the credits, where someone offers him a new game at his funeral and he sits up.
 
 ### 6. Haquel P. Tickwa
 
-- **Where:** nobody is home at his villa at first. Later he is in the park on Slovanské náměstí, among the fallen leaves.
-- **First talk:** he only speaks about his captured friend Dundy. He pays for the rescue: the ticket to Brazil, and cash that covers the coin
+- **Where:** Kleisner's chip card opens the gate of his villa. Nobody is home, but a note on the door sends Marinel to the park on Slovanské
+  náměstí, where Haquel sits among the fallen leaves.
+- **First talk:** he is too scared to talk, until Marinel tells him that Kleisner named the dark force and died. Then he only speaks about his
+  captured friend Dundy. He pays for the rescue: the ticket to Brazil, and cash that covers the coin
   for the fisherman and later the carnival mask.
 - **After the rescue:** Dundy has named the Pirate's main contact on the way home, Shadow of the Beast. Haquel, now willing to help, gives
   the address.
@@ -104,7 +111,7 @@ river, terrorist camp.
 1. At the market, the vegetable seller will tell where the village and the research station are, for five potatoes.
 2. The street is littered with hundreds of potatoes. Pick them up and pay him.
 3. The scientists need a rare wood that the villagers have, and will not talk about anything else.
-4. The villagers want fish but are afraid to go to the river.
+4. The villagers want fish fresh from the river, not from the market, but are afraid to go to the river.
 5. At the river stands a fisherman with a rod and a submachine gun. Persuade him and give him a coin. He leaves the rod behind.
 6. Follow him. He goes straight to the terrorists.
 7. Use the rod to catch a small fish, then to fish out an ammunition magazine. A piranha surfaces, and Marinel deals with it wittily.
@@ -127,8 +134,9 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 - **Hint, step 2:** in the chemistry classroom Professor Jarošová teaches flame tests: lithium burns carmine red, copper green, table salt
   yellow, potassium violet.
 - Before boarding without the chemical, Marinel thinks twice and voices his doubts. The player can still go.
-- Marinel can fly home and back again, but another ticket costs money, which takes a side quest. Haquel pays only for the first trip.
-- **Side quest: game reviews for Ludvík.** Marinel finishes a game on the computer in the house and writes a review. Ludvík, still wary of the
+- Marinel can fly home and back again, but another ticket costs more than his wallet ever holds, so it takes a side quest.
+  The reviews are needed for nothing else. Haquel pays only for the first trip.
+- **Side quest: game reviews for Ludvík.** Marinel finishes a game on the computer in the house and saves a review on the floppy disk. Ludvík, still wary of the
   water pistol, pays by the page, and the miserable fee just covers another ticket. It echoes the game prices in the ending.
   - A game is finished through a short puzzle, such as finding a cheat or a password, so it needs no minigame.
   - It repeats with a new game each time, so the player never runs out of tickets.
@@ -159,8 +167,9 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
   5. The Pirate is not home. Pick up a leaf in the park, write on it something he cannot resist, such as "Your hundred blank disks have
      arrived", and leave it on his door. The message brings him rushing home.
   6. He arrives. Talk tough and flash the badge. The bluff fails: he says there is no evidence and locks himself in.
-  7. From a phone booth, call him (his name is on the doorbell) and arrange to meet in front of the house at 14:00.
-  8. Call the real Software Police for the same time.
+  7. From a phone booth, call him (his name is on the doorbell) and arrange to meet in front of the house at 14:00
+     the next day.
+  8. Call the real Software Police for the same time. When everything is ready, doze on the park bench until then.
   9. At the newsstand, buy the newspaper with the Pirate's advert offering games for sale.
   10. The officers arrive and notice the pencilled badge first, so for a moment Marinel is the suspect.
   11. Show an officer the advert, give him money and send him to buy a game. He returns with the Pirate under arrest, and keeps both the change
