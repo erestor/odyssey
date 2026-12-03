@@ -183,8 +183,8 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
      and tosses Marinel the remains, muttering: "Only listen to the dedications." He adds that Olda moved last week, that he is still sending the proofs to the old
      place, but that Olda never misses the show. The electrician still gets his water, but has nothing Marinel needs.
   2. Take the wreck back to Fuk, who grumbles about what happened to a perfectly good receiver and rebuilds it.
-  3. The part he fits needs an odd old battery that no shop sells any more.
-  4. In the house lab, combine ammonium chloride, manganese dioxide, zinc, a carbon rod, sulphuric acid and copper to make it.
+  3. The part he fits needs an odd old battery that no shop sells any more. He gives Marinel a copper wire for it.
+  4. In the house lab, combine ammonium chloride, manganese dioxide, zinc, a carbon rod, sulphuric acid and the copper wire to make it.
   5. Click the bed to wait for the night broadcast. The address of Mr. Olda is hidden in the song dedications, which draw on people and
      details Marinel met along the way. Anyone else hears only a bad late-night music show.
 

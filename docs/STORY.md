@@ -97,4 +97,4 @@ Its last level cannot be won, because the game is not finished.
 
 - None at the high level.
 
-The acts are detailed in [ACT1.md](ACT1.md) and [ACT2.md](ACT2.md).
+The acts are detailed in [ACT1.md](ACT1.md) and [ACT2.md](ACT2.md). The screens are in [SCREENS.md](SCREENS.md).

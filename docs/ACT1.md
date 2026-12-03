@@ -34,11 +34,11 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 - Jet lag catches up with Marinel after talking to Napoleon of *Excalibur*, and he says he is tired. The player has to click the bed in the
   house. Ted Johnson appears on the map only after Marinel has slept.
 - The Emperor, plotting his return, only talks once Marinel gets rid of his British watchdog, Colonel Campbell. Marinel forges a
-  letter calling the colonel to Italy, using the diary for the handwriting and candle wax for the seal.
+  letter calling the colonel to Italy. The handwriting comes from a lady's letter kept in Campbell's diary, the seal from candle wax.
 - In return the Emperor explains how to keep ruling through others from far away: "Give your marshals gifts they cannot refuse, and they can
   never speak against you." Then Marinel wakes up.
 - On the Emperor's desk, among the candles and maps, lies one floppy disk. Nobody on Elba finds it strange. It carries the label of the
-  leaked disks, which the player sees again at the Pirate's lair (seen from the inside at some point) and at Olda's.
+  leaked disks, which the player sees again at the Pirate's lair and at Olda's.
 - The hint is indirect: it says that someone absent pulls the strings, not who. Kleisner later confirms the dark force, and the trail ends at the Pirate.
 
 ### 2. Ted Johnson and Silver
@@ -152,7 +152,7 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 ### 9. The Pirate
 
 - **Steps:**
-  1. Buy tear gas on credit at the pawnshop.
+  1. Buy tear gas on credit at the pawnshop window on the shopping street.
   2. Use it on the gang on Cejl, search them and get the wallet and the briefcase back.
   3. Pay the debt and buy a police badge.
   4. Write "software" on the badge with a pencil.
@@ -165,7 +165,9 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
   10. The officers arrive and notice the pencilled badge first, so for a moment Marinel is the suspect.
   11. Show an officer the advert, give him money and send him to buy a game. He returns with the Pirate under arrest, and keeps both the change
       and the game.
-- **After the arrest:** the Pirate's confession beat from [STORY.md](STORY.md).
+- **Where:** next door to Shadow. Marinel has been standing in front of his house all the time.
+- **After the arrest:** the officers search the lair, seen from the inside with the label from Elba, and there comes the Pirate's
+  confession beat from [STORY.md](STORY.md).
 
 ## Locations open from the start
 

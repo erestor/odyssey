@@ -1,0 +1,478 @@
+# Screens
+
+The screen list of `screens.txt` matched to the story. Quests are in [ACT1.md](ACT1.md) and [ACT2.md](ACT2.md).
+
+## Conventions
+
+- **People** and **Objects** are clickable. **Take** lists what can be picked up, **Get** what is received from people or puzzles.
+- **Scenery** is to look at only, with a line or a joke. **Exits** lead to other screens; *map* is the map of the area.
+- **Close-up** screens (doors, maps) do not show Marinel. The engine makes them with `map: true`.
+- **Cutscene** screens have no interactive objects.
+- The station is a destination on the Prague and Brno maps, not a screen. The same goes for the bus to the airport.
+
+## Prologue
+
+### Manhattan (cutscene)
+Classic skyline from before 2001. Plane, helicopter, birds.
+
+### Macrospore headquarters (cutscene)
+Tallest of three skyscrapers, with a blinking sign.
+
+### Boardroom (cutscene)
+- **People:** the boss, two executives, Marinel.
+- **Scenery:** long table, computers along the wall, skyscrapers behind the glass.
+- **Get:** Napoleon's letter, briefcase (sealed price list, sealed review copy), wallet.
+
+### Pirate's lair (cutscene here, see also Act 1)
+Blinking drives and screens. Boxes of disks with the label of the leaked game.
+
+### Jumbo jet (cutscene)
+Cabin of a 747 with passengers, stewardesses and something in the windows.
+
+## Prague house (both acts)
+
+### House
+- **Objects:**
+  - *Bed:* sleep, when the story allows (jet lag, shares, gold, post, broadcast). Otherwise "I'm not tired."
+  - *Pillow:* rip open for the money, only once Uvula has asked for gold.
+  - *Computer with disk drive:* finish games for the reviews and *Falcon*. A review is saved on the floppy disk.
+  - *Fridge:* holds the empty bottle, freezes the ice cube tray.
+  - *Tap:* fills the bottle and the tray. The water pistol too, for a joke.
+  - *Kiln:* takes three pencils, only once Uvula wants a gem.
+  - *Wardrobe:* holds the jacket.
+  - *Cassette rack:* holds the cassette.
+  - *Falcon box:* holds the registration card, only in Act 2.
+  - *Phone booth*: the hotline. Offers the booths of the unlocked places.
+  - *Letter slot*: the invitation from the maker of *Falcon* lands here after a sleep.
+  - *Mouse hole:* joke only.
+- **Take:** four pencils, floppy disk, empty bottle, jacket, cassette, registration card.
+- **Exits:** lab, Prague map.
+- **Changed from the notes:** the wallet is not on the table but carried from the start, because the gang has to steal it. The flashlight is
+  dropped with the mouse hole puzzle.
+
+### Chemistry lab
+- **Objects:** metal dish on a tripod with a burner and an asbestos gauze, where the battery is mixed.
+- **Take:** lithium sulphate, copper sulphate, table salt, potassium chloride (Act 1, can be taken again);
+  ammonium chloride, manganese dioxide, zinc, carbon rod, sulphuric acid (Act 2, once Fuk asks for the battery).
+- **Scenery:** flasks, something boiling.
+- **Copper** for the battery is not in the lab. It is a wire from Fuk.
+- **Exits:** house.
+
+### Map of Prague
+Places appear as they become known, sharp on a blurred background, by the metro lines in [ACT2.md](ACT2.md).
+In Act 1 only the house, the station and, after Haquel pays the trip, the airport.
+
+## Prague airport (both acts)
+
+### Airport hall
+- **People:** clerk behind the counter with a name tag, attendant at the gate.
+- **Objects:** order forms, name tag (look for the phone number), ticket on the counter (while the clerk is away), phone booth opposite, gate.
+- **Scenery:** departures board, with Brazil in Act 1 and New York in Act 2.
+- **Get:** Brazil ticket (Act 1), stolen New York ticket (Act 2).
+- **Rules:** the clerk only takes a man in a jacket seriously, which gives the jacket its purpose. The attendant is persuaded in a dialog.
+- **Exits:** Prague map, plane (by ticket).
+- **Merged:** the airport exterior of the notes has nothing to do in it, so it is only an arrival animation.
+
+## Act 1: Brno
+
+### Map of Brno
+Places appear as they become known. Open from the start: station, Napoleon's house, Street, Invex, Slovanské náměstí (school).
+
+### Napoleon's house
+Missing in the notes.
+- **People:** Napoleon at the door.
+- **Objects:** doorbell, door, phone booth.
+- **Exits:** Brno map.
+
+### Elba: the Emperor's study (dream)
+Built on the layout of the dropped Francouz's cave.
+- **People:** the Emperor.
+- **Objects:** candles (wax), desk with paper and a quill, maps, floppy disk with the label, bed (to wake up when all is done).
+- **Take:** wax, paper. The floppy disk cannot be taken: "It would not fit in this century."
+- **Exits:** terrace.
+
+### Elba: the terrace (dream)
+- **People:** Colonel Campbell, always watching the door.
+- **Objects:** the colonel's diary on the table. A letter from a lady in Italy is pressed inside, and gives the handwriting. The sea, a ship.
+- **Combine:** paper with the diary, then wax. Give the letter to Campbell and he leaves for Italy.
+- **Exits:** study.
+- **Rule:** the normal inventory is put away during the dream.
+
+### Ruská
+- **People:** Ted Johnson, after the dream.
+- **Scenery:** tram, house fronts.
+- **Exits:** Brno map.
+
+### Silver's block of flats
+- **Objects:** doorbells, entrance.
+- **Exits:** Silver's door, Brno map.
+
+### Silver's door (close-up)
+- **Objects:** peephole, bell, handle. Silver opens only when Ted comes along.
+
+### Silver's flat
+- **People:** Silver, Ted Johnson.
+- **Scenery:** computer, sofa, TV, shelves of games.
+- **Get:** Dolphine's address.
+
+### Dolphine's house
+- **Objects:** small door in a windowless wall.
+- **Exits:** Dolphine's door, Brno map.
+
+### Dolphine's door (close-up)
+- **People:** Dolphine's eye.
+- **Objects:** peephole, gap below the door (give the disk and the deed).
+- **Get:** addresses of Ludvík and Kleisner.
+
+### Map of Invex
+Pavilions Sigma, A and B. Entrance to the fair is free for "the press".
+
+### Sigma: *Score* stand
+- **People:** stand keeper, who knows Luke's address; visitors.
+- **Scenery:** Sega consoles, PC with a CD drive, a pile of *Score* issues.
+- **Exits:** exhibition, map of Invex.
+
+### Sigma: history of computers (optional)
+Machines from the 1970s until just after the time of the story. Specifics later.
+
+### A: virtual reality
+- **People:** man in the goggles, crowd in a queue, floppy disk seller.
+- **Objects:** disk stand, queue (joining it is hopeless).
+- **Get:** floppy disks, for money.
+- **Scenery:** monitor showing what the man sees.
+- **Exits:** Silicon Graphics stand, map of Invex.
+
+### A: Silicon Graphics stand
+- **People:** saleswoman, visitors.
+- **Objects:** chair, supercomputer, disk drive, magnet on the other side.
+- **Get:** disk with the render, corrupted by the magnet on the way out.
+
+### B: ESCOM stand
+- **People:** host, crowd.
+- **Objects:** survey tickets, aquarium, lost wallet (after the draw starts), stage.
+- **Take:** ticket, ID card.
+- **Get:** deed of gift.
+
+### Cejl
+- **People:** street gang, later the Black Sheriffs.
+- **Objects:** water pistol (after the mugging).
+- **Scenery:** the Radost theatre, a well-known stage on Cejl. It must be recognisable in the picture.
+- **Get:** wallet and briefcase back, after the tear gas and a search.
+- **Exits:** Ludvík's house, Brno map.
+
+### Ludvík's house
+- **People:** Ludvík, after ringing.
+- **Objects:** doorbells, door.
+- **Get:** Haquel's address, receipt, fee for a review (saved on the floppy disk).
+- **Exits:** Cejl.
+
+### Slovanské náměstí
+- **People:** Haquel, after Marinel has been at his villa.
+- **Objects:** benches (wait for 16:00 and 14:00), leaves.
+- **Take:** leaf.
+- **Get:** Brazil ticket, cash, coin, look at the postcard (Haquel).
+- **Exits:** school, Brno map.
+- **Rule:** waiting on the bench is offered only when Marinel is ready: for 16:00 once he has the mask, for 14:00 once both calls are made
+  and he has the newspaper. Otherwise he says what he still misses, in a hint.
+
+### School
+- **Objects:** entrance.
+- **Exits:** corridor, Slovanské náměstí.
+
+### School corridor
+- **Objects:** doors of chemistry, physics and informatics; a fourth door, locked (geography was dropped); stairs.
+
+### Informatics
+- **People:** Kleisner, Professor Urbánek.
+- **Objects:** computer (switch on, start Pascal, write a program, run it).
+
+### Chemistry
+- **People:** Professor Jarošová, students.
+- **Objects:** blackboard with the flame colours.
+
+### Physics
+- **People:** Professor Houšková, students.
+- **Objects:** pencil and picture of a diamond. The hint is given in Act 2, before that she lectures about something else.
+
+### Haquel's villa
+- **Objects:** bell, door, note on the gate: "I'm in the park, with the leaves." It sends the player to Slovanské náměstí.
+
+### Street
+- **People:** newsagent, pawnbroker in a window, passers-by.
+- **Objects:** shop, pawnshop window (tear gas on credit, badge), newsstand (newspaper), phone booth, phone directory.
+- **Get:** tear gas, police badge, newspaper.
+- **Directory:** gives the numbers of the Pirate (the name is on his bell) and of the Software Police.
+- **Exits:** shop, Shadow's and the Pirate's houses, Brno map.
+- **Changed from the notes:** tear gas and badge move from the shop to the pawnshop, as the quest says. A window saves an interior.
+
+### Shop
+- **People:** shop assistant.
+- **Get:** carnival mask, for Haquel's cash.
+- **Scenery:** counters, other masks.
+
+### Shadow's and the Pirate's houses
+- **People:** Shadow and the Pirate at their doors, two Software Police officers.
+- **Objects:** two doors, two bells. The leaf is stuck on the Pirate's door.
+- **Exits:** Shadow's hall, Street; the lair after the arrest.
+- **Joke:** the Pirate lives next door to Shadow. Marinel has been standing in front of it all the time.
+
+### Shadow's hall
+- **People:** Shadow.
+- **Objects:** calendar, computer, notepad, umbrella, feathers (at the end).
+- **Get:** feather with the Pirate's address.
+
+### Charvatská
+- **Objects:** door, bell. It is the wrong house.
+- **People:** the puzzled tenant.
+
+### Pirate's lair
+- Seen from the inside after the arrest, when the officers search it.
+- **People:** the Pirate, officers.
+- **Objects:** disk boxes with the label from Elba, customer records (they mention *Score*), computers.
+- **Beat:** the confession.
+
+## Act 1: Brazil
+
+### Airfield
+- **People:** pilot (home flight).
+- **Scenery:** plane, stones on the runway, control hut, jungle.
+- **Exits:** market, plane.
+
+### Market
+- **People:** vegetable seller; fruit, fish and meat sellers.
+- **Rule:** Marinel does not waste the coin here.
+- **Exits:** airfield, street of huts, jungle map.
+
+### Street of huts
+- **People:** locals.
+- **Take:** potatoes, five are enough.
+- **Exits:** market.
+
+### Jungle map
+Village, research station, river and, after following the fisherman, the terrorist camp.
+
+### Village
+- **People:** villagers.
+- **Objects:** three huts, one of them the chief's. Later a campfire and a half-built hut.
+- **Get:** ordinary wood (for the fish), rare wood (after the red fire).
+- **Exits:** chief's house, jungle map.
+
+### Chief's house
+- **People:** the chief.
+- **Scenery:** weapons, hides, fireplace.
+
+### Research station
+- **People:** three scientists.
+- **Scenery:** instruments, the shed they live in.
+- **Get:** bullet launcher.
+
+### River
+- **People:** fisherman with a rod and a submachine gun. Piranha.
+- **Objects:** water (use the rod), bank.
+- **Get:** rod, small fish, magazine.
+
+### Terrorist camp
+- **People:** guard, sleeping terrorists, Dundy.
+- **Objects:** three huts (one lit), bush, pit, ropes.
+- **Get:** knife (falls out of the launcher).
+
+## Act 2: Prague
+
+### Luke's house
+- **Objects:** door, bell. **Exits:** Luke's room, Prague map.
+
+### Luke's room
+- **People:** Luke.
+- **Objects:** answering machine.
+- **Scenery:** posters, computer, table, chair.
+
+### Bar, outside
+- **Objects:** coloured sign, door.
+
+### Bar, inside
+- **People:** barman, Peter Lee.
+- **Objects:** drinks, the bill.
+- **Get:** cheque.
+
+### Orion Systems and the stock exchange, outside
+- **Objects:** two entrances.
+
+### Orion Systems, inside
+- **People:** the woman at the door.
+- **Objects:** shelves with boxes, computers (she lets nobody look).
+- **Get:** *Strike Captain* box.
+
+### Stock exchange, inside
+- **People:** clerks at six counters, three to invest and three to sell; traders.
+- **Objects:** board with the prices.
+- **Get:** shares, gold.
+
+### Penguin's house
+- **Objects:** bell, door, model planes.
+
+### Penguin's house, cross-section
+- **People:** Penguin.
+- **Scenery:** stairs, computer.
+- **Get:** gamer's recommendation.
+
+### Bob's shack
+- **Objects:** door, window.
+
+### Bob's shack, inside
+- **People:** Bob.
+- **Scenery:** computer, fireplace.
+
+### New York airport hall
+- **People:** customs officer, two policemen, travellers.
+- **Objects:** checks to walk through.
+
+### Prison cell
+- **Objects:** bread, bars, window. Rat.
+- **Take:** file.
+
+### Prison guard room
+- **People:** sleeping guards.
+- **Objects:** table with the wallet, briefcase and the rest of the harmless inventory; a locked cabinet with the weapons.
+- **Scenery:** other cells, with other prisoners.
+
+### New York street
+- **People:** taxi driver.
+- **Objects:** taxi, payphone (the recording joke), prison building.
+- **Dropped:** the entrance of the New York airport, since the arrest happens in the hall.
+
+### Kennedy's villa
+- **Objects:** door, trash can.
+- **Take:** cola can.
+
+### Kennedy's hall
+- **People:** Kennedy.
+- **Scenery:** statues, candlesticks.
+
+### Vision and Video-Boss, outside
+- **Objects:** two entrances.
+
+### Vision shop (flavor)
+- **People:** shop assistant.
+- **Objects:** shelves with originals and their prices.
+
+### Video-Boss rental
+- **People:** shop assistant.
+- **Objects:** sci-fi, cyberpunk, horror and action shelves.
+- **Get:** cyberpunk film.
+
+### Fuk's bunker, outside
+- **Objects:** entrance.
+
+### Fuk's bunker, inside
+- **People:** Fuk.
+- **Objects:** Sinclair, PC, violin, piano, video, pile of parts.
+- **Get:** rebuilt receiver, copper wire.
+- **Scenery:** robot parts, cassettes, floppy disks, TV.
+
+### Uvula's cave
+- **People:** Uvula.
+- **Objects:** place in front of the cave (gold), sign, skulls.
+- **Get:** ice cube tray.
+
+### Cpt. Vlada's house
+- **Objects:** door, bell, intercom, garden.
+
+### Cpt. Vlada's hall
+- **People:** Cpt. Vlada.
+- **Scenery:** carpet.
+
+### Pizza window
+- **People:** pizza seller.
+- **Objects:** window, mailbox (for the registration card).
+- **Get:** pizza.
+
+### Basketball court
+- **People:** five players, the nerd at the ice box.
+- **Objects:** ball, ice box.
+- **Get:** Pepsi.
+
+### Ice's block of flats
+- **People:** Ice, after the ice.
+- **Objects:** third floor window (right one, second from the left), door, corner to hide behind.
+
+### Andrew's tenement
+- **Objects:** open door, bells.
+- **Scenery:** dogs, cats and what they left.
+
+### Andrew's door (close-up)
+- **Objects:** bell, peephole, doormat, key, lock.
+- **People:** electrician.
+
+### Andrew's flat
+- **People:** Andrew, after the blackout.
+- **Objects:** shoe cabinet, shoes, fuses.
+- **Scenery:** computer, gamer's corner, Sega.
+- **Get:** wrecked receiver.
+
+### Mr. Olda's building
+- **Objects:** door, bells, bench (wait until 6 o'clock).
+
+### Mr. Olda's door (close-up)
+- **Objects:** door plate, bell, door. Shut before 6 o'clock, ajar after it.
+
+### Mr. Olda's office
+- **People:** Mr. Olda.
+- **Objects:** computer with the shooter, floppy disk with the label.
+- Modelled on the interview in *Score* 6.
+
+## Credits (cutscenes)
+
+- Kleisner's funeral.
+- The Pirate's cell, reusing the prison cell.
+- Other gags reuse their screens: Dolphine's door, Shadow's hall, the Macrospore boardroom, Brazilian airfield.
+
+## Dropped screens
+
+| Screen | Why |
+|---|---|
+| Cessna | Dropped from the story. |
+| Francouz's cave | Replaced by the dream of Elba, which reuses its layout. |
+| Geography classroom | Dropped, stays as a locked door. |
+| Airport exterior (Prague) | Nothing to do there. |
+| Entrance of the New York airport | Nothing to do there. |
+
+## Item check
+
+| Item | From | Used on | Then |
+|---|---|---|---|
+| Letter | prologue | Napoleon | kept by Napoleon |
+| Briefcase | prologue | gang takes and returns it; finale | to Olda |
+| Wallet | prologue | floppy disks, gang, pawnshop debt, badge, newspaper, sting, film, pizza | kept |
+| Pencils (4) | house | notepad, badge, leaf, box, recommendation, card; three into the kiln | one kept |
+| Floppy disk | house | reviews | kept |
+| Floppy disks | Invex A | copy of the render | one to Dolphine |
+| Survey ticket, ID card | Invex B | aquarium, prize | gone |
+| Deed of gift | Invex B | Dolphine | gone |
+| Water pistol | Cejl | Ludvík | taken by the New York police |
+| Receipt | Ludvík | Kleisner | gone |
+| Cash and coin | Haquel | mask, fisherman | gone |
+| Lithium sulphate | lab | village fire | gone |
+| Potatoes, fish, both woods | Brazil | see ACT1 | gone |
+| Rod, launcher, knife | Brazil | river, camp, ropes | taken by the New York police |
+| Magazine | river | launcher | gone |
+| Mask | shop | Shadow | gone |
+| Feather | Shadow | unlocks the Pirate's address | gone |
+| Tear gas | pawnshop | gang | gone |
+| Badge | pawnshop | Pirate's bluff | taken by the New York police |
+| Leaf | park | Pirate's door | gone |
+| Newspaper | newsstand | officer | gone |
+| Cheque | Peter Lee | the bill | gone |
+| *Strike Captain* box | Orion | Penguin | gone |
+| Recommendation | Penguin | Bob | gone |
+| Registration card, invitation | *Falcon* box, post | mailbox, Bob | gone |
+| Jacket | house | airport clerk | kept |
+| Ticket, file | airport, cell | gate, bars | gone |
+| Cola can | Kennedy | Pepsi, then Vlada | gone |
+| Film, cassette | rental, house | Fuk | gone |
+| Money, shares, gold | pillow, exchange | exchange, Uvula | gone |
+| Diamond | kiln | Uvula | gone |
+| Ice cube tray | Uvula | tap, fridge, Ice | kept |
+| Pizza | pizza window | Vlada | gone |
+| Bottle | fridge | tap, electrician | gone |
+| Key | doormat | Andrew's door | back under the mat |
+| Receiver, copper wire, battery | Andrew, Fuk, lab | Fuk, lab, receiver | broadcast |
