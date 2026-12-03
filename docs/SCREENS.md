@@ -39,6 +39,7 @@ Cabin of a 747 with passengers, stewardesses and something in the windows.
   - *Fridge:* holds the empty bottle, freezes the ice cube tray.
   - *Tap:* fills the bottle and the tray. The water pistol too, for a joke.
   - *Kiln:* takes three pencils, only once Uvula wants a gem.
+  - *Table:* the pencils lie on it.
   - *Wardrobe:* holds the jacket.
   - *Cassette rack:* holds the cassette.
   - *Falcon box:* holds the registration card, only in Act 2.
@@ -54,29 +55,31 @@ Cabin of a 747 with passengers, stewardesses and something in the windows.
 - **Objects:** metal dish on a tripod with a burner and an asbestos gauze, where the battery is mixed.
 - **Take:** lithium sulphate, copper sulphate, table salt, potassium chloride (Act 1, can be taken again);
   ammonium chloride, manganese dioxide, zinc, carbon rod, sulphuric acid (Act 2, once Fuk asks for the battery).
+- **Containers:** flasks with ammonium chloride and sulphuric acid, glasses with manganese dioxide, zinc, the carbon rod and copper sulphate, a tube
+  with lithium sulphate, salt cellars with table salt and potassium chloride.
 - **Scenery:** flasks, something boiling.
 - **Copper** for the battery is not in the lab. It is a wire from Fuk.
 - **Exits:** house.
 
 ### Map of Prague
-Places appear as they become known, sharp on a blurred background, by the metro lines in [ACT2.md](ACT2.md).
+Places appear as they become known, sharp on a typical view of Prague, blurred as if seen through glass, by the metro lines in [ACT2.md](ACT2.md).
 In Act 1 only the house, the station and, after Haquel pays the trip, the airport.
 
 ## Prague airport (both acts)
 
 ### Airport hall
 - **People:** clerk behind the counter with a name tag, attendant at the gate.
-- **Objects:** order forms, name tag (look for the phone number), ticket on the counter (while the clerk is away), phone booth opposite, gate.
-- **Scenery:** departures board, with Brazil in Act 1 and New York in Act 2.
+- **Objects:** order forms, name tag (look for the phone number), ticket on the counter (while the clerk is away), phone booth opposite, gate, doors out.
+- **Scenery:** crowds, departures board, with Brazil in Act 1 and New York in Act 2.
 - **Get:** Brazil ticket (Act 1), stolen New York ticket (Act 2).
 - **Rules:** the clerk only takes a man in a jacket seriously, which gives the jacket its purpose. The attendant is persuaded in a dialog.
 - **Exits:** Prague map, plane (by ticket).
-- **Merged:** the airport exterior of the notes has nothing to do in it, so it is only an arrival animation.
+- **Merged:** the airport exterior of the notes has nothing to do in it, so its planes landing and taking off are only an arrival animation.
 
 ## Act 1: Brno
 
 ### Map of Brno
-Places appear as they become known. Open from the start: station, Napoleon's house, Street, Invex, Slovanské náměstí (school).
+Same style as the map of Prague. Places appear as they become known. Open from the start: station, Napoleon's house, Street, Invex, Slovanské náměstí (school).
 
 ### Napoleon's house
 Missing in the notes.
@@ -118,6 +121,7 @@ Built on the layout of the dropped Francouz's cave.
 ### Dolphine's house
 - **Objects:** small door in a windowless wall.
 - **Exits:** Dolphine's door, Brno map.
+- **Look:** a shack of the poor.
 
 ### Dolphine's door (close-up)
 - **People:** Dolphine's eye.
@@ -128,12 +132,12 @@ Built on the layout of the dropped Francouz's cave.
 Pavilions Sigma, A and B. Entrance to the fair is free for "the press".
 
 ### Sigma: *Score* stand
-- **People:** stand keeper, who knows Luke's address; visitors.
+- **People:** stand keeper, who knows Luke's address; a big crowd of visitors.
 - **Scenery:** Sega consoles, PC with a CD drive, a pile of *Score* issues.
 - **Exits:** exhibition, map of Invex.
 
 ### Sigma: history of computers (optional)
-Machines from the 1970s until just after the time of the story. Specifics later.
+Elaborate and interactive, but only milestones, from the 1970s until just after the time of the story. No effect on the game. Specifics later.
 
 ### A: virtual reality
 - **People:** man in the goggles, crowd in a queue, floppy disk seller.
@@ -146,6 +150,7 @@ Machines from the 1970s until just after the time of the story. Specifics later.
 - **People:** saleswoman, visitors.
 - **Objects:** chair, supercomputer, disk drive, magnet on the other side.
 - **Get:** disk with the render, corrupted by the magnet on the way out.
+- **Scenery:** the showcase render on the monitor.
 
 ### B: ESCOM stand
 - **People:** host, crowd.
@@ -180,18 +185,20 @@ Machines from the 1970s until just after the time of the story. Specifics later.
 - **Exits:** corridor, Slovanské náměstí.
 
 ### School corridor
-- **Objects:** doors of chemistry, physics and informatics; a fourth door, locked (geography was dropped); stairs.
+- **Objects:** three doors in the back wall (chemistry, physics and geography, which is locked, with the name of Professor Gorodecká),
+  the door of informatics far right, stairs.
 
 ### Informatics
 - **People:** Kleisner, Professor Urbánek.
 - **Objects:** computer (switch on, start Pascal, write a program, run it).
+- **Scenery:** Pascal on the monitors.
 
 ### Chemistry
 - **People:** Professor Jarošová, students.
 - **Objects:** blackboard with the flame colours.
 
 ### Physics
-- **People:** Professor Houšková, students.
+- **People:** Professor Houšková, students, who chatter.
 - **Objects:** pencil and picture of a diamond. The hint is given in Act 2, before that she lectures about something else.
 
 ### Haquel's villa
@@ -218,7 +225,7 @@ Machines from the 1970s until just after the time of the story. Specifics later.
 
 ### Shadow's hall
 - **People:** Shadow.
-- **Objects:** calendar, computer, notepad, umbrella, feathers (at the end).
+- **Objects:** calendar on a shelf, computer and notepad on the desk, umbrella, feathers (at the end).
 - **Get:** feather with the Pirate's address.
 
 ### Charvatská
@@ -236,26 +243,29 @@ Machines from the 1970s until just after the time of the story. Specifics later.
 ### Airfield
 - **People:** pilot (home flight).
 - **Scenery:** plane, stones on the runway, control hut, jungle.
-- **Exits:** market, plane.
+- **Exits:** market, jungle map, plane.
 
 ### Market
 - **People:** vegetable seller; fruit, fish and meat sellers.
-- **Rule:** Marinel does not waste the coin here.
+- **Rule:** everything can be bought with small change, and Marinel eats it or gives it away on the spot. Only the coin is never spent here.
+- **Scenery:** stalls, crowd. In the style of *Hero's Quest 3* and *Indy 4*.
 - **Exits:** airfield, street of huts, jungle map.
 
 ### Street of huts
-- **People:** locals.
+- **People:** a crowd of locals.
 - **Take:** potatoes, five are enough.
 - **Exits:** market.
 
 ### Jungle map
-Village, research station, river and, after following the fisherman, the terrorist camp.
+A "Tolkienesque forest". Town (the market), river and airfield are shown from the start. The village and the research station
+appear once the vegetable seller tells, the terrorist camp after following the fisherman.
 
 ### Village
 - **People:** villagers.
 - **Objects:** three huts, one of them the chief's. Later a campfire and a half-built hut.
 - **Get:** ordinary wood (for the fish), rare wood (after the red fire).
 - **Exits:** chief's house, jungle map.
+- **Look:** in the style of *Hero's Quest 3*.
 
 ### Chief's house
 - **People:** the chief.
@@ -268,7 +278,7 @@ Village, research station, river and, after following the fisherman, the terrori
 
 ### River
 - **People:** fisherman with a rod and a submachine gun. Piranha.
-- **Objects:** water (use the rod), bank.
+- **Objects:** water (use the rod), steep bank. Jungle around.
 - **Get:** rod, small fish, magazine.
 
 ### Terrorist camp
@@ -280,6 +290,7 @@ Village, research station, river and, after following the fisherman, the terrori
 
 ### Luke's house
 - **Objects:** door, bell. **Exits:** Luke's room, Prague map.
+- **Look:** any ordinary family house.
 
 ### Luke's room
 - **People:** Luke.
@@ -288,14 +299,17 @@ Village, research station, river and, after following the fisherman, the terrori
 
 ### Bar, outside
 - **Objects:** coloured sign, door.
+- **Scenery:** houses around.
 
 ### Bar, inside
 - **People:** barman, Peter Lee.
 - **Objects:** drinks, the bill.
 - **Get:** cheque.
+- **Scenery:** chairs, a few tables, no other guests. The barman is animated.
 
 ### Orion Systems and the stock exchange, outside
 - **Objects:** two entrances.
+- **Look:** single-storey glass buildings.
 
 ### Orion Systems, inside
 - **People:** the woman at the door.
@@ -309,10 +323,11 @@ Village, research station, river and, after following the fisherman, the terrori
 
 ### Penguin's house
 - **Objects:** bell, door, model planes.
+- **Look:** the house has the shape of a penguin.
 
 ### Penguin's house, cross-section
 - **People:** Penguin.
-- **Scenery:** stairs, computer.
+- **Scenery:** stairs to the first floor, door, computer.
 - **Get:** gamer's recommendation.
 
 ### Bob's shack
@@ -337,12 +352,14 @@ Village, research station, river and, after following the fisherman, the terrori
 
 ### New York street
 - **People:** taxi driver.
-- **Objects:** taxi, payphone (the recording joke), prison building.
+- **Objects:** taxi, payphone (the recording joke), prison building in the distance.
 - **Dropped:** the entrance of the New York airport, since the arrest happens in the hall.
+- **Scenery:** passing cars.
 
 ### Kennedy's villa
 - **Objects:** door, trash can.
 - **Take:** cola can.
+- **Scenery:** trees, bushes.
 
 ### Kennedy's hall
 - **People:** Kennedy.
@@ -353,11 +370,11 @@ Village, research station, river and, after following the fisherman, the terrori
 
 ### Vision shop (flavor)
 - **People:** shop assistant.
-- **Objects:** shelves with originals and their prices.
+- **Objects:** counter, shelves with originals and their prices.
 
 ### Video-Boss rental
 - **People:** shop assistant.
-- **Objects:** sci-fi, cyberpunk, horror and action shelves.
+- **Objects:** counter, video tapes; sci-fi, cyberpunk, horror and action shelves.
 - **Get:** cyberpunk film.
 
 ### Fuk's bunker, outside
@@ -365,13 +382,13 @@ Village, research station, river and, after following the fisherman, the terrori
 
 ### Fuk's bunker, inside
 - **People:** Fuk.
-- **Objects:** Sinclair, PC, violin, piano, video, pile of parts.
+- **Objects:** Sinclair and PC (the ones plugged in), other computers old and new, violin, piano, video, pile of parts.
 - **Get:** rebuilt receiver, copper wire.
 - **Scenery:** robot parts, cassettes, floppy disks, TV.
 
 ### Uvula's cave
 - **People:** Uvula.
-- **Objects:** place in front of the cave (gold), sign, skulls.
+- **Objects:** place in front of the cave (gold), sign "Daruj zlato" (give gold), skulls.
 - **Get:** ice cube tray.
 
 ### Cpt. Vlada's house
@@ -379,7 +396,7 @@ Village, research station, river and, after following the fisherman, the terrori
 
 ### Cpt. Vlada's hall
 - **People:** Cpt. Vlada.
-- **Scenery:** carpet.
+- **Scenery:** carpet. Not a luxurious place.
 
 ### Pizza window
 - **People:** pizza seller.
@@ -394,6 +411,7 @@ Village, research station, river and, after following the fisherman, the terrori
 ### Ice's block of flats
 - **People:** Ice, after the ice.
 - **Objects:** third floor window (right one, second from the left), door, corner to hide behind.
+- **Look:** repulsive, tasteless, three storeys. Animation: things poured out of the windows.
 
 ### Andrew's tenement
 - **Objects:** open door, bells.
@@ -406,14 +424,15 @@ Village, research station, river and, after following the fisherman, the terrori
 ### Andrew's flat
 - **People:** Andrew, after the blackout.
 - **Objects:** shoe cabinet, shoes, fuses.
-- **Scenery:** computer, gamer's corner, Sega.
+- **Scenery:** an ordinary flat, computer, gamer's corner, Sega.
 - **Get:** wrecked receiver.
 
 ### Mr. Olda's building
 - **Objects:** door, bells, bench (wait until 6 o'clock).
+- **Look:** a somewhat "computerised" high-rise with offices.
 
 ### Mr. Olda's door (close-up)
-- **Objects:** door plate, bell, door. Shut before 6 o'clock, ajar after it.
+- **Objects:** door plate "Mr. Old", bell, door. Shut before 6 o'clock, ajar after it.
 
 ### Mr. Olda's office
 - **People:** Mr. Olda.
