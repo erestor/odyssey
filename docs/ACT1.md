@@ -62,7 +62,8 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   3. Other people win the T-shirt, floppy disks, sound card and the game *Odyssey*. Nobody claims the first prize.
   4. Claim it with the ID card. The prize is a computer, with a deed of gift.
   5. In pavilion A, buy floppy disks, sit down at the Silicon Graphics supercomputer and browse the pictures, among them a
-     showcase 3D render of a heroine.
+     showcase 3D render of a heroine. The floppy disk from the house will not do: it is almost full of the previous agent's files, which Marinel
+     will not delete, as they might be evidence. A review still fits, the render does not.
   6. A saleswoman asks whether Marinel wants to buy it. Say yes. She is stunned, and he copies the picture to a disk.
   7. She recovers and Marinel flees. On the way the disk brushes against a magnet.
   8. Give Dolphine the disk. The corrupted data has turned into an SVGA dungeon game that credits him as the author everywhere.
@@ -83,12 +84,15 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 ### 5. Jan Kleisner
 
 - **Where:** the computer classroom of the grammar school on Slovanské náměstí, in an endless conversation with Professor Urbánek.
+- **Before Dolphine names him:** he is just a man talking to Urbánek. Marinel has no reason to interrupt, and the computers are no use yet: "I don't
+  even know who that is."
 - **Steps:**
   1. Switch on a computer, start Pascal, write a program and run it. Urbánek loses all interest in Kleisner.
   2. Kleisner is furious and demands things, above all proof that Marinel subscribes to *Excalibur*.
   3. Show Ludvík's receipt. He would like the moon too, but lets it go.
   4. He reveals that a dark force controls them all: "It already took one of us. Ask his friend, ask... Tick... Tick..." and drops dead in the
      middle of the name. It sounds like a heart ticking its last, but it is Tickwa. A chip card falls out of his pocket.
+     He is carried out of the classroom, and the card stays on the floor until Marinel picks it up.
   5. Look the name up in the phone directory on the shopping street to get the address of the villa of Haquel P. Tickwa.
 - **The truth:** he fakes his death, theatrically, to escape the Pirate's grip. The player learns
   this only in the credits, where someone offers him a new game at his funeral and he sits up.
@@ -171,11 +175,11 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
   5. The Pirate is not home. Pick up a leaf in the park, write on it something he cannot resist, such as "Your hundred blank disks have
      arrived", and leave it on his door. The message brings him rushing home.
   6. He arrives. Talk tough and flash the badge. The bluff fails: he says there is no evidence and locks himself in.
-  7. From a phone booth, call him (his name is on the doorbell) and arrange to meet in front of the house at 14:00
-     the next day.
-  8. Call the real Software Police for the same time. When everything is ready, doze on the park bench until then.
+  7. From a phone booth, call him (his name is on the doorbell) and arrange to meet in front of the house at 14:00.
+     It is a different day than Shadow's appointment.
+  8. Call the real Software Police for the same time.
   9. At the newsstand, buy the newspaper with the Pirate's advert offering games for sale.
-  10. The officers arrive and notice the pencilled badge first, so for a moment Marinel is the suspect.
+  10. Once both calls are made and the newspaper is bought, the meeting starts when Marinel comes to the house. The officers arrive and notice the pencilled badge first, so for a moment Marinel is the suspect.
   11. Show an officer the advert, give him money and send him to buy a game. He returns with the Pirate under arrest, and keeps both the change
       and the game.
 - **Where:** next door to Shadow. Marinel has been standing in front of his house all the time.
@@ -186,6 +190,9 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 
 - **Invex**, at the Brno exhibition centre.
 - **The grammar school** on Slovanské náměstí.
+- **Napoleon's house**, the first contact.
+- **The Street** with the phone booth, the directory, the shop, the pawnshop window and the newsstand.
+- **The station.**
 
 ## Optional flavor
 

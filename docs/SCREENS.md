@@ -8,6 +8,7 @@ The screen list of `screens.txt` matched to the story. Quests are in [ACT1.md](A
 - **Scenery** is to look at only, with a line or a joke. **Exits** lead to other screens; *map* is the map of the area.
 - **Close-up** screens (doors, maps) do not show Marinel. The engine makes them with `map: true`.
 - **Cutscene** screens have no interactive objects.
+- **Houses** become available when Marinel has their address, in both acts.
 - The station is a destination on the Prague and Brno maps, not a screen. The same goes for the bus to the airport.
 
 ## Prologue
@@ -47,7 +48,6 @@ Cabin of a 747 with passengers, stewardesses and something in the windows.
   - *Letter slot*: the invitation from the maker of *Falcon* lands here after a sleep.
   - *Mouse hole:* joke only.
 - **Take:** four pencils, floppy disk, empty bottle, jacket, cassette, registration card.
-- **Call** at the start of Act 2: the boss on the hotline sends Marinel to the *Score* stand.
 - **Exits:** lab, Prague map.
 - **Changed from the notes:** the wallet is not on the table but carried from the start, because the gang has to steal it. The flashlight is
   dropped with the mouse hole puzzle.
@@ -87,6 +87,7 @@ In Act 1 only the house, the station and, after Haquel pays the trip, the airpor
 
 ### Map of Brno
 Same style as the map of Prague. Places appear as they become known. Open from the start: station, Napoleon's house, Street, Invex, Slovanské náměstí (school).
+In Act 2 only the station, Invex and Slovanské náměstí (school) remain.
 
 ### Napoleon's house
 Missing in the notes.
@@ -156,7 +157,8 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 
 ### A: Silicon Graphics stand
 - **People:** saleswoman, visitors.
-- **Objects:** chair, supercomputer, disk drive, magnet on the other side.
+- **Objects:** chair, supercomputer, disk drive, magnet on the other side. The render does not fit on the house floppy disk: "Not enough room. Somebody
+  kept a lot of holiday reports."
 - **Get:** disk with the render, corrupted by the magnet on the way out.
 - **Scenery:** the showcase render on the monitor.
 
@@ -181,12 +183,11 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 
 ### Slovanské náměstí
 - **People:** Haquel, after Marinel has read the note on his door.
-- **Objects:** benches (wait for 16:00 and 14:00), leaves.
+- **Objects:** benches (wait for 16:00), leaves.
 - **Take:** leaf.
 - **Get:** Brazil ticket, cash, coin, look at the postcard (Haquel).
 - **Exits:** school, Brno map.
-- **Rule:** waiting on the bench is offered only when Marinel is ready: for 16:00 once he has the mask, for 14:00 the next day, dozing on the bench overnight,
-  once both calls are made and he has the newspaper. Otherwise he says what he still misses, in a hint.
+- **Rule:** waiting on the bench is offered only once Marinel has the mask. Otherwise he says what he still misses, in a hint.
 
 ### School
 - **Objects:** entrance.
@@ -197,9 +198,9 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
   the door of informatics far right, stairs.
 
 ### Informatics
-- **People:** Kleisner, Professor Urbánek.
+- **People:** Kleisner (a stranger until Dolphine names him, gone after his "death"), Professor Urbánek.
 - **Objects:** computer (switch on, start Pascal, write a program, run it).
-- **Take:** chip card, after Kleisner "dies".
+- **Take:** chip card on the floor, after Kleisner "dies" and is carried out.
 - **Scenery:** Pascal on the monitors.
 
 ### Chemistry
@@ -230,7 +231,9 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 ### Shadow's and the Pirate's houses
 - **People:** Shadow and the Pirate at their doors, two Software Police officers.
 - **Objects:** two doors, two bells. The leaf is stuck on the Pirate's door.
+- **Rule:** the meeting at 14:00 starts when Marinel comes here with both calls made and the newspaper bought. Nobody waits in front of the house before.
 - **Exits:** Shadow's hall, Street; the lair after the arrest.
+- **When:** the screen opens with Shadow's address. The Pirate's door does not react until Marinel has his address too.
 - **Joke:** the Pirate lives next door to Shadow. Marinel has been standing in front of it all the time.
 
 ### Shadow's hall
@@ -257,7 +260,8 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 
 ### Market
 - **People:** vegetable seller; fruit, fish and meat sellers.
-- **Rule:** everything can be bought with small change, which is separate from Haquel's cash, and Marinel eats it or gives it away on the spot. Only the coin is never spent here.
+- **Rule:** everything can be bought with the loose change in Marinel's pocket, which the gang missed. He eats it or gives it away on the spot.
+  Haquel's cash and the coin are never spent here.
 - **Scenery:** stalls, crowd. In the style of *Hero's Quest 3* and *Indy 4*.
 - **Exits:** airfield, street of huts, jungle map.
 
@@ -358,7 +362,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 
 ### Prison guard room
 - **People:** sleeping guards.
-- **Objects:** table with the wallet, briefcase and the rest of the harmless inventory; a locked cabinet with the weapons.
+- **Objects:** table with the wallet, briefcase and the rest of the harmless inventory, which Marinel takes back automatically; a locked cabinet with the weapons.
 - **Scenery:** other cells, with other prisoners.
 
 ### New York street
@@ -473,8 +477,9 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Letter | prologue | Napoleon | kept by Napoleon |
 | Briefcase | prologue | gang takes and returns it; finale | to Olda |
 | Wallet | prologue | floppy disks, gang, pawnshop debt, badge, newspaper, sting, film, pizza | kept |
+| Wax, paper, forged letter | Elba | Campbell | left in the dream |
 | Pencils (4) | house | notepad, badge, leaf, box, recommendation, card; three into the kiln | one kept |
-| Floppy disk | house | reviews | kept |
+| Floppy disk (almost full) | house | reviews | kept |
 | Floppy disks | Invex A | copy of the render | one to Dolphine |
 | Survey ticket, ID card | Invex B | aquarium, prize | gone |
 | Deed of gift | Invex B | Dolphine | gone |
@@ -482,6 +487,8 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Receipt | Ludvík | Kleisner | gone |
 | Chip card | Kleisner | Haquel's gate | gone |
 | Cash and coin | Haquel | mask, fisherman | gone |
+| Brazil ticket | Haquel, later a review fee | airport gate | gone |
+| Review fee | Ludvík | another Brazil ticket | gone |
 | Lithium sulphate (or a wrong salt) | lab | village fire | gone |
 | Potatoes, fish, both woods | Brazil | see ACT1 | gone |
 | Rod, launcher, knife | Brazil | river, camp, ropes | taken by the New York police |
@@ -497,7 +504,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Recommendation | Penguin | Bob | gone |
 | Registration card, invitation | *Falcon* box, post | mailbox, Bob | gone |
 | Jacket | house | airport clerk | kept |
-| Ticket, file | airport, cell | gate, bars | gone |
+| New York ticket, file | airport, cell | gate, bars | gone |
 | Cola can | Kennedy | Pepsi, then Vlada | gone |
 | Film, cassette | rental, house | Fuk | gone |
 | Money, shares, gold | pillow, exchange | exchange, Uvula | gone |
@@ -506,4 +513,5 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Pizza | pizza window | Vlada | gone |
 | Bottle | fridge | tap, electrician | gone |
 | Key | doormat | Andrew's door | back under the mat |
+| Battery chemicals | lab | battery | gone |
 | Receiver, copper wire, battery | Andrew, Fuk, lab | Fuk, lab, receiver | broadcast |

@@ -17,11 +17,14 @@ Steps are taken from the old notes, with the changes agreed since.
 | 6 | Radio | Olda's address. |
 | 7 | Mr. Olda | The finale. |
 
+- **Pairs:** the story is not fully linear, but only one pair (or one person) is open at a time. The player chooses the order within a pair,
+  except where one needs the other (Luke names Peter Lee, Bob needs Penguin's recommendation, Andrew needs Ice's hint).
+  The next pair opens only once both members have talked.
 - Every contact starts by stonewalling on Olda's orders, so each puzzle is about winning their trust. Luke is too much of a fan to obey.
 - **Opening:** at Luke's, an answering machine plays Olda's warning: "A man with a Macrospore briefcase is coming. Tell him nothing." Luke
   looks at Marinel, then at the briefcase. There is no tutorial.
-- **The way to Luke:** back in the house, the boss calls on the hotline, praises the arrest and sends Marinel to the *Score* stand at Invex, which
-  stays open.
+- **The way to Luke:** his address comes from the *Score* stand at Invex, which is open in both acts. He appears on the map in Act 2, at once if
+  Marinel asked at the stand in Act 1.
 
 ## Rules
 
@@ -36,7 +39,9 @@ Steps are taken from the old notes, with the changes agreed since.
 ## Prague map
 
 - Marinel travels around Prague by underground, and the map hints at lines A (green), B (yellow) and C (red).
-- He can always take the train to Brno instead of using a booth.
+- He can always take the train to Brno. No booth there is open any more, so the train is the only way.
+- **Brno in Act 2** is down to the station, Invex (for the *Score* stand) and Slovanské náměstí with the school (for the physics hint). All the
+  other places disappear from its map.
 
 | Location | Station | Line |
 |---|---|---|
@@ -111,8 +116,8 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
      pockets one item at a time, growing more alarmed with each: the water pistol, the fishing rod, the pencilled police badge, the knife and
      the Brazilian bullet launcher. Two policemen throw him in jail.
   7. Break the prison bread. There is a file inside.
-  8. File through the bars and get past the sleeping guards, taking back the wallet and the briefcase on the way. The weapons stay with the
-     police, as nothing needs them later.
+  8. File through the bars and get past the sleeping guards. Marinel takes back the wallet, the briefcase and the other harmless
+     things automatically on the way. The weapons stay with the police, as nothing needs them later.
   9. Persuade the taxi driver to take you to Kennedy on someone else's account.
   10. Talk to Kennedy. The flight home is automatic.
 - **Take along:** the empty cola can from the trash can, needed for Cpt. Vlada. It cannot be left behind: Marinel will not leave for home without
