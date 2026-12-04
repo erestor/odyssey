@@ -11,6 +11,43 @@ Napoleon → Elba dream → Ted Johnson and Silver → Dolphine → Martin Ludv�
 Ludvík comes before Kleisner, because Kleisner wants a receipt that only Ludvík can give. Kleisner comes before Haquel, because only he gives
 the way to him.
 
+## Prologue: the briefing
+
+A short scene in the boardroom, with one choice that changes nothing.
+
+1. It opens in the middle of the meeting. The boss is talking about lowering prices worldwide to curb piracy, and needs someone to take the new price
+   list to "Czechoslovakia". "It's the Czech Republic now, sir." "Since when?"
+2. The executive says why it is urgent: the unfinished *Dark Force* is already sold there. "How much for?" "About the price of a blank disk."
+   A cutaway shows the lair: blinking drives, boxes of *Dark Force* disks and the Pirate's hands putting on a label. **His face is not seen**,
+   so that nobody recognises Shadow's neighbour.
+3. The boss asks a woman at the table to go. She is busy with something else, and that is accepted at once.
+4. The boss asks Marinel what he thinks about it. Marinel does not want to go. The player has three excuses, such as:
+   - "I'm in the middle of something else, sir."
+   - "I've just started on another case. A big one."
+   - "I'm as busy as she is, sir. Busier."
+5. The boss ignores the answer: Marinel has been picked to go. He starts to protest, but the boss will not hear of such false modesty. He is the
+   best man for the job, and his plane leaves tomorrow.
+6. The boss gives him the crumpled letter from "Napoleon, formerly of *Excalibur*". "Is he... all right?" "He says he escaped. He didn't say from where."
+7. The executive gives him the briefcase. "The new price list, for Mr. Olda's eyes only." "And what are the prices?" They look at each other. "Very new."
+8. The boss mentions the safe house in Prague, whose agent "took early retirement", and gives him the wallet: "Expenses. Bring receipts."
+
+## Prologue: the flight
+
+1. The plane is still at the gate, with airport traffic passing the windows. Marinel rants at length, to nobody in particular, about the boss sending him to the Czech Republic.
+   "Chechnya, he told accounting. Chechnya! I only noticed because of the travel insurance."
+2. The rant is cut off in mid-sentence by a stewardess starting the safety demonstration. Seat belts, masks, life vests, and
+   "smoking is permitted in rows 20 to 40". Marinel sits in row 19.
+3. In the air, the passengers behind him light up and the cabin disappears in smoke. Marinel coughs and takes out Napoleon's letter, but
+   cannot read it through the smoke.
+4. The plane flies into the sunset and the title of the game appears.
+
+## Prologue: the arrival
+
+- In the house the player takes control. "Early retirement. Right."
+- The letter in the inventory is the only pointer. Looking at it puts Napoleon's house on the map of Brno. If Marinel goes to Brno without having
+  looked, he reads it on the train.
+- Until Marinel knows more, the station is the only other place on the map of Prague.
+
 ## Travel
 
 - Marinel starts in the house in Prague, the safe house left by the previous agent.
@@ -23,6 +60,14 @@ the way to him.
 - **Where:** his Brno address is on the back of the letter from the briefing.
 - **Motive:** he got out of *Excalibur*, could not write about what he had seen, and sent a letter to Macrospore in New York instead.
 - **Puzzle:** none. He has second thoughts at the door, but talks anyway.
+- **Talk:** every choice leads on.
+  1. He opens the door a crack. *Excalibur* was an empire, and his leaving was exile: "I abdicated." He never says why he is called Napoleon,
+     and he is quite tall.
+  2. He denies sending the letter, even when Marinel shows it to him. "It's signed Napoleon." "Plenty of people are Napoleon. Ask any doctor."
+  3. He gives in: the staff get all the games before they are released, for free, and nobody asks where from. "I asked once. The next day my modem
+     was dead."
+  4. He names Ted Johnson, who walks around Ruská, and Silver, who lives in a block of flats. "They know nothing, but they know it loudly."
+  5. He has slept badly since his exile. Marinel says that he is tired too, which leads to the dream.
 - **Result:** he knows only two former colleagues, Ted Johnson and Silver.
 - **Tutorial:** he teaches talking, the map and the phone booth, and sets up the Pirate's hold on *Excalibur*.
 
@@ -36,9 +81,24 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   house. Ted Johnson appears on the map only after Marinel has slept.
 - The Emperor, plotting his return, only talks once Marinel gets rid of his British watchdog, Colonel Campbell. Marinel forges a
   letter calling the colonel to Italy. The handwriting comes from a lady's letter kept in Campbell's diary, the seal from candle wax.
-- In return the Emperor explains how to keep ruling through others from far away: "Give your marshals gifts they cannot refuse, and they can
-  never speak against you." Then Marinel wakes up.
-- On the Emperor's desk, among the candles and maps, lies one floppy disk. Nobody on Elba finds it strange. It carries the label of the
+- **Steps:**
+  1. While Campbell watches the door, the Emperor talks only loudly about the weather and his iron mines, and whispers in between: "Get rid of him."
+  2. On the terrace Campbell is polite, bored and likes Marinel. He sighs about the lady in Italy: "She never writes first." Every now and then
+     he puts the diary down to look at the sea through his spyglass, and Marinel can read the lady's letter pressed inside.
+  3. Using the paper with the diary offers three messages in her hand:
+     - "I am terribly ill, come quickly." Campbell: "I shall send a doctor."
+     - "I have found your other letters." Campbell locks himself in his room, on the wrong side of the door.
+     - "My husband is away." The right one.
+
+     A wrong message can be tried again, as there is plenty of paper.
+  4. Without a seal Campbell hands the letter back: "She would never send an open letter." Seal it with the candle wax, stamped with a button
+     of Marinel's coat.
+  5. Campbell leaves at once, and the ship sails off with him waving. This is close to history: Campbell did sail to Italy, and Napoleon used
+     his absence to escape.
+  6. The Emperor, packing for his return, explains how to keep ruling through others from far away: "Give your marshals gifts they cannot
+     refuse, and they can never speak against you."
+  7. He shakes Marinel's hand, and Marinel wakes up shaking the bedpost.
+- On the Emperor's desk, among the candles and maps, lies one floppy disk. Nobody on Elba finds it strange. It carries the *Dark Force* label of the
   leaked disks, which the player sees again at the Pirate's lair and at Olda's.
 - The hint is indirect: it says that someone absent pulls the strings, not who. Kleisner later confirms the dark force, and the trail ends at the Pirate.
 
@@ -91,8 +151,9 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   2. Kleisner is furious and demands things, above all proof that Marinel subscribes to *Excalibur*.
   3. Show Ludvík's receipt. He would like the moon too, but lets it go.
   4. He reveals that a dark force controls them all: "It already took one of us. Ask his friend, ask... Tick... Tick..." and drops dead in the
-     middle of the name. It sounds like a heart ticking its last, but it is Tickwa. A chip card falls out of his pocket.
-     He is carried out of the classroom, and the card stays on the floor until Marinel picks it up.
+     middle of the name. The "dark force" seems to be the game, as the player knows the words from the label, but he means the
+     Pirate, who rules through it. The "Tick... Tick..." sounds like a heart ticking its last, but it is Tickwa. A chip card falls out of his
+     pocket. He is carried out of the classroom, and the card stays on the floor until Marinel picks it up.
   5. Look the name up in the phone directory on the shopping street to get the address of the villa of Haquel P. Tickwa.
 - **The truth:** he fakes his death, theatrically, to escape the Pirate's grip. The player learns
   this only in the credits, where someone offers him a new game at his funeral and he sits up.
@@ -190,7 +251,7 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 
 - **Invex**, at the Brno exhibition centre.
 - **The grammar school** on Slovanské náměstí.
-- **Napoleon's house**, the first contact.
+- **Napoleon's house**, the first contact, as soon as Marinel has read the letter.
 - **The Street** with the phone booth, the directory, the shop, the pawnshop window and the newsstand.
 - **The station.**
 
@@ -199,4 +260,4 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 - The computer history exhibition at Invex, from the 1970s to just after the time of the story.
 - The school has two classrooms besides informatics, and both give hints: chemistry for Brazil in Act 1, and physics (Professor Houšková) for
   Uvula's diamond in Act 2. The geography classroom from the screen notes is dropped.
-- The *Score* stand at Invex. The notes say Luke's address is learned there, which makes it a good seed for Act 2.
+- The *Score* stand at Invex. Irena's address is learned there (Luke's in the notes), which makes it a good seed for Act 2.

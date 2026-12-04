@@ -19,16 +19,16 @@ Classic skyline from before 2001. Plane, helicopter, birds.
 ### Macrospore headquarters (cutscene)
 Tallest of three skyscrapers, with a blinking sign.
 
-### Boardroom (cutscene)
-- **People:** the boss, two executives, Marinel.
+### Boardroom (cutscene with one dialog choice)
+- **People:** the boss, an executive, a woman who is too busy to go, Marinel. The briefing is in [ACT1.md](ACT1.md).
 - **Scenery:** long table, computers along the wall, skyscrapers behind the glass.
 - **Get:** Napoleon's letter, briefcase (sealed price list, sealed review copy), wallet.
 
 ### Pirate's lair (cutscene here, see also Act 1)
-Blinking drives and screens. Boxes of disks with the label of the leaked game.
+Blinking drives and screens. Only the Pirate's hands are seen here. Boxes of disks with the *Dark Force* label of the leaked game.
 
 ### Jumbo jet (cutscene)
-Cabin of a 747 with passengers, stewardesses and something in the windows.
+Cabin of a 747 with passengers, many of them smoking, stewardesses (safety demonstration) and airport traffic in the windows.
 
 ## Prague house (both acts)
 
@@ -86,7 +86,7 @@ In Act 1 only the house, the station and, after Haquel pays the trip, the airpor
 ## Act 1: Brno
 
 ### Map of Brno
-Same style as the map of Prague. Places appear as they become known. Open from the start: station, Napoleon's house, Street, Invex, Slovanské náměstí (school).
+Same style as the map of Prague. Places appear as they become known. Open from the start: station, Napoleon's house (once the letter is read), Street, Invex, Slovanské náměstí (school).
 In Act 2 only the station, Invex and Slovanské náměstí (school) remain.
 
 ### Napoleon's house
@@ -98,14 +98,14 @@ Missing in the notes.
 ### Elba: the Emperor's study (dream)
 Built on the layout of the dropped Francouz's cave.
 - **People:** the Emperor.
-- **Objects:** candles (wax), desk with paper and a quill, maps, floppy disk with the label, bed (to wake up when all is done).
+- **Objects:** candles (wax), desk with paper and a quill, maps, floppy disk with the *Dark Force* label. The dream ends with the handshake.
 - **Take:** wax, paper. The floppy disk cannot be taken: "It would not fit in this century."
 - **Exits:** terrace.
 
 ### Elba: the terrace (dream)
-- **People:** Colonel Campbell, always watching the door.
+- **People:** Colonel Campbell, always watching the door, now and then looking at the sea through a spyglass (the diary can be read then).
 - **Objects:** the colonel's diary on the table. A letter from a lady in Italy is pressed inside, and gives the handwriting. The sea, a ship.
-- **Combine:** paper with the diary, then wax. Give the letter to Campbell and he leaves for Italy.
+- **Combine:** paper with the diary (three messages, one right), then wax. Give the letter to Campbell and he leaves for Italy.
 - **Exits:** study.
 - **Rule:** the normal inventory is put away during the dream.
 
@@ -141,7 +141,7 @@ Pavilions Sigma, A and B. Entrance to the fair is free for "the press".
 
 ### Sigma: *Score* stand
 - **When:** open in both acts.
-- **People:** stand keeper, who knows Luke's address; a big crowd of visitors.
+- **People:** stand keeper, who knows Irena's address; a big crowd of visitors.
 - **Scenery:** Sega consoles, PC with a CD drive, a pile of *Score* issues.
 - **Exits:** exhibition, map of Invex.
 
@@ -303,12 +303,12 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 
 ## Act 2: Prague
 
-### Luke's house
-- **Objects:** door, bell. **Exits:** Luke's room, Prague map.
+### Irena's house
+- **Objects:** door, bell. **Exits:** Irena's room, Prague map.
 - **Look:** any ordinary family house.
 
-### Luke's room
-- **People:** Luke.
+### Irena's room
+- **People:** Irena.
 - **Objects:** answering machine.
 - **Scenery:** posters, computer, table, chair.
 

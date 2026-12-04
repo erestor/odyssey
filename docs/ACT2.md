@@ -9,7 +9,7 @@ Steps are taken from the old notes, with the changes agreed since.
 
 | Stage | Contacts | What they give |
 |---|---|---|
-| 1 | Luke, Peter Lee | They know nothing, but know two simulator maniacs. |
+| 1 | Irena, Peter Lee | They know nothing, but know two simulator maniacs. |
 | 2 | Penguin → Bob | They would rather not talk, but give the addresses of Kennedy and Fuk. |
 | 3 | Kennedy, Fuk | They think hard, do not know where Olda lives, and give more addresses. |
 | 4 | Uvula, Cpt. Vlada | The two at the top might know. |
@@ -18,12 +18,12 @@ Steps are taken from the old notes, with the changes agreed since.
 | 7 | Mr. Olda | The finale. |
 
 - **Pairs:** the story is not fully linear, but only one pair (or one person) is open at a time. The player chooses the order within a pair,
-  except where one needs the other (Luke names Peter Lee, Bob needs Penguin's recommendation, Andrew needs Ice's hint).
+  except where one needs the other (Irena names Peter Lee, Bob needs Penguin's recommendation, Andrew needs Ice's hint).
   The next pair opens only once both members have talked.
-- Every contact starts by stonewalling on Olda's orders, so each puzzle is about winning their trust. Luke is too much of a fan to obey.
-- **Opening:** at Luke's, an answering machine plays Olda's warning: "A man with a Macrospore briefcase is coming. Tell him nothing." Luke
+- Every contact starts by stonewalling on Olda's orders, so each puzzle is about winning their trust. Irena is too much of a fan to obey.
+- **Opening:** at Irena's, an answering machine plays Olda's warning: "A man with a Macrospore briefcase is coming. Tell him nothing." Irena
   looks at Marinel, then at the briefcase. There is no tutorial.
-- **The way to Luke:** his address comes from the *Score* stand at Invex, which is open in both acts. He appears on the map in Act 2, at once if
+- **The way to Irena:** her address comes from the *Score* stand at Invex, which is open in both acts. She appears on the map in Act 2, at once if
   Marinel asked at the stand in Act 1.
 
 ## Rules
@@ -48,7 +48,7 @@ Steps are taken from the old notes, with the changes agreed since.
 | Mr. Olda's office (Dejvice) | Dejvická | A |
 | Andrew's tenement (Malá Strana) | Malostranská | A |
 | Marinel's house | Strašnická | A |
-| Luke's family house | Skalka | A |
+| Irena's family house | Skalka | A |
 | Orion Systems and the stock exchange | Náměstí Republiky | B |
 | Vision shop and Video-Boss rental | Národní třída | B |
 | Peter Lee's bar | Anděl | B |
@@ -66,13 +66,13 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 
 ## Quests
 
-### 1. Luke
+### 1. Irena
 
-- **Where:** an ordinary family house, and his room with posters and a computer.
+- **Where:** an ordinary family house, and her room with posters and a computer.
 - **Address:** learned at the *Score* stand at Invex.
-- **Puzzle:** none, he is available first and nothing is needed. He says: "You busted the Pirate? That's the coolest thing ever. I'm not
+- **Puzzle:** none, she is available first and nothing is needed. She says: "You busted the Pirate? That's the coolest thing ever. I'm not
   supposed to tell you anything... but I don't know anything anyway."
-- **Result:** he points to Peter Lee, who knows the simulator maniacs, and asks for the whole story of the bust in return.
+- **Result:** she points to Peter Lee, who knows the simulator maniacs, and asks for the whole story of the bust in return.
 
 ### 2. Peter Lee
 
