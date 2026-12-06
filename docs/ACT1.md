@@ -277,15 +277,22 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 - **Where:** a house next to the shopping street. In his hall there is a calendar, and a computer with a notepad on the desk.
 - **Steps:**
   1. He ignores all questions. The calendar shows an appointment at 16:00.
-  2. Buy a carnival mask in the shop.
+  2. Buy a carnival mask of a dolphin in the shop.
   3. Click a park bench to wait until 16:00. It moves time on in Brno as the bed does in the house.
-  4. Arrive and claim to be Dolphine. He lets Marinel in and leaves for the appointment.
+  4. Arrive in the dolphin mask and claim to be Dolphine. That is enough for Shadow: "Dolphine! Come in." He lets Marinel in
+     and leaves for the appointment.
   5. The computer wants a password. Rub a pencil over the notepad to reveal its imprint.
-  6. At the DOS prompt, type `format c:` and press Enter.
-  7. Shadow comes back for his umbrella. Threaten to press Enter unless he says where the Pirate is. He refuses.
-  8. Press Enter. The disk is not formatted yet. Repeat the threat. He gives in, but lies, and names a house on Charvatská street.
-  9. Leave the computer waiting for the last Enter, warn him that you will be back, and go to Charvatská. It is the wrong house.
+  6. At the DOS prompt, type `format c:`. The format follows real DOS.
+  7. It starts raining at 16:00, on the Street and in the park too, and Shadow comes back dripping for his forgotten umbrella.
+     Threaten to press Enter unless he says where the Pirate is. He refuses.
+  8. Press Enter. DOS only asks: "ALL DATA ON NON-REMOVABLE DISK DRIVE C: WILL BE LOST! Proceed with Format (Y/N)?" Type `Y` and repeat
+     the threat. He gives in, but lies, and names a house on Charvatská street.
+  9. Leave the computer waiting for the last Enter after the `Y`, warn him that you will be back, and go to Charvatská. It is the wrong house.
+     An old lady opens. She has never heard of computers, but offers tea and a long story about her grandson, who "plays at games".
+     She has no further role.
   10. Return, press Enter and wipe the disk. Shadow moults with grief, and every feather carries the Pirate's real address.
+      He wears a feathered metal-fan jacket, after the *Shadow of the Beast* game, and wrote the address inside every feather "in case I
+      forget". The feathers float to the floor and Marinel picks one up. It sets up Shadow's feather business in the credits.
 
 ### 9. The Pirate
 

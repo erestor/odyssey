@@ -226,7 +226,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 
 ### Shop
 - **People:** shop assistant.
-- **Get:** carnival mask, for Haquel's cash.
+- **Get:** carnival mask of a dolphin, for Haquel's cash.
 - **Scenery:** counters, other masks.
 
 ### Shadow's and the Pirate's houses
@@ -238,13 +238,13 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **Joke:** the Pirate lives next door to Shadow. Marinel has been standing in front of it all the time.
 
 ### Shadow's hall
-- **People:** Shadow.
+- **People:** Shadow, in a feathered metal-fan jacket.
 - **Objects:** calendar on a shelf, computer and notepad on the desk, umbrella, feathers (at the end).
 - **Get:** feather with the Pirate's address.
 
 ### Charvatská
 - **Objects:** door, bell. It is the wrong house.
-- **People:** the puzzled tenant.
+- **People:** an old lady who offers tea and talks about her grandson, who "plays at games". A red herring.
 
 ### Pirate's lair
 - Seen from the inside after the arrest, when the officers search it.
