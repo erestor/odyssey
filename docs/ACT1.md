@@ -105,50 +105,95 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 ### 2. Ted Johnson and Silver
 
 - **Where:** Ted wanders the inner ring of Brno streets (Ruská). Silver lives in a block of flats.
-- **Steps:**
-  1. Tell Ted that Silver has great new games.
-  2. When he asks from which companies, answer LucasArts, then Sierra.
-  3. Go with him to Silver's flat. Silver knows nothing.
-  4. The three of them quarrel, and something slips out about Dolphine.
-  5. A bit more digging unlocks Dolphine's address.
+- **Steps:** the quarrel is the great flame war of the time, LucasArts against Sierra.
+  1. Ted is bored and suspicious, and will not talk about *Excalibur*: "Napoleon? Never heard of him." Tell him that Silver has great new
+     games, and he perks up: "From whom?"
+  2. Answer LucasArts, then Sierra. Ted is a faithful LucasArts fan:
+     - "LucasArts." "Silver? LucasArts? Since when?"
+     - "Sierra." "That's more like it, the traitor." Silver owning Sierra games is the scandal he wants to see, and he comes along.
+     - Any other company: "Never heard of them," and he wanders off.
+
+     Both answers are needed, and the order only changes the jokes. A wrong pick just costs a line.
+  3. Go with him to Silver's flat. Silver opens the door only to Ted. He has no new games and knows nothing.
+  4. Ted sees the Sierra shelf and the quarrel starts: "You can die in Sierra games!" "At least you can die!" Marinel can take sides
+     in a dialog, which only makes it worse.
+  5. At its height Silver shouts that even Dolphine says Sierra is better. Ted: "Dolphine says that because Sierra..." and he stops.
+  6. Ask who Dolphine is. Each of them gives away a piece to win the argument: Ted says Dolphine is the big shot, Silver gives the address
+     of the shack.
 - **Name:** "Med Johnson" in the screen notes is Ted Johnson.
 
 ### 3. Dolphine
 
 - **Where:** a windowless shack with a small door. Only his eye shows in the peephole. The solution is at the Invex fair.
+- **At the peephole:** he is the big shot, bored by visitors: "Everybody wants something from me." He is also a bit of a womanizer, and the
+  game is not for children. He wants two things, and the talk hints at both:
+  - **Fame:** he does everything at *Excalibur*, and his name is never anywhere, "not even in a readme".
+  - **Women:** he brags about his conquests, and all Brno is talking about the most beautiful woman at Invex, the one at the Silicon
+    Graphics stand. "And she's not even real." He would give anything for a copy of her.
+
+  He will not name anyone without a proper bribe: "Something that's worth it to me."
 - **Steps:**
-  1. At the ESCOM stand (pavilion B), fill in a survey ticket and drop it into the aquarium.
+  1. At the ESCOM stand (pavilion B), fill in a survey ticket and drop it into the aquarium. The host will not start the draw until the
+     thousandth ticket is in, and it is stuck at 999. Marinel's ticket starts it, though he says himself that he cannot win.
   2. Join the crowd at the prize draw. When some people leave, a wallet stays behind, holding only an ID card.
   3. Other people win the T-shirt, floppy disks, sound card and the game *Odyssey*. Nobody claims the first prize.
-  4. Claim it with the ID card. The prize is a computer, with a deed of gift.
+  4. Claim it with the ID card. The photo looks nothing like Marinel, and after a long look the host says: "You've lost weight." The prize is
+     a computer, too big to carry, so it will be delivered, and Marinel gets a deed of gift. He cannot keep it anyway: "Macrospore would
+     call it a bribe. Now who would want a bribe..."
   5. In pavilion A, buy floppy disks, sit down at the Silicon Graphics supercomputer and browse the pictures, among them a
      showcase 3D render of a heroine. The floppy disk from the house will not do: it is almost full of the previous agent's files, which Marinel
      will not delete, as they might be evidence. A review still fits, the render does not.
-  6. A saleswoman asks whether Marinel wants to buy it. Say yes. She is stunned, and he copies the picture to a disk.
-  7. She recovers and Marinel flees. On the way the disk brushes against a magnet.
-  8. Give Dolphine the disk. The corrupted data has turned into an SVGA dungeon game that credits him as the author everywhere.
+  6. A saleswoman asks whether Marinel wants to buy it. Say yes. She is stunned, since nobody has ever wanted the million-dollar machine, and he
+     copies the picture to a disk.
+  7. She recovers and Marinel flees. On the way the disk brushes against a magnet, which he does not notice.
+  8. Give Dolphine the disk. He expects the woman, but the corrupted data has turned into an SVGA dungeon game that credits him as the author
+     everywhere. Even better: he forgets the woman at once.
   9. Give him the deed of gift too. He reveals the addresses of his two superiors.
 
 ### 4. Martin Ludvík
 
 - **Where:** his house has doorbells, and he comes down when Marinel rings. The way there leads through Cejl.
+  Reading the address, Marinel says: "It's past Cejl. Lovely neighbourhood, I hear."
 - **Steps:**
-  1. A street gang attacks on Cejl. Talking does not help, and then the Black Sheriffs arrive and join the gang.
+  1. The first time Marinel crosses Cejl, a street gang stops him. Talking does not help, whatever he picks ("Nice briefcase." "It's sealed."
+     "We like sealed."). Then the Black Sheriffs arrive. "The law!" They join the gang.
   2. Marinel wakes up on the same spot without his wallet and the Macrospore briefcase with the sealed price list and a sealed review copy
      of the unpublished game. Everything else stays with him.
-     A water pistol lies next to him. Take it.
-  3. Threaten Ludvík with the water pistol. He tells everything he knows, but only Kleisner knows everyone's
-     secrets, and Kleisner wants proof of a subscription.
-  4. Persuade him to hand over an *Excalibur* subscription receipt.
+     A water pistol lies next to him, a toy that the gang's youngest forgot in the scuffle. Take it.
+     From now on the gang only eyes him, as he has nothing left worth taking.
+  3. Ludvík comes down in a bathrobe, annoyed. He is short-sighted, so the water pistol looks real. Threaten him with it. He tells everything
+     he knows, but only Kleisner knows everyone's secrets, and Kleisner wants proof of a subscription. "Everybody threatens me. The Pirate at
+     least sends games."
+  4. Ask for an *Excalibur* subscription receipt. Marinel has just lost his wallet, and Ludvík writes receipts for anything to dodge taxes,
+     but not for nothing. Persuade him in a dialog: once Marinel says the receipt is for Kleisner, Ludvík grins and writes "paid in full, ten
+     years in advance". He loves the idea of Kleisner having to ask him for anything.
+- **Later:** he pays for the reviews in the same spirit, by the page and grumbling.
 
 ### 5. Jan Kleisner
 
 - **Where:** the computer classroom of the grammar school on Slovanské náměstí, in an endless conversation with Professor Urbánek.
 - **Before Dolphine names him:** he is just a man talking to Urbánek. Marinel has no reason to interrupt, and the computers are no use yet: "I don't
   even know who that is."
+- **The endless talk:** Kleisner and Urbánek talk on and on, and the talk is long enough that a player can just stand and listen. Urbánek
+  is a strict Pascal man who hates `GOTO`, and the overheard lines are the hint for the program. Topics, all as of October 1994:
+  - Programming paradigms: structured against object-oriented, Pascal against C, and Kleisner's evil BASIC with its line numbers.
+    Dijkstra's "Go To Statement Considered Harmful", quoted with reverence by Urbánek.
+  - C++ has no standard yet, every compiler speaks its own dialect, and the committee has just voted a template library into the draft.
+    Urbánek gives it four more years. The standard did come in 1998.
+  - The *Design Patterns* book of the "gang of four", just out, which Kleisner calls a cookbook for people who cannot cook.
+  - Donald Knuth, *The Art of Computer Programming* still unfinished, TeX, and his reward cheques for finding errors, framed rather than cashed.
+  - Computer graphics in films: the green wireframe of the landing sequence on the Nostromo's monitors in *Alien*, and the dinosaurs of
+    *Jurassic Park* last year.
+  - The news of the day: a mathematics professor has found that the new Pentium divides wrongly, and Shor's new algorithm would break codes
+    on a quantum computer, if anyone ever built one. Wiles' proof of Fermat's Last Theorem, mended at last.
+  - Linux 1.0 from the spring, Turbo Pascal 7, and Netscape's new browser, which neither of them sees a future for.
 - **Steps:**
-  1. Switch on a computer, start Pascal, write a program and run it. Urbánek loses all interest in Kleisner.
-  2. Kleisner is furious and demands things, above all proof that Marinel subscribes to *Excalibur*.
+  1. Switch on a computer and start Pascal. A dialog writes the program line by line, from three choices:
+     - `writeln('Hello')`: Urbánek does not even look up.
+     - A neat loop: he nods from afar and goes on talking.
+     - A program full of `GOTO`: he rushes over horrified and starts a lecture, and Kleisner is forgotten.
+  2. Kleisner is furious: "Who are you?" He makes a list of demands, above all proof that Marinel subscribes to *Excalibur*, then the first
+     copy of every game and an interview on the cover.
   3. Show Ludvík's receipt. He would like the moon too, but lets it go.
   4. He reveals that a dark force controls them all: "It already took one of us. Ask his friend, ask... Tick... Tick..." and drops dead in the
      middle of the name. The "dark force" seems to be the game, as the player knows the words from the label, but he means the
@@ -161,33 +206,49 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 ### 6. Haquel P. Tickwa
 
 - **Where:** Kleisner's chip card opens the gate of his villa. Nobody is home, but a note on the door sends Marinel to the park on Slovanské
-  náměstí, where Haquel sits among the fallen leaves.
-- **First talk:** he is too scared to talk, until Marinel tells him that Kleisner named the dark force and died. Then he only speaks about his
-  captured friend Dundy. He pays for the rescue: the ticket to Brazil, and cash that covers the coin
-  for the fisherman and later the carnival mask.
-- **After the rescue:** Dundy has named the Pirate's main contact on the way home, Shadow of the Beast. Haquel, now willing to help, gives
-  the address.
+  náměstí. The note "I'm in the park, with the leaves" is meant literally: Haquel hides from the Pirate in a pile of fallen leaves. Only his
+  eyes show, and the pile flinches when spoken to.
+- **First talk:** he is too scared to talk, and the pile answers only "There's nobody here", until Marinel tells him that Kleisner named the
+  dark force and died. Then he only speaks about his captured friend Dundy, who wanted to expose the Pirate and fled to Brazil to write in
+  safety. The Pirate's hired "terrorists" found him anyway, which sets up his career as a travel writer in the credits.
+- Haquel shows Dundy's last postcard, the first hint for the chemistry.
+- He pays for the rescue from inside the pile: the ticket to Brazil, and cash that covers the coin for the fisherman and later the carnival
+  mask. "Do you keep a bank in there?"
+- **After the rescue:** Dundy has named the Pirate's main contact on the way home, Shadow of the Beast. Haquel comes out of the leaves, now
+  willing to help, gives the address and brushes himself off.
 
 ### 7. Brazil: rescue Dundy
 
 Locations: dusty jungle airfield, tropical market, street of huts, jungle map, village, chief's house, research station (three scientists),
 river, terrorist camp.
 
-1. At the market, the vegetable seller will tell where the village and the research station are, for five potatoes.
-2. The street is littered with hundreds of potatoes. Pick them up and pay him.
+- **Arrival:** the plane lands bumping over the stones on the runway. The pilot sighs: "Every time." He flies back whenever Marinel has a ticket.
+- **The scientists** parody the expedition scientists of adventure games: a botanist who talks only about the rare wood, a weapons engineer
+  bored because nobody needs weapons in botany, and an absent-minded professor who decides everything after long deliberation, and wrongly.
+  That explains both the wrong wood and the bullet launcher.
+
+1. At the market, the vegetable seller will tell where the village and the research station are, for five potatoes. He has run out
+   himself, because everybody takes them from the street for free. "Five potatoes. For directions. In a country full of potatoes."
+2. A truck overturned in the street last week, and nobody has cleared it. Pick up the potatoes and pay him.
 3. The scientists need a rare wood that the villagers have, and will not talk about anything else.
 4. The villagers want fish fresh from the river, not from the market, but are afraid to go to the river.
-5. At the river stands a fisherman with a rod and a submachine gun. Persuade him and give him a coin. He leaves the rod behind.
+5. At the river stands a fisherman with a rod and a submachine gun, a terrorist on his day off. Persuade him in a dialog that there are no
+   fish here anyway, and give him the coin "for a beer". He leaves the rod behind.
 6. Follow him. He goes straight to the terrorists.
-7. Use the rod to catch a small fish, then to fish out an ammunition magazine. A piranha surfaces, and Marinel deals with it wittily.
-8. Trade the fish to the villagers for wood. After long deliberation the scientists decide it is the wrong wood.
+7. Use the rod to catch a small fish, then to fish out an ammunition magazine. A piranha surfaces with the magazine and snaps at his hand.
+   Marinel bites it first, and it goes belly up from the shock. "Never start what you can't finish."
+8. Trade the fish to the villagers for ordinary wood, and they start building a hut with what is left.
+   After long deliberation the scientists decide it is the wrong wood.
 9. Promise to bring whatever they ask for, if they build him a weapon.
 10. The village now has a campfire and a half-built hut. Throw lithium sulphate into the fire. It burns carmine red,
     and the villagers fetch wood from the rare tree.
-11. Give it to the scientists and get a bullet launcher.
-12. Load it with the magazine and fire into the bush at the terrorist camp. The guard goes to look and falls into a pit.
-13. Terrorists sleep in two huts. Dundy sits tied up and unguarded in the third.
-14. A knife drops out of the launcher. Cut him free. On the way home Dundy names Shadow of the Beast. The return to Brno is automatic.
+11. Give it to the scientists and get a bullet launcher. It throws bullets rather than firing them, which the weapons engineer finds safer
+    for a botanical station. A knife is built into it like a bayonet.
+12. Load it with the magazine and throw the bullets into the bush at the terrorist camp. The guard goes to look and falls into a pit,
+    the terrorists' own trap for jaguars, which he forgot.
+13. Terrorists sleep in two huts. Dundy sits tied up and unguarded in the third, the lit one, reading by a lamp.
+14. Take the launcher apart to get the bayonet, and cut him free. On the flight home Dundy talks without stopping, and among a hundred
+    travel anecdotes he names Shadow of the Beast. The return to Brno is automatic.
 
 The house lab also holds copper sulphate (green), table salt (yellow) and potassium chloride (pink-violet), so the player has to choose one.
 

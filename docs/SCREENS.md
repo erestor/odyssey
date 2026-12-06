@@ -123,7 +123,7 @@ Built on the layout of the dropped Francouz's cave.
 
 ### Silver's flat
 - **People:** Silver, Ted Johnson.
-- **Scenery:** computer, sofa, TV, shelves of games.
+- **Scenery:** computer, sofa, TV, shelves of games, the Sierra shelf that starts the quarrel.
 - **Get:** Dolphine's address.
 
 ### Dolphine's house
@@ -132,7 +132,7 @@ Built on the layout of the dropped Francouz's cave.
 - **Look:** a shack of the poor.
 
 ### Dolphine's door (close-up)
-- **People:** Dolphine's eye.
+- **People:** Dolphine's eye. Behind him, pin-ups on the wall.
 - **Objects:** peephole, gap below the door (give the disk and the deed).
 - **Get:** addresses of Ludvík and Kleisner.
 
@@ -169,20 +169,20 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **Get:** deed of gift.
 
 ### Cejl
-- **People:** street gang, later the Black Sheriffs.
+- **People:** street gang, later the Black Sheriffs. The gang attacks only the first time, then only eyes Marinel.
 - **Objects:** water pistol (after the mugging).
 - **Scenery:** the Radost theatre, a well-known stage on Cejl. It must be recognisable in the picture.
 - **Get:** wallet and briefcase back, after the tear gas and a search.
 - **Exits:** Ludvík's house, Brno map.
 
 ### Ludvík's house
-- **People:** Ludvík, after ringing.
+- **People:** Ludvík in a bathrobe, after ringing. He is short-sighted.
 - **Objects:** doorbells, door.
 - **Get:** receipt, fee for a review (saved on the floppy disk).
 - **Exits:** Cejl.
 
 ### Slovanské náměstí
-- **People:** Haquel, after Marinel has read the note on his door.
+- **People:** Haquel, hidden in a pile of leaves, after Marinel has read the note on his door. Out of the pile after the rescue.
 - **Objects:** benches (wait for 16:00), leaves.
 - **Take:** leaf.
 - **Get:** Brazil ticket, cash, coin, look at the postcard (Haquel).
@@ -199,7 +199,8 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 
 ### Informatics
 - **People:** Kleisner (a stranger until Dolphine names him, gone after his "death"), Professor Urbánek.
-- **Objects:** computer (switch on, start Pascal, write a program, run it).
+- **Objects:** computer (switch on, start Pascal, write a program, run it). The `GOTO` program draws Urbánek away.
+- **Talk:** Kleisner and Urbánek talk about computer science of 1994 for as long as the player listens, see [ACT1.md](ACT1.md).
 - **Take:** chip card on the floor, after Kleisner "dies" and is carried out.
 - **Scenery:** Pascal on the monitors.
 
@@ -254,7 +255,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 ## Act 1: Brazil
 
 ### Airfield
-- **People:** pilot (home flight).
+- **People:** pilot (home flight, sighs about the stones).
 - **Scenery:** plane, stones on the runway, control hut, jungle.
 - **Exits:** market, jungle map, plane.
 
@@ -267,6 +268,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 
 ### Street of huts
 - **People:** a crowd of locals.
+- **Scenery:** an overturned truck, the source of the potatoes.
 - **Take:** potatoes, five are enough.
 - **Exits:** market.
 
@@ -287,7 +289,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 - **Scenery:** weapons, hides, fireplace.
 
 ### Research station
-- **People:** three scientists.
+- **People:** three scientists: a botanist, a bored weapons engineer, an absent-minded professor.
 - **Scenery:** instruments, the shed they live in.
 - **Get:** bullet launcher.
 
@@ -297,9 +299,9 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 - **Get:** rod, small fish, magazine.
 
 ### Terrorist camp
-- **People:** guard, sleeping terrorists, Dundy.
-- **Objects:** three huts (one lit), bush, pit, ropes.
-- **Get:** knife (falls out of the launcher).
+- **People:** guard, sleeping terrorists, Dundy reading by a lamp.
+- **Objects:** three huts (one lit), bush, pit (a jaguar trap), ropes.
+- **Get:** knife (take the launcher apart for its bayonet).
 
 ## Act 2: Prague
 
