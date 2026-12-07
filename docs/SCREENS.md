@@ -250,7 +250,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - Seen from the inside after the arrest, when the officers search it.
 - **People:** the Pirate, officers.
 - **Objects:** disk boxes with the label from Elba, customer records (they mention *Score*), computers.
-- **Beat:** the confession.
+- **Beat:** the confession, with the Pirate's face seen for the first time. Act 1 ends here.
 
 ## Act 1: Brazil
 

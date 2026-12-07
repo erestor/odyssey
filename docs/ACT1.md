@@ -306,16 +306,27 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
   5. The Pirate is not home. Pick up a leaf in the park, write on it something he cannot resist, such as "Your hundred blank disks have
      arrived", and leave it on his door. The message brings him rushing home.
   6. He arrives. Talk tough and flash the badge. The bluff fails: he says there is no evidence and locks himself in.
-  7. From a phone booth, call him (his name is on the doorbell) and arrange to meet in front of the house at 14:00.
-     It is a different day than Shadow's appointment.
-  8. Call the real Software Police for the same time.
+  7. From a phone booth, call him (his name is on the doorbell) and arrange to meet in front of the house at 14:00, on a different day
+     than Shadow's appointment. Marinel poses as a buyer of a hundred games, cash, and disguises his voice by speaking through the dolphin
+     mask. The Pirate cannot resist a deal that size.
+  8. Call the real Software Police for the same time. Their officers come in plain clothes.
   9. At the newsstand, buy the newspaper with the Pirate's advert offering games for sale.
-  10. Once both calls are made and the newspaper is bought, the meeting starts when Marinel comes to the house. The officers arrive and notice the pencilled badge first, so for a moment Marinel is the suspect.
-  11. Show an officer the advert, give him money and send him to buy a game. He returns with the Pirate under arrest, and keeps both the change
-      and the game.
+  10. Once both calls are made and the newspaper is bought, the meeting starts when Marinel comes to the house. The officers arrive and
+      notice the pencilled badge first, so for a moment Marinel is the suspect.
+  11. The Pirate peeks out, sees Marinel with the officers and stays inside. Show an officer the advert, give him money and send him to buy
+      a game. The Pirate takes him for a customer and is caught in the act. The officer returns with him under arrest, and keeps both the
+      change and the game.
 - **Where:** next door to Shadow. Marinel has been standing in front of his house all the time.
-- **After the arrest:** the officers search the lair, seen from the inside with the label from Elba, and there comes the Pirate's
-  confession beat from [STORY.md](STORY.md).
+- **After the arrest:**
+  1. The player sees the Pirate's face for the first time: an ordinary young man in a cardigan, a disappointment after the dramatic hands in
+     the prologue. Marinel: "I expected... more."
+  2. The officers search the lair, the room from the prologue, seen from the inside: blinking drives and boxes of *Dark Force* with the label
+     from Elba. The customer records mention *Score*, which seeds Act 2.
+  3. The confession is a short dialog with no wrong answers. He was a student, and one game cost a month's grant: "I copied one for myself.
+     Then for a friend. Then the friend had friends." He ran *Excalibur* the way the Emperor on Elba advised, with gifts its staff could not
+     refuse, so the player hears that advice a second time. Marinel answers with understanding, harshly, or "You could have just waited for
+     a sale." The Pirate stays smug: "Sales? From Macrospore? Ha."
+  4. The officers drive him away. Marinel looks at the briefcase: "Now, Mr. Olda." Cut to Prague, and the end of Act 1.
 
 ## Locations open from the start
 
