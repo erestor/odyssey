@@ -218,7 +218,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 
 ### Street
 - **People:** newsagent, pawnbroker in a window, passers-by.
-- **Objects:** shop, pawnshop window (tear gas on credit, badge), newsstand (newspaper), phone booth, phone directory.
+- **Objects:** shop, pawnshop window (tear gas on credit for the pawned water pistol, badge), newsstand (newspaper), phone booth, phone directory.
 - **Get:** tear gas, police badge, newspaper.
 - **Directory:** gives Haquel's address (after Kleisner's last word) and the numbers of the Pirate (the name is on his bell) and of the Software Police.
 - **Exits:** shop, Shadow's and the Pirate's houses, Brno map.

@@ -297,9 +297,11 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 ### 9. The Pirate
 
 - **Steps:**
-  1. Buy tear gas on credit at the pawnshop window on the shopping street.
+  1. Buy tear gas on credit at the pawnshop window on the shopping street. Marinel pawns the water pistol. The
+     pawnbroker looks at it through the window: "Very realistic. That'll do as a pledge."
   2. Use it on the gang on Cejl, search them and get the wallet and the briefcase back.
-  3. Pay the debt and buy a police badge.
+  3. Pay the debt and buy a police badge. The pawnbroker hands the pistol back: "Your pledge, sir. Very
+     realistic." Marinel: "That's what worries me." It stays in his pocket until New York customs.
   4. Write "software" on the badge with a pencil.
   5. The Pirate is not home. Pick up a leaf in the park, write on it something he cannot resist, such as "Your hundred blank disks have
      arrived", and leave it on his door. The message brings him rushing home.
