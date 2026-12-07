@@ -21,6 +21,7 @@ Steps are taken from the old notes, with the changes agreed since.
   except where one needs the other (Irena names Peter Lee, Bob needs Penguin's recommendation, Andrew needs Ice's hint).
   The next pair opens only once both members have talked.
 - Every contact starts by stonewalling on Olda's orders, so each puzzle is about winning their trust. Irena is too much of a fan to obey.
+- **Start:** Marinel wakes up in the house the morning after the arrest: "One letter. How hard can it be?" No clue is added.
 - **Opening:** at Irena's, an answering machine plays Olda's warning: "A man with a Macrospore briefcase is coming. Tell him nothing." Irena
   looks at Marinel, then at the briefcase. There is no tutorial.
 - **The way to Irena:** her address comes from the *Score* stand at Invex, which is open in both acts. She appears on the map in Act 2, at once if
@@ -68,11 +69,18 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 
 ### 1. Irena
 
-- **Where:** an ordinary family house, and her room with posters and a computer.
+- **Who:** the youngest freelancer. She reviews adventure games and rates everything by its puzzles. She is sharp and sure of herself,
+  not just a fan.
+- **Where:** an ordinary family house, and her room with adventure posters and a computer with a walkthrough half-written on it.
 - **Address:** learned at the *Score* stand at Invex.
 - **Puzzle:** none, she is available first and nothing is needed. She says: "You busted the Pirate? That's the coolest thing ever. I'm not
   supposed to tell you anything... but I don't know anything anyway."
 - **Result:** she points to Peter Lee, who knows the simulator maniacs, and asks for the whole story of the bust in return.
+  - The retelling is a dialog. Marinel can tell it straight or embellish it ("Then I fought off twenty Black Sheriffs..."), and Irena
+    catches every exaggeration: "There were two of them. It was in the papers." Embellishing changes only the jokes. She rates the story
+    like a game: "Good puzzles. Weak ending."
+  - She says that Peter Lee's bar is on Anděl and that he "drinks for the magazine", a hint at the drinks without solving them.
+- **Credits:** she publishes a walkthrough of Marinel's own adventure in *Score*.
 
 ### 2. Peter Lee
 

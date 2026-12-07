@@ -312,7 +312,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 ### Irena's room
 - **People:** Irena.
 - **Objects:** answering machine.
-- **Scenery:** posters, computer, table, chair.
+- **Scenery:** adventure posters, computer with a half-written walkthrough, table, chair.
 
 ### Bar, outside
 - **Objects:** coloured sign, door.

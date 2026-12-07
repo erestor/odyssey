@@ -75,8 +75,8 @@ Its last level cannot be won, because the game is not finished.
 - The Pirate says he started because he could not afford games, while the fix was in the briefcase all along. In the credits he learns the new
   prices in his cell and is deeply offended.
 - The original rant about student game prices survives as this reveal and a closing line, not as a speech.
-- Credits epilogue with short gags on what happened to everyone: Kleisner's funeral, interrupted when someone offers him a new game and he sits up,
-  Dundy as a travel writer, Dolphine finally credited, Shadow in the feather business, the Pirate hired as Macrospore's cracker-in-chief.
+- Credits epilogue with short gags on what happened to everyone: Irena's walkthrough of Marinel's adventure in *Score*, Kleisner's funeral,
+  interrupted when someone offers him a new game and he sits up, Dundy as a travel writer, Dolphine finally credited, Shadow in the feather business, the Pirate hired as Macrospore's cracker-in-chief.
 
 ## Decisions
 
