@@ -1,0 +1,121 @@
+import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
+import { groundRoom, jungleExit, paintGround } from '../brazil.js';
+
+//the river: a terrorist on his day off fishes with a rod and a submachine gun. With the coin "for a beer" he leaves the rod
+//and Marinel follows him to the camp. The rod catches a small fish, then a magazine with a piranha attached.
+const gone = g => g.flag('fishermanGone');
+
+export default {
+	name: 'River',
+	...groundRoom,
+	background: paintBackground,
+	entries: {
+		map: { x: 30, y: 182, dir: 'E' }
+	},
+	onEnter: g => {
+		g.actor('fisherman').visible = !gone(g);
+	},
+	objects: [
+		jungleExit('map', 'Jungle', 'left'),
+		{
+			id: 'follow',
+			name: 'Path after the fisherman',
+			polygon: [306, 156, 320, 156, 320, 199, 306, 199],
+			visible: g => gone(g),
+			walkTo: { x: 310, y: 182, dir: 'E' },
+			look: g => g.say('The fisherman went this way.'),
+			interact: follow
+		},
+		{
+			id: 'water',
+			name: 'River',
+			x: 0,
+			y: 100,
+			width: 320,
+			height: 48,
+			walkTo: { x: 160, y: 164, dir: 'N' },
+			look: g => g.say('A brown river. Things move in it.'),
+			interact: g => g.say('I\'m not going in. Something down there has teeth.'),
+			useItem: {
+				rod: fish
+			}
+		},
+		{
+			id: 'bank',
+			name: 'Bank',
+			x: 0,
+			y: 148,
+			width: 320,
+			height: 8,
+			look: g => g.say('A steep bank. One step too many and I would be fishing from the inside.')
+		},
+		{
+			id: 'rod',
+			name: 'Rod',
+			x: 220,
+			y: 150,
+			width: 30,
+			height: 12,
+			item: 'rod',
+			visible: gone,
+			draw: context => rect(context, 220, 158, 30, 2, '#8a6a3a'),
+			walkTo: { x: 214, y: 172, dir: 'E' },
+			look: g => g.say('The fisherman\'s rod. He won\'t need it. There are no fish here anyway.')
+		}
+	]
+};
+
+//the coin "for a beer" sends the fisherman away, once he doubts there are fish here at all
+export async function leaveForBeer(g) {
+	const fisherman = g.actor('fisherman');
+	g.take('coin');
+	await g.say('fisherman', 'A beer. Yes. Keep the rod, there are no fish here anyway.');
+	await g.walk(330, 176, 'fisherman');
+	fisherman.visible = false;
+	g.setFlag('fishermanGone');
+	await g.say('He\'s heading into the jungle, gun and all. I should follow him.');
+}
+
+async function follow(g) {
+	if (!g.flag('knowsCamp')) {
+		await g.cutscene(() => g.narrate('Marinel follows the fisherman through the jungle. He goes straight to the terrorists.'));
+		g.setFlag('knowsCamp');
+	}
+
+	await g.goTo('camp', 'map');
+}
+
+async function fish(g) {
+	if (!g.flag('caughtFish')) {
+		await g.narrate('Marinel casts. Something bites at once.');
+		await g.say('A small fish. No fish here, he said.');
+		g.give('fish');
+		g.setFlag('caughtFish');
+		return;
+	}
+
+	if (g.flag('caughtMagazine')) {
+		await g.say('There\'s nothing else down there that I want.');
+		return;
+	}
+
+	await g.cutscene(async () => {
+		await g.narrate('Marinel casts again. Something heavy...');
+		await g.say('An ammunition magazine! Somebody\'s day off went badly.');
+		await g.narrate('A piranha surfaces with the magazine and snaps at his hand. Marinel bites it first.');
+		await g.narrate('The piranha goes belly up from the shock.');
+		await g.say('Never start what you can\'t finish.');
+	});
+	g.give('magazine');
+	g.setFlag('caughtMagazine');
+}
+
+function paintBackground(context, width, height) {
+	gradient(context, 0, 0, width, 100, ['#70a8d8', '#a0c8e0', '#d0e0c0']);
+	for (let x = -10; x < width; x += 30)
+		ellipse(context, x + 15, 86, 22, 26, '#2a6a2a', '#3a8a3a', 0.4);
+
+	dither(context, 0, 100, width, 48, '#5a5a3a', '#4a6a5a', 0.4);
+	rect(context, 0, 148, width, 8, '#7a5a3a');
+	paintGround(context, width, height);
+}

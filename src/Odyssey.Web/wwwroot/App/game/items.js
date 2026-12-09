@@ -180,8 +180,137 @@ export default {
 			ellipse(context, 12, 8, 3, 3, '#5a805a');
 		},
 		look: g => g.say('Haquel\'s cash. Slightly crumpled, and smelling of autumn.')
+	},
+	coin: {
+		name: 'Coin',
+		icon: context => ellipse(context, 12, 8, 5, 5, '#d0b040', '#f0d060', 0.3),
+		look: g => g.say('A coin from Haquel. Enough for a beer, he said, in any country.')
+	},
+
+	//Brazil
+	lithiumSulphate: {
+		name: 'Lithium sulphate',
+		icon: saltIcon('#f0f0f0'),
+		look: g => g.say('A little lithium sulphate from the lab.')
+	},
+	copperSulphate: {
+		name: 'Copper sulphate',
+		icon: saltIcon('#3a7ac8'),
+		look: g => g.say('A little copper sulphate from the lab. Blue crystals.')
+	},
+	tableSalt: {
+		name: 'Table salt',
+		icon: saltIcon('#e8e8e8'),
+		look: g => g.say('Table salt from the lab. The only chemical I could also put on chips.')
+	},
+	potassiumChloride: {
+		name: 'Potassium chloride',
+		icon: saltIcon('#e8e0f0'),
+		look: g => g.say('A little potassium chloride from the lab.')
+	},
+	fee: {
+		name: 'Review fee',
+		icon: context => {
+			rect(context, 4, 5, 16, 8, '#a0b090');
+			rect(context, 6, 7, 4, 4, '#7a8a6a');
+		},
+		look: g => g.say('Ludwig\'s fee for a review. Miserable, and exactly the price of a ticket to Brazil.')
+	},
+	potatoes: {
+		name: 'Potatoes',
+		icon: context => {
+			ellipse(context, 8, 9, 4, 3, '#b8904a');
+			ellipse(context, 15, 7, 4, 3, '#a8803a');
+			ellipse(context, 13, 12, 4, 3, '#c09a52');
+		},
+		look: g => g.say('Five potatoes from the overturned truck.')
+	},
+	fish: {
+		name: 'Small fish',
+		icon: context => {
+			ellipse(context, 11, 8, 6, 3, '#8aa0b0');
+			rect(context, 16, 6, 3, 5, '#6a8090');
+		},
+		look: g => g.say('A small fish, fresh from the river.')
+	},
+	ordinaryWood: {
+		name: 'Wood',
+		icon: woodIcon('#8a6a3a'),
+		look: g => g.say('Ordinary wood from the village.')
+	},
+	rareWood: {
+		name: 'Rare wood',
+		icon: woodIcon('#a03a2a'),
+		look: g => g.say('Wood of the rare tree. The villagers gave it to the man whose fire burns red.')
+	},
+	rod: {
+		name: 'Rod',
+		icon: context => {
+			rect(context, 3, 13, 18, 2, '#8a6a3a');
+			rect(context, 19, 3, 1, 10, '#c8c8c8');
+		},
+		look: g => g.say('The fisherman\'s rod.')
+	},
+	magazine: {
+		name: 'Magazine',
+		icon: context => {
+			rect(context, 8, 3, 8, 12, '#3a3a3a');
+			rect(context, 9, 3, 6, 2, '#c8a040');
+		},
+		look: g => g.say('An ammunition magazine from the river. Still slightly bitten.'),
+		combine: {
+			launcher: async g => {
+				g.take('magazine');
+				g.take('launcher');
+				g.give('loadedLauncher');
+				await g.say('The magazine clicks in. Now it has bullets to throw.');
+			}
+		}
+	},
+	launcher: {
+		name: 'Bullet launcher',
+		icon: launcherIcon,
+		look: g => g.say('A bullet launcher. It throws bullets rather than firing them, and has a bayonet built in.')
+	},
+	loadedLauncher: {
+		name: 'Loaded bullet launcher',
+		icon: context => {
+			launcherIcon(context);
+			rect(context, 10, 10, 4, 5, '#3a3a3a');
+		},
+		look: g => g.say('The bullet launcher, loaded. Ready to throw.')
+	},
+	bayonet: {
+		name: 'Bayonet',
+		icon: context => {
+			polygon(context, [4, 12, 16, 4, 18, 6, 6, 14], '#c8c8d0');
+			rect(context, 3, 12, 4, 3, '#5a3a1a');
+		},
+		look: g => g.say('The bayonet from the launcher.')
 	}
 };
+
+function saltIcon(color) {
+	return context => {
+		rect(context, 8, 4, 8, 11, '#d0e0e8');
+		rect(context, 8, 9, 8, 6, color);
+		rect(context, 7, 3, 10, 2, '#8a8a8a');
+	};
+}
+
+function woodIcon(color) {
+	return context => {
+		rect(context, 3, 6, 18, 4, color);
+		rect(context, 5, 10, 16, 4, color);
+		ellipse(context, 4, 8, 2, 2, '#d0b080');
+	};
+}
+
+function launcherIcon(context) {
+	rect(context, 3, 6, 16, 4, '#6a7a5a');
+	rect(context, 6, 10, 4, 5, '#5a4a3a');
+	rect(context, 19, 7, 3, 2, '#c8c8d0');
+}
 
 function paintDisk(color) {
 	return context => {

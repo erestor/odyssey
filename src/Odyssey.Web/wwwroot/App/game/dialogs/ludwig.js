@@ -11,6 +11,15 @@ export async function threatenLudwig(g) {
 	g.setFlag('threatenedLudwig');
 }
 
+//the side quest for another ticket to Brazil: Ludwig pays for a review on the floppy disk by the page, grumbling
+async function payReview(g) {
+	await g.say('ludwig', 'Keep that pistol where I can see it. Which I can\'t. Give me the disk.');
+	await g.say('ludwig', 'Two pages. I pay by the page. Here is your fee, and not a crown more.');
+	await g.say('Just enough for a plane ticket. Economy. Very economy.');
+	g.setFlag('reviewReady', false);
+	g.give('fee');
+}
+
 export default {
 	id: 'ludwig',
 	nodes: {
@@ -40,6 +49,12 @@ export default {
 					when: g => threatened(g) && !g.flag('gotReceipt'),
 					goto: 'receipt',
 					run: g => g.say('ludwig', 'A receipt? Money first. Where is your money?')
+				},
+				{
+					id: 'review',
+					text: 'I wrote a game review for Excalibur.',
+					when: g => threatened(g) && g.flag('reviewReady') && !g.has('fee'),
+					run: payReview
 				},
 				{
 					id: 'bye',

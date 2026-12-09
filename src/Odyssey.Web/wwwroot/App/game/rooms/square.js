@@ -1,8 +1,9 @@
 import { dither, ellipse, gradient, rect, speckle } from '../../engine/paint.js';
 import { sideExit, streetFloor, streetRoom } from '../brno.js';
 
-//Slovanské náměstí with the park and the grammar school. Haquel hides in a pile of leaves once Marinel has read his note.
-const hidden = g => g.flag('readNote');
+//Slovanské náměstí with the park and the grammar school. Haquel hides in a pile of leaves once Marinel has read his note,
+//and comes out when Marinel brings Dundy home.
+const hidden = g => g.flag('readNote') && !g.flag('dundyFree');
 
 export default {
 	name: 'Slovanské náměstí',
@@ -10,7 +11,13 @@ export default {
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		school: { x: 280, y: 178, dir: 'W' }
+		school: { x: 280, y: 178, dir: 'W' },
+		rescue: { x: 150, y: 180, dir: 'E' }
+	},
+	onEnter: async (g, { entry }) => {
+		g.actor('haquel').visible = g.flag('dundyFree');
+		if (entry === 'rescue')
+			await g.cutscene(comeOut);
 	},
 	objects: [
 		sideExit('map', 'Brno', 'left'),
@@ -75,6 +82,14 @@ export default {
 		}
 	]
 };
+
+//after the rescue Haquel comes out of the leaves, now willing to help, and gives Shadow's address
+async function comeOut(g) {
+	await g.say('haquel', 'Dundy is home? Then I can come out.');
+	await g.narrate('Haquel climbs out of the leaves and brushes himself off.');
+	await g.say('haquel', 'Shadow of the Beast, Dundy says. He lives in a house by the Street. Here, I wrote down the address.');
+	await g.say('Shadow of the Beast. Next stop.');
+}
 
 function paintBackground(context, width, height) {
 	gradient(context, 0, 0, width, streetFloor, ['#8a9ab8', '#a8b4c8', '#b8c4c8']);

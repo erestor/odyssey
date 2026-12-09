@@ -28,6 +28,18 @@ export default {
 			picture: paintStation,
 			look: g => g.say('The main station. Trains to Brno leave all the time.'),
 			interact: takeTrain
+		},
+		{
+			id: 'airport',
+			name: 'Airport',
+			x: 20,
+			y: 40,
+			width: 24,
+			height: 14,
+			picture: paintAirport,
+			visible: g => g.flag('haquelPaid'),
+			look: g => g.say('The airport, a bus ride from the edge of the map.'),
+			exit: { room: 'airport', entry: 'map' }
 		}
 	]
 };
@@ -47,6 +59,13 @@ function paintHouse(context) {
 	polygon(context, [0, 7, 10, 0, 20, 7], '#a03020');
 	rect(context, 3, 7, 14, 9, '#e8d8b0');
 	rect(context, 8, 10, 4, 6, '#5a3a20');
+}
+
+function paintAirport(context) {
+	rect(context, 0, 6, 24, 8, '#c8c8d0');
+	rect(context, 2, 0, 4, 6, '#8a8a90');
+	rect(context, 10, 2, 12, 2, '#f0f0f0');
+	rect(context, 15, 0, 2, 6, '#f0f0f0');
 }
 
 function paintStation(context) {

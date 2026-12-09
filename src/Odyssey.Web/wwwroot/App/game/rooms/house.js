@@ -3,7 +3,30 @@ import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
 //the hotline booths Marinel can call from the house, once he has been to their places
 const booths = [
 	{ room: 'napoleonHouse', name: 'Napoleon\'s house, Brno' },
-	{ room: 'street', name: 'The Street, Brno' }
+	{ room: 'street', name: 'The Street, Brno' },
+	{ room: 'airport', name: 'Prague airport' }
+];
+
+//the games Marinel finishes on the computer for a review; each is finished by answering its riddle, and they come round again
+const games = [
+	{
+		title: 'Castle of the Seven Keys. Macrospore, of course.',
+		riddle: 'The gatekeeper asks: "What has keys but opens no locks?"',
+		answers: ['A jailer.', 'A piano.', 'The seventh key.'],
+		right: 1
+	},
+	{
+		title: 'Space Courier 2. The sequel nobody asked for.',
+		riddle: 'The ship wants the launch code: "the year the first man walked on the Moon".',
+		answers: ['1957.', '1984.', '1969.'],
+		right: 2
+	},
+	{
+		title: 'The Mystery of the Mill. Ninety disks of mill.',
+		riddle: 'The miller asks: "What gets wetter the more it dries?"',
+		answers: ['A towel.', 'The river.', 'My flour, if you are clumsy.'],
+		right: 0
+	}
 ];
 
 //Macrospore's safe house in Prague, left by the previous agent. Marinel sleeps, calls the hotline and goes out from here.
@@ -16,6 +39,7 @@ export default {
 		arrival: { x: 40, y: 176, dir: 'E' },
 		door: { x: 40, y: 176, dir: 'E' },
 		booth: { x: 270, y: 170, dir: 'W' },
+		lab: { x: 256, y: 162, dir: 'S' },
 		bed: { x: 118, y: 172, dir: 'S' }
 	},
 	onEnter: async (g, { firstVisit, entry }) => {
@@ -60,7 +84,7 @@ export default {
 			height: 26,
 			walkTo: { x: 186, y: 160, dir: 'N' },
 			look: g => g.say('A PC with a disk drive. It could run anything Macrospore ever made.'),
-			interact: g => g.say('Not now. I have work to do.')
+			interact: writeReview
 		},
 		{
 			id: 'fridge',
@@ -72,6 +96,17 @@ export default {
 			walkTo: { x: 228, y: 160, dir: 'N' },
 			look: g => g.say('A fridge. It hums in Czech.'),
 			interact: g => g.say('Empty, apart from a light that works.')
+		},
+		{
+			id: 'lab',
+			name: 'Lab',
+			x: 244,
+			y: 92,
+			width: 24,
+			height: 58,
+			walkTo: { x: 256, y: 156, dir: 'N' },
+			look: g => g.say('The door to the lab. The previous agent did chemistry. Or something like it.'),
+			exit: { room: 'lab', entry: 'house' }
 		},
 		{
 			id: 'booth',
@@ -129,6 +164,34 @@ async function sleep(g) {
 	await g.goTo('elbaStudy', 'start');
 }
 
+//finishing a game for a review, the side quest that pays for another ticket to Brazil
+async function writeReview(g) {
+	if (!g.has('floppy')) {
+		await g.say('I could finish a game and review it, but I have nothing to save the review on.');
+		return;
+	}
+
+	if (g.flag('reviewReady')) {
+		await g.say('There is a review on the floppy disk already. Ludwig first.');
+		return;
+	}
+
+	const count = g.flag('reviews') || 0,
+		game = games[count % games.length];
+
+	await g.say(game.title);
+	await g.say(game.riddle);
+	if (await g.choose(game.answers) !== game.right) {
+		await g.say('Game over. Nobody will read a review of a game I couldn\'t finish.');
+		return;
+	}
+
+	await g.say('Finished! Now the review: "Long, but at least it ends."');
+	await g.narrate('Marinel saves the review on the floppy disk.');
+	g.setFlag('reviews', count + 1);
+	g.setFlag('reviewReady');
+}
+
 async function callHotline(g) {
 	const places = booths.filter(booth => g.state.visited[booth.room]);
 	if (!places.length) {
@@ -159,6 +222,8 @@ function paintBackground(context, width, height) {
 	rect(context, 175, 111, 24, 15, '#204060');
 	rect(context, 218, 96, 22, 54, '#e0e0e0');
 	rect(context, 236, 116, 2, 10, '#8a8a8a');
+	rect(context, 244, 92, 24, 58, '#6a4a2a');
+	rect(context, 262, 120, 3, 3, '#c8a848');
 	rect(context, 272, 82, 28, 68, '#c02020');
 	rect(context, 276, 88, 20, 30, '#8ab0d0');
 	rect(context, 282, 122, 8, 10, '#202020');

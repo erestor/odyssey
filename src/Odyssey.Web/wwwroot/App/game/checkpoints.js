@@ -134,7 +134,6 @@ export default [
 		done: g => g.flag('haquelPaid'),
 		apply: g => {
 			g.state.taken['informatics.chipCard'] = true;
-			g.give('chipCard');
 			g.setFlag('knowsHaquel');
 			g.setFlag('gateOpen');
 			g.setFlag('readNote');
@@ -142,6 +141,48 @@ export default [
 			g.setFlag('haquelPaid');
 			g.give('brazilTicket');
 			g.give('cash');
+			g.give('coin');
+		}
+	},
+	{
+		id: 'brazil',
+		name: 'Act 1: Landing in Brazil',
+		room: 'brazilAirfield',
+		entry: 'plane',
+		done: g => g.flag('landedBrazil'),
+		apply: g => {
+			g.give('lithiumSulphate');
+			g.take('brazilTicket');
+			g.setFlag('landedBrazil');
+		}
+	},
+	{
+		id: 'rescue',
+		name: 'Act 1: Dundy is free',
+		room: 'square',
+		entry: 'map',
+		done: g => g.flag('dundyFree'),
+		apply: g => {
+			g.state.taken['huts.potatoes'] = true;
+			g.state.taken['river.rod'] = true;
+			g.take('lithiumSulphate');
+			g.take('coin');
+			g.give('rod');
+			g.give('launcher');
+			g.give('bayonet');
+			g.setFlag('knowsVillage');
+			g.setFlag('hutStarted');
+			g.setFlag('fireColour', '#d02040');
+			g.setFlag('redFire');
+			g.setFlag('weaponDeal');
+			g.setFlag('fishermanDoubts');
+			g.setFlag('fishermanGone');
+			g.setFlag('knowsCamp');
+			g.setFlag('caughtFish');
+			g.setFlag('caughtMagazine');
+			g.setFlag('guardInPit');
+			g.setFlag('dundyFree');
+			g.setFlag('knowsShadow');
 		}
 	}
 ];

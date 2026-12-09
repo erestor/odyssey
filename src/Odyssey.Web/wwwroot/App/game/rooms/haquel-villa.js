@@ -6,6 +6,7 @@ const opened = g => g.flag('gateOpen'),
 	card = {
 		chipCard: async g => {
 			await g.say('Kleinert\'s card... the reader blinks green, and the gate swings open.');
+			g.take('chipCard');
 			g.setFlag('gateOpen');
 		}
 	};

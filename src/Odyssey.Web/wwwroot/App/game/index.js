@@ -2,16 +2,21 @@ import actors from './actors.js';
 import checkpoints from './checkpoints.js';
 import campbell from './dialogs/campbell.js';
 import dolphine from './dialogs/dolphine.js';
+import fisherman from './dialogs/fisherman.js';
 import haquel from './dialogs/haquel.js';
 import ludwig from './dialogs/ludwig.js';
 import napoleon from './dialogs/napoleon.js';
 import quarrel from './dialogs/quarrel.js';
 import ted from './dialogs/ted.js';
 import items from './items.js';
+import airport from './rooms/airport.js';
 import boardroom from './rooms/boardroom.js';
+import brazilAirfield from './rooms/brazil-airfield.js';
 import brnoMap from './rooms/brno-map.js';
+import camp from './rooms/camp.js';
 import cejl from './rooms/cejl.js';
 import chemistry from './rooms/chemistry.js';
+import chiefHouse from './rooms/chief-house.js';
 import dolphineDoor from './rooms/dolphine-door.js';
 import dolphineHouse from './rooms/dolphine-house.js';
 import elbaStudy from './rooms/elba-study.js';
@@ -19,6 +24,7 @@ import elbaTerrace from './rooms/elba-terrace.js';
 import haquelVilla from './rooms/haquel-villa.js';
 import headquarters from './rooms/headquarters.js';
 import house from './rooms/house.js';
+import huts from './rooms/huts.js';
 import informatics from './rooms/informatics.js';
 import invexEscom from './rooms/invex-escom.js';
 import invexHistory from './rooms/invex-history.js';
@@ -26,13 +32,17 @@ import invexMap from './rooms/invex-map.js';
 import invexScore from './rooms/invex-score.js';
 import invexSgi from './rooms/invex-sgi.js';
 import invexVr from './rooms/invex-vr.js';
+import jungleMap from './rooms/jungle-map.js';
+import lab from './rooms/lab.js';
 import ludwigHouse from './rooms/ludwig-house.js';
 import jumbo from './rooms/jumbo.js';
 import lair from './rooms/lair.js';
 import manhattan from './rooms/manhattan.js';
+import market from './rooms/market.js';
 import napoleonHouse from './rooms/napoleon-house.js';
 import physics from './rooms/physics.js';
 import pragueMap from './rooms/prague-map.js';
+import river from './rooms/river.js';
 import ruska from './rooms/ruska.js';
 import school from './rooms/school.js';
 import schoolCorridor from './rooms/school-corridor.js';
@@ -40,13 +50,15 @@ import silverBlock from './rooms/silver-block.js';
 import silverDoor from './rooms/silver-door.js';
 import silverFlat from './rooms/silver-flat.js';
 import square from './rooms/square.js';
+import station from './rooms/station.js';
 import street from './rooms/street.js';
 import sunset from './rooms/sunset.js';
+import village from './rooms/village.js';
 import { paintTitle } from './title.js';
 import cs from './translations/cs.js';
 
 //the game definition: everything the engine needs to know about the story.
-//the story is built in slices that follow docs/ACT1.md; so far the prologue, Napoleon, the dream of Elba, Ted and Silver, Dolphine, Invex, Ludwig, Kleinert and Haquel
+//the story is built in slices that follow docs/ACT1.md; so far the prologue, Napoleon, the dream of Elba, Ted and Silver, Dolphine, Invex, Ludwig, Kleinert, Haquel and Brazil
 export default {
 	id: 'odyssey',
 	name: 'Odyssey',
@@ -68,7 +80,8 @@ export default {
 		quarrel,
 		dolphine,
 		ludwig,
-		haquel
+		haquel,
+		fisherman
 	},
 	rooms: {
 		manhattan,
@@ -104,7 +117,18 @@ export default {
 		informatics,
 		chemistry,
 		physics,
-		haquelVilla
+		haquelVilla,
+		lab,
+		airport,
+		brazilAirfield,
+		market,
+		huts,
+		jungleMap,
+		village,
+		chiefHouse,
+		station,
+		river,
+		camp
 	},
 	checkpoints
 };

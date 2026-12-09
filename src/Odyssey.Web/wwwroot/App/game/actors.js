@@ -1,11 +1,16 @@
 import { threatenLudwig } from './dialogs/ludwig.js';
 import { deliverLetter, endDream, watchingSea } from './elba.js';
+import { board, buyTicket } from './rooms/airport.js';
+import { cutFree, talkToDundy } from './rooms/camp.js';
 import { flameTests } from './rooms/chemistry.js';
 import { listen, showReceipt, talkToKleinert } from './rooms/informatics.js';
 import { claimPrize } from './rooms/invex-escom.js';
 import { buyDisks } from './rooms/invex-vr.js';
 import { talkToNapoleon } from './rooms/napoleon-house.js';
 import { lecture } from './rooms/physics.js';
+import { leaveForBeer } from './rooms/river.js';
+import { giveRareWood, showOrdinaryWood } from './rooms/station.js';
+import { tradeFish } from './rooms/village.js';
 
 const faceMarinel = (g, id) => g.actor(id).face(g.player);
 
@@ -384,6 +389,233 @@ export default {
 		room: 'square',
 		x: 198,
 		y: 170,
-		visible: false
+		dir: 'W',
+		visible: false,
+		costume: {
+			colors: { shirt: '#8a6a3a', shirtShade: '#6a4a2a', pants: '#5a4a3a', hair: '#3a2a1a' }
+		},
+		look: g => g.say('Haquel P. Tickwa, out of the leaves at last. A few are still in his hair.'),
+		interact: g => g.say('haquel', 'Shadow of the Beast, by the Street. Go on. I\'ll keep the leaves warm, just in case.')
+	},
+
+	//Brazil
+	clerk: {
+		name: 'Clerk',
+		talkColor: '#c0c0ff',
+		room: 'airport',
+		x: 86,
+		y: 152,
+		dir: 'S',
+		costume: {
+			colors: { shirt: '#4a3a7a', shirtShade: '#3a2a6a', pants: '#2a2a4a', hair: '#c08040' }
+		},
+		look: g => g.say('The clerk behind the counter, with a name tag.'),
+		interact: buyTicket,
+		useItem: {
+			fee: buyTicket
+		}
+	},
+	attendant: {
+		name: 'Attendant',
+		talkColor: '#ffc0e0',
+		room: 'airport',
+		x: 284,
+		y: 168,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#3a4a7a', shirtShade: '#2a3a6a', pants: '#3a4a7a', hair: '#1a1a1a' }
+		},
+		look: g => g.say('The attendant at the gate. She checks tickets with suspicion.'),
+		interact: board,
+		useItem: {
+			brazilTicket: board
+		}
+	},
+	pilot: {
+		name: 'Pilot',
+		talkColor: '#ffe0a0',
+		room: 'brazilAirfield',
+		x: 270,
+		y: 168,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#c8b890', shirtShade: '#a89870', pants: '#5a5a3a', hair: '#8a8a8a' }
+		},
+		look: g => g.say('The pilot. He has landed on these stones more times than he would like.'),
+		interact: g => g.say('pilot', 'Every time, the stones. One day I\'ll land on the stones and they\'ll move.')
+	},
+	vegSeller: {
+		name: 'Vegetable seller',
+		talkColor: '#c0ff80',
+		room: 'market',
+		x: 105,
+		y: 164,
+		dir: 'S',
+		costume: {
+			colors: { shirt: '#e0e0c0', shirtShade: '#c0c0a0', pants: '#5a3a2a', hair: '#1a1a1a' }
+		},
+		look: g => g.say('The vegetable seller, behind an empty stall.'),
+		interact: async g => {
+			if (g.flag('knowsVillage')) {
+				await g.say('vegSeller', 'The village is up the river, and the scientists live past it. Potatoes well spent.');
+				return;
+			}
+
+			await g.say('vegSeller', 'The village? The research station? I know the way. Five potatoes.');
+			await g.say('Five potatoes. For directions. In a country full of potatoes.');
+			await g.say('vegSeller', 'I have run out. Everybody takes them from the street for free.');
+		},
+		useItem: {
+			potatoes: async g => {
+				g.take('potatoes');
+				await g.say('vegSeller', 'Five. Good. The village is up the river, and the research station is past it.');
+				g.setFlag('knowsVillage');
+				await g.say('Both on my map now.');
+			}
+		}
+	},
+	villagers: {
+		name: 'Villagers',
+		talkColor: '#ffd080',
+		room: 'village',
+		x: 120,
+		y: 172,
+		dir: 'E',
+		costume: {
+			colors: { shirt: '#c06030', shirtShade: '#a04820', pants: '#6a4a2a', hair: '#1a1a1a' }
+		},
+		look: g => g.say('The villagers. They look at me as if I were the wrong colour.'),
+		interact: async g => {
+			if (!g.flag('hutStarted')) {
+				await g.say('villagers', 'Fish. We want fish. From the river, not from the market.');
+				await g.say('Then go to the river.');
+				await g.say('villagers', 'At the river stands a man with a gun.');
+			}
+			else if (!g.flag('redFire'))
+				await g.say('villagers', 'The rare tree is not for strangers. Only for a man whose fire burns red.');
+			else
+				await g.say('villagers', 'The red fire man! Welcome, red fire man.');
+		},
+		useItem: {
+			fish: tradeFish
+		}
+	},
+	chief: {
+		name: 'Chief',
+		talkColor: '#ffb080',
+		room: 'chiefHouse',
+		x: 200,
+		y: 172,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#e0a020', shirtShade: '#c08010', pants: '#6a4a2a', hair: '#e0e0e0' }
+		},
+		look: g => g.say('The chief. He has seen a lot of strangers, and trusted few.'),
+		interact: async g => {
+			await g.say('chief', 'My people trust only a man whose fire burns red.');
+			if (g.flag('redFire'))
+				await g.say('chief', 'You are that man. The rare tree is yours.');
+		}
+	},
+	botanist: {
+		name: 'Botanist',
+		talkColor: '#a0ffa0',
+		room: 'station',
+		x: 140,
+		y: 172,
+		dir: 'E',
+		costume: scientist('#4a8a4a'),
+		look: g => g.say('The botanist. He has a leaf in every pocket.'),
+		interact: g => g.say('botanist', 'The rare wood! The villagers have it. Its grain, its rings! I can talk of nothing else, and I don\'t.'),
+		useItem: {
+			ordinaryWood: showOrdinaryWood,
+			rareWood: giveRareWood
+		}
+	},
+	engineer: {
+		name: 'Weapons engineer',
+		talkColor: '#ffa0a0',
+		room: 'station',
+		x: 184,
+		y: 174,
+		dir: 'S',
+		costume: scientist('#8a4a4a'),
+		look: g => g.say('The weapons engineer. Bored. Nobody needs weapons in botany.'),
+		interact: g => g.say('engineer', g.flag('weaponDeal') ? 'Bring the right wood and I build you a weapon. Please.' : 'I design weapons. Here. In botany. Do you know how often botany needs a weapon?'),
+		useItem: {
+			ordinaryWood: showOrdinaryWood,
+			rareWood: giveRareWood
+		}
+	},
+	professor: {
+		name: 'Professor',
+		talkColor: '#e0e0ff',
+		room: 'station',
+		x: 228,
+		y: 170,
+		dir: 'W',
+		costume: scientist('#4a4a8a'),
+		look: g => g.say('The professor. He decides everything after long deliberation, and wrongly.'),
+		interact: async g => {
+			await g.say('professor', 'A question? Let me deliberate on whether to answer.');
+			await g.narrate('The professor deliberates.');
+			await g.say('professor', 'No.');
+		},
+		useItem: {
+			ordinaryWood: showOrdinaryWood,
+			rareWood: giveRareWood
+		}
+	},
+	fisherman: {
+		name: 'Fisherman',
+		talkColor: '#c0e0c0',
+		room: 'river',
+		x: 200,
+		y: 172,
+		dir: 'N',
+		costume: {
+			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#4a5a2a', hair: '#1a1a1a' }
+		},
+		look: g => g.say('A fisherman with a rod and a submachine gun. A terrorist on his day off, I\'d say.'),
+		interact: g => g.dialog('fisherman'),
+		useItem: {
+			coin: g => g.flag('fishermanDoubts') ? leaveForBeer(g) : g.say('fisherman', 'For what? I am fishing.')
+		}
+	},
+	guard: {
+		name: 'Guard',
+		talkColor: '#e0c0a0',
+		room: 'camp',
+		x: 196,
+		y: 174,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#4a5a2a', hair: '#2a1a0a' }
+		},
+		look: g => g.say('The guard. Awake, unfortunately.'),
+		interact: g => g.say('guard', 'Move along. This is a private camp.')
+	},
+	dundy: {
+		name: 'Dundy',
+		talkColor: '#ffe0c0',
+		room: 'camp',
+		x: 250,
+		y: 158,
+		dir: 'S',
+		costume: {
+			colors: { shirt: '#e0d0a0', shirtShade: '#c0b080', pants: '#8a7a5a', hair: '#c0a060' }
+		},
+		look: g => g.say('Dundy, tied up and reading by a lamp. He doesn\'t look in a hurry.'),
+		interact: talkToDundy,
+		useItem: {
+			launcher: g => cutFree(g, 'launcher'),
+			bayonet: g => cutFree(g, 'bayonet')
+		}
 	}
 };
+
+function scientist(shirt) {
+	return {
+		colors: { shirt: '#f0f0f0', shirtShade: '#c8c8c8', pants: shirt, hair: '#8a8a8a' }
+	};
+}
