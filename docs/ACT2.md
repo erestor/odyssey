@@ -136,7 +136,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   4. While the clerk is away at the telephone, take the ticket from the counter.
   5. Persuade the attendant to let you on the plane.
   6. In New York, walk through the checks. The stolen ticket is made out to someone else, and Marinel is pulled aside. An officer empties his
-     pockets one item at a time, growing more alarmed with each: the water pistol, the fishing rod, the pencilled police badge, the knife and
+     pockets one item at a time, growing more alarmed with each: the water pistol, the fishing rod, the pencilled police badge, the bayonet and
      the Brazilian bullet launcher. Two policemen throw him in jail.
   7. Break the prison bread. There is a file inside.
   8. File through the bars and get past the sleeping guards. Marinel takes back the wallet, the briefcase and the other harmless
@@ -221,8 +221,8 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
      ready, and finds only Marinel.
   3. Tell him it is THE interview for *Score*: the cover interview with the editor-in-chief that he has refused his own magazine for years,
      out of modesty. The same vanity as Kleisner's in Act 1. He gives in on the spot.
-  4. He does not know Olda's address, but Andrew might. "As long as his computer is on, he won't hear the bell, the phone or the end of the
-     world. The only way is a power cut." Andrew leaves the house only to buy new games.
+  4. He does not know Olda's address, but Andrew might, and he gives Andrew's address. "As long as his computer is on, he won't hear the
+     bell, the phone or the end of the world. The only way is a power cut." Andrew leaves the house only to buy new games.
 
 ### 10. Andrew
 

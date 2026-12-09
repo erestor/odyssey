@@ -304,7 +304,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 ### Terrorist camp
 - **People:** guard, sleeping terrorists, Dundy reading by a lamp.
 - **Objects:** three huts (one lit), bush, pit (a jaguar trap), ropes.
-- **Get:** knife (take the launcher apart for its bayonet).
+- **Get:** bayonet (take the launcher apart).
 
 ## Act 2: Prague
 
@@ -383,6 +383,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 
 ### Kennedy's hall
 - **People:** Kennedy.
+- **Get:** addresses of Uvula and Cpt. Vlada.
 - **Scenery:** statues, candlesticks.
 
 ### Vision and Video-Boss, outside
@@ -403,12 +404,13 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 ### Fuk's bunker, inside
 - **People:** Fuk.
 - **Objects:** Sinclair and PC (the ones plugged in), other computers old and new, violin, piano, video, pile of parts.
-- **Get:** rebuilt receiver, copper wire.
+- **Get:** addresses of Uvula and Cpt. Vlada, rebuilt receiver, copper wire.
 - **Scenery:** robot parts, cassettes, floppy disks, TV.
 
 ### Uvula's cave
 - **People:** Uvula.
-- **Objects:** place in front of the cave (gold), sign "Daruj zlato" (give gold), skulls, treasure sorted in an ice cube tray (in a chest once he has the diamond).
+- **Objects:** place in front of the cave (gold), sign "Daruj zlato" (give gold), skulls, treasure sorted in an ice cube tray (in a chest
+  once he has the diamond).
 - **Get:** ice cube tray.
 
 ### Cpt. Vlada's house
@@ -416,7 +418,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 
 ### Cpt. Vlada's hall
 - **People:** Cpt. Vlada.
-- **Scenery:** carpet. Not a luxurious place.
+- **Scenery:** carpet, a framed army photo, pizza boxes stacked with military precision. Not a luxurious place.
 
 ### Pizza window
 - **People:** pizza seller.
@@ -429,7 +431,8 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 - **Get:** Pepsi.
 
 ### Ice's block of flats
-- **People:** Ice, after the ice.
+- **People:** Ice, after the ice, with a signed photo ready for the fan he expects.
+- **Get:** Andrew's address.
 - **Objects:** third floor window (right one, second from the left), door, corner to hide behind.
 - **Look:** repulsive, tasteless, three storeys. Animation: things poured out of the windows.
 
@@ -444,11 +447,11 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 ### Andrew's flat
 - **People:** Andrew, after the blackout.
 - **Objects:** shoe cabinet, shoes, fuses.
-- **Scenery:** an ordinary flat, computer, gamer's corner, Sega.
+- **Scenery:** curtains drawn, the flat lit only by the monitor until the lights come back on; computer, gamer's corner, Sega.
 - **Get:** wrecked receiver.
 
 ### Mr. Olda's building
-- **Objects:** door, bells, bench (wait until 6 o'clock).
+- **Objects:** door, bench (wait until 6 o'clock).
 - **Look:** a somewhat "computerised" high-rise with offices.
 
 ### Mr. Olda's door (close-up)
@@ -456,14 +459,15 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 
 ### Mr. Olda's office
 - **People:** Mr. Olda.
-- **Objects:** computer with the shooter, floppy disk with the label.
+- **Objects:** computer with the shooter, floppy disk with the label, telephone (Olda's closing call to Irena).
 - Modelled on the interview in *Score* 6.
 
 ## Credits (cutscenes)
 
 - Kleisner's funeral.
 - The Pirate's cell, reusing the prison cell.
-- Other gags reuse their screens: Dolphine's door, Shadow's hall, the Macrospore boardroom, Brazilian airfield.
+- Other gags reuse their screens: Irena's room (her walkthrough), Dolphine's door, Shadow's hall, the Macrospore boardroom, and the
+  Brazilian airfield, where Dundy writes his travel book on the plane steps.
 
 ## Dropped screens
 
@@ -488,7 +492,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Floppy disks | Invex A | copy of the render | one to Dolphine |
 | Survey ticket, ID card | Invex B | aquarium, prize | gone |
 | Deed of gift | Invex B | Dolphine | gone |
-| Water pistol | Cejl | Ludvík | taken by the New York police |
+| Water pistol | Cejl | Ludvík, pawnshop pledge (taken back) | taken by the New York police |
 | Receipt | Ludvík | Kleisner | gone |
 | Chip card | Kleisner | Haquel's gate | gone |
 | Cash and coin | Haquel | mask, fisherman | gone |
@@ -496,7 +500,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Review fee | Ludvík | another Brazil ticket | gone |
 | Lithium sulphate (or a wrong salt) | lab | village fire | gone |
 | Potatoes, fish, both woods | Brazil | see ACT1 | gone |
-| Rod, launcher, knife | Brazil | river, camp, ropes | taken by the New York police |
+| Rod, launcher, bayonet | Brazil | river, camp, ropes | taken by the New York police |
 | Magazine | river | launcher | gone |
 | Mask | shop | Shadow | gone |
 | Feather | Shadow | unlocks the Pirate's address | gone |
