@@ -44,6 +44,20 @@ export default {
 	]
 };
 
+//the tear gas from the pawnshop: the gang cries, and Marinel searches them for his wallet and briefcase
+export async function gasGang(g) {
+	await g.cutscene(async () => {
+		await g.say('Smile, boys.');
+		await g.narrate('Marinel sprays the tear gas. The gang weeps like a matinee audience at the Radost.');
+		g.take('tearGas');
+		await g.say('Excuse me. Just looking for my things.');
+		g.give('wallet');
+		g.give('briefcase');
+		g.setFlag('gassedGang');
+		await g.say('My wallet. And the briefcase, still sealed. The Black Sheriffs are off duty, I hope.');
+	});
+}
+
 async function mugging(g) {
 	const sheriff = g.actor('sheriff');
 	await g.walk(120, 180);

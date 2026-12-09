@@ -6,6 +6,7 @@ import fisherman from './dialogs/fisherman.js';
 import haquel from './dialogs/haquel.js';
 import ludwig from './dialogs/ludwig.js';
 import napoleon from './dialogs/napoleon.js';
+import pirate from './dialogs/pirate.js';
 import quarrel from './dialogs/quarrel.js';
 import shadow from './dialogs/shadow.js';
 import ted from './dialogs/ted.js';
@@ -43,6 +44,7 @@ import lair from './rooms/lair.js';
 import manhattan from './rooms/manhattan.js';
 import market from './rooms/market.js';
 import napoleonHouse from './rooms/napoleon-house.js';
+import pirateLair from './rooms/pirate-lair.js';
 import physics from './rooms/physics.js';
 import pragueMap from './rooms/prague-map.js';
 import river from './rooms/river.js';
@@ -63,7 +65,8 @@ import { paintTitle } from './title.js';
 import cs from './translations/cs.js';
 
 //the game definition: everything the engine needs to know about the story.
-//the story is built in slices that follow docs/ACT1.md; so far the prologue, Napoleon, the dream of Elba, Ted and Silver, Dolphine, Invex, Ludwig, Kleinert, Haquel, Brazil and Shadow of the Beast
+//the story is built in slices that follow docs/ACT1.md; so far the prologue, Napoleon, the dream of Elba, Ted and Silver, Dolphine, Invex, Ludwig, Kleinert, Haquel, Brazil, Shadow of the Beast and the Pirate,
+//which ends Act 1
 export default {
 	id: 'odyssey',
 	name: 'Odyssey',
@@ -87,7 +90,8 @@ export default {
 		ludwig,
 		haquel,
 		fisherman,
-		shadow
+		shadow,
+		pirate
 	},
 	rooms: {
 		manhattan,
@@ -138,7 +142,8 @@ export default {
 		shop,
 		houses,
 		shadowHall,
-		charvatska
+		charvatska,
+		pirateLair
 	},
 	checkpoints
 };

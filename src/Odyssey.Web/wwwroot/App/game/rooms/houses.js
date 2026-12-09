@@ -1,5 +1,6 @@
 import { dither, gradient, rect } from '../../engine/paint.js';
 import { paintPavement, rain, sideExit, streetFloor, streetRoom } from '../brno.js';
+import { leaveNote, startMeeting } from '../pirate.js';
 
 //Shadow's and the Pirate's houses, round the corner from the Street. Shadow ignores everybody except Dolphine, who minds his house at four.
 //the joke: the Pirate lives next door, and Marinel has been standing in front of his house all the time
@@ -13,7 +14,7 @@ export default {
 		street: { x: 30, y: 182, dir: 'E' },
 		shadow: { x: 96, y: 170, dir: 'S' }
 	},
-	onEnter: g => {
+	onEnter: async g => {
 		const shadow = g.actor('shadow');
 		if (!letIn(g)) {
 			shadow.room = 'houses';
@@ -21,6 +22,8 @@ export default {
 		}
 		else if (shadow.room === 'houses')
 			shadow.visible = false;
+
+		await startMeeting(g);
 	},
 	objects: [
 		sideExit('street', 'Street', 'left', 'street', 'houses'),
@@ -60,7 +63,10 @@ export default {
 			height: 56,
 			walkTo: { x: 226, y: 166, dir: 'N' },
 			look: g => g.say(g.flag('knowsPirate') ? 'The Pirate\'s door. Next door to Shadow. All this time.' : 'The door of the house next to Shadow\'s.'),
-			interact: g => g.say(g.flag('knowsPirate') ? 'Locked. The Pirate is not home.' : 'Nobody answers. I don\'t even know who lives here.')
+			interact: knockPirate,
+			useItem: {
+				leafNote: leaveNote
+			}
 		},
 		{
 			id: 'pirateBell',
@@ -70,12 +76,48 @@ export default {
 			width: 6,
 			height: 8,
 			walkTo: { x: 240, y: 166, dir: 'N' },
-			look: g => g.say(g.flag('knowsPirate') ? 'A name on the bell. The Pirate\'s name, in plain sight.' : 'A bell with a name I don\'t know.'),
-			interact: g => g.say('Nobody comes.')
+			look: readBell,
+			interact: readBell
+		},
+		{
+			id: 'leaf',
+			name: 'Leaf',
+			x: 222,
+			y: 120,
+			width: 10,
+			height: 6,
+			visible: g => g.flag('leftNote') && !g.flag('pirateLocked'),
+			draw: context => rect(context, 222, 120, 10, 6, '#a87030'),
+			look: g => g.say('My leaf. "Your hundred blank disks have arrived." Irresistible.')
 		},
 		rain
 	]
 };
+
+async function knockPirate(g) {
+	if (g.flag('arrested')) {
+		await g.goTo('pirateLair', 'door');
+		return;
+	}
+
+	if (!g.flag('knowsPirate')) {
+		await g.say('Nobody answers. I don\'t even know who lives here.');
+		return;
+	}
+
+	await g.say(g.flag('pirateLocked') ? 'Locked, and he won\'t open. Not to the police, anyway.' : 'Locked. The Pirate is not home.');
+}
+
+//the name on the Pirate's bell is the one to look up in the phone directory
+async function readBell(g) {
+	if (!g.flag('knowsPirate')) {
+		await g.say('A bell with a name I don\'t know.');
+		return;
+	}
+
+	await g.say('A name on the bell. The Pirate\'s name, in plain sight. The phone directory will have his number.');
+	g.setFlag('readPirateBell');
+}
 
 async function readCalendar(g) {
 	await g.say('A calendar on a shelf behind him. "16:00. Appointment. Dolphine minds the house."');

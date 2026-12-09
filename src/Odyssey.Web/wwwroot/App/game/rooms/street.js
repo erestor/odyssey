@@ -1,5 +1,6 @@
 import { dither, gradient, rect } from '../../engine/paint.js';
 import { hotlineBooth, paintPavement, rain, sideExit, streetFloor, streetRoom } from '../brno.js';
+import { buyPaper, lookUpPirate, pawnshop, phone } from '../pirate.js';
 
 //the shopping street in Brno: the shop, the pawnshop window, the newsstand, a phone booth and the phone directory.
 //Shadow's and the Pirate's houses are round the corner, once Marinel has Shadow's address.
@@ -39,7 +40,7 @@ export default {
 			height: 40,
 			walkTo: { x: 124, y: 166, dir: 'N' },
 			look: g => g.say('A pawnshop window. A pawnbroker behind it, and tear gas and a police badge on the shelf. Charming town.'),
-			interact: g => g.say('The pawnbroker taps the sign: "Buy or pawn. No browsing."')
+			interact: pawnshop
 		},
 		{
 			id: 'newsstand',
@@ -50,7 +51,7 @@ export default {
 			height: 56,
 			walkTo: { x: 186, y: 166, dir: 'N' },
 			look: g => g.say('A newsstand. Score, Excalibur and the daily papers.'),
-			interact: g => g.say('Excalibur, sold out. The newsagent says it always is.')
+			interact: buyPaper
 		},
 		{
 			id: 'directory',
@@ -63,12 +64,20 @@ export default {
 			look: g => g.say('The Brno phone directory, chained to a stand. Somebody has torn out the pizzerias.'),
 			interact: lookUp
 		},
-		hotlineBooth(272),
+		{
+			...hotlineBooth(272),
+			interact: phone
+		},
 		rain
 	]
 };
 
 async function lookUp(g) {
+	if (g.flag('readPirateBell') && !g.flag('knowsPirateNumber')) {
+		await lookUpPirate(g);
+		return;
+	}
+
 	if (!g.flag('kleinertDead')) {
 		await g.say('Thousands of names. I don\'t know whom to look for.');
 		return;

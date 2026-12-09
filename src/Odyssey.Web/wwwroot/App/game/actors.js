@@ -2,6 +2,7 @@ import { threatenLudwig } from './dialogs/ludwig.js';
 import { deliverLetter, endDream, watchingSea } from './elba.js';
 import { board, buyTicket } from './rooms/airport.js';
 import { cutFree, talkToDundy } from './rooms/camp.js';
+import { gasGang } from './rooms/cejl.js';
 import { flameTests } from './rooms/chemistry.js';
 import { listen, showReceipt, talkToKleinert } from './rooms/informatics.js';
 import { claimPrize } from './rooms/invex-escom.js';
@@ -9,6 +10,7 @@ import { buyDisks } from './rooms/invex-vr.js';
 import { talkToNapoleon } from './rooms/napoleon-house.js';
 import { lecture } from './rooms/physics.js';
 import { wearMask } from './rooms/houses.js';
+import { bluff, briefOfficer } from './pirate.js';
 import { leaveForBeer } from './rooms/river.js';
 import { buyMask } from './rooms/shop.js';
 import { giveRareWood, showOrdinaryWood } from './rooms/station.js';
@@ -282,8 +284,12 @@ export default {
 		costume: {
 			colors: { shirt: '#3a3a3a', shirtShade: '#2a2a2a', pants: '#2a2a4a', hair: '#1a1a1a' }
 		},
-		look: g => g.say(g.flag('mugged') ? 'The gang. They just eye me now. Nothing left worth taking.' : 'A street gang. They look interested in my briefcase.'),
-		interact: g => g.say('gang', g.flag('mugged') ? 'Nice... nothing.' : 'Nice briefcase.')
+		look: g => g.say(g.flag('gassedGang') ? 'The gang, still weeping. Nobody has ever been this sorry.' :
+			g.flag('mugged') ? 'The gang. They just eye me now. Nothing left worth taking.' : 'A street gang. They look interested in my briefcase.'),
+		interact: g => g.say('gang', g.flag('gassedGang') ? 'Sniff.' : g.flag('mugged') ? 'Nice... nothing.' : 'Nice briefcase.'),
+		useItem: {
+			tearGas: gasGang
+		}
 	},
 	sheriff: {
 		name: 'Black Sheriff',
@@ -667,8 +673,80 @@ export default {
 		costume: {
 			colors: { shirt: '#8a6a9a', shirtShade: '#6a4a7a', pants: '#4a3a4a', hair: '#e8e8e8' }
 		}
-	}
+	},
+
+	//the Pirate; the pawnbroker and the newsagent only talk through their windows
+	pawnbroker: {
+		name: 'Pawnbroker',
+		talkColor: '#d0c080',
+		room: 'street',
+		x: 125,
+		y: 150,
+		visible: false
+	},
+	newsagent: {
+		name: 'Newsagent',
+		talkColor: '#c0d0a0',
+		room: 'street',
+		x: 186,
+		y: 150,
+		visible: false
+	},
+	pirate: {
+		name: 'The Pirate',
+		talkColor: '#ff8080',
+		room: 'houses',
+		x: 246,
+		y: 170,
+		dir: 'W',
+		visible: false,
+		costume: {
+			colors: { shirt: '#8a6a4a', shirtShade: '#6a4a2a', pants: '#3a3a4a', hair: '#4a3020' }
+		},
+		look: g => g.say(g.flag('arrested') ? 'The Pirate. An ordinary young man in a cardigan.' : 'The Pirate, at last. In a cardigan.'),
+		interact: async g => {
+			if (g.flag('arrested')) {
+				await g.dialog('pirate');
+				return;
+			}
+
+			await g.say('pirate', 'Who are you? Get away from my door.');
+			await g.say('I need to look official.');
+		},
+		useItem: {
+			badge: g => bluff(g, 'badge'),
+			softwareBadge: g => bluff(g, 'softwareBadge')
+		}
+	},
+	officer: officer('#5a6a4a', '#8a6a3a', {
+		look: g => g.say('A Software Police officer in plain clothes. Very plain.')
+	}),
+	officer2: officer('#6a4a5a', '#2a2a2a', {
+		look: g => g.say('The other officer. He is still looking at my badge.')
+	})
 };
+
+//a Software Police officer in plain clothes: show him the advert, then give him the money for a game
+function officer(shirt, hair, definition) {
+	return {
+		name: 'Officer',
+		talkColor: '#a0c0ff',
+		room: 'houses',
+		x: 330,
+		y: 176,
+		dir: 'W',
+		visible: false,
+		costume: {
+			colors: { shirt, shirtShade: shirt, pants: '#3a3a3a', hair }
+		},
+		interact: g => briefOfficer(g),
+		useItem: {
+			newspaper: g => briefOfficer(g, 'newspaper'),
+			wallet: g => briefOfficer(g, 'wallet')
+		},
+		...definition
+	};
+}
 
 function scientist(shirt) {
 	return {

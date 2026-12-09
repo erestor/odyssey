@@ -288,7 +288,62 @@ export default {
 				rect(context, 18, y, 2, 2, '#f0d0a0');
 			}
 		},
-		look: g => g.say('Four pencils from the house. Sharpened, and ready for anything.')
+		look: g => g.say('Four pencils from the house. Sharpened, and ready for anything.'),
+		combine: {
+			badge: async g => {
+				g.take('badge');
+				g.give('softwareBadge');
+				await g.say('In my neatest capitals: "SOFTWARE". Now it\'s a Software Police badge. Almost.');
+			},
+			leaf: async g => {
+				g.take('leaf');
+				g.give('leafNote');
+				await g.say('Something he cannot resist: "Your hundred blank disks have arrived."');
+			}
+		}
+	},
+
+	//the Pirate
+	tearGas: {
+		name: 'Tear gas',
+		icon: context => {
+			rect(context, 8, 4, 8, 12, '#c03030');
+			rect(context, 10, 2, 4, 2, '#3a3a3a');
+		},
+		look: g => g.say('Tear gas from the pawnshop, on credit. Pledged against a water pistol.')
+	},
+	badge: {
+		name: 'Police badge',
+		icon: paintBadge,
+		look: g => g.say('A police badge from the pawnshop. Police of what, it doesn\'t say.')
+	},
+	softwareBadge: {
+		name: 'Software Police badge',
+		icon: context => {
+			paintBadge(context);
+			rect(context, 8, 12, 8, 1, '#5a5a5a');
+		},
+		look: g => g.say('A police badge with "SOFTWARE" pencilled on it. From a distance, in bad light...')
+	},
+	leafNote: {
+		name: 'Leaf with a message',
+		icon: context => {
+			ellipse(context, 12, 8, 7, 4, '#a87030');
+			rect(context, 8, 7, 8, 1, '#3a3a3a');
+			rect(context, 8, 9, 6, 1, '#3a3a3a');
+		},
+		look: g => g.say('"Your hundred blank disks have arrived." In pencil, on a leaf.')
+	},
+	newspaper: {
+		name: 'Newspaper',
+		icon: context => {
+			rect(context, 4, 3, 16, 12, '#e0dcc8');
+			rect(context, 6, 5, 12, 2, '#3a3a3a');
+			rect(context, 6, 9, 5, 4, '#8a8a8a');
+			rect(context, 13, 9, 5, 1, '#8a8a8a');
+			rect(context, 13, 12, 5, 1, '#8a8a8a');
+		},
+		look: g => g.say('The daily. On the back: "Games for sale. Any title. Cash only." The Pirate\'s own advert.')
 	},
 	mask: {
 		name: 'Dolphin mask',
@@ -345,4 +400,9 @@ function paintDisk(color) {
 		rect(context, 9, 2, 6, 4, '#c8c8d0');
 		rect(context, 8, 9, 8, 5, '#e8e8e0');
 	};
+}
+
+function paintBadge(context) {
+	polygon(context, [12, 2, 20, 6, 18, 14, 12, 17, 6, 14, 4, 6], '#c8a848');
+	rect(context, 10, 7, 4, 4, '#8a6a28');
 }

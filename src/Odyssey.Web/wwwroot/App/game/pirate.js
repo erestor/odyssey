@@ -1,0 +1,247 @@
+//the Pirate, the last quest of Act 1: tear gas from the pawnshop for the gang, a pencilled badge, a leaf on his door, two phone calls,
+//his own advert and a sting in front of his house. The lines are drafts from docs/ACT1.md, to be rewritten in the dialog pass.
+const meetingReady = g => g.flag('calledPirate') && g.flag('calledPolice') && g.flag('boughtPaper');
+
+//the pawnshop window: the water pistol pledged for tear gas on credit, then the debt paid from the wallet and a badge bought
+export async function pawnshop(g) {
+	if (!g.flag('knowsPirate') || g.flag('redeemed')) {
+		await g.say('The pawnbroker taps the sign: "Buy or pawn. No browsing."');
+		return;
+	}
+
+	if (!g.flag('pawned')) {
+		if (!g.has('waterPistol')) {
+			await g.say('The tear gas would help. But I have nothing to pawn and no money.');
+			return;
+		}
+
+		await g.say('The tear gas, please. On credit.');
+		await g.say('pawnbroker', 'Credit needs a pledge.');
+		await g.narrate('Marinel holds the water pistol up to the glass.');
+		await g.say('pawnbroker', 'Very realistic. That\'ll do as a pledge.');
+		g.take('waterPistol');
+		g.give('tearGas');
+		g.setFlag('pawned');
+		return;
+	}
+
+	if (!g.has('wallet')) {
+		await g.say('pawnbroker', 'Pay your debt, then we talk.');
+		await g.say('With what? The gang has my wallet.');
+		return;
+	}
+
+	await g.say('My debt. And the police badge, please.');
+	await g.say('pawnbroker', 'The badge. Collectors love it.');
+	g.give('badge');
+	await g.say('pawnbroker', 'And your pledge, sir. Very realistic.');
+	g.give('waterPistol');
+	await g.say('That\'s what worries me.');
+	g.setFlag('redeemed');
+}
+
+//the newsstand sells the daily with the Pirate's own advert, once Marinel knows he needs evidence
+export async function buyPaper(g) {
+	if (!g.flag('pirateLocked')) {
+		await g.say('Excalibur, sold out. The newsagent says it always is.');
+		return;
+	}
+
+	if (g.flag('boughtPaper')) {
+		await g.say('I have today\'s paper already.');
+		return;
+	}
+
+	if (!g.has('wallet')) {
+		await g.say('No money. The gang has my wallet.');
+		return;
+	}
+
+	await g.say('The daily, please.');
+	await g.say('newsagent', 'There you go. Small ads on the back.');
+	g.give('newspaper');
+	g.setFlag('boughtPaper');
+	await g.say('And there on the back: "Games for sale. Any title. Cash only." With his number. The Pirate advertises.');
+}
+
+//the directory gives the Pirate's number once Marinel has read his bell, and the Software Police are on the first page
+export async function lookUpPirate(g) {
+	await g.say('The name from the Pirate\'s bell... there. And on the first page, the Software Police, Brno office.');
+	await g.say('Two numbers. One for each side.');
+	g.setFlag('knowsPirateNumber');
+}
+
+//the booth on the Street calls the safe house, and the Pirate and the Software Police once Marinel has their numbers
+export async function phone(g) {
+	const calls = [
+		{ text: 'Call the safe house.', run: callHome },
+		{ text: 'Call the Pirate.', when: () => g.flag('pirateLocked') && !g.flag('calledPirate'), run: callPirate },
+		{ text: 'Call the Software Police.', when: () => !g.flag('calledPolice'), run: callPolice },
+		{ text: 'Hang up.', run: () => {} }
+	].filter(call => !call.when || g.flag('knowsPirateNumber') && call.when());
+
+	if (calls.length === 2) {
+		await callHome(g);
+		return;
+	}
+
+	await calls[await g.choose(calls.map(call => call.text))].run(g);
+}
+
+async function callHome(g) {
+	await g.say('Hello, hotline? Home, please.');
+	await g.goTo('house', 'booth');
+}
+
+async function callPirate(g) {
+	if (!g.has('mask')) {
+		await g.say('He knows my voice now. I need to sound like somebody else.');
+		return;
+	}
+
+	await g.narrate('Marinel speaks through the dolphin mask.');
+	await g.say('Hello. I want games. A hundred of them. Cash.');
+	await g.say('pirate', 'A hundred? Who is this?');
+	await g.say('A buyer. With a lot of friends.');
+	await g.say('pirate', 'Tomorrow at two. In front of my house. Bring cash.');
+	g.setFlag('calledPirate');
+}
+
+async function callPolice(g) {
+	await g.say('Software Police? I have a pirate for you. Tomorrow at two, in front of his house.');
+	await g.say('officer', 'A pirate? We\'ll send two officers. Plain clothes.');
+	g.setFlag('calledPolice');
+}
+
+//the leaf on his door brings the Pirate rushing home
+export async function leaveNote(g) {
+	if (!g.flag('knowsPirate')) {
+		await g.say('I don\'t even know who lives here.');
+		return;
+	}
+
+	const pirate = g.actor('pirate');
+	await g.cutscene(async () => {
+		await g.narrate('Marinel sticks the leaf on the Pirate\'s door.');
+		g.take('leafNote');
+		g.setFlag('leftNote');
+		await g.narrate('Not ten minutes later...');
+		pirate.room = 'houses';
+		pirate.x = 330;
+		pirate.y = 172;
+		pirate.visible = true;
+		await g.walk(250, 170, 'pirate');
+		g.face('W', 'pirate');
+		await g.say('pirate', 'A hundred blank disks! Where are they?');
+	});
+}
+
+//the pencilled badge does not impress him: no evidence, and he locks himself in
+export async function bluff(g, item) {
+	if (item !== 'softwareBadge') {
+		await g.say('Police!');
+		await g.say('pirate', 'Police of what? Traffic?');
+		await g.say('It needs a word. Something official.');
+		return;
+	}
+
+	const pirate = g.actor('pirate');
+	await g.cutscene(async () => {
+		await g.say('Software Police. You\'re a pirate, and you\'re coming with me.');
+		await g.say('pirate', 'Says who? You have no evidence. Not one disk.');
+		await g.say('pirate', 'Good day, officer.');
+		pirate.visible = false;
+		await g.narrate('He locks himself in.');
+	});
+	g.setFlag('pirateLocked');
+}
+
+//at two o'clock the next day, with both calls made and the paper bought, the officers come and the Pirate sees them first
+export async function startMeeting(g) {
+	if (!meetingReady(g) || g.flag('meeting'))
+		return;
+
+	const pirate = g.actor('pirate');
+	await g.cutscene(async () => {
+		await g.narrate('Two o\'clock, the next day.');
+		placeOfficers(g, 'houses', 330);
+		await Promise.all([g.walk(150, 176, 'officer'), g.walk(176, 180, 'officer2')]);
+		await g.say('officer', 'Software Police. Somebody called about a pirate.');
+		if (g.has('softwareBadge')) {
+			await g.say('officer2', 'And what is this badge? "Software"... in pencil?');
+			await g.say('officer', 'Impersonating an officer. Hands where we can see them.');
+			await g.say('Wait! I\'m the one who called. He lives there.');
+		}
+		pirate.x = 246;
+		pirate.y = 170;
+		pirate.visible = true;
+		await g.say('pirate', 'Customers? ...Police!');
+		pirate.visible = false;
+		await g.narrate('The Pirate peeks out, sees the officers and slams the door.');
+		await g.say('officer', 'He saw us. Now he won\'t open to anybody in a uniform. Or without one.');
+	});
+	g.setFlag('meeting');
+}
+
+export function placeOfficers(g, room, x) {
+	for (const [id, offset] of [['officer', 0], ['officer2', 26]]) {
+		const officer = g.actor(id);
+		officer.room = room;
+		officer.x = x + offset;
+		officer.y = 176 + offset / 13;
+		officer.visible = true;
+	}
+}
+
+//the officers: the advert, then the money for one game, and the Pirate takes the officer for a customer
+export async function briefOfficer(g, item) {
+	if (item === 'newspaper') {
+		await g.say('His own advert. He sells to anybody with cash. Go and buy a game.');
+		await g.say('officer', 'Buy? With what? Our budget is for pencils.');
+		g.setFlag('showedAdvert');
+		return;
+	}
+
+	if (item === 'wallet' && g.flag('showedAdvert')) {
+		await g.cutscene(sting);
+		await g.goTo('pirateLair', 'door');
+		return;
+	}
+
+	await g.say('officer', g.flag('showedAdvert') ? 'Money first. Then I am a customer.' : 'We can\'t go in without evidence.');
+}
+
+async function sting(g) {
+	const pirate = g.actor('pirate');
+	await g.say('Here. Buy one game.');
+	g.take('newspaper');
+	await g.walk(226, 168, 'officer');
+	g.face('N', 'officer');
+	await g.narrate('The officer rings. The door opens a crack.');
+	pirate.x = 246;
+	pirate.y = 170;
+	pirate.visible = true;
+	await g.say('pirate', 'Cash? Which one do you want?');
+	await g.say('officer', 'Whatever is newest.');
+	await g.say('pirate', 'Dark Force. Not even in the shops yet.');
+	await g.say('officer', 'Software Police. You are under arrest.');
+	await g.walk(200, 178, 'pirate');
+	g.setFlag('arrested');
+	await g.say('officer', 'I\'ll keep the change. And the game. Evidence.');
+	await g.narrate('For the first time Marinel sees the Pirate\'s face. An ordinary young man in a cardigan.');
+	await g.say('I expected... more.');
+}
+
+//after the confession the officers drive the Pirate away; Marinel goes back to the original job, Mr. Olda, and Act 1 ends in Prague
+export async function endAct(g) {
+	await g.cutscene(async () => {
+		await g.narrate('The officers drive the Pirate away.');
+		for (const id of ['pirate', 'officer', 'officer2'])
+			g.actor(id).visible = false;
+
+		await g.say('Now, Mr. Olda.');
+		await g.narrate('End of Act 1.');
+	});
+	g.setFlag('act2');
+	await g.goTo('house', 'door');
+}

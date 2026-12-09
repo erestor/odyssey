@@ -222,5 +222,51 @@ export default [
 			g.setFlag('knowsPirate');
 			g.setFlag('raining', false);
 		}
+	},
+	{
+		id: 'pirate',
+		name: 'Act 1: The Pirate locks himself in',
+		room: 'houses',
+		entry: 'street',
+		done: g => g.flag('pirateLocked'),
+		apply: g => {
+			g.setFlag('pawned');
+			g.setFlag('gassedGang');
+			g.give('wallet');
+			g.give('briefcase');
+			g.setFlag('redeemed');
+			g.give('softwareBadge');
+			g.setFlag('readPirateBell');
+			g.setFlag('knowsPirateNumber');
+			g.take('leaf');
+			g.setFlag('leftNote');
+			g.setFlag('pirateLocked');
+		}
+	},
+	{
+		id: 'meeting',
+		name: 'Act 1: The meeting at two',
+		room: 'street',
+		entry: 'houses',
+		done: g => g.flag('calledPirate') && g.flag('calledPolice') && g.flag('boughtPaper'),
+		apply: g => {
+			g.setFlag('calledPirate');
+			g.setFlag('calledPolice');
+			g.setFlag('boughtPaper');
+			g.give('newspaper');
+		}
+	},
+	{
+		id: 'lair',
+		name: 'Act 1: The Pirate\'s confession',
+		room: 'pirateLair',
+		entry: 'door',
+		done: g => g.flag('arrested'),
+		apply: g => {
+			g.setFlag('meeting');
+			g.setFlag('showedAdvert');
+			g.take('newspaper');
+			g.setFlag('arrested');
+		}
 	}
 ];
