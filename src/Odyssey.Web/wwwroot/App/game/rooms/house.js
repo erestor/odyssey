@@ -2,7 +2,8 @@ import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
 
 //the hotline booths Marinel can call from the house, once he has been to their places
 const booths = [
-	{ room: 'napoleonHouse', name: 'Napoleon\'s house, Brno' }
+	{ room: 'napoleonHouse', name: 'Napoleon\'s house, Brno' },
+	{ room: 'street', name: 'The Street, Brno' }
 ];
 
 //Macrospore's safe house in Prague, left by the previous agent. Marinel sleeps, calls the hotline and goes out from here.

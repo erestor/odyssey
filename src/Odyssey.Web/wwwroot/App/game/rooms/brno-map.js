@@ -39,7 +39,8 @@ export default {
 			y: 112,
 			picture: paintStreet,
 			visible: inAct1,
-			look: 'The shopping street, with a phone booth, a directory, a shop, a pawnshop and a newsstand.'
+			look: 'The shopping street, with a phone booth, a directory, a shop, a pawnshop and a newsstand.',
+			exit: { room: 'street', entry: 'map' }
 		}),
 		place({
 			id: 'invex',
@@ -56,7 +57,8 @@ export default {
 			x: 150,
 			y: 24,
 			picture: paintSchool,
-			look: 'Slovanské náměstí, with the grammar school and a park.'
+			look: 'Slovanské náměstí, with the grammar school and a park.',
+			exit: { room: 'square', entry: 'map' }
 		}),
 		place({
 			id: 'ruska',
@@ -95,7 +97,8 @@ export default {
 			y: 70,
 			picture: paintStreet,
 			visible: g => inAct1(g) && g.flag('knowsLudwig'),
-			look: 'Cejl, on the way to Martin Ludwig. Lovely neighbourhood, I hear.'
+			look: 'Cejl, on the way to Martin Ludwig. Lovely neighbourhood, I hear.',
+			exit: { room: 'cejl', entry: 'map' }
 		}),
 		place({
 			id: 'haquel',
@@ -104,7 +107,8 @@ export default {
 			y: 56,
 			picture: paintVilla,
 			visible: g => inAct1(g) && g.flag('knowsHaquel'),
-			look: 'The villa of Haquel P. Tickwa, from the phone directory.'
+			look: 'The villa of Haquel P. Tickwa, from the phone directory.',
+			exit: { room: 'haquelVilla', entry: 'map' }
 		}),
 		place({
 			id: 'charvatska',

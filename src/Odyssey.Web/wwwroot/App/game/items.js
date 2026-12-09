@@ -126,6 +126,60 @@ export default {
 		name: 'Disk with the render',
 		icon: paintDisk('#3060c0'),
 		look: g => g.say('A copy of the render. The most beautiful woman at Invex, on a floppy disk.')
+	},
+
+	//Ludwig, Kleinert and Haquel
+	waterPistol: {
+		name: 'Water pistol',
+		icon: context => {
+			rect(context, 4, 5, 14, 5, '#40a040');
+			rect(context, 6, 10, 4, 5, '#40a040');
+			rect(context, 18, 6, 3, 2, '#2a7a2a');
+		},
+		look: g => g.say('A green water pistol. In bad light, to a short-sighted man, it might pass.')
+	},
+	receipt: {
+		name: 'Receipt',
+		icon: context => {
+			rect(context, 7, 2, 10, 13, '#f0f0e8');
+			rect(context, 9, 5, 6, 1, '#5a5a8a');
+			rect(context, 9, 8, 5, 1, '#5a5a8a');
+			rect(context, 9, 11, 6, 1, '#c02828');
+		},
+		look: g => g.say('An Excalibur subscription receipt. "Paid in full, ten years in advance." Signed, Martin Ludwig.')
+	},
+	chipCard: {
+		name: 'Chip card',
+		icon: context => {
+			rect(context, 3, 4, 18, 10, '#d0c040');
+			rect(context, 6, 7, 4, 3, '#a08020');
+		},
+		look: g => g.say('Kleinert\'s chip card. It must open something.')
+	},
+	leaf: {
+		name: 'Leaf',
+		icon: context => {
+			ellipse(context, 12, 8, 7, 4, '#a87030');
+			rect(context, 5, 8, 14, 1, '#6a4020');
+		},
+		look: g => g.say('A brown leaf from the park on Slovanské náměstí.')
+	},
+	brazilTicket: {
+		name: 'Ticket to Brazil',
+		icon: context => {
+			rect(context, 3, 4, 18, 9, '#e0e8f0');
+			rect(context, 3, 4, 5, 9, '#40a060');
+			rect(context, 10, 7, 8, 1, '#3a3a5a');
+		},
+		look: g => g.say('A plane ticket to Brazil, paid by a pile of leaves.')
+	},
+	cash: {
+		name: 'Cash',
+		icon: context => {
+			rect(context, 4, 4, 16, 9, '#7aa06a');
+			ellipse(context, 12, 8, 3, 3, '#5a805a');
+		},
+		look: g => g.say('Haquel\'s cash. Slightly crumpled, and smelling of autumn.')
 	}
 };
 

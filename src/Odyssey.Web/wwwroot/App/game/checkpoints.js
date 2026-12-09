@@ -96,5 +96,52 @@ export default [
 			g.setFlag('knowsLudwig');
 			g.setFlag('knowsKleinert');
 		}
+	},
+	{
+		id: 'ludwig',
+		name: 'Act 1: Ludwig\'s receipt',
+		room: 'ludwigHouse',
+		entry: 'cejl',
+		done: g => g.flag('gotReceipt'),
+		apply: g => {
+			g.setFlag('mugged');
+			g.take('wallet');
+			g.take('briefcase');
+			g.state.taken['cejl.pistol'] = true;
+			g.give('waterPistol');
+			g.setFlag('threatenedLudwig');
+			g.setFlag('gotReceipt');
+			g.give('receipt');
+		}
+	},
+	{
+		id: 'kleinert',
+		name: 'Act 1: Kleinert\'s last word',
+		room: 'informatics',
+		entry: 'door',
+		done: g => g.flag('kleinertDead'),
+		apply: g => {
+			g.setFlag('urbanekLecturing', false);
+			g.take('receipt');
+			g.setFlag('kleinertDead');
+		}
+	},
+	{
+		id: 'haquel',
+		name: 'Act 1: Haquel pays the trip',
+		room: 'square',
+		entry: 'map',
+		done: g => g.flag('haquelPaid'),
+		apply: g => {
+			g.state.taken['informatics.chipCard'] = true;
+			g.give('chipCard');
+			g.setFlag('knowsHaquel');
+			g.setFlag('gateOpen');
+			g.setFlag('readNote');
+			g.setFlag('haquelTalks');
+			g.setFlag('haquelPaid');
+			g.give('brazilTicket');
+			g.give('cash');
+		}
 	}
 ];

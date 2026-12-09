@@ -1,0 +1,93 @@
+import { dither, gradient, rect } from '../../engine/paint.js';
+import { hotlineBooth, paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
+
+//the shopping street in Brno: the shop, the pawnshop window, the newsstand, a phone booth and the phone directory
+export default {
+	name: 'Street',
+	...streetRoom,
+	background: paintBackground,
+	entries: {
+		map: { x: 30, y: 182, dir: 'E' },
+		booth: { x: 270, y: 176, dir: 'W' }
+	},
+	objects: [
+		sideExit('map', 'Brno', 'left'),
+		{
+			id: 'shop',
+			name: 'Shop',
+			x: 30,
+			y: 90,
+			width: 50,
+			height: 66,
+			walkTo: { x: 56, y: 166, dir: 'N' },
+			look: g => g.say('A shop. Groceries, batteries and whatever came in this week.'),
+			interact: g => g.say('Nothing I need today.')
+		},
+		{
+			id: 'pawnshop',
+			name: 'Pawnshop window',
+			x: 100,
+			y: 96,
+			width: 50,
+			height: 40,
+			walkTo: { x: 124, y: 166, dir: 'N' },
+			look: g => g.say('A pawnshop window. A pawnbroker behind it, and tear gas and a police badge on the shelf. Charming town.'),
+			interact: g => g.say('The pawnbroker taps the sign: "Buy or pawn. No browsing."')
+		},
+		{
+			id: 'newsstand',
+			name: 'Newsstand',
+			x: 166,
+			y: 100,
+			width: 40,
+			height: 56,
+			walkTo: { x: 186, y: 166, dir: 'N' },
+			look: g => g.say('A newsstand. Score, Excalibur and the daily papers.'),
+			interact: g => g.say('Excalibur, sold out. The newsagent says it always is.')
+		},
+		{
+			id: 'directory',
+			name: 'Phone directory',
+			x: 236,
+			y: 120,
+			width: 14,
+			height: 18,
+			walkTo: { x: 240, y: 168, dir: 'N' },
+			look: g => g.say('The Brno phone directory, chained to a stand. Somebody has torn out the pizzerias.'),
+			interact: lookUp
+		},
+		hotlineBooth(272)
+	]
+};
+
+async function lookUp(g) {
+	if (!g.flag('kleinertDead')) {
+		await g.say('Thousands of names. I don\'t know whom to look for.');
+		return;
+	}
+
+	if (g.flag('knowsHaquel')) {
+		await g.say('Haquel P. Tickwa. I have his address already.');
+		return;
+	}
+
+	await g.say('"Tick... Tick..." Ticket? Tickle? Tickwa!');
+	await g.say('Tickwa, Haquel P. Just one. A villa, by the look of the street.');
+	g.setFlag('knowsHaquel');
+}
+
+function paintBackground(context, width, height) {
+	gradient(context, 0, 0, width, 40, ['#8a9ab8', '#a8b4c8']);
+	dither(context, 0, 30, width, streetFloor - 30, '#b8a890', '#a89880', 0.35);
+	rect(context, 30, 90, 50, 66, '#5a3a20');
+	rect(context, 30, 80, 50, 10, '#3a6a3a');
+	rect(context, 100, 96, 50, 40, '#3a4a5a');
+	rect(context, 104, 100, 42, 32, '#6a7a8a');
+	rect(context, 166, 100, 40, 56, '#a04030');
+	rect(context, 170, 106, 32, 20, '#e0d8c0');
+	rect(context, 240, 130, 4, 26, '#3a3a3a');
+	rect(context, 236, 120, 14, 12, '#d0b040');
+	rect(context, 272, 90, 28, 66, '#c02020');
+	rect(context, 276, 96, 20, 30, '#8ab0d0');
+	paintPavement(context, width, height);
+}

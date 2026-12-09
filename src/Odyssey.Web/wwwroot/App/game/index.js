@@ -2,39 +2,51 @@ import actors from './actors.js';
 import checkpoints from './checkpoints.js';
 import campbell from './dialogs/campbell.js';
 import dolphine from './dialogs/dolphine.js';
+import haquel from './dialogs/haquel.js';
+import ludwig from './dialogs/ludwig.js';
 import napoleon from './dialogs/napoleon.js';
 import quarrel from './dialogs/quarrel.js';
 import ted from './dialogs/ted.js';
 import items from './items.js';
 import boardroom from './rooms/boardroom.js';
 import brnoMap from './rooms/brno-map.js';
+import cejl from './rooms/cejl.js';
+import chemistry from './rooms/chemistry.js';
 import dolphineDoor from './rooms/dolphine-door.js';
 import dolphineHouse from './rooms/dolphine-house.js';
 import elbaStudy from './rooms/elba-study.js';
 import elbaTerrace from './rooms/elba-terrace.js';
+import haquelVilla from './rooms/haquel-villa.js';
 import headquarters from './rooms/headquarters.js';
 import house from './rooms/house.js';
+import informatics from './rooms/informatics.js';
 import invexEscom from './rooms/invex-escom.js';
 import invexHistory from './rooms/invex-history.js';
 import invexMap from './rooms/invex-map.js';
 import invexScore from './rooms/invex-score.js';
 import invexSgi from './rooms/invex-sgi.js';
 import invexVr from './rooms/invex-vr.js';
+import ludwigHouse from './rooms/ludwig-house.js';
 import jumbo from './rooms/jumbo.js';
 import lair from './rooms/lair.js';
 import manhattan from './rooms/manhattan.js';
 import napoleonHouse from './rooms/napoleon-house.js';
+import physics from './rooms/physics.js';
 import pragueMap from './rooms/prague-map.js';
 import ruska from './rooms/ruska.js';
+import school from './rooms/school.js';
+import schoolCorridor from './rooms/school-corridor.js';
 import silverBlock from './rooms/silver-block.js';
 import silverDoor from './rooms/silver-door.js';
 import silverFlat from './rooms/silver-flat.js';
+import square from './rooms/square.js';
+import street from './rooms/street.js';
 import sunset from './rooms/sunset.js';
 import { paintTitle } from './title.js';
 import cs from './translations/cs.js';
 
 //the game definition: everything the engine needs to know about the story.
-//the story is built in slices that follow docs/ACT1.md; so far the prologue, Napoleon, the dream of Elba, Ted and Silver, Dolphine and Invex
+//the story is built in slices that follow docs/ACT1.md; so far the prologue, Napoleon, the dream of Elba, Ted and Silver, Dolphine, Invex, Ludwig, Kleinert and Haquel
 export default {
 	id: 'odyssey',
 	name: 'Odyssey',
@@ -54,7 +66,9 @@ export default {
 		napoleon,
 		ted,
 		quarrel,
-		dolphine
+		dolphine,
+		ludwig,
+		haquel
 	},
 	rooms: {
 		manhattan,
@@ -80,7 +94,17 @@ export default {
 		invexHistory,
 		invexVr,
 		invexSgi,
-		invexEscom
+		invexEscom,
+		cejl,
+		ludwigHouse,
+		street,
+		square,
+		school,
+		schoolCorridor,
+		informatics,
+		chemistry,
+		physics,
+		haquelVilla
 	},
 	checkpoints
 };

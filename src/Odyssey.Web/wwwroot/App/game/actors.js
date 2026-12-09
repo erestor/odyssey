@@ -1,7 +1,11 @@
+import { threatenLudwig } from './dialogs/ludwig.js';
 import { deliverLetter, endDream, watchingSea } from './elba.js';
+import { flameTests } from './rooms/chemistry.js';
+import { listen, showReceipt, talkToKleinert } from './rooms/informatics.js';
 import { claimPrize } from './rooms/invex-escom.js';
 import { buyDisks } from './rooms/invex-vr.js';
 import { talkToNapoleon } from './rooms/napoleon-house.js';
+import { lecture } from './rooms/physics.js';
 
 const faceMarinel = (g, id) => g.actor(id).face(g.player);
 
@@ -258,5 +262,128 @@ export default {
 		useItem: {
 			idCard: g => g.flag('drawStarted') ? claimPrize(g) : g.say('host', 'The draw has not even started.')
 		}
+	},
+
+	//Ludwig, Kleinert and Haquel
+	gang: {
+		name: 'Street gang',
+		talkColor: '#e0a060',
+		room: 'cejl',
+		x: 180,
+		y: 176,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#3a3a3a', shirtShade: '#2a2a2a', pants: '#2a2a4a', hair: '#1a1a1a' }
+		},
+		look: g => g.say(g.flag('mugged') ? 'The gang. They just eye me now. Nothing left worth taking.' : 'A street gang. They look interested in my briefcase.'),
+		interact: g => g.say('gang', g.flag('mugged') ? 'Nice... nothing.' : 'Nice briefcase.')
+	},
+	sheriff: {
+		name: 'Black Sheriff',
+		talkColor: '#a0a0a0',
+		room: 'cejl',
+		x: 300,
+		y: 176,
+		dir: 'W',
+		visible: false,
+		costume: {
+			colors: { shirt: '#101010', shirtShade: '#080808', pants: '#101010', hair: '#3a2a1a' }
+		}
+	},
+	ludwig: {
+		name: 'Martin Ludwig',
+		talkColor: '#ffd0a0',
+		room: 'ludwigHouse',
+		x: 185,
+		y: 168,
+		dir: 'S',
+		visible: false,
+		costume: {
+			colors: { shirt: '#a03060', shirtShade: '#802048', pants: '#a03060', hair: '#6a6a6a' }
+		},
+		look: g => g.say('Martin Ludwig, the publisher of Excalibur, in a bathrobe. He squints at me.'),
+		interact: async g => {
+			faceMarinel(g, 'ludwig');
+			await g.dialog('ludwig');
+		},
+		useItem: {
+			waterPistol: async g => {
+				if (g.flag('threatenedLudwig')) {
+					await g.say('ludwig', 'Put it away! I told you everything!');
+					return;
+				}
+
+				await g.say('Talk. Or else.');
+				await threatenLudwig(g);
+			}
+		}
+	},
+	kleinert: {
+		name: 'Jan Kleinert',
+		talkColor: '#c0e0ff',
+		room: 'informatics',
+		x: 266,
+		y: 170,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#4a6a4a', shirtShade: '#3a5a3a', pants: '#3a3a3a', hair: '#5a3a1a' }
+		},
+		look: g => g.say(g.flag('knowsKleinert') ? 'Jan Kleinert. He knows everyone\'s secrets, says Ludwig.' : 'A man talking to the teacher. Talking and talking.'),
+		interact: talkToKleinert,
+		useItem: {
+			receipt: showReceipt
+		}
+	},
+	urbanek: {
+		name: 'Professor Urbánek',
+		talkColor: '#e0e0a0',
+		room: 'informatics',
+		x: 236,
+		y: 170,
+		dir: 'E',
+		costume: {
+			colors: { shirt: '#8a7a5a', shirtShade: '#6a5a4a', pants: '#4a4a4a', hair: '#d0d0d0' }
+		},
+		look: g => g.say('Professor Urbánek, a strict Pascal man. He hates GOTO the way others hate taxes.'),
+		interact: async g => {
+			if (g.flag('urbanekLecturing'))
+				await g.say('urbanek', '...and every GOTO, young man, is a little lie about where your program is going.');
+			else
+				await listen(g);
+		}
+	},
+	jarosova: {
+		name: 'Professor Jarošová',
+		talkColor: '#ffc0a0',
+		room: 'chemistry',
+		x: 230,
+		y: 166,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#f0f0f0', shirtShade: '#c8c8c8', pants: '#5a3a5a', hair: '#8a4a2a' }
+		},
+		look: g => g.say('Professor Jarošová, in a lab coat with a few burns.'),
+		interact: flameTests
+	},
+	houskova: {
+		name: 'Professor Houšková',
+		talkColor: '#c0ffe0',
+		room: 'physics',
+		x: 230,
+		y: 166,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#3a6a8a', shirtShade: '#2a5a7a', pants: '#3a3a4a', hair: '#e0c070' }
+		},
+		look: g => g.say('Professor Houšková. She is losing the battle against the chatter.'),
+		interact: lecture
+	},
+	haquel: {
+		name: 'Haquel P. Tickwa',
+		talkColor: '#d0ffa0',
+		room: 'square',
+		x: 198,
+		y: 170,
+		visible: false
 	}
 };
