@@ -280,6 +280,33 @@ export default {
 		},
 		look: g => g.say('The bullet launcher, loaded. Ready to throw.')
 	},
+	pencils: {
+		name: 'Pencils',
+		icon: context => {
+			for (let y = 5; y < 14; y += 3) {
+				rect(context, 4, y, 14, 2, '#e0c040');
+				rect(context, 18, y, 2, 2, '#f0d0a0');
+			}
+		},
+		look: g => g.say('Four pencils from the house. Sharpened, and ready for anything.')
+	},
+	mask: {
+		name: 'Dolphin mask',
+		icon: context => {
+			ellipse(context, 12, 8, 8, 6, '#5a8ac8');
+			rect(context, 18, 8, 4, 2, '#5a8ac8');
+			rect(context, 8, 6, 2, 2, '#000');
+		},
+		look: g => g.say('A carnival mask of a dolphin. From a distance, and to Shadow, I am Dolphine.')
+	},
+	feather: {
+		name: 'Feather',
+		icon: context => {
+			polygon(context, [4, 14, 18, 2, 20, 4, 6, 16], '#c0d8e0');
+			rect(context, 4, 14, 3, 2, '#8a8a8a');
+		},
+		look: g => g.say('One of Shadow\'s feathers. The Pirate\'s address is written inside, in case Shadow forgets.')
+	},
 	bayonet: {
 		name: 'Bayonet',
 		icon: context => {

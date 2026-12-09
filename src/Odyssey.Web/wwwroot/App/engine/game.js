@@ -18,6 +18,7 @@ import { Cursor } from './ui/cursor.js';
 import { DialogChoices } from './ui/dialog-choices.js';
 import { iconHeight, iconWidth, InventoryPanel } from './ui/inventory.js';
 import { openCheckpointMenu, openPauseMenu, openTitleMenu } from './ui/screens.js';
+import { Terminal } from './ui/terminal.js';
 import { colors } from './ui/theme.js';
 
 const defaultMessages = {
@@ -251,6 +252,11 @@ export class Game {
 
 	choose(texts) {
 		return new Promise(resolve => this.openOverlay(new DialogChoices(this, texts.map(text => this.t(text)), resolve)));
+	}
+
+	//options are { lines, prompt, text, stopAt, maxLength }, see Terminal
+	type(options) {
+		return new Promise(resolve => this.openOverlay(new Terminal(this, options, resolve)));
 	}
 
 	//dialog is an id from the game definition's dialogs, or { id, start, nodes: { name: { options: [{ id, text, once, when, say, run, goto, end }] } } }

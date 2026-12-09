@@ -57,7 +57,7 @@ Frontend-specific instructions are in `src/Odyssey.Web/AGENTS.md`. The format of
 - `pathfinding.js` finds paths over a walk area (outer polygon with holes) using a visibility graph and A*.
 - `text.js` and `font.js` render text with a built-in 5x8 bitmap font; accented letters are composed from base glyphs and marks, so Czech and other
   Latin scripts work without extra glyphs.
-- `ui/` contains overlays (menus, inventory, dialog choices) and the cursor. An overlay has `update`, `handle(event)`, `draw(context)`,
+- `ui/` contains overlays (menus, inventory, dialog choices, the terminal to type on) and the cursor. An overlay has `update`, `handle(event)`, `draw(context)`,
   and the flags `pauses` (stops the world) and `covers` (hides the hover label and inventory button),
   and optionally `showsHeldItem` (keeps the held item as the cursor while the overlay is open).
 

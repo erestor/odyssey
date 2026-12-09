@@ -1,17 +1,24 @@
 import { dither, gradient, rect } from '../../engine/paint.js';
-import { hotlineBooth, paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
+import { hotlineBooth, paintPavement, rain, sideExit, streetFloor, streetRoom } from '../brno.js';
 
-//the shopping street in Brno: the shop, the pawnshop window, the newsstand, a phone booth and the phone directory
+//the shopping street in Brno: the shop, the pawnshop window, the newsstand, a phone booth and the phone directory.
+//Shadow's and the Pirate's houses are round the corner, once Marinel has Shadow's address.
 export default {
 	name: 'Street',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		booth: { x: 270, y: 176, dir: 'W' }
+		booth: { x: 270, y: 176, dir: 'W' },
+		shop: { x: 56, y: 170, dir: 'S' },
+		houses: { x: 290, y: 182, dir: 'W' }
 	},
 	objects: [
 		sideExit('map', 'Brno', 'left'),
+		{
+			...sideExit('houses', 'Shadow\'s house', 'right', 'houses', 'street'),
+			visible: g => g.flag('knowsShadow')
+		},
 		{
 			id: 'shop',
 			name: 'Shop',
@@ -21,7 +28,7 @@ export default {
 			height: 66,
 			walkTo: { x: 56, y: 166, dir: 'N' },
 			look: g => g.say('A shop. Groceries, batteries and whatever came in this week.'),
-			interact: g => g.say('Nothing I need today.')
+			exit: { room: 'shop', entry: 'street' }
 		},
 		{
 			id: 'pawnshop',
@@ -56,7 +63,8 @@ export default {
 			look: g => g.say('The Brno phone directory, chained to a stand. Somebody has torn out the pizzerias.'),
 			interact: lookUp
 		},
-		hotlineBooth(272)
+		hotlineBooth(272),
+		rain
 	]
 };
 

@@ -120,6 +120,21 @@ export default {
 			interact: callHotline
 		},
 		{
+			id: 'pencils',
+			name: 'Pencils',
+			x: 168,
+			y: 129,
+			width: 12,
+			height: 4,
+			item: 'pencils',
+			draw: context => {
+				rect(context, 168, 129, 10, 1, '#e0c040');
+				rect(context, 169, 131, 10, 1, '#e0c040');
+			},
+			walkTo: { x: 176, y: 160, dir: 'N' },
+			look: g => g.say('Four pencils by the computer. The previous agent wrote things down. Then took early retirement.')
+		},
+		{
 			id: 'floppy',
 			name: 'Floppy disk',
 			x: 206,

@@ -1,5 +1,5 @@
 import { dither, ellipse, gradient, rect, speckle } from '../../engine/paint.js';
-import { sideExit, streetFloor, streetRoom } from '../brno.js';
+import { rain, sideExit, streetFloor, streetRoom } from '../brno.js';
 
 //Slovanské náměstí with the park and the grammar school. Haquel hides in a pile of leaves once Marinel has read his note,
 //and comes out when Marinel brings Dundy home.
@@ -41,7 +41,7 @@ export default {
 			height: 16,
 			walkTo: { x: 70, y: 166, dir: 'N' },
 			look: g => g.say('Park benches. Pensioners keep them warm in shifts.'),
-			interact: g => g.say('No time to sit around. Not yet.')
+			interact: waitOnBench
 		},
 		{
 			id: 'leaves',
@@ -79,9 +79,34 @@ export default {
 			},
 			look: g => g.say('A pile of leaves. With eyes.'),
 			interact: g => g.dialog('haquel')
-		}
+		},
+		rain
 	]
 };
+
+//waiting on the bench moves time on to four o'clock, Shadow's appointment, once Marinel has the mask to pass for Dolphine
+async function waitOnBench(g) {
+	if (g.flag('afternoon')) {
+		await g.say('It\'s past four already. No time to sit around.');
+		return;
+	}
+
+	if (!g.flag('sawCalendar')) {
+		await g.say('No time to sit around. Not yet.');
+		return;
+	}
+
+	if (!g.has('mask')) {
+		await g.say('Wait until four, and then what? Shadow lets in only Dolphine. I\'d need to look like a dolphin.');
+		return;
+	}
+
+	await g.cutscene(async () => {
+		await g.narrate('Marinel sits on the bench and waits until four o\'clock.');
+		await g.narrate('Clouds gather over Brno.');
+	});
+	g.setFlag('afternoon');
+}
 
 //after the rescue Haquel comes out of the leaves, now willing to help, and gives Shadow's address
 async function comeOut(g) {

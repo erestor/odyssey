@@ -116,7 +116,8 @@ export default {
 			x: 200,
 			y: 20,
 			visible: g => inAct1(g) && g.flag('knowsCharvatska'),
-			look: 'The house on Charvatská that Shadow named.'
+			look: 'The house on Charvatská that Shadow named.',
+			exit: { room: 'charvatska', entry: 'map' }
 		})
 	]
 };

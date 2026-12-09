@@ -1,4 +1,4 @@
-import { gradient } from '../engine/paint.js';
+import { gradient, rect } from '../engine/paint.js';
 
 //shared parts of the Brno street screens: the pavement, the exits at the sides and the hotline booth
 export const streetFloor = 156;
@@ -39,6 +39,21 @@ export function hotlineBooth(x, y = 90) {
 		}
 	};
 }
+
+//the rain that starts at four o'clock, drawn over everything on the open-air screens until Shadow's disk is wiped
+export const rain = {
+	id: 'rain',
+	x: 0,
+	y: 0,
+	width: 0,
+	height: 0,
+	baseline: 1000,
+	visible: g => g.flag('raining'),
+	draw: (context, time) => {
+		for (let i = 0; i < 90; i++)
+			rect(context, Math.floor(i * 37 + time / 30) % 320, Math.floor(i * 53 + time / 6) % 200, 1, 4, '#a0b0d0');
+	}
+};
 
 export function paintPavement(context, width, height) {
 	gradient(context, 0, streetFloor, width, height - streetFloor, ['#7a7a7a', '#6a6a6a', '#5a5a5a']);

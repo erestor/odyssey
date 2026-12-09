@@ -40,6 +40,8 @@ export function createApi(game) {
 
 		dialog: dialog => game.runDialog(dialog),
 		choose: options => game.choose(options),
+		//a full screen computer to type on; resolves { text, entered } or null when the player leaves it
+		type: options => game.type(options),
 		cutscene: script => game.cutscene(script),
 		random: list => list[Math.floor(Math.random() * list.length)]
 	};

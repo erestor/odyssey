@@ -184,5 +184,43 @@ export default [
 			g.setFlag('dundyFree');
 			g.setFlag('knowsShadow');
 		}
+	},
+	{
+		id: 'shadowHall',
+		name: 'Act 1: Dolphine minds Shadow\'s house',
+		room: 'shadowHall',
+		entry: 'door',
+		done: g => g.flag('letIn'),
+		apply: g => {
+			g.state.taken['house.pencils'] = true;
+			g.give('pencils');
+			g.take('cash');
+			g.give('mask');
+			g.setFlag('sawCalendar');
+			g.setFlag('afternoon');
+			g.setFlag('letIn');
+			g.setFlag('raining');
+		}
+	},
+	{
+		id: 'feather',
+		name: 'Act 1: Shadow moults',
+		room: 'shadowHall',
+		entry: 'door',
+		done: g => g.flag('knowsPirate'),
+		apply: g => {
+			g.setFlag('rubbedNotepad');
+			g.setFlag('unlocked');
+			g.setFlag('shadowBack');
+			g.setFlag('threatFormat');
+			g.setFlag('shadowLied');
+			g.setFlag('knowsCharvatska');
+			g.setFlag('visitedCharvatska');
+			g.setFlag('format', 'done');
+			g.state.taken['shadowHall.feathers'] = true;
+			g.give('feather');
+			g.setFlag('knowsPirate');
+			g.setFlag('raining', false);
+		}
 	}
 ];

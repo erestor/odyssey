@@ -8,7 +8,9 @@ import { claimPrize } from './rooms/invex-escom.js';
 import { buyDisks } from './rooms/invex-vr.js';
 import { talkToNapoleon } from './rooms/napoleon-house.js';
 import { lecture } from './rooms/physics.js';
+import { wearMask } from './rooms/houses.js';
 import { leaveForBeer } from './rooms/river.js';
+import { buyMask } from './rooms/shop.js';
 import { giveRareWood, showOrdinaryWood } from './rooms/station.js';
 import { tradeFish } from './rooms/village.js';
 
@@ -610,6 +612,60 @@ export default {
 		useItem: {
 			launcher: g => cutFree(g, 'launcher'),
 			bayonet: g => cutFree(g, 'bayonet')
+		}
+	},
+
+	//Shadow of the Beast
+	shadow: {
+		name: 'Shadow of the Beast',
+		talkColor: '#a0e0f0',
+		room: 'houses',
+		x: 96,
+		y: 166,
+		dir: 'S',
+		costume: {
+			colors: { shirt: '#7ab0c0', shirtShade: '#5a90a0', pants: '#2a2a3a', hair: '#e0e0e0' }
+		},
+		look: g => g.say('Shadow of the Beast, in a feathered jacket of metal fans, after the game. Every feather rattles.'),
+		interact: async g => {
+			if (g.flag('shadowBack')) {
+				await g.dialog('shadow');
+				return;
+			}
+
+			await g.narrate('Shadow looks straight through Marinel.');
+			await g.say('He ignores me. Completely. It\'s almost an art.');
+		},
+		useItem: {
+			mask: g => g.flag('letIn') ? g.say('shadow', 'Nice try. The real Dolphine never touches my computer.') : wearMask(g)
+		}
+	},
+	shopAssistant: {
+		name: 'Shop assistant',
+		talkColor: '#ffe0a0',
+		room: 'shop',
+		x: 170,
+		y: 166,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#d05050', shirtShade: '#b03838', pants: '#3a3a4a', hair: '#e0b060' }
+		},
+		look: g => g.say('The shop assistant. She sells everything, and approves of nothing.'),
+		interact: buyMask,
+		useItem: {
+			cash: buyMask
+		}
+	},
+	oldLady: {
+		name: 'Old lady',
+		talkColor: '#ffc0e0',
+		room: 'charvatska',
+		x: 146,
+		y: 168,
+		dir: 'S',
+		visible: false,
+		costume: {
+			colors: { shirt: '#8a6a9a', shirtShade: '#6a4a7a', pants: '#4a3a4a', hair: '#e8e8e8' }
 		}
 	}
 };
