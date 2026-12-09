@@ -47,7 +47,8 @@ export default {
 			x: 30,
 			y: 140,
 			picture: paintPavilion,
-			look: 'Invex, the computer fair at the Brno exhibition centre.'
+			look: 'Invex, the computer fair at the Brno exhibition centre.',
+			exit: { room: 'invexMap' }
 		}),
 		place({
 			id: 'school',
@@ -64,7 +65,8 @@ export default {
 			y: 100,
 			picture: paintStreet,
 			visible: g => inAct1(g) && g.flag('dreamDone'),
-			look: 'Ruská, where Ted Johnson walks around all day.'
+			look: 'Ruská, where Ted Johnson walks around all day.',
+			exit: { room: 'ruska', entry: 'map' }
 		}),
 		place({
 			id: 'silver',
@@ -73,7 +75,8 @@ export default {
 			y: 170,
 			picture: paintBlock,
 			visible: g => inAct1(g) && g.flag('tedComing'),
-			look: 'The block of flats where Silver lives.'
+			look: 'The block of flats where Silver lives.',
+			exit: { room: 'silverBlock', entry: 'map' }
 		}),
 		place({
 			id: 'dolphine',
@@ -82,7 +85,8 @@ export default {
 			y: 176,
 			picture: paintShack,
 			visible: g => inAct1(g) && g.flag('knowsDolphine'),
-			look: 'Dolphine\'s shack. The big shot lives modestly.'
+			look: 'Dolphine\'s shack. The big shot lives modestly.',
+			exit: { room: 'dolphineHouse', entry: 'map' }
 		}),
 		place({
 			id: 'cejl',

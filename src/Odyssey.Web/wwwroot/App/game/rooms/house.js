@@ -84,6 +84,18 @@ export default {
 			interact: callHotline
 		},
 		{
+			id: 'floppy',
+			name: 'Floppy disk',
+			x: 206,
+			y: 128,
+			width: 6,
+			height: 4,
+			item: 'floppy',
+			draw: context => rect(context, 206, 128, 6, 4, '#3a3a3a'),
+			walkTo: { x: 200, y: 160, dir: 'N' },
+			look: g => g.say('A floppy disk the previous agent left by the computer.')
+		},
+		{
 			id: 'mouseHole',
 			name: 'Mouse hole',
 			x: 150,

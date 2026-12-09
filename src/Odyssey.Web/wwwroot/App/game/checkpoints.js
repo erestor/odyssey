@@ -39,5 +39,62 @@ export default [
 			g.setFlag('campbellGone');
 			g.setFlag('dreamDone');
 		}
+	},
+	{
+		id: 'ted',
+		name: 'Act 1: Ted comes along',
+		room: 'silverBlock',
+		entry: 'map',
+		done: g => g.flag('tedComing'),
+		apply: g => {
+			g.setFlag('saidLucasArts');
+			g.setFlag('saidSierra');
+			g.setFlag('tedComing');
+		}
+	},
+	{
+		id: 'silver',
+		name: 'Act 1: the quarrel at Silver\'s',
+		room: 'dolphineHouse',
+		entry: 'map',
+		done: g => g.flag('knowsDolphine'),
+		apply: g => {
+			g.setFlag('quarrelSides', 2);
+			g.setFlag('heardDolphine');
+			g.setFlag('knowsDolphine');
+			g.state.visited.silverFlat = true;
+		}
+	},
+	{
+		id: 'invex',
+		name: 'Act 1: the render and the prize',
+		room: 'dolphineHouse',
+		entry: 'door',
+		done: g => g.flag('copiedRender') && g.flag('wonComputer'),
+		apply: g => {
+			g.setFlag('sawRender');
+			g.setFlag('copiedRender');
+			g.setFlag('drawStarted');
+			g.setFlag('foundIdCard');
+			g.setFlag('wonComputer');
+			g.state.taken['house.floppy'] = true;
+			g.give('floppy');
+			g.give('renderDisk');
+			g.give('deed');
+		}
+	},
+	{
+		id: 'dolphine',
+		name: 'Act 1: Dolphine names his superiors',
+		room: 'brnoMap',
+		done: g => g.flag('knowsLudvik'),
+		apply: g => {
+			g.take('renderDisk');
+			g.take('deed');
+			g.setFlag('dolphineHasGame');
+			g.setFlag('dolphineHasComputer');
+			g.setFlag('knowsLudvik');
+			g.setFlag('knowsKleisner');
+		}
 	}
 ];

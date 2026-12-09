@@ -78,5 +78,61 @@ export default {
 			ellipse(context, 12, 9, 3, 3, '#c02828');
 		},
 		look: g => g.say('A sealed letter in the lady\'s hand, for the colonel.')
+	},
+
+	//Dolphine and Invex
+	floppy: {
+		name: 'Floppy disk',
+		icon: paintDisk('#3a3a3a'),
+		look: g => g.say('The previous agent\'s floppy disk. Almost full of his files. Holiday reports, mostly.')
+	},
+	floppies: {
+		name: 'Floppy disks',
+		icon: context => {
+			rect(context, 4, 3, 16, 12, '#2050a0');
+			rect(context, 6, 1, 14, 12, '#3060c0');
+			rect(context, 10, 1, 6, 4, '#c8c8d0');
+		},
+		look: g => g.say('A box of ten empty floppy disks, formatted. On expenses.')
+	},
+	ticket: {
+		name: 'Survey ticket',
+		icon: context => {
+			rect(context, 4, 4, 16, 9, '#e8e0c8');
+			rect(context, 6, 6, 10, 1, '#5a5a8a');
+			rect(context, 6, 9, 8, 1, '#5a5a8a');
+		},
+		look: g => g.say('A survey ticket for the ESCOM prize draw, filled in.')
+	},
+	idCard: {
+		name: 'ID card',
+		icon: context => {
+			rect(context, 3, 3, 18, 11, '#c8d8e8');
+			rect(context, 5, 5, 6, 7, '#8a7a6a');
+			rect(context, 13, 6, 6, 1, '#3a3a5a');
+			rect(context, 13, 9, 5, 1, '#3a3a5a');
+		},
+		look: g => g.say('Jaroslav Vávra. The photo looks nothing like me. He is twice my size.')
+	},
+	deed: {
+		name: 'Deed of gift',
+		icon: context => {
+			polygon(context, [5, 2, 18, 2, 18, 15, 5, 15], '#f0e8d0', '#c8c0a8', 0.2);
+			ellipse(context, 14, 12, 2, 2, '#c02828');
+		},
+		look: g => g.say('A deed of gift for a computer, the first prize from ESCOM. It will be delivered.')
+	},
+	renderDisk: {
+		name: 'Disk with the render',
+		icon: paintDisk('#3060c0'),
+		look: g => g.say('A copy of the render. The most beautiful woman at Invex, on a floppy disk.')
 	}
 };
+
+function paintDisk(color) {
+	return context => {
+		rect(context, 6, 2, 12, 12, color);
+		rect(context, 9, 2, 6, 4, '#c8c8d0');
+		rect(context, 8, 9, 8, 5, '#e8e8e0');
+	};
+}
