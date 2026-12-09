@@ -12,7 +12,7 @@ Steps are taken from the old notes, with the changes agreed since.
 | 1 | Irena, Peter Lee | They know nothing, but know two simulator maniacs. |
 | 2 | Penguin → Bob | They would rather not talk, but give the addresses of Kennedy and Fuk. |
 | 3 | Kennedy, Fuk | They think hard, do not know where Olda lives, and give more addresses. |
-| 4 | Uvula, Cpt. Vlada | The two at the top might know. |
+| 4 | Uvula, Cpt. Vlada | The two at the top might know. Each knows half, and each hints at the other's puzzle. |
 | 5 | Ice → Andrew | Ice says the only way to Andrew is a power cut. |
 | 6 | Radio | Olda's address. |
 | 7 | Mr. Olda | The finale. |
@@ -41,8 +41,8 @@ Steps are taken from the old notes, with the changes agreed since.
 
 - Marinel travels around Prague by underground, and the map hints at lines A (green), B (yellow) and C (red).
 - He can always take the train to Brno. No booth there is open any more, so the train is the only way.
-- **Brno in Act 2** is down to the station, Invex (for the *Score* stand) and Slovanské náměstí with the school (for the physics hint). All the
-  other places disappear from its map.
+- **Brno in Act 2** is down to the station, Invex (for the *Score* stand and the history exhibition) and Slovanské náměstí with the
+  school (for the physics hint). All the other places disappear from its map.
 
 | Location | Station | Line |
 |---|---|---|
@@ -84,10 +84,16 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 
 ### 2. Peter Lee
 
+- **Who:** he covers beat-'em-ups and claims to be a kung fu master. Sober he says only: "A master does not speak with strangers."
 - **Where:** a bar with a colourful sign, a barman and a few empty tables.
 - **Steps:**
-  1. Order him a beer. When he finishes it, order the next drink, and so on through everything the barman has.
-  2. While he is drunk, talk a cheque out of him to pay the bill.
+  1. Order him a beer. When he finishes it, order the next drink, and so on through everything the barman has: beer, slivovice,
+     Becherovka, Fernet, absinthe, and last a dusty bottle with no label. Marinel orders on a tab, as the wallet is kept for the video
+     rental and the pizza, and drinks nothing himself: "One of us has to stay sober." Peter Lee's lines get looser and his kung fu sloppier
+     with every glass.
+  2. Drunk, he knows nothing about Olda, but names the two simulator maniacs, Penguin and Bob.
+  3. The barman puts the bill in front of Marinel. Talk a cheque out of Peter Lee to pay it. He signs it with a kung fu flourish and falls
+     asleep on the bar.
 - **Name:** "B.L." and "Brus Lí" in the notes are Peter Lee.
 
 ### 3. Penguin
@@ -95,24 +101,33 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 - **Where:** a house shaped like a penguin, surrounded by model planes. Orion Systems has a glass building next to the stock exchange.
 - **Steps:**
   1. At Orion Systems, ask for an empty box of the game *Strike Captain*. A woman greets Marinel at the door and does not let him look around.
-  2. Draw "II" on the box with a pencil and change the year.
-  3. Ring Penguin's bell and show him the box.
-  4. Praise the game, and ask for the interview before he can switch on his computer. After some hesitation he agrees.
-  5. He hands over a **gamer's recommendation**.
+     They keep a stack of empty display boxes for shops, and she hands one over just to get rid of him.
+  2. Draw "II" on the box with a pencil and change the year to the next one.
+  3. Ring Penguin's bell and show him the box. He knows every release date by heart, so he takes it for a secret pre-release and goes wild.
+  4. Praise the game, and ask for the interview while he still admires the box, before he can switch on his computer and find it empty.
+     After some hesitation he agrees. If the player waits, Penguin reaches for the computer and Marinel snatches the box back: "It's... a
+     collector's edition. Unopened is worth more." Then he can try again.
+  5. He hands over a **gamer's recommendation**, an official-looking card with a penguin stamp, with the name left blank for Marinel to fill
+     in, and tells him to show it to Bob.
 
 ### 4. Bob
 
+- **Who:** a hermit simmer, who heats with the fireplace to save power for the computer.
 - **Where:** a wooden shack with a computer and a fireplace.
 - **Steps:**
-  1. Fill in the recommendation with your own name and knock. Bob wants more proof.
-  2. At home, an original box of the flight simulator *Falcon* holds a registration card.
-  3. Finish the game and write the password it shows on the card.
-  4. Post the card to the maker (the mailbox is next to the pizza window). A warm invitation to tour their headquarters comes back.
-  5. Give Bob the invitation.
+  1. Fill in the recommendation with your own name and knock. On Olda's orders Bob trusts nobody but fellow pilots: "Recommendations can be
+     forged." He wants proof that Marinel has flown *Zephyr 3.0* to the end, which "only one in a thousand" does.
+  2. At home, an original box of the flight simulator *Zephyr 3.0* by Spectral Software (*Falcon* in the notes) holds a
+     registration card. It belonged to the previous agent, who never got past the first mission, one of the odd belongings in the house.
+  3. Finish the game and write the password it shows on the card. Only the maker can confirm it.
+  4. Post the card to the maker (the mailbox is next to the pizza window). After a sleep, a warm invitation to tour their headquarters comes
+     through the letter slot, addressed to "an elite pilot", with no name.
+  5. Give Bob the invitation. Seeing the maker's headquarters is his dream. He is moved, and talks.
 - The game is finished the same way as the games reviewed for Ludvík, through a short cheat or password puzzle.
 
 ### 5. Kennedy (New York)
 
+- **Who:** a *Score* freelancer who emigrated to New York and became rich, nobody knows how. He sends his articles by fax.
 - **Where:** a luxury villa with a trash can out front, and a hall full of statues and candlesticks.
 - **Steps:**
   1. Take the jacket from the wardrobe in the house. Without it the clerk does not take Marinel seriously.
@@ -126,67 +141,107 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   7. Break the prison bread. There is a file inside.
   8. File through the bars and get past the sleeping guards. Marinel takes back the wallet, the briefcase and the other harmless
      things automatically on the way. The weapons stay with the police, as nothing needs them later.
-  9. Persuade the taxi driver to take you to Kennedy on someone else's account.
-  10. Talk to Kennedy. The flight home is automatic.
+  9. Persuade the taxi driver to take you to Kennedy on someone else's account: Kennedy's. He is so rich that every driver in New York
+     knows him. "Mr. Kennedy? Why didn't you say so."
+  10. Talk to Kennedy. Olda's warning reached him by fax, but he is touched that someone came all the way from Prague, through a jail. He
+      thinks hard, does not know where Olda lives, and gives the addresses of Uvula and Cpt. Vlada. The flight home is automatic.
+- **Dropped:** "sugar from Kennedy (?)" in the order of contacts of the notes, which nobody can place any more.
 - **Take along:** the empty cola can from the trash can, needed for Cpt. Vlada. It cannot be left behind: Marinel will not leave for home without
   it, saying "Something tells me I shouldn't walk past a perfectly good empty can."
 
 ### 6. Fuk
 
+- **Who:** a film buff and a ZX Spectrum veteran, a nod to "FFUK" in the *Score* masthead. On Olda's orders he will not talk, but he
+  cannot resist flattery.
 - **Where:** a bunker outside. Inside there are electronic parts, bits of robots, old and new computers, a violin and a piano.
 - **Steps:**
   1. Rent a cyberpunk film at the Video-Boss rental shop.
-  2. Bring it to Fuk. He already has it, but appreciates the effort.
+  2. Bring it to Fuk. He already owns every cyberpunk film on three formats, but appreciates the gesture and reviews the box cover on
+     the spot.
   3. Praise his music for the ZX Spectrum.
   4. Ask him to play the violin, and praise the dreadful result.
-  5. One of the cassettes from the house unexpectedly holds *Sample Tracker III* for the ZX Spectrum. Give it to him.
+  5. The cassette from the house is labelled "Mixtape 1989" and belonged to the previous agent. Fuk plays it to check: after three bad
+     songs comes the loading screech of a Spectrum program. It is *Sample Tracker III*, which he has been hunting for years.
+  6. Fuk thinks hard, does not know where Olda lives, and gives the addresses of Uvula and Cpt. Vlada.
+- **Points:** each praise is a dialog where the most shameless flattery is the right answer, and Fuk keeps score aloud ("That's two
+  points."). The violin is the hardest, as Marinel has to praise it without lying outright: "I've never heard anything like it."
 
 ### 7. Uvula
 
+- **Who:** an editor from the *Score* masthead whose love of gold turned him, over the years, into a creature of legend. He takes it for
+  granted. While Marinel is empty-handed he never comes out and only answers from the dark, like a dragon: "Gold. Or go."
 - **Where:** a cave with skulls and a sign asking for gold. Uvula has a human head and a spider's body.
 - **Name:** the character is Uvula. "Odula" in the screen notes was a twist referencing the Czech translation of Tolkien's Shelob.
 - **Gold:**
   1. Rip open the pillow in the house and invest the money found inside at the stock exchange.
   2. Sleep three times while the shares keep falling.
   3. The shares then soar and gold turns cheap. Sell the shares and buy gold.
-  4. Leave the pile of gold in front of the cave. The next day Uvula is delirious with joy and answers everything.
+  4. Leave the pile of gold in front of the cave. The next day Uvula is delirious with joy and answers everything, but does not know where
+     Olda lives. The two at the top might know. He gives Ice's address; Cpt. Vlada knows the other half (see the pair below).
 - **Gem hint:** Uvula mentions wanting something that sparkles. At the grammar school in Brno, Professor Houšková holds up a pencil and a picture of a
   diamond: "The same element. The difference is a bad day in a very hot place." A student adds "And enormous pressure, Professor," and she
   answers: "In this school there's plenty of that."
 - **Gem:**
   1. Put three pencils into the kiln in the house. They fuse into a diamond.
-  2. Give it to Uvula for a plastic **ice cube tray**, needed for Ice. The old notes call it a plastic bottle.
+  2. Give it to Uvula for a plastic **ice cube tray**, needed for Ice. The old notes call it a plastic bottle. Uvula keeps his treasure
+     sorted in the tray, one jewel per compartment. With the diamond he moves it all into a proper chest and gives the tray away as
+     "worthless now". Before that, he will not part with it.
 
 ### 8. Cpt. Vlada
 
+- **Who:** a *Score* editor, an ex-army captain who runs his section like a barracks. He lives on pizza and cola, never opens the door
+  to strangers and talks over the intercom in clipped orders: "State your business. You have five seconds."
 - **Where:** a small family house with a garden and an intercom.
 - **Pizza:** order a pizza at the pizza window, paying from the wallet recovered in Act 1. Marinel keeps it.
 - **Cola:**
   1. Take the empty cola can to the basketball court and join the game.
   2. Try to take a Pepsi from the ice box. The nerd guarding it says to forget it.
   3. Shove him, take the Pepsi and pour it into the cola can.
-- **Steps:** ring, announce a free tasting of pizza with cola, walk in, serve it, and start asking once Vlada has eaten.
+- **Steps:** ring, announce a free tasting of pizza with cola, walk in, serve it, and start asking once Vlada has eaten. The word "free"
+  gets him past his own rules. He eats in military silence. A Pepsi can would give it away at once: "Pepsi is for civilians." After the
+  last bite he is at ease and answers. He does not know where Olda lives either, but explains that Andrew can only be reached through Ice.
+- **The pair:** Uvula and Vlada are rival editors, and each knows half: Uvula gives Ice's address, Vlada says Ice is the only way to
+  Andrew. Marinel needs both to move on. Whichever is won over first hints at the other's puzzle, phrased so it is useful at any time:
+  - Vlada, seeing the market as warfare: "When the market retreats, you hold your position. Three nights, soldier. Then the enemy breaks."
+    He also grumbles that Uvula "melts every honest paycheque into gold".
+  - Uvula, gossiping in his golden delirium: Vlada never opens the door "except for free food, the miser", and drinks only Coca-Cola: "He
+    can smell a Pepsi can from the street."
+  - Once both puzzles are solved, the spare hint is just a joke about the other editor.
 - **Name:** "Cpt. Zrada" in the screen notes is a joke name for Cpt. Vlada.
 
 ### 9. Ice
 
+- **Who:** the editor-in-chief of *Score*, cool and aloof, Ice by name and by nature. Since Olda's warning he answers neither the bell nor
+  the phone. A man of refined taste, he lives in the ugliest block in Jižní Město, because "nobody would ever look for me here".
 - **Where:** a repulsive, tasteless block of flats in Jižní Město.
 - **Ice cube:** fill the plastic tray with water and put it into the fridge.
 - **Steps:**
   1. Throw the ice at the third floor. It flies to the right window, second from the left. Hide.
-  2. Ice looks out, sees nobody and runs downstairs.
-  3. Tell him it is THE interview for *Score*. He gives in.
+  2. Ice looks out and sees nobody. He is vain: a tap on the window means a fan has found him, so he runs downstairs with a signed photo
+     ready, and finds only Marinel.
+  3. Tell him it is THE interview for *Score*: the cover interview with the editor-in-chief that he has refused his own magazine for years,
+     out of modesty. The same vanity as Kleisner's in Act 1. He gives in on the spot.
+  4. He does not know Olda's address, but Andrew might. "As long as his computer is on, he won't hear the bell, the phone or the end of the
+     world. The only way is a power cut." Andrew leaves the house only to buy new games.
 
 ### 10. Andrew
 
+- **Who:** the deputy editor-in-chief, a compulsive player who finishes everything he reviews. His curtains are drawn and the flat is lit
+  only by the monitor. The spare key has lain under the doormat for years, as he never needed it: he goes out only to buy games.
 - **Where:** a tenement in Malá Strana with dog mess on the street, and dogs and cats about.
 - **Preparation:** take the empty bottle from the fridge in the house and fill it at the tap.
 - **Steps:**
   1. While Andrew is out, let yourself in with the key from under the doormat.
   2. Blow the fuses, hidden behind the shoes in the shoe cabinet.
   3. Leave and lock the door, or Andrew calls the police when he comes back.
-  4. Andrew comes home and calls an electrician. Throw water on the electrician, who conducts it nicely and passes out.
+  4. Andrew comes home with a new game and finds the flat dark and the computer dead. In the hallway he says to himself: "They cut the
+     power? How could they cut the power, man?" (a nod to *Aliens* that nobody comments on). He calls an electrician. Throw water on the electrician,
+     who conducts it nicely and passes out.
   5. Ring. When Andrew asks who it is, say "the electrician". The interview can start.
+  6. No power means no games. Bored in the dark, Andrew finds the interview the only entertainment left and talks freely. He has nothing to
+     hide: Olda did not give even him the new address. "I'm still sending the proofs to the old place."
+  7. Halfway through, the lights come back on: the electrician fixed the fuses before he fainted. Andrew is back at the computer mid-sentence
+     and does not hear another word. To be left alone, he tosses Marinel the dead receiver (see Radio).
 
 ### 11. Radio
 
@@ -203,19 +258,33 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   2. Take the wreck back to Fuk, who grumbles about what happened to a perfectly good receiver and rebuilds it.
   3. The part he fits needs an odd old battery that no shop sells any more. He gives Marinel a copper wire for it.
   4. In the house lab, combine ammonium chloride, manganese dioxide, zinc, a carbon rod, sulphuric acid and the copper wire to make it.
-  5. Click the bed to wait for the night broadcast, heard in the house at night. The address of Mr. Olda is hidden in the song dedications, which draw on people and
-     details Marinel met along the way. Anyone else hears only a bad late-night music show.
+  5. Click the bed to wait for the night broadcast, heard in the house at night. The address of Mr. Olda is hidden in the song dedications,
+     which draw on people and details Marinel met along the way. Anyone else hears only a bad late-night music show. The broadcast repeats
+     every night. Each dedication comes with an invented song (for example "Last Stop" by a made-up Prague band):
+     - **The station,** from Ice: "For our friend at the end of the green line, and not the end where Irena lives." In 1994 line A ran only
+       from Skalka to Dejvická, and Irena lives at Skalka. Olda's building in Dejvice appears on the map.
+     - **The time,** from Cpt. Vlada in clipped orders: "And for the boss, who sits in meetings until six and only then gets to do any real
+       work. Hang in there."
+     - **A gag** from Uvula, who demands gold for his request. Andrew sends nothing, as he is playing.
 
 ### 12. Mr. Olda
 
-- **Where:** a very "computerised" high-rise office building in Dejvice. His door stands ajar, but only after 6 o'clock.
+- **Who:** the publisher, a businessman by day and a gamer after 6. Once the office building empties, he drops the act, loads the shooter
+  and forgets the world, his door included.
+- **Where:** a very "computerised" high-rise office building in Dejvice. His door stands ajar, but only after 6 o'clock: until then Olda is
+  in his last meeting elsewhere in the building. Only then does he come into his office and switch on the computer, forgetting the door.
 - **Finale:** the shooter is a leaked pre-release of Macrospore's unpublished game, so its last level is not finished (see [STORY.md](STORY.md)).
-  1. After 6, Olda switches on his computer and forgets to shut the door. Marinel gives him bad advice until his character dies, and Olda
-     complains that the last level cannot be won anyway.
-  2. Marinel spots the same label as on the floppy disk from Elba.
-  3. He opens the Macrospore briefcase and hands Olda the finished game, a sealed review copy.
+  1. After 6, Olda switches on his computer and forgets to shut the door. While he plays he is as deaf as Andrew. Marinel's dialog choices
+     are all advice. Olda ignores the vague ones ("Shoot the walls."), but trusts "Type IDDQD." at once. He stops to type it, nothing happens,
+     as it is not Doom, and a monster kills him with his hands on the keys. He turns around: "That's Doom. Who are you, and why are you so
+     bad at this?" He complains that the last level cannot be won anyway.
+  2. Marinel spots the same label as on the floppy disk from Elba, and his look gives him away. Olda goes pale: "Macrospore. I knew it." He
+     holds out his wrists for the handcuffs.
+  3. Instead, Marinel opens the Macrospore briefcase and hands Olda the finished game, a sealed review copy.
   4. Olda asks how much. He breaks the seal on the price list, braced for the usual robbery, and reads the new, lower price.
      After a long silence: "At that price... I might even have bought it."
+  5. Olda picks up the phone and ends the stonewall he ordered: "Irena? You can all stop hiding." The act closes the way it opened, with his
+     message to Irena, and the credits roll.
 - **Why Olda hides:** he holds a stolen pre-release, which the Pirate's customer records could reveal, and a Macrospore agent is looking for him.
 
 ## Flavor
@@ -226,7 +295,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 
 It is the safe house of the previous agent, which explains its odd contents.
 
-Jacket, pillow, four pencils, kiln, cassette, *Falcon* box, empty bottle, fridge, tap, chemistry lab.
+Jacket, pillow, four pencils, kiln, cassette, *Zephyr 3.0* box, empty bottle, fridge, tap, chemistry lab.
 
 The mouse hole stays as a joke. If Marinel looks inside, he says: "Thirty years ago, there'd have been something in here."
 

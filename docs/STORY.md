@@ -89,11 +89,13 @@ Its last level cannot be won, because the game is not finished.
 - In **Prague**, Marinel gets around the map by underground, and the map hints at lines A, B and C.
 - **The house** is reached through a Macrospore hotline phone booth: booths in any unlocked town connect to the house, and the house's booth leads back out. The hotline is domestic only, so Brazil and New York are reached by plane. It keeps the fridge, lab and kiln one call away in both acts.
 - **Real names:** Score, Excalibur, Invex and Escom stay. Origin is fictionalised as **Orion Systems** (working name); it has no Czechoslovak connotations and still exists.
-- The **computer history exhibition** stays as optional flavor; specifics later.
+- The **computer history exhibition** stays as optional flavor, detailed in [ACT1.md](ACT1.md).
 - The story takes place in **October 1994**, the year of *Score*'s first volume. Invex was held in October, and the leaves in the park have fallen.
   Only the boss and the Americans still say "Czechoslovakia": "It's the Czech Republic now, sir." "Since when?"
 - The country is always the **Czech Republic**, never "Czechia". Marinel jokes that the boss confused it with Chechnya.
 - **Irena** replaces Luke of the notes. She is named after a contributor in the *Score* 6/1994 masthead, so that one of the contacts is a woman.
+- *Falcon* of the notes becomes ***Zephyr 3.0*** by Spectral Software, after the *Zephyr Falcon* card of *Magic: The Gathering* (1994) and
+  *Falcon 3.0* by Spectrum HoloByte.
 - The leaked game is called ***Dark Force***. Its label is seen in the Pirate's lair, on Elba, on the review copy and at Olda's, and gives Kleisner's
   "dark force" a second meaning. It only winks at the 1990s shooter *Dark Forces*.
 - Two **school classrooms** give puzzle hints: chemistry (flame colours, Act 1) and physics (carbon and diamond, Act 2).

@@ -338,7 +338,29 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 
 ## Optional flavor
 
-- The computer history exhibition at Invex, from the 1970s to just after the time of the story.
+- The computer history exhibition at Invex, from the 1970s to just after the time of the story. It has no effect on the game, and stays
+  open in Act 2.
+  - **Layout:** one long hall in Pavilion Sigma with glass cases in chronological order, and a bored guide at the entrance who recites dates.
+    Each case gives Marinel a quip, and a few can be used.
+  - **Milestones:**
+    - 1971, Intel 4004: "A whole computer on one chip. The chip is smaller than the label."
+    - 1972, *Pong*: a playable cabinet. Marinel loses to the machine whatever he does.
+    - 1975, Altair 8800: switches and lights, no screen. "And they called that fun."
+    - 1977, Apple II, and 1981, IBM PC: Marinel sniffs at the "competition".
+    - 1982, ZX Spectrum: it loads a program from a cassette with its screech, a soft hint for Fuk's cassette in Act 2.
+    - 1984, *Tetris* (with a queue) and the Macintosh, which says hello.
+    - 1985, the Amiga, running a demo.
+    - 1991, the World Wide Web at CERN. The guide does not know what it is for.
+    - 1993, *Doom*: the plaque mentions the cheat codes "every player knows", IDDQD included, a soft hint for Mr. Olda in Act 2.
+  - **The Future:** the last case holds the curators' predictions. All come true, and Marinel dismisses each:
+    - Windows 95, "next year"; the Sony PlayStation; the DVD.
+    - "A pocket telephone that takes photographs." "Who would want that?"
+    - "By 2010, everyone will shop, read the news and buy their games over a worldwide network." "And who would read magazines then?"
+      A dark wink at *Score*, and at Macrospore's boxed games.
+    - "Chess will fall to computers within a few years. But a computer that beats a master of Go, the hardest board game of all? Not in our
+      lifetime." It took until 2016, when AlphaGo beat Lee Sedol. Marinel: "Go? Never heard of it."
+    - The last plaque, the thinking machine: "One day computers will talk, write and answer questions like people. They may even write game
+      reviews." Marinel, eyeing the guide: "Some people can't do that either." The guide does not react.
 - The school has two classrooms besides informatics, and both give hints: chemistry for Brazil in Act 1, and physics (Professor Houšková) for
   Uvula's diamond in Act 2. The geography classroom from the screen notes is dropped.
 - The *Score* stand at Invex. Irena's address is learned there (Luke's in the notes), which makes it a good seed for Act 2.

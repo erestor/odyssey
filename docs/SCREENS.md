@@ -36,16 +36,16 @@ Cabin of a 747 with passengers, many of them smoking, stewardesses (safety demon
 - **Objects:**
   - *Bed:* sleep, when the story allows (jet lag, shares, gold, post, broadcast). Otherwise "I'm not tired."
   - *Pillow:* rip open for the money, only once Uvula has asked for gold.
-  - *Computer with disk drive:* finish games for the reviews and *Falcon*. A review is saved on the floppy disk.
+  - *Computer with disk drive:* finish games for the reviews and *Zephyr 3.0*. A review is saved on the floppy disk.
   - *Fridge:* holds the empty bottle, freezes the ice cube tray.
   - *Tap:* fills the bottle and the tray. The water pistol too, for a joke.
   - *Kiln:* takes three pencils, only once Uvula wants a gem.
   - *Table:* the pencils lie on it.
   - *Wardrobe:* holds the jacket.
-  - *Cassette rack:* holds the cassette.
-  - *Falcon box:* holds the registration card, only in Act 2.
+  - *Cassette rack:* holds the cassette labelled "Mixtape 1989".
+  - *Zephyr 3.0 box:* holds the registration card, only in Act 2.
   - *Phone booth*: the hotline. Offers the booths of the unlocked places.
-  - *Letter slot*: the invitation from the maker of *Falcon* lands here after a sleep.
+  - *Letter slot*: the invitation from the maker of *Zephyr 3.0* lands here after a sleep.
   - *Mouse hole:* joke only.
 - **Take:** four pencils, floppy disk, empty bottle, jacket, cassette, registration card.
 - **Exits:** lab, Prague map.
@@ -146,7 +146,10 @@ Pavilions Sigma, A and B. Entrance to the fair is free for "the press".
 - **Exits:** exhibition, map of Invex.
 
 ### Sigma: history of computers (optional)
-Elaborate and interactive, but only milestones, from the 1970s until just after the time of the story. No effect on the game. Specifics later.
+Elaborate and interactive, but only milestones, from the 1970s until just after the time of the story. No effect on the game. Open in both acts.
+- **People:** a bored guide.
+- **Objects:** glass cases from the Intel 4004 to *Doom*; playable *Pong* cabinet; ZX Spectrum loading a cassette; *Tetris* machine with a
+  queue; "The Future" case. Details in [ACT1.md](ACT1.md).
 
 ### A: virtual reality
 - **People:** man in the goggles, crowd in a queue, floppy disk seller.
@@ -320,7 +323,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 
 ### Bar, inside
 - **People:** barman, Peter Lee.
-- **Objects:** drinks, the bill.
+- **Objects:** drinks (the barman's shelf, ending with a dusty bottle with no label), the bill.
 - **Get:** cheque.
 - **Scenery:** chairs, a few tables, no other guests. The barman is animated.
 
@@ -405,7 +408,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 
 ### Uvula's cave
 - **People:** Uvula.
-- **Objects:** place in front of the cave (gold), sign "Daruj zlato" (give gold), skulls.
+- **Objects:** place in front of the cave (gold), sign "Daruj zlato" (give gold), skulls, treasure sorted in an ice cube tray (in a chest once he has the diamond).
 - **Get:** ice cube tray.
 
 ### Cpt. Vlada's house
@@ -449,7 +452,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 - **Look:** a somewhat "computerised" high-rise with offices.
 
 ### Mr. Olda's door (close-up)
-- **Objects:** door plate "Mr. Old", bell, door. Shut before 6 o'clock, ajar after it.
+- **Objects:** door plate "Mr. Olda", bell, door. Shut before 6 o'clock, ajar after it.
 
 ### Mr. Olda's office
 - **People:** Mr. Olda.
@@ -504,7 +507,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Cheque | Peter Lee | the bill | gone |
 | *Strike Captain* box | Orion | Penguin | gone |
 | Recommendation | Penguin | Bob | gone |
-| Registration card, invitation | *Falcon* box, post | mailbox, Bob | gone |
+| Registration card, invitation | *Zephyr 3.0* box, post | mailbox, Bob | gone |
 | Jacket | house | airport clerk | kept |
 | New York ticket, file | airport, cell | gate, bars | gone |
 | Cola can | Kennedy | Pepsi, then Vlada | gone |
