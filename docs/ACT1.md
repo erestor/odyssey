@@ -6,9 +6,9 @@ Steps are taken from the old notes, with the changes agreed since.
 
 ## Flow
 
-Napoleon → Elba dream → Ted Johnson and Silver → Dolphine → Martin Ludvík → Jan Kleisner → Haquel → Brazil (Dundy) → Haquel → Shadow of the Beast → the Pirate
+Napoleon → Elba dream → Ted Johnson and Silver → Dolphine → Martin Ludwig → Jan Kleinert → Haquel → Brazil (Dundy) → Haquel → Shadow of the Beast → the Pirate
 
-Ludvík comes before Kleisner, because Kleisner wants a receipt that only Ludvík can give. Kleisner comes before Haquel, because only he gives
+Ludwig comes before Kleinert, because Kleinert wants a receipt that only Ludwig can give. Kleinert comes before Haquel, because only he gives
 the way to him.
 
 ## Prologue: the briefing
@@ -100,7 +100,7 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   7. He shakes Marinel's hand, and Marinel wakes up shaking the bedpost.
 - On the Emperor's desk, among the candles and maps, lies one floppy disk. Nobody on Elba finds it strange. It carries the *Dark Force* label of the
   leaked disks, which the player sees again at the Pirate's lair and at Olda's.
-- The hint is indirect: it says that someone absent pulls the strings, not who. Kleisner later confirms the dark force, and the trail ends at the Pirate.
+- The hint is indirect: it says that someone absent pulls the strings, not who. Kleinert later confirms the dark force, and the trail ends at the Pirate.
 
 ### 2. Ted Johnson and Silver
 
@@ -135,7 +135,8 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 - **Steps:**
   1. At the ESCOM stand (pavilion B), fill in a survey ticket and drop it into the aquarium. The host will not start the draw until the
      thousandth ticket is in, and it is stuck at 999. Marinel's ticket starts it, though he says himself that he cannot win.
-  2. Join the crowd at the prize draw. When some people leave, a wallet stays behind, holding only an ID card.
+  2. Join the crowd at the prize draw. When some people leave, a wallet stays behind, holding only an ID card. It belongs to Jiří
+     Bezoš, who left before his name was called. The name winks at Jeff Bezos, who founded Amazon in 1994.
   3. Other people win the T-shirt, floppy disks, sound card and the game *Odyssey*. Nobody claims the first prize.
   4. Claim it with the ID card. The photo looks nothing like Marinel, and after a long look the host says: "You've lost weight." The prize is
      a computer, too big to carry, so it will be delivered, and Marinel gets a deed of gift. He cannot keep it anyway: "Macrospore would
@@ -150,7 +151,7 @@ It replaces Francouz's cave from the screen notes, which was based on the French
      everywhere. Even better: he forgets the woman at once.
   9. Give him the deed of gift too. He reveals the addresses of his two superiors.
 
-### 4. Martin Ludvík
+### 4. Martin Ludwig
 
 - **Where:** his house has doorbells, and he comes down when Marinel rings. The way there leads through Cejl.
   Reading the address, Marinel says: "It's past Cejl. Lovely neighbourhood, I hear."
@@ -161,26 +162,26 @@ It replaces Francouz's cave from the screen notes, which was based on the French
      of the unpublished game. Everything else stays with him.
      A water pistol lies next to him, a toy that the gang's youngest forgot in the scuffle. Take it.
      From now on the gang only eyes him, as he has nothing left worth taking.
-  3. Ludvík comes down in a bathrobe, annoyed. He is short-sighted, so the water pistol looks real. Threaten him with it. He tells everything
-     he knows, but only Kleisner knows everyone's secrets, and Kleisner wants proof of a subscription. "Everybody threatens me. The Pirate at
+  3. Ludwig comes down in a bathrobe, annoyed. He is short-sighted, so the water pistol looks real. Threaten him with it. He tells everything
+     he knows, but only Kleinert knows everyone's secrets, and Kleinert wants proof of a subscription. "Everybody threatens me. The Pirate at
      least sends games."
-  4. Ask for an *Excalibur* subscription receipt. Marinel has just lost his wallet, and Ludvík writes receipts for anything to dodge taxes,
-     but not for nothing. Persuade him in a dialog: once Marinel says the receipt is for Kleisner, Ludvík grins and writes "paid in full, ten
-     years in advance". He loves the idea of Kleisner having to ask him for anything.
+  4. Ask for an *Excalibur* subscription receipt. Marinel has just lost his wallet, and Ludwig writes receipts for anything to dodge taxes,
+     but not for nothing. Persuade him in a dialog: once Marinel says the receipt is for Kleinert, Ludwig grins and writes "paid in full, ten
+     years in advance". He loves the idea of Kleinert having to ask him for anything.
 - **Later:** he pays for the reviews in the same spirit, by the page and grumbling.
 
-### 5. Jan Kleisner
+### 5. Jan Kleinert
 
 - **Where:** the computer classroom of the grammar school on Slovanské náměstí, in an endless conversation with Professor Urbánek.
 - **Before Dolphine names him:** he is just a man talking to Urbánek. Marinel has no reason to interrupt, and the computers are no use yet: "I don't
   even know who that is."
-- **The endless talk:** Kleisner and Urbánek talk on and on, and the talk is long enough that a player can just stand and listen. Urbánek
+- **The endless talk:** Kleinert and Urbánek talk on and on, and the talk is long enough that a player can just stand and listen. Urbánek
   is a strict Pascal man who hates `GOTO`, and the overheard lines are the hint for the program. Topics, all as of October 1994:
-  - Programming paradigms: structured against object-oriented, Pascal against C, and Kleisner's evil BASIC with its line numbers.
+  - Programming paradigms: structured against object-oriented, Pascal against C, and Kleinert's evil BASIC with its line numbers.
     Dijkstra's "Go To Statement Considered Harmful", quoted with reverence by Urbánek.
   - C++ has no standard yet, every compiler speaks its own dialect, and the committee has just voted a template library into the draft.
     Urbánek gives it four more years. The standard did come in 1998.
-  - The *Design Patterns* book of the "gang of four", just out, which Kleisner calls a cookbook for people who cannot cook.
+  - The *Design Patterns* book of the "gang of four", just out, which Kleinert calls a cookbook for people who cannot cook.
   - Donald Knuth, *The Art of Computer Programming* still unfinished, TeX, and his reward cheques for finding errors, framed rather than cashed.
   - Computer graphics in films: the green wireframe of the landing sequence on the Nostromo's monitors in *Alien*, and the dinosaurs of
     *Jurassic Park* last year.
@@ -191,10 +192,10 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   1. Switch on a computer and start Pascal. A dialog writes the program line by line, from three choices:
      - `writeln('Hello')`: Urbánek does not even look up.
      - A neat loop: he nods from afar and goes on talking.
-     - A program full of `GOTO`: he rushes over horrified and starts a lecture, and Kleisner is forgotten.
-  2. Kleisner is furious: "Who are you?" He makes a list of demands, above all proof that Marinel subscribes to *Excalibur*, then the first
+     - A program full of `GOTO`: he rushes over horrified and starts a lecture, and Kleinert is forgotten.
+  2. Kleinert is furious: "Who are you?" He makes a list of demands, above all proof that Marinel subscribes to *Excalibur*, then the first
      copy of every game and an interview on the cover.
-  3. Show Ludvík's receipt. He would like the moon too, but lets it go.
+  3. Show Ludwig's receipt. He would like the moon too, but lets it go.
   4. He reveals that a dark force controls them all: "It already took one of us. Ask his friend, ask... Tick... Tick..." and drops dead in the
      middle of the name. The "dark force" seems to be the game, as the player knows the words from the label, but he means the
      Pirate, who rules through it. The "Tick... Tick..." sounds like a heart ticking its last, but it is Tickwa. A chip card falls out of his
@@ -205,10 +206,10 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 
 ### 6. Haquel P. Tickwa
 
-- **Where:** Kleisner's chip card opens the gate of his villa. Nobody is home, but a note on the door sends Marinel to the park on Slovanské
+- **Where:** Kleinert's chip card opens the gate of his villa. Nobody is home, but a note on the door sends Marinel to the park on Slovanské
   náměstí. The note "I'm in the park, with the leaves" is meant literally: Haquel hides from the Pirate in a pile of fallen leaves. Only his
   eyes show, and the pile flinches when spoken to.
-- **First talk:** he is too scared to talk, and the pile answers only "There's nobody here", until Marinel tells him that Kleisner named the
+- **First talk:** he is too scared to talk, and the pile answers only "There's nobody here", until Marinel tells him that Kleinert named the
   dark force and died. Then he only speaks about his captured friend Dundy, who wanted to expose the Pirate and fled to Brazil to write in
   safety. The Pirate's hired "terrorists" found him anyway, which sets up his career as a travel writer in the credits.
 - Haquel shows Dundy's last postcard, the first hint for the chemistry.
@@ -264,10 +265,10 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 - Before boarding without any of the chemicals, Marinel thinks twice and voices his doubts. The player can still go.
 - Marinel can fly home and back again, but another ticket costs more than his wallet ever holds, so it takes a side quest.
   The reviews are needed for nothing else. Haquel pays only for the first trip.
-- **Side quest: game reviews for Ludvík.** Marinel finishes a game on the computer in the house and saves a review on the floppy disk. Ludvík, still wary of the
+- **Side quest: game reviews for Ludwig.** Marinel finishes a game on the computer in the house and saves a review on the floppy disk. Ludwig, still wary of the
   water pistol, pays by the page, and the miserable fee just covers another ticket. It echoes the game prices in the ending.
   - A game is finished through a short puzzle, such as finding a cheat or a password, so it needs no minigame.
-  - A review can be written early, but Ludvík pays only once Marinel can reach him, and he is gone in Act 2.
+  - A review can be written early, but Ludwig pays only once Marinel can reach him, and he is gone in Act 2.
   - It repeats with a new game each time, so the player never runs out of tickets.
 - After Dundy's rescue there are no more flights to Brazil.
 - The village fits Brazil and replaces the tepees from the screen notes. The parody is aimed at adventure game clichés.

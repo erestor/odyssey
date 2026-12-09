@@ -35,7 +35,7 @@ Nobody can write against him. Marinel works down the hierarchy:
    Afterwards a required dream takes Marinel to Napoleon's exile on Elba, an early hint of the puppet master.
 2. **Ted Johnson and Silver**, small fry; one of them lets Dolphine's name slip.
 3. **Dolphine**, the big shot. Gives up the two main names in exchange for his dream, his own game credit.
-4. **Jan Kleisner and Martin Ludvík**, editor-in-chief and publisher. Under pressure Kleisner admits a dark force controls them, then drops dead
+4. **Jan Kleinert and Martin Ludwig**, editor-in-chief and publisher. Under pressure Kleinert admits a dark force controls them, then drops dead
    in the middle of naming Haquel. The phone directory completes the name, and the chip card he drops opens Haquel's gate.
    He fakes it, to escape the Pirate's grip.
 5. **Haquel P. Tickwa**, will not talk until his friend is rescued.
@@ -75,7 +75,7 @@ Its last level cannot be won, because the game is not finished.
 - The Pirate says he started because he could not afford games, while the fix was in the briefcase all along. In the credits he learns the new
   prices in his cell and is deeply offended.
 - The original rant about student game prices survives as this reveal and a closing line, not as a speech.
-- Credits epilogue with short gags on what happened to everyone: Irena's walkthrough of Marinel's adventure in *Score*, Kleisner's funeral,
+- Credits epilogue with short gags on what happened to everyone: Irena's walkthrough of Marinel's adventure in *Score*, Kleinert's funeral,
   interrupted when someone offers him a new game and he sits up, Dundy as a travel writer, Dolphine finally credited, Shadow in the feather business, the Pirate hired as Macrospore's cracker-in-chief.
 
 ## Decisions
@@ -89,6 +89,8 @@ Its last level cannot be won, because the game is not finished.
 - In **Prague**, Marinel gets around the map by underground, and the map hints at lines A, B and C.
 - **The house** is reached through a Macrospore hotline phone booth: booths in any unlocked town connect to the house, and the house's booth leads back out. The hotline is domestic only, so Brazil and New York are reached by plane. It keeps the fridge, lab and kiln one call away in both acts.
 - **Real names:** Score, Excalibur, Invex and Escom stay. Origin is fictionalised as **Orion Systems** (working name); it has no Czechoslovak connotations and still exists.
+- **Names of real people** are changed slightly: *Excalibur*'s Martin Ludvík and Jan Kleisner of the notes become **Martin Ludwig** and
+  **Jan Kleinert**, and the radio host is **Richard John**. All other names in the docs are final.
 - The **computer history exhibition** stays as optional flavor, detailed in [ACT1.md](ACT1.md).
 - The story takes place in **October 1994**, the year of *Score*'s first volume. Invex was held in October, and the leaves in the park have fallen.
   Only the boss and the Americans still say "Czechoslovakia": "It's the Czech Republic now, sir." "Since when?"
@@ -96,10 +98,10 @@ Its last level cannot be won, because the game is not finished.
 - **Irena** replaces Luke of the notes. She is named after a contributor in the *Score* 6/1994 masthead, so that one of the contacts is a woman.
 - *Falcon* of the notes becomes ***Zephyr 3.0*** by Spectral Software, after the *Zephyr Falcon* card of *Magic: The Gathering* (1994) and
   *Falcon 3.0* by Spectrum HoloByte.
-- The leaked game is called ***Dark Force***. Its label is seen in the Pirate's lair, on Elba, on the review copy and at Olda's, and gives Kleisner's
+- The leaked game is called ***Dark Force***. Its label is seen in the Pirate's lair, on Elba, on the review copy and at Olda's, and gives Kleinert's
   "dark force" a second meaning. It only winks at the 1990s shooter *Dark Forces*.
 - Two **school classrooms** give puzzle hints: chemistry (flame colours, Act 1) and physics (carbon and diamond, Act 2).
-- Radio hosts **"The Richard Johns Night Show"**, a wink at a real broadcaster with a changed name.
+- Radio hosts **"The Richard John Night Show"**, a wink at a real broadcaster with a changed name.
 - A short **dream trip to Elba** in Napoleon's time replaces Francouz's cave.
 
 ## Open questions

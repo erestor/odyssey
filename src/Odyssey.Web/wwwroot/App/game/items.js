@@ -112,7 +112,7 @@ export default {
 			rect(context, 13, 6, 6, 1, '#3a3a5a');
 			rect(context, 13, 9, 5, 1, '#3a3a5a');
 		},
-		look: g => g.say('Jaroslav Vávra. The photo looks nothing like me. He is twice my size.')
+		look: g => g.say('Jiří Bezoš. The photo looks nothing like me. He is twice my size.')
 	},
 	deed: {
 		name: 'Deed of gift',

@@ -32,7 +32,7 @@ export default {
 				{
 					id: 'boss',
 					text: 'Who is above you?',
-					when: g => !g.flag('knowsLudvik'),
+					when: g => !g.flag('knowsLudwig'),
 					run: async g => {
 						await g.say('dolphine', 'Above me? I am the big shot. But say there was somebody.');
 						await g.say('dolphine', 'I would not name him without something that\'s worth it to me.');

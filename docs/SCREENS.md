@@ -87,6 +87,8 @@ In Act 1 only the house, the station and, after Haquel pays the trip, the airpor
 
 ### Map of Brno
 Same style as the map of Prague. Places appear as they become known. Open from the start: station, Napoleon's house (once the letter is read), Street, Invex, Slovanské náměstí (school).
+The others appear in story order: Ruská after the dream, Silver's block once Ted comes along, Dolphine's house once Silver gives the address,
+Cejl once Dolphine names Ludwig, Haquel's villa once the directory gives the address, and Charvatská once Shadow names it.
 In Act 2 only the station, Invex and Slovanské náměstí (school) remain.
 
 ### Napoleon's house
@@ -134,7 +136,7 @@ Built on the layout of the dropped Francouz's cave.
 ### Dolphine's door (close-up)
 - **People:** Dolphine's eye. Behind him, pin-ups on the wall.
 - **Objects:** peephole, gap below the door (give the disk and the deed).
-- **Get:** addresses of Ludvík and Kleisner.
+- **Get:** addresses of Ludwig and Kleinert.
 
 ### Map of Invex
 Pavilions Sigma, A and B. Entrance to the fair is free for "the press".
@@ -176,10 +178,10 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **Objects:** water pistol (after the mugging).
 - **Scenery:** the Radost theatre, a well-known stage on Cejl. It must be recognisable in the picture.
 - **Get:** wallet and briefcase back, after the tear gas and a search.
-- **Exits:** Ludvík's house, Brno map.
+- **Exits:** Ludwig's house, Brno map.
 
-### Ludvík's house
-- **People:** Ludvík in a bathrobe, after ringing. He is short-sighted.
+### Ludwig's house
+- **People:** Ludwig in a bathrobe, after ringing. He is short-sighted.
 - **Objects:** doorbells, door.
 - **Get:** receipt, fee for a review (saved on the floppy disk).
 - **Exits:** Cejl.
@@ -201,10 +203,10 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
   the door of informatics far right, stairs.
 
 ### Informatics
-- **People:** Kleisner (a stranger until Dolphine names him, gone after his "death"), Professor Urbánek.
+- **People:** Kleinert (a stranger until Dolphine names him, gone after his "death"), Professor Urbánek.
 - **Objects:** computer (switch on, start Pascal, write a program, run it). The `GOTO` program draws Urbánek away.
-- **Talk:** Kleisner and Urbánek talk about computer science of 1994 for as long as the player listens, see [ACT1.md](ACT1.md).
-- **Take:** chip card on the floor, after Kleisner "dies" and is carried out.
+- **Talk:** Kleinert and Urbánek talk about computer science of 1994 for as long as the player listens, see [ACT1.md](ACT1.md).
+- **Take:** chip card on the floor, after Kleinert "dies" and is carried out.
 - **Scenery:** Pascal on the monitors.
 
 ### Chemistry
@@ -216,14 +218,14 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **Objects:** pencil and picture of a diamond. The hint is given in Act 2, before that she lectures about something else.
 
 ### Haquel's villa
-- **Objects:** gate with a card reader (opened by Kleisner's chip card), bell, door, note on the door: "I'm in the park, with the leaves." It sends
+- **Objects:** gate with a card reader (opened by Kleinert's chip card), bell, door, note on the door: "I'm in the park, with the leaves." It sends
   the player to Slovanské náměstí.
 
 ### Street
 - **People:** newsagent, pawnbroker in a window, passers-by.
 - **Objects:** shop, pawnshop window (tear gas on credit for the pawned water pistol, badge), newsstand (newspaper), phone booth, phone directory.
 - **Get:** tear gas, police badge, newspaper.
-- **Directory:** gives Haquel's address (after Kleisner's last word) and the numbers of the Pirate (the name is on his bell) and of the Software Police.
+- **Directory:** gives Haquel's address (after Kleinert's last word) and the numbers of the Pirate (the name is on his bell) and of the Software Police.
 - **Exits:** shop, Shadow's and the Pirate's houses, Brno map.
 - **Changed from the notes:** tear gas and badge move from the shop to the pawnshop, as the quest says. A window saves an interior.
 
@@ -464,7 +466,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 
 ## Credits (cutscenes)
 
-- Kleisner's funeral.
+- Kleinert's funeral.
 - The Pirate's cell, reusing the prison cell.
 - Other gags reuse their screens: Irena's room (her walkthrough), Dolphine's door, Shadow's hall, the Macrospore boardroom, and the
   Brazilian airfield, where Dundy writes his travel book on the plane steps.
@@ -492,12 +494,12 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Floppy disks | Invex A | copy of the render | one to Dolphine |
 | Survey ticket, ID card | Invex B | aquarium, prize | gone |
 | Deed of gift | Invex B | Dolphine | gone |
-| Water pistol | Cejl | Ludvík, pawnshop pledge (taken back) | taken by the New York police |
-| Receipt | Ludvík | Kleisner | gone |
-| Chip card | Kleisner | Haquel's gate | gone |
+| Water pistol | Cejl | Ludwig, pawnshop pledge (taken back) | taken by the New York police |
+| Receipt | Ludwig | Kleinert | gone |
+| Chip card | Kleinert | Haquel's gate | gone |
 | Cash and coin | Haquel | mask, fisherman | gone |
 | Brazil ticket | Haquel, later a review fee | airport gate | gone |
-| Review fee | Ludvík | another Brazil ticket | gone |
+| Review fee | Ludwig | another Brazil ticket | gone |
 | Lithium sulphate (or a wrong salt) | lab | village fire | gone |
 | Potatoes, fish, both woods | Brazil | see ACT1 | gone |
 | Rod, launcher, bayonet | Brazil | river, camp, ropes | taken by the New York police |

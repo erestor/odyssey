@@ -94,8 +94,8 @@ export default {
 			x: 230,
 			y: 70,
 			picture: paintStreet,
-			visible: g => inAct1(g) && g.flag('knowsLudvik'),
-			look: 'Cejl, on the way to Martin Ludvík. Lovely neighbourhood, I hear.'
+			visible: g => inAct1(g) && g.flag('knowsLudwig'),
+			look: 'Cejl, on the way to Martin Ludwig. Lovely neighbourhood, I hear.'
 		}),
 		place({
 			id: 'haquel',

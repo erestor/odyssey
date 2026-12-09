@@ -75,7 +75,7 @@ export default {
 			interact: async g => {
 				g.setFlag('foundIdCard');
 				g.give('idCard');
-				await g.say('Empty, apart from an ID card. Jaroslav Vávra. The winner of the first prize.');
+				await g.say('Empty, apart from an ID card. Jiří Bezoš. The winner of the first prize.');
 			}
 		}
 	]
@@ -91,16 +91,16 @@ async function startDraw(g) {
 		await g.narrate('Some people in the crowd lose patience and leave.');
 		await g.say('host', ['A T-shirt for Mrs. Dvořáková!', 'Floppy disks for Mr. Novák!', 'A sound card for Petr!',
 			'And the game Odyssey for Mr. Svoboda!']);
-		await g.say('host', 'And the first prize, a computer, goes to... Jaroslav Vávra! Mr. Vávra?');
+		await g.say('host', 'And the first prize, a computer, goes to... Jiří Bezoš! Mr. Bezoš?');
 		await g.wait(1000);
-		await g.say('host', 'Mr. Vávra? Anybody?');
+		await g.say('host', 'Mr. Bezoš? Anybody?');
 	});
 }
 
 //the host claims the first prize with the found ID card
 export async function claimPrize(g) {
 	g.take('idCard');
-	await g.say('I am Jaroslav Vávra.');
+	await g.say('I am Jiří Bezoš.');
 	await g.say('host', 'Let me see the card...');
 	await g.wait(1500);
 	await g.say('host', 'You\'ve lost weight.');

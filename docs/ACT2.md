@@ -123,7 +123,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   4. Post the card to the maker (the mailbox is next to the pizza window). After a sleep, a warm invitation to tour their headquarters comes
      through the letter slot, addressed to "an elite pilot", with no name.
   5. Give Bob the invitation. Seeing the maker's headquarters is his dream. He is moved, and talks.
-- The game is finished the same way as the games reviewed for Ludvík, through a short cheat or password puzzle.
+- The game is finished the same way as the games reviewed for Ludwig, through a short cheat or password puzzle.
 
 ### 5. Kennedy (New York)
 
@@ -220,7 +220,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   2. Ice looks out and sees nobody. He is vain: a tap on the window means a fan has found him, so he runs downstairs with a signed photo
      ready, and finds only Marinel.
   3. Tell him it is THE interview for *Score*: the cover interview with the editor-in-chief that he has refused his own magazine for years,
-     out of modesty. The same vanity as Kleisner's in Act 1. He gives in on the spot.
+     out of modesty. The same vanity as Kleinert's in Act 1. He gives in on the spot.
   4. He does not know Olda's address, but Andrew might, and he gives Andrew's address. "As long as his computer is on, he won't hear the
      bell, the phone or the end of the world. The only way is a power cut." Andrew leaves the house only to buy new games.
 
@@ -249,7 +249,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   and speaks only on air, reading coded messages to the *Score* staff since Olda went into hiding.
 - **How Radio knows:** Olda cannot resist requesting songs. He never misses the show and sent in a request with his new whereabouts, which
   Radio hides in the dedications for the staff.
-- **Show:** "The Richard Johns Night Show", on an unlicensed Prague frequency with made-up call letters. It is a wink at a real broadcaster with a
+- **Show:** "The Richard John Night Show", on an unlicensed Prague frequency with made-up call letters. It is a wink at a real broadcaster with a
   changed name. The songs and bands in the dedications are invented.
 - **Steps:**
   1. After the interview Andrew grumbles that the blackout killed his old receiver, just before tonight's broadcast. He had been listening to Radio

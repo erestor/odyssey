@@ -249,9 +249,9 @@ export default {
 		look: g => g.say('The host of the ESCOM prize draw, with a microphone and a lot of patience.'),
 		interact: async g => {
 			if (g.flag('wonComputer'))
-				await g.say('host', 'Congratulations again, Mr. Vávra!');
+				await g.say('host', 'Congratulations again, Mr. Bezoš!');
 			else if (g.flag('drawStarted'))
-				await g.say('host', 'Mr. Vávra? The first prize is still waiting!');
+				await g.say('host', 'Mr. Bezoš? The first prize is still waiting!');
 			else
 				await g.say('host', ['Nine hundred and ninety-nine tickets.', 'The draw starts at the thousandth. Rules are rules.']);
 		},

@@ -87,14 +87,14 @@ export default [
 		id: 'dolphine',
 		name: 'Act 1: Dolphine names his superiors',
 		room: 'brnoMap',
-		done: g => g.flag('knowsLudvik'),
+		done: g => g.flag('knowsLudwig'),
 		apply: g => {
 			g.take('renderDisk');
 			g.take('deed');
 			g.setFlag('dolphineHasGame');
 			g.setFlag('dolphineHasComputer');
-			g.setFlag('knowsLudvik');
-			g.setFlag('knowsKleisner');
+			g.setFlag('knowsLudwig');
+			g.setFlag('knowsKleinert');
 		}
 	}
 ];

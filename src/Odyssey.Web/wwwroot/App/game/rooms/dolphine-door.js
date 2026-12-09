@@ -72,10 +72,10 @@ async function talkIfBribed(g) {
 	}
 
 	await g.say('dolphine', 'All right, all right. I am only the big shot. Above me there are two more.');
-	await g.say('dolphine', 'Martin Ludvík. He lives past Cejl. And Jan Kleisner. He sits in the computer classroom at the grammar school, talking with Professor Urbánek.');
+	await g.say('dolphine', 'Martin Ludwig. He lives past Cejl. And Jan Kleinert. He sits in the computer classroom at the grammar school, talking with Professor Urbánek.');
 	await g.say('dolphine', 'And you did not hear it from me.');
-	g.setFlag('knowsLudvik');
-	g.setFlag('knowsKleisner');
+	g.setFlag('knowsLudwig');
+	g.setFlag('knowsKleinert');
 }
 
 function paintBackground(context, width, height) {

@@ -58,12 +58,13 @@ async function readFuture(g) {
 		'"Windows 95, next year. A Sony PlayStation. The DVD."',
 		'"A pocket telephone that takes photographs." Who would want that?',
 		'"By 2010, everyone will shop, read the news and buy their games over a worldwide network." And who would read magazines then?',
-		'"A computer that beats a master of Go? Not in our lifetime." Go? Never heard of it.',
+		'"Chess will fall to computers within a few years. But a computer that beats a master of Go, the hardest board game of all? ' +
+			'Not in our lifetime." Go? Never heard of it.',
 		'"One day computers will talk, write and answer questions like people. They may even write game reviews."'
 	]);
-	await g.face('W');
+	//Marinel eyes the guide, who does not react
+	g.face('W');
 	await g.say('Some people can\'t do that either.');
-	await g.say('guide', 'Nineteen ninety-three. Next.');
 }
 
 function paintBackground(context, roomWidth, height) {
