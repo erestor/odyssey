@@ -24,6 +24,7 @@ export default {
 	actors, items,
 	dialogs: { hermit },        //keys are dialog ids for g.dialog('hermit')
 	rooms: { beach, cave, map },   //keys are room ids
+	checkpoints,                //optional story checkpoints for testing, see Checkpoints
 	messages: {}                //optional overrides of default replies, see engine/game.js
 };
 ```
@@ -174,6 +175,37 @@ export default {
 Register dialogs under `dialogs` in `index.js` and start one from a script with `await g.dialog('hermit')`.
 Option ids must be unique within a dialog, because the progress of `once` options is saved by id.
 
+## Checkpoints (`checkpoints.js`)
+
+Checkpoints let the author jump ahead in the story while testing, as if the player had played everything before.
+They work only when the app runs in Development, where the host marks the game container with `data-dev`:
+
+- **F9** opens a menu of the checkpoints. Choosing one jumps there.
+- **F10** completes the part of the story in progress: it jumps to the first checkpoint that is not done yet.
+- **`?checkpoint=id`** in the address starts the game at that checkpoint, so a reload returns to the scene being worked on.
+
+```js
+export default [
+	{
+		id: 'napoleon',                     //used by ?checkpoint=napoleon
+		name: 'Act 1: Napoleon',            //shown in the menu, not translated
+		room: 'napoleonHouse',              //where the player stands after a jump
+		entry: 'street',
+		done: g => g.flag('tired'),         //whether the story has reached this checkpoint
+		apply: g => {                       //what this part of the story leaves behind
+			g.setFlag('metNapoleon');
+			g.setFlag('tired');
+		}
+	}
+];
+```
+
+A jump starts a new game and applies every checkpoint up to the chosen one in order, so each checkpoint only describes its own part.
+`apply` may only use the state part of the script api: `state`, `flag`, `setFlag`, `has`, `give` and `take`.
+The rooms of the applied checkpoints count as visited, so their first-visit scenes do not play.
+The content test applies all checkpoints in order and fails when one is not `done` afterwards or gives an unknown item,
+so a checkpoint that no longer matches the scripts is caught.
+
 ## Translations (`translations/*.js`)
 
 Content is written in one language (`language`, English by default) and every other language has a catalog that maps
@@ -217,6 +249,7 @@ Change the source text and its catalog key together, otherwise the translation i
 | `await g.dialog('hermit')`, `await g.choose(texts)` | dialog tree by id, or a single choice returning the index |
 | `await g.cutscene(async g => {})` | hides the cursor and inventory button while it runs |
 | `g.actor(id)`, `g.player`, `g.room`, `g.state` | direct access when needed |
+| `g.time` | milliseconds since the game started, for things that change on their own |
 | `g.random(list)` | random element |
 
 The player cannot click while a script runs; a click or the space bar skips the current line of speech.

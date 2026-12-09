@@ -89,6 +89,19 @@ export function validateGame(definition) {
 	for (const [dialogId, dialog] of Object.entries(definition.dialogs ?? {}))
 		validateDialog(dialog, `dialog '${dialogId}'`, report);
 
+	const checkpointIds = new Set();
+	for (const checkpoint of definition.checkpoints ?? []) {
+		const where = `checkpoint '${checkpoint.id}'`;
+		if (checkpointIds.has(checkpoint.id))
+			report('game', `duplicate checkpoint id '${checkpoint.id}'`);
+
+		checkpointIds.add(checkpoint.id);
+		if (typeof checkpoint.apply !== 'function' || typeof checkpoint.done !== 'function')
+			report(where, 'needs apply and done functions');
+
+		checkEntry(where, checkpoint.room, checkpoint.entry);
+	}
+
 	validateTranslations(definition, report);
 	return problems;
 }

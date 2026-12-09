@@ -1,9 +1,34 @@
+import { GameState } from '../App/engine/state.js';
 import { validateGame } from '../App/engine/validate.js';
 import definition from '../App/game/index.js';
 
 describe('game content', () => {
 	it('validateGame finds no problems in the game definition', () => {
 		expect(validateGame(definition)).toEqual([]);
+	});
+
+	//checkpoints may only use the state part of the script api, see docs/AUTHORING.md
+	it('checkpoints applied in order are done and give known items', async () => {
+		const state = new GameState(),
+			g = {
+				state,
+				flag: name => state.flags[name],
+				setFlag: (name, value = true) => {
+					state.flags[name] = value;
+				},
+				has: item => state.inventory.includes(item),
+				give: item => state.inventory.push(item),
+				take: item => {
+					state.inventory = state.inventory.filter(other => other !== item);
+				}
+			},
+			unknownItems = () => state.inventory.filter(item => !definition.items[item]);
+
+		for (const checkpoint of definition.checkpoints) {
+			await checkpoint.apply(g);
+			expect(checkpoint.done(g)).withContext(checkpoint.id).toBeTrue();
+			expect(unknownItems()).withContext(checkpoint.id).toEqual([]);
+		}
 	});
 });
 
@@ -99,6 +124,17 @@ describe('validateGame', () => {
 
 	it('validateGame reports a source language that is not in languages', () => {
 		expect(validateGame(game({ language: 'de', languages: { en: {} } }))).toEqual(['game: the source language \'de\' is not in languages']);
+	});
+
+	it('validateGame reports checkpoints without functions, with duplicate ids and unknown rooms', () => {
+		const checkpoint = { id: 'start', room: 'hall', apply: () => {}, done: () => true },
+			problems = validateGame(game({ checkpoints: [checkpoint, { ...checkpoint, room: 'attic' }, { id: 'broken', room: 'hall' }] }));
+
+		expect(problems).toEqual([
+			'game: duplicate checkpoint id \'start\'',
+			'checkpoint \'start\': unknown room \'attic\'',
+			'checkpoint \'broken\': needs apply and done functions'
+		]);
 	});
 
 	it('validateGame reports a missing start node', () => {

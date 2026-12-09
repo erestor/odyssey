@@ -1,5 +1,5 @@
 const longPressMs = 450,
-	preventedKeys = [' ', 'Escape', 'ArrowUp', 'ArrowDown', 'Enter', 'Tab'];
+	preventedKeys = [' ', 'Escape', 'ArrowUp', 'ArrowDown', 'Enter', 'Tab', 'F9', 'F10'];
 
 //collects mouse, touch and keyboard input as a queue of events the game consumes once per update;
 //a touch tap is a left click and a long press is a right click

@@ -7,6 +7,8 @@
 <html lang="en">
 @{
 	var version = "0.1.0";
+	//enables the story checkpoints; Razor leaves the attribute out when the value is null
+	var dev = Environment.IsDevelopment() ? "true" : null;
 }
 	<head>
 		<meta charset="utf-8" />
@@ -32,7 +34,7 @@
 		}
 	</head>
 	<body>
-		<div id="game"></div>
+		<div id="game" data-dev="@dev"></div>
 
 		@if (Environment.IsDevelopment()) {
 			<script type="module" src="~/App/main.js?v=@version"></script>

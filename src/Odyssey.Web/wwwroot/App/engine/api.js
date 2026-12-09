@@ -13,6 +13,10 @@ export function createApi(game) {
 		get player() {
 			return game.player;
 		},
+		//milliseconds since the game started, for things that change on their own, such as a character who looks away now and then
+		get time() {
+			return game.time;
+		},
 		actor,
 
 		flag: name => game.state.flags[name],

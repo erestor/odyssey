@@ -2,6 +2,7 @@ import { Actor } from './actor.js';
 import { createApi } from './api.js';
 import { Assets } from './assets.js';
 import { clamp } from './canvas.js';
+import { checkpointsUpTo, nextCheckpoint } from './checkpoints.js';
 import { defaultSettings, logicalHeight, logicalWidth, renderProfiles, textTiming, timing } from './config.js';
 import { createCostume } from './costumes.js';
 import { Display } from './display.js';
@@ -16,7 +17,7 @@ import { validateGame } from './validate.js';
 import { Cursor } from './ui/cursor.js';
 import { DialogChoices } from './ui/dialog-choices.js';
 import { iconHeight, iconWidth, InventoryPanel } from './ui/inventory.js';
-import { openPauseMenu, openTitleMenu } from './ui/screens.js';
+import { openCheckpointMenu, openPauseMenu, openTitleMenu } from './ui/screens.js';
 import { colors } from './ui/theme.js';
 
 const defaultMessages = {
@@ -30,10 +31,12 @@ const defaultMessages = {
 	saved: 'Game saved.'
 };
 
-//runs the game: the main loop, routing of input, rooms, actors, speech, scripts, saving and loading
+//runs the game: the main loop, routing of input, rooms, actors, speech, scripts, saving and loading.
+//options.dev enables the development tools (story checkpoints on F9 and F10), options.checkpoint jumps to a checkpoint at start
 export class Game {
-	constructor(container, definition) {
+	constructor(container, definition, options = {}) {
 		this.definition = definition;
+		this.options = options;
 		this.items = definition.items ?? {};
 		this.messages = { ...defaultMessages, ...definition.messages };
 		this.storage = new Storage(definition.id);
@@ -81,6 +84,8 @@ export class Game {
 		this.mode = 'title';
 		await openTitleMenu(this);
 		requestAnimationFrame(now => this._frame(now));
+		if (this.options.dev && this.options.checkpoint)
+			await this.jumpToCheckpoint(this.options.checkpoint);
 	}
 
 	async applySettings() {
@@ -110,6 +115,25 @@ export class Game {
 		this._reset(new GameState());
 		const start = this.definition.start;
 		await this.enterRoom(start.room, start.entry);
+	}
+
+	//starts a new game and applies every checkpoint up to the one with the id, then enters the room the last one names
+	async jumpToCheckpoint(id) {
+		const checkpoints = checkpointsUpTo(this.definition.checkpoints ?? [], id);
+		if (!checkpoints) {
+			console.warn(`Unknown checkpoint: ${id}`);
+			return;
+		}
+
+		this.closeAllOverlays();
+		this._reset(new GameState());
+		for (const checkpoint of checkpoints) {
+			await checkpoint.apply(this.api);
+			this.state.visited[checkpoint.room] = true;
+		}
+		this.pickups = [];
+		const last = checkpoints.at(-1);
+		await this.enterRoom(last.room, last.entry);
 	}
 
 	async loadGame(slot) {
@@ -365,6 +389,9 @@ export class Game {
 
 	_handleEvent(event) {
 		const overlay = this.overlays.at(-1);
+		if (event.type === 'key' && this.options.dev && this._handleDevKey(event.key))
+			return;
+
 		if (overlay)
 			overlay.handle(event);
 		else if (this.mode === 'play' && this.room) {
@@ -373,6 +400,24 @@ export class Game {
 			else if (event.type === 'click')
 				this._handleClick(event);
 		}
+	}
+
+	//F9 opens the checkpoint menu, F10 completes the part of the story in progress by jumping to the next checkpoint
+	_handleDevKey(key) {
+		const checkpoints = this.definition.checkpoints ?? [];
+		if (key === 'F9') {
+			if (!this.overlays.some(overlay => overlay.checkpoints))
+				openCheckpointMenu(this, checkpoints);
+		}
+		else if (key === 'F10') {
+			const next = this.state ? nextCheckpoint(checkpoints, this.api) : checkpoints[0];
+			if (next)
+				this.jumpToCheckpoint(next.id);
+		}
+		else
+			return false;
+
+		return true;
 	}
 
 	_handleKey(key) {

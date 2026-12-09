@@ -30,6 +30,22 @@ async function changeLanguage(game) {
 	openSettingsMenu(game);
 }
 
+//the development menu of story checkpoints; their names are not translated
+export function openCheckpointMenu(game, checkpoints) {
+	const close = () => game.closeOverlay(menu),
+		menu = new Menu(game, {
+			title: 'Checkpoints',
+			onCancel: close,
+			items: [
+				...checkpoints.map(checkpoint => ({ label: () => checkpoint.name, action: () => game.jumpToCheckpoint(checkpoint.id) })),
+				{ label: () => 'Back', action: close }
+			]
+		});
+
+	menu.checkpoints = true;
+	game.openOverlay(menu);
+}
+
 export function openPauseMenu(game) {
 	openSubmenu(game, 'Paused', [
 		{ label: 'Save game', action: async () => openSaveMenu(game, await game.storage.list()) },
