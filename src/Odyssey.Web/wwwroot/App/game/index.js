@@ -1,6 +1,7 @@
 import actors from './actors.js';
 import checkpoints from './checkpoints.js';
 import barman from './dialogs/barman.js';
+import bob from './dialogs/bob.js';
 import campbell from './dialogs/campbell.js';
 import dolphine from './dialogs/dolphine.js';
 import fisherman from './dialogs/fisherman.js';
@@ -9,15 +10,19 @@ import irena from './dialogs/irena.js';
 import keeper from './dialogs/keeper.js';
 import ludwig from './dialogs/ludwig.js';
 import napoleon from './dialogs/napoleon.js';
+import penguin from './dialogs/penguin.js';
 import peterLee from './dialogs/peter-lee.js';
 import pirate from './dialogs/pirate.js';
 import quarrel from './dialogs/quarrel.js';
+import receptionist from './dialogs/receptionist.js';
 import shadow from './dialogs/shadow.js';
 import ted from './dialogs/ted.js';
 import items from './items.js';
 import airport from './rooms/airport.js';
 import bar from './rooms/bar.js';
 import barOutside from './rooms/bar-outside.js';
+import bobInside from './rooms/bob-inside.js';
+import bobShack from './rooms/bob-shack.js';
 import boardroom from './rooms/boardroom.js';
 import brazilAirfield from './rooms/brazil-airfield.js';
 import brnoMap from './rooms/brno-map.js';
@@ -52,8 +57,13 @@ import lair from './rooms/lair.js';
 import manhattan from './rooms/manhattan.js';
 import market from './rooms/market.js';
 import napoleonHouse from './rooms/napoleon-house.js';
+import orion from './rooms/orion.js';
+import orionOutside from './rooms/orion-outside.js';
+import penguinHouse from './rooms/penguin-house.js';
+import penguinInside from './rooms/penguin-inside.js';
 import pirateLair from './rooms/pirate-lair.js';
 import physics from './rooms/physics.js';
+import pizzaWindow from './rooms/pizza-window.js';
 import pragueMap from './rooms/prague-map.js';
 import river from './rooms/river.js';
 import ruska from './rooms/ruska.js';
@@ -74,7 +84,7 @@ import cs from './translations/cs.js';
 
 //the game definition: everything the engine needs to know about the story.
 //the story is built in slices that follow docs/ACT1.md and docs/ACT2.md; so far the prologue, Napoleon, the dream of Elba, Ted and Silver, Dolphine, Invex,
-//Ludwig, Kleinert, Haquel, Brazil, Shadow of the Beast and the Pirate, which ends Act 1, and in Act 2 Irena and Peter Lee
+//Ludwig, Kleinert, Haquel, Brazil, Shadow of the Beast and the Pirate, which ends Act 1, and in Act 2 Irena, Peter Lee, Penguin and Bob
 export default {
 	id: 'odyssey',
 	name: 'Odyssey',
@@ -103,7 +113,10 @@ export default {
 		keeper,
 		irena,
 		barman,
-		peterLee
+		peterLee,
+		receptionist,
+		penguin,
+		bob
 	},
 	rooms: {
 		manhattan,
@@ -159,7 +172,14 @@ export default {
 		irenaHouse,
 		irenaRoom,
 		barOutside,
-		bar
+		bar,
+		orionOutside,
+		orion,
+		penguinHouse,
+		penguinInside,
+		bobShack,
+		bobInside,
+		pizzaWindow
 	},
 	checkpoints
 };

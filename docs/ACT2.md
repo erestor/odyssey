@@ -79,21 +79,33 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   - The retelling is a dialog. Marinel can tell it straight or embellish it ("Then I fought off twenty Black Sheriffs..."), and Irena
     catches every exaggeration: "There were two of them. It was in the papers." Embellishing changes only the jokes. She rates the story
     like a game: "Good puzzles. Weak ending."
+  - The retelling has three parts, each told straight or tall, and Irena answers each:
+    - The gang on Cejl and the tear gas, or twenty Black Sheriffs fought off bare-handed: "There were two of them. It was in the papers."
+    - Calling the Software Police, or kicking in a steel door: "You rang his bell. The neighbours told the papers."
+    - The officers buying a game, or disarming the Pirate's laser pistol: "He pulled a receipt book. Page three, with a photo."
+  - After the verdict Marinel protests: "Weak? He went to prison." Irena: "Exactly. No twist."
   - She says that Peter Lee's bar is on Anděl and that he "drinks for the magazine", a hint at the drinks without solving them.
+  - She knows Marinel from the papers, which reported the bust. Her other lines are flavor: the walkthrough she is writing ("People get
+    stuck on the easiest things."), and Olda's orders ("I can't tell you what I don't know.").
 - **Credits:** she publishes a walkthrough of Marinel's own adventure in *Score*.
 
 ### 2. Peter Lee
 
 - **Who:** he covers beat-'em-ups and claims to be a kung fu master. Sober he says only: "A master does not speak with strangers."
-- **Where:** a bar with a colourful sign, a barman and a few empty tables.
+- **Where:** a bar with a colourful sign, a barman and a few empty tables. Peter Lee is dressed in kung fu yellow.
 - **Steps:**
   1. Order him a beer. When he finishes it, order the next drink, and so on through everything the barman has: beer, slivovice,
      Becherovka, Fernet, absinthe, and last a dusty bottle with no label. Marinel orders on a tab, as the wallet is kept for the video
      rental and the pizza, and drinks nothing himself: "One of us has to stay sober." Peter Lee's lines get looser and his kung fu sloppier
-     with every glass.
+     with every glass. Between the drinks his lines thaw one step at a time ("A master does not speak with strangers. He drinks with
+     them."), and the last one points at the dusty bottle at the end of the shelf.
   2. Drunk, he knows nothing about Olda, but names the two simulator maniacs, Penguin and Bob.
   3. The barman puts the bill in front of Marinel. Talk a cheque out of Peter Lee to pay it. He signs it with a kung fu flourish and falls
      asleep on the bar.
+     - "A master does not see bills." Reminding him that he drank ("A master is poured for.") or offering to split ("A master does not
+       split. Except boards.") gets nowhere. Flattery works: "They say a true master signs a cheque in one stroke."
+     - Half of the signature is a footprint. The barman takes it: "Signed with... a kick?"
+     - Until the bill is paid the barman blocks the door: "Not so fast. The bill."
 - **Name:** "B.L." and "Brus Lí" in the notes are Peter Lee.
 
 ### 3. Penguin
@@ -109,6 +121,13 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
      collector's edition. Unopened is worth more." Then he can try again.
   5. He hands over a **gamer's recommendation**, an official-looking card with a penguin stamp, with the name left blank for Marinel to fill
      in, and tells him to show it to Bob.
+- **Details:**
+  - Penguin stonewalls ("Planes, yes. Olda, no."), but talks about planes: his favourite is *Strike Captain* by Orion Systems, released on
+    11 March 1994, and he would know of a sequel before its makers. The woman at Orion hands out the box whenever Marinel asks.
+  - The waiting is real time: each choice while he admires the box lasts seven seconds, shown by a shrinking bar. Marinel must praise the
+    game first and then ask for the interview. Silence, small talk, or asking before praising all count as waiting.
+  - Penguin does not know where Olda lives either ("He moves more often than I upgrade.") and sends Marinel to Bob. Marinel leaves him the
+    box on the condition that he never opens it, and it goes straight into his glass case.
 
 ### 4. Bob
 
@@ -124,6 +143,17 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
      through the letter slot, addressed to "an elite pilot", with no name.
   5. Give Bob the invitation. Seeing the maker's headquarters is his dream. He is moved, and talks.
 - The game is finished the same way as the games reviewed for Ludwig, through a short cheat or password puzzle.
+- **Details:**
+  - Without a recommendation Bob answers the knock through the closed door: "Nobody's home. Especially not for Macrospore." The filled-in
+    recommendation is slid under the door, and he keeps it. Inside he asks for the proof.
+  - On the house computer in Act 2, *Zephyr 3.0* ends with a landing in a crosswind. The manual says to land into the wind, and the end
+    shows the password CONTRAIL.
+  - The card is posted at the mailbox by the pizza window, and the invitation comes through the letter slot the morning after Marinel next
+    sleeps. In Act 2 the bed always sends Marinel to sleep until the next morning.
+  - Bob keeps the invitation, as it has no name on it: "It says 'elite pilot'. That's my name now." He gives Kennedy (in New York, rich, sends
+    his articles by fax) and Fuk (a bunker by Českomoravská), and Fuk's bunker appears on the map.
+  - The pizza seller offers pizza, but Marinel declines for now ("Not yet, thanks."), as the pizza is for Cpt. Vlada. The stock exchange
+    next to Orion stays closed to Marinel until he has something to invest.
 
 ### 5. Kennedy (New York)
 

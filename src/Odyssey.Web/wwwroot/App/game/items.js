@@ -291,6 +291,26 @@ export default {
 		},
 		look: g => g.say('Four pencils from the house. Sharpened, and ready for anything.'),
 		combine: {
+			strikeCaptainBox: async g => {
+				g.take('strikeCaptainBox');
+				g.give('sequelBox');
+				await g.say('A "II" after the title, and 1994 becomes 1995. Strike Captain II. Orion Systems should hire me.');
+			},
+			recommendation: async g => {
+				g.take('recommendation');
+				g.give('filledRecommendation');
+				await g.say('My name, in my neatest capitals. Now I\'m a recommended gamer.');
+			},
+			registrationCard: async g => {
+				if (!g.flag('zephyrDone')) {
+					await g.say('The card wants the password from the end of the game. I haven\'t seen the end.');
+					return;
+				}
+
+				g.take('registrationCard');
+				g.give('filledCard');
+				await g.say('The password from the end of Zephyr 3.0: CONTRAIL. Spectral Software can check it.');
+			},
 			badge: async g => {
 				g.take('badge');
 				g.give('softwareBadge');
@@ -373,8 +393,75 @@ export default {
 			polygon(context, [10, 12, 14, 9, 19, 12, 15, 11], '#2a2a6a');
 		},
 		look: g => g.say('Peter Lee\'s cheque, signed with a kung fu flourish. Half of the signature is a footprint.')
+	},
+	strikeCaptainBox: {
+		name: 'Strike Captain box',
+		icon: context => paintGameBox(context, '#3060c0'),
+		look: g => g.say('An empty box of Strike Captain, Orion Systems, 1994. A display copy for the shops.')
+	},
+	sequelBox: {
+		name: 'Strike Captain II box',
+		icon: context => {
+			paintGameBox(context, '#3060c0');
+			rect(context, 14, 4, 1, 4, '#f0f0f0');
+			rect(context, 16, 4, 1, 4, '#f0f0f0');
+		},
+		look: g => g.say('Strike Captain II, 1995. In pencil, but very convincing. And very empty.')
+	},
+	recommendation: {
+		name: 'Gamer\'s recommendation',
+		icon: paintCard,
+		look: g => g.say('A gamer\'s recommendation with a penguin stamp. The name is left blank.')
+	},
+	filledRecommendation: {
+		name: 'Gamer\'s recommendation',
+		icon: context => {
+			paintCard(context);
+			rect(context, 6, 11, 8, 1, '#3a3a3a');
+		},
+		look: g => g.say('A gamer\'s recommendation with a penguin stamp, made out to me. For Bob.')
+	},
+	registrationCard: {
+		name: 'Registration card',
+		icon: paintRegistration,
+		look: g => g.say('"Register your copy of Zephyr 3.0 and join our elite pilots. Enter the password shown at the end of the game."')
+	},
+	filledCard: {
+		name: 'Registration card',
+		icon: context => {
+			paintRegistration(context);
+			rect(context, 7, 11, 10, 1, '#3a3a3a');
+		},
+		look: g => g.say('The registration card of Zephyr 3.0, with the password from the end of the game. Ready to post.')
+	},
+	invitation: {
+		name: 'Invitation',
+		icon: context => {
+			rect(context, 3, 4, 18, 11, '#f0e8d8');
+			rect(context, 3, 4, 18, 1, '#5a8ac8');
+			rect(context, 10, 8, 4, 3, '#c02020');
+		},
+		look: g => g.say('Spectral Software invites "an elite pilot" to tour their headquarters. No name, just warm words.')
 	}
 };
+
+function paintGameBox(context, color) {
+	rect(context, 5, 2, 14, 13, color);
+	rect(context, 7, 9, 10, 4, '#e0e0e0');
+	rect(context, 9, 10, 6, 1, '#5a5a5a');
+}
+
+function paintCard(context) {
+	rect(context, 3, 4, 18, 10, '#f0f0e8');
+	ellipse(context, 17, 7, 2, 2, '#1a1a22');
+	rect(context, 6, 6, 7, 1, '#8a8a8a');
+}
+
+function paintRegistration(context) {
+	rect(context, 3, 4, 18, 10, '#d8e8f8');
+	rect(context, 6, 6, 9, 2, '#5a8ac8');
+	rect(context, 14, 5, 5, 1, '#8a8a8a');
+}
 
 function saltIcon(color) {
 	return context => {

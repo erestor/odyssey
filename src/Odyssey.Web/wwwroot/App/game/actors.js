@@ -2,6 +2,7 @@ import { threatenLudwig } from './dialogs/ludwig.js';
 import { deliverLetter, endDream, watchingSea } from './elba.js';
 import { board, buyTicket } from './rooms/airport.js';
 import { drinks, drunk, payBill } from './rooms/bar.js';
+import { giveInvitation } from './rooms/bob-inside.js';
 import { cutFree, talkToDundy } from './rooms/camp.js';
 import { gasGang } from './rooms/cejl.js';
 import { flameTests } from './rooms/chemistry.js';
@@ -9,6 +10,7 @@ import { listen, showReceipt, talkToKleinert } from './rooms/informatics.js';
 import { claimPrize } from './rooms/invex-escom.js';
 import { buyDisks } from './rooms/invex-vr.js';
 import { talkToNapoleon } from './rooms/napoleon-house.js';
+import { showSequel } from './rooms/penguin-inside.js';
 import { lecture } from './rooms/physics.js';
 import { wearMask } from './rooms/houses.js';
 import { bluff, briefOfficer } from './pirate.js';
@@ -819,6 +821,88 @@ export default {
 
 			await g.say('peterLee', peterLeeLines[Math.min(g.flag('drinks') || 0, drinks.length - 1)]);
 			g.face('E', 'peterLee');
+		}
+	},
+	receptionist: {
+		name: 'Receptionist',
+		talkColor: '#ffc0a0',
+		room: 'orion',
+		x: 80,
+		y: 170,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#e8e8f0', shirtShade: '#c8c8d0', pants: '#2a2a4a', hair: '#e0c060' }
+		},
+		look: g => g.say('The woman at the door. Her job is to make sure nobody sees anything.'),
+		interact: async g => {
+			faceMarinel(g, 'receptionist');
+			await g.dialog('receptionist');
+		}
+	},
+	penguin: {
+		name: 'Penguin',
+		talkColor: '#b0e0ff',
+		room: 'penguinInside',
+		x: 120,
+		y: 166,
+		dir: 'E',
+		costume: {
+			colors: { shirt: '#1a1a22', shirtShade: '#0a0a12', pants: '#1a1a22', hair: '#3a3a3a', shoes: '#e8a020' }
+		},
+		look: g => g.say('Penguin. He knows the release date of every simulator ever made, and dresses like his house.'),
+		interact: async g => {
+			faceMarinel(g, 'penguin');
+			if (g.flag('penguinDone')) {
+				await g.say('penguin', 'Still unopened. I check every hour.');
+				return;
+			}
+
+			await g.dialog('penguin');
+		},
+		useItem: {
+			strikeCaptainBox: g => g.say('penguin', 'Strike Captain. I have it. Twice. Once to play, once to keep.'),
+			sequelBox: showSequel
+		}
+	},
+	bob: {
+		name: 'Bob',
+		talkColor: '#e0d0a0',
+		room: 'bobInside',
+		x: 196,
+		y: 168,
+		dir: 'N',
+		costume: {
+			colors: { shirt: '#a03030', shirtShade: '#802020', pants: '#3a4a6a', hair: '#8a6a3a' }
+		},
+		look: g => g.say('Bob, a hermit simmer. He saves every watt for the computer.'),
+		interact: async g => {
+			faceMarinel(g, 'bob');
+			if (g.flag('bobDone')) {
+				await g.say('bob', 'Elite pilot Bob. Has a ring to it.');
+				return;
+			}
+
+			await g.dialog('bob');
+		},
+		useItem: {
+			invitation: giveInvitation
+		}
+	},
+	pizzaSeller: {
+		name: 'Pizza seller',
+		talkColor: '#ffd080',
+		room: 'pizzaWindow',
+		x: 160,
+		y: 140,
+		dir: 'S',
+		walkTo: { x: 160, y: 172, dir: 'N' },
+		costume: {
+			colors: { shirt: '#f0f0f0', shirtShade: '#d0d0d0', pants: '#3a3a3a', hair: '#2a1a10' }
+		},
+		look: g => g.say('The pizza seller. He has seen everything through that window, and liked none of it.'),
+		interact: async g => {
+			await g.say('pizzaSeller', 'Pizza? Margherita, salami, or the special.');
+			await g.say('Not yet, thanks.');
 		}
 	}
 };

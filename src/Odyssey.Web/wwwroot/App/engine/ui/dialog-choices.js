@@ -6,14 +6,16 @@ import { colors } from './theme.js';
 const margin = 6,
 	maxWidth = logicalWidth - margin * 2;
 
-//dialog options listed at the bottom of the screen; resolves the chosen index
+//dialog options listed at the bottom of the screen; resolves the chosen index, or -1 when a timeout runs out first
 export class DialogChoices {
-	constructor(game, texts, resolve) {
+	constructor(game, texts, resolve, timeout = 0) {
 		this.game = game;
 		this.resolve = resolve;
 		this.pauses = false;
 		this.covers = true;
 		this.selected = -1;
+		this.timeout = timeout;
+		this.elapsed = 0;
 
 		const lineCount = texts.reduce((count, text) => count + wrapText(text, maxWidth).length, 0);
 		let y = logicalHeight - lineCount * lineHeight - 4;
@@ -29,9 +31,17 @@ export class DialogChoices {
 		return this.selected >= 0;
 	}
 
-	update() {
+	update(dt) {
 		const pointer = this.game.input.pointer;
 		this.selected = this._indexAt(pointer.y);
+
+		//the time runs only while the choices are on top, so the pause menu stops it
+		if (!this.timeout || this.game.overlays.at(-1) !== this)
+			return;
+
+		this.elapsed += dt;
+		if (this.elapsed >= this.timeout)
+			this._close(-1);
 	}
 
 	handle(event) {
@@ -43,6 +53,9 @@ export class DialogChoices {
 
 	draw(context) {
 		rect(context, 0, this.top, logicalWidth, logicalHeight - this.top, '#000');
+		if (this.timeout)
+			rect(context, 0, this.top, Math.ceil(logicalWidth * (1 - this.elapsed / this.timeout)), 1, colors.highlight);
+
 		this.options.forEach((option, index) => {
 			const color = index === this.selected ? colors.highlight : colors.text;
 			option.lines.forEach((line, lineIndex) => {
@@ -56,9 +69,11 @@ export class DialogChoices {
 	}
 
 	_choose(index) {
-		if (index < 0 || index >= this.options.length)
-			return;
+		if (index >= 0 && index < this.options.length)
+			this._close(index);
+	}
 
+	_close(index) {
 		this.game.closeOverlay(this);
 		this.resolve(index);
 	}

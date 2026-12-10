@@ -301,5 +301,41 @@ export default [
 			g.setFlag('toldStory');
 			g.setFlag('knowsPeterLee');
 		}
+	},
+	{
+		id: 'simmers',
+		name: 'Act 2: Penguin and Bob',
+		room: 'pragueMap',
+		done: g => g.flag('knowsSimmers'),
+		apply: g => {
+			g.state.visited.bar = true;
+			g.setFlag('drinks', 6);
+			g.setFlag('knowsSimmers');
+			g.setFlag('peterLeeAsleep');
+			g.setFlag('billPaid');
+		}
+	},
+	{
+		id: 'kennedyFuk',
+		name: 'Act 2: Kennedy and Fuk',
+		room: 'pragueMap',
+		done: g => g.flag('knowsFuk'),
+		apply: g => {
+			g.state.visited.penguinInside = true;
+			g.state.visited.bobInside = true;
+			g.setFlag('knowsStrikeCaptain');
+			g.setFlag('gotStrikeBox');
+			g.setFlag('penguinDone');
+			g.setFlag('bobLetIn');
+			g.setFlag('bobWantsProof');
+			g.setFlag('tookCard');
+			g.setFlag('zephyrDone');
+			g.setFlag('cardPosted');
+			g.setFlag('invitationArrived');
+			g.state.taken['house.invitation'] = true;
+			g.setFlag('bobDone');
+			g.setFlag('knowsKennedy');
+			g.setFlag('knowsFuk');
+		}
 	}
 ];

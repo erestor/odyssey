@@ -39,7 +39,8 @@ export function createApi(game) {
 		goTo: (room, entry) => game.enterRoom(room, entry),
 
 		dialog: dialog => game.runDialog(dialog),
-		choose: options => game.choose(options),
+		//settings are { timeout } in milliseconds, after which the choice resolves -1
+		choose: (options, settings) => game.choose(options, settings),
 		//a full screen computer to type on; resolves { text, entered } or null when the player leaves it
 		type: options => game.type(options),
 		cutscene: script => game.cutscene(script),

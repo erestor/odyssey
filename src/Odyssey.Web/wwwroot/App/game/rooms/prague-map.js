@@ -1,5 +1,5 @@
 import { readLetter } from '../items.js';
-import { dither, polygon, rect } from '../../engine/paint.js';
+import { dither, ellipse, polygon, rect } from '../../engine/paint.js';
 
 const inAct2 = g => g.flag('act2');
 
@@ -70,7 +70,8 @@ export default {
 			y: 116,
 			picture: paintKiosk,
 			visible: inAct2,
-			look: 'A pizza window with a mailbox next to it. I. P. Pavlova, on the red line.'
+			look: 'A pizza window with a mailbox next to it. I. P. Pavlova, on the red line.',
+			exit: { room: 'pizzaWindow', entry: 'map' }
 		}),
 		place({
 			id: 'orion',
@@ -79,7 +80,8 @@ export default {
 			y: 64,
 			picture: paintGlass,
 			visible: inAct2,
-			look: 'Two glass buildings by Náměstí Republiky, on the yellow line. Orion Systems makes games, the exchange makes money.'
+			look: 'Two glass buildings by Náměstí Republiky, on the yellow line. Orion Systems makes games, the exchange makes money.',
+			exit: { room: 'orionOutside', entry: 'map' }
 		}),
 		place({
 			id: 'vision',
@@ -125,7 +127,8 @@ export default {
 			y: 174,
 			picture: paintPenguin,
 			visible: g => g.flag('knowsSimmers'),
-			look: 'Penguin\'s house, at Nové Butovice. The end of the yellow line.'
+			look: 'Penguin\'s house, at Nové Butovice. The end of the yellow line.',
+			exit: { room: 'penguinHouse', entry: 'map' }
 		}),
 		place({
 			id: 'bob',
@@ -134,7 +137,17 @@ export default {
 			y: 134,
 			picture: paintShack,
 			visible: g => g.flag('knowsSimmers'),
-			look: 'Bob\'s shack, by Radlická on the yellow line.'
+			look: 'Bob\'s shack, by Radlická on the yellow line.',
+			exit: { room: 'bobShack', entry: 'map' }
+		}),
+		place({
+			id: 'fuk',
+			name: 'Fuk\'s bunker',
+			x: 262,
+			y: 36,
+			picture: paintBunker,
+			visible: g => g.flag('knowsFuk'),
+			look: 'Fuk\'s bunker, by Českomoravská. The other end of the yellow line.'
 		})
 	]
 };
@@ -206,6 +219,12 @@ function paintShop(context) {
 	rect(context, 2, 4, 16, 12, '#d8c8a8');
 	rect(context, 3, 5, 14, 3, '#3060c0');
 	rect(context, 7, 10, 6, 6, '#3a3a4a');
+}
+
+function paintBunker(context) {
+	ellipse(context, 10, 12, 10, 6, '#7a7a6a');
+	rect(context, 0, 12, 20, 4, '#6a6a5a');
+	rect(context, 8, 9, 4, 7, '#2a2a2a');
 }
 
 function paintCourt(context) {

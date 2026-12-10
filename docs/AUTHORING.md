@@ -246,7 +246,7 @@ Change the source text and its catalog key together, otherwise the translation i
 | `g.has(item)`, `g.give(item)`, `g.take(item)` | inventory; a new item drops into the inventory bag |
 | `await g.pickUp(objectId)` | pick up an object of the current room that has an `item` |
 | `await g.goTo(roomId, entry)` | fade to another room, or to a map with `g.goTo('map')` |
-| `await g.dialog('hermit')`, `await g.choose(texts)` | dialog tree by id, or a single choice returning the index |
+| `await g.dialog('hermit')`, `await g.choose(texts, { timeout })` | dialog tree by id, or a single choice returning the index; with a timeout in milliseconds it returns -1 when the time runs out first, and a shrinking bar shows the time left |
 | `await g.type({ lines, prompt, text, stopAt })` | a full screen computer to type on, such as a DOS prompt; resolves `{ text, entered }` on Enter, `{ text, entered: false }` as soon as the text matches one of `stopAt`, or `null` on Escape. Its lines are shown untranslated |
 | `await g.cutscene(async g => {})` | hides the cursor and inventory button while it runs |
 | `g.actor(id)`, `g.player`, `g.room`, `g.state` | direct access when needed |

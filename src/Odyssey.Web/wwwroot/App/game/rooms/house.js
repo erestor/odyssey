@@ -47,6 +47,9 @@ export default {
 		if (entry === 'morning' && !g.flag('woke'))
 			return wakeUp(g);
 
+		if (entry === 'bed' && g.flag('act2'))
+			return wakeUpAgain(g);
+
 		if (!firstVisit || entry !== 'arrival')
 			return;
 
@@ -88,7 +91,46 @@ export default {
 			height: 26,
 			walkTo: { x: 186, y: 160, dir: 'N' },
 			look: g => g.say('A PC with a disk drive. It could run anything Macrospore ever made.'),
-			interact: writeReview
+			interact: g => g.flag('act2') ? flyZephyr(g) : writeReview(g)
+		},
+		{
+			id: 'zephyr',
+			name: 'Zephyr 3.0 box',
+			x: 220,
+			y: 86,
+			width: 16,
+			height: 10,
+			visible: g => g.flag('act2'),
+			draw: context => {
+				rect(context, 220, 86, 16, 10, '#5a8ac8');
+				rect(context, 223, 88, 10, 3, '#e0e0e0');
+			},
+			walkTo: { x: 228, y: 160, dir: 'N' },
+			look: g => g.say('Zephyr 3.0 by Spectral Software, an original. The previous agent never got past the first mission.'),
+			interact: async g => {
+				if (g.flag('tookCard')) {
+					await g.say('Only the manual is left. Four hundred pages on how to take off.');
+					return;
+				}
+
+				g.give('registrationCard');
+				g.setFlag('tookCard');
+				await g.say('A registration card. "Join our elite pilots." Never filled in, of course.');
+			}
+		},
+		{
+			id: 'invitation',
+			name: 'Invitation',
+			x: 44,
+			y: 150,
+			width: 10,
+			height: 6,
+			item: 'invitation',
+			visible: g => g.flag('invitationArrived'),
+			draw: context => rect(context, 44, 151, 10, 5, '#f0e8d8'),
+			walkTo: { x: 52, y: 166, dir: 'W' },
+			look: g => g.say('A letter, pushed through the letter slot.'),
+			pickUpText: '"To an elite pilot." Spectral Software invites me to tour their headquarters.'
 		},
 		{
 			id: 'fridge',
@@ -164,8 +206,19 @@ export default {
 	]
 };
 
-//the bed sends Marinel to sleep only when the story allows it; after Napoleon the jet lag brings the dream of Elba
+//the bed sends Marinel to sleep only when the story allows it; after Napoleon the jet lag brings the dream of Elba.
+//in Act 2 the bed passes the time to the next morning
 async function sleep(g) {
+	if (g.flag('act2')) {
+		await g.cutscene(async () => {
+			await g.say('Good night, Prague.');
+			await g.narrate('Marinel sleeps.');
+		});
+		g.setFlag('days', (g.flag('days') || 0) + 1);
+		await g.goTo('house', 'bed');
+		return;
+	}
+
 	if (!g.flag('tired') || g.flag('dreamDone')) {
 		await g.say('I\'m not tired.');
 		return;
@@ -209,6 +262,36 @@ async function writeReview(g) {
 	await g.narrate('Marinel saves the review on the floppy disk.');
 	g.setFlag('reviews', count + 1);
 	g.setFlag('reviewReady');
+}
+
+//flying Zephyr 3.0 to the end, the proof Bob wants; the end shows the password for the registration card
+async function flyZephyr(g) {
+	if (g.flag('zephyrDone')) {
+		await g.say('I finished Zephyr 3.0 already. The password at the end was CONTRAIL.');
+		return;
+	}
+
+	await g.say('Zephyr 3.0. The previous agent\'s save: mission one, crashed into a hangar.');
+	await g.narrate('Marinel flies mission after mission, until the last one.');
+	await g.say('The last mission. Fuel low, a crosswind, the runway ahead. The manual says: "Always land..."');
+	if (await g.choose(['...with the wind behind you, for speed."', '...into the wind."', '...on the hangar, like the previous agent."']) !== 1) {
+		await g.say('Crashed. The previous agent and I have that in common now.');
+		return;
+	}
+
+	await g.narrate('The end credits roll. Then a password: CONTRAIL.');
+	await g.say('Only one pilot in a thousand sees this. Now I\'m one of them.');
+	g.setFlag('zephyrDone');
+}
+
+//a new morning in Act 2; the invitation arrives the morning after the card was posted
+async function wakeUpAgain(g) {
+	await g.narrate('The next morning.');
+	if (!g.flag('cardPosted') || g.flag('invitationArrived'))
+		return;
+
+	g.setFlag('invitationArrived');
+	await g.narrate('Something drops through the letter slot.');
 }
 
 //the morning after the Pirate's arrest, the start of Act 2

@@ -250,8 +250,9 @@ export class Game {
 		}
 	}
 
-	choose(texts) {
-		return new Promise(resolve => this.openOverlay(new DialogChoices(this, texts.map(text => this.t(text)), resolve)));
+	//settings are { timeout } in milliseconds; when it runs out, the choice resolves -1
+	choose(texts, { timeout } = {}) {
+		return new Promise(resolve => this.openOverlay(new DialogChoices(this, texts.map(text => this.t(text)), resolve, timeout)));
 	}
 
 	//options are { lines, prompt, text, stopAt, maxLength }, see Terminal
