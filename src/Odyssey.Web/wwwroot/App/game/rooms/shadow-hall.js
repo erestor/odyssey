@@ -98,7 +98,6 @@ export default {
 			y: 176,
 			width: 50,
 			height: 8,
-			item: 'feather',
 			visible: g => stage(g) === 'done',
 			draw: context => {
 				for (let x = 222; x < 268; x += 7)
@@ -106,16 +105,25 @@ export default {
 			},
 			walkTo: { x: 214, y: 182, dir: 'E' },
 			look: g => g.say('Shadow\'s feathers, all over the floor.'),
-			interact: async g => {
-				g.pickUp('feathers');
-				await g.say('There is writing inside the feather. An address, "in case I forget"...');
-				await g.say('It\'s the house next door! The Pirate lives next door to Shadow. I\'ve been standing in front of it all the time.');
-				g.setFlag('knowsPirate');
-				g.setFlag('raining', false);
-			}
+			interact: readFeather
 		}
 	]
 };
+
+//every feather carries the Pirate's address; Marinel reads one and lets it float away
+async function readFeather(g) {
+	if (g.flag('knowsPirate')) {
+		await g.say('They all say the same. "In case I forget."');
+		return;
+	}
+
+	await g.say('There is writing inside the feather. An address, "in case I forget"...');
+	await g.say('It\'s the house next door! The Pirate lives next door to Shadow. I\'ve been standing in front of it all the time.');
+	await g.narrate('The feather floats out of Marinel\'s fingers.');
+	await g.say('Never mind. I have the address anyway.');
+	g.setFlag('knowsPirate');
+	g.setFlag('raining', false);
+}
 
 async function useComputer(g) {
 	if (stage(g) === 'done') {

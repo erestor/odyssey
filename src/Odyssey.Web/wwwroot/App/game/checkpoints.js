@@ -217,8 +217,6 @@ export default [
 			g.setFlag('knowsCharvatska');
 			g.setFlag('visitedCharvatska');
 			g.setFlag('format', 'done');
-			g.state.taken['shadowHall.feathers'] = true;
-			g.give('feather');
 			g.setFlag('knowsPirate');
 			g.setFlag('raining', false);
 		}
@@ -251,6 +249,7 @@ export default [
 		done: g => g.flag('calledPirate') && g.flag('calledPolice') && g.flag('boughtPaper'),
 		apply: g => {
 			g.setFlag('calledPirate');
+			g.take('mask');
 			g.setFlag('calledPolice');
 			g.setFlag('boughtPaper');
 			g.give('newspaper');

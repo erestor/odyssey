@@ -1,4 +1,5 @@
 import { ellipse, polygon, rect } from '../engine/paint.js';
+import { readAdvert } from './pirate.js';
 
 //reading Napoleon's letter puts his house on the map of Brno
 export async function readLetter(g) {
@@ -343,7 +344,7 @@ export default {
 			rect(context, 13, 9, 5, 1, '#8a8a8a');
 			rect(context, 13, 12, 5, 1, '#8a8a8a');
 		},
-		look: g => g.say('The daily. On the back: "Games for sale. Any title. Cash only." The Pirate\'s own advert.')
+		look: readAdvert
 	},
 	mask: {
 		name: 'Dolphin mask',
@@ -353,14 +354,6 @@ export default {
 			rect(context, 8, 6, 2, 2, '#000');
 		},
 		look: g => g.say('A carnival mask of a dolphin. From a distance, and to Shadow, I am Dolphine.')
-	},
-	feather: {
-		name: 'Feather',
-		icon: context => {
-			polygon(context, [4, 14, 18, 2, 20, 4, 6, 16], '#c0d8e0');
-			rect(context, 4, 14, 3, 2, '#8a8a8a');
-		},
-		look: g => g.say('One of Shadow\'s feathers. The Pirate\'s address is written inside, in case Shadow forgets.')
 	},
 	bayonet: {
 		name: 'Bayonet',

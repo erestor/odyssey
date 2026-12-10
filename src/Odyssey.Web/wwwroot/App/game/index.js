@@ -4,6 +4,7 @@ import campbell from './dialogs/campbell.js';
 import dolphine from './dialogs/dolphine.js';
 import fisherman from './dialogs/fisherman.js';
 import haquel from './dialogs/haquel.js';
+import keeper from './dialogs/keeper.js';
 import ludwig from './dialogs/ludwig.js';
 import napoleon from './dialogs/napoleon.js';
 import pirate from './dialogs/pirate.js';
@@ -91,7 +92,8 @@ export default {
 		haquel,
 		fisherman,
 		shadow,
-		pirate
+		pirate,
+		keeper
 	},
 	rooms: {
 		manhattan,

@@ -235,7 +235,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **Scenery:** counters, other masks.
 
 ### Shadow's and the Pirate's houses
-- **People:** Shadow and the Pirate at their doors, two Software Police officers.
+- **People:** Shadow and the Pirate at their doors, two Software Police officers. The Pirate keeps his hood up until the arrest.
 - **Objects:** two doors, two bells. The leaf is stuck on the Pirate's door.
 - **Rule:** the meeting at 14:00 starts when Marinel comes here with both calls made and the newspaper bought. Nobody waits in front of the house before.
 - **Exits:** Shadow's hall, Street; the lair after the arrest.
@@ -245,7 +245,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 ### Shadow's hall
 - **People:** Shadow, in a feathered metal-fan jacket.
 - **Objects:** calendar on a shelf, computer and notepad on the desk, umbrella, feathers (at the end).
-- **Get:** feather with the Pirate's address.
+- **Get:** the Pirate's address, read inside a feather that then floats away.
 
 ### Charvatská
 - **Objects:** door, bell. It is the wrong house.
@@ -504,8 +504,8 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Potatoes, fish, both woods | Brazil | see ACT1 | gone |
 | Rod, launcher, bayonet | Brazil | river, camp, ropes | taken by the New York police |
 | Magazine | river | launcher | gone |
-| Mask | shop | Shadow | gone |
-| Feather | Shadow | unlocks the Pirate's address | gone |
+| Mask | shop | Shadow, the call to the Pirate | left in the booth |
+| Feather | Shadow | read for the Pirate's address | floats away |
 | Tear gas | pawnshop | gang | gone |
 | Badge | pawnshop | Pirate's bluff | taken by the New York police |
 | Leaf | park | Pirate's door | gone |

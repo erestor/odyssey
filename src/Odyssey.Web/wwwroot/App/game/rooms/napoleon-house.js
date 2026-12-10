@@ -80,8 +80,9 @@ export async function talkToNapoleon(g) {
 		return;
 
 	await g.say('napoleon', 'Good night. Or good day. I lose track.');
+	await g.say('napoleon', 'There is a phone booth by my house, if you need to get home. Your kind always has a hotline.');
 	g.actor('napoleon').visible = false;
-	await g.say('I could sleep for a week. Jet lag, they call it.');
+	await g.say('A Macrospore hotline. Home is one call away. And I could sleep for a week. Jet lag, they call it.');
 }
 
 function paintBackground(context, width, height) {

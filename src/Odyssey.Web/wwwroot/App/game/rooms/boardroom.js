@@ -49,6 +49,10 @@ async function briefingEnd(g) {
 	await g.say('executive', 'The new price list, for Mr. Olda\'s eyes only. And a review copy of the finished game.');
 	g.give('briefcase');
 	await g.say('And what are the prices?');
+	//the boss and the executive look at each other
+	g.face('E', 'executive');
+	await g.wait(1200);
+	g.face('W', 'executive');
 	await g.say('executive', 'Very new.');
 	await g.say('boss', 'You will stay in our safe house in Prague. The last agent took early retirement.');
 	await g.say('boss', 'Expenses. Bring receipts.');

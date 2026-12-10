@@ -2,6 +2,14 @@ import { dither, gradient, rect } from '../../engine/paint.js';
 import { hotlineBooth, paintPavement, rain, sideExit, streetFloor, streetRoom } from '../brno.js';
 import { buyPaper, lookUpPirate, pawnshop, phone } from '../pirate.js';
 
+//the passers-by who cross the back of the pavement now and then: speed in pixels per millisecond, the time of one round and when it starts
+const walkers = [
+		{ speed: 0.03, period: 16000, offset: 0, dir: 1, coat: '#6a4a3a', hat: '#2a2a2a' },
+		{ speed: 0.025, period: 23000, offset: 7000, dir: -1, coat: '#3a5a4a', hat: '#8a6a3a' },
+		{ speed: 0.04, period: 31000, offset: 15000, dir: 1, coat: '#7a3a4a', hat: '#c8c0b0' }
+	],
+	crossing = 360;
+
 //the shopping street in Brno: the shop, the pawnshop window, the newsstand, a phone booth and the phone directory.
 //Shadow's and the Pirate's houses are round the corner, once Marinel has Shadow's address.
 export default {
@@ -15,6 +23,24 @@ export default {
 		houses: { x: 290, y: 182, dir: 'W' }
 	},
 	objects: [
+		{
+			id: 'passersBy',
+			name: 'Passers-by',
+			x: 0,
+			y: 104,
+			width: 320,
+			height: 52,
+			visible: g => walkers.some(walker => walkerX(walker, g.time) !== null),
+			draw: (context, time) => {
+				for (const walker of walkers) {
+					const x = walkerX(walker, time);
+					if (x !== null)
+						paintPasserBy(context, x, walker, Math.floor(time / 200) % 2);
+				}
+			},
+			look: g => g.say('Brno, going about its business.'),
+			interact: g => g.say('They\'re in a hurry. Everybody in Brno is, except Ted.')
+		},
 		sideExit('map', 'Brno', 'left'),
 		{
 			...sideExit('houses', 'Shadow\'s house', 'right', 'houses', 'street'),
@@ -91,6 +117,23 @@ async function lookUp(g) {
 	await g.say('"Tick... Tick..." Ticket? Tickle? Tickwa!');
 	await g.say('Tickwa, Haquel P. Just one. A villa, by the look of the street.');
 	g.setFlag('knowsHaquel');
+}
+
+//where a passer-by is at the time, or null while he is off the screen between his rounds
+function walkerX(walker, time) {
+	const distance = (time + walker.offset) % walker.period * walker.speed;
+	if (distance > crossing)
+		return null;
+
+	return Math.round(walker.dir > 0 ? distance - 20 : crossing - 20 - distance);
+}
+
+function paintPasserBy(context, x, walker, step) {
+	rect(context, x + 1 + step, 138, 3, 16, '#2a2a34');
+	rect(context, x + 5 - step, 138, 3, 16, '#2a2a34');
+	rect(context, x, 116, 9, 24, walker.coat);
+	rect(context, x + 2, 106, 6, 10, '#e0b090');
+	rect(context, x + 1, 104, 8, 3, walker.hat);
 }
 
 function paintBackground(context, width, height) {

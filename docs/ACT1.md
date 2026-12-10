@@ -270,6 +270,7 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
   - A game is finished through a short puzzle, such as finding a cheat or a password, so it needs no minigame.
   - A review can be written early, but Ludwig pays only once Marinel can reach him, and he is gone in Act 2.
   - It repeats with a new game each time, so the player never runs out of tickets.
+  - **To detail later:** the reviewed games and their puzzles. The game has three placeholder games with a riddle each.
 - After Dundy's rescue there are no more flights to Brazil.
 - The village fits Brazil and replaces the tepees from the screen notes. The parody is aimed at adventure game clichés.
 
@@ -282,7 +283,8 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
   3. Click a park bench to wait until 16:00. It moves time on in Brno as the bed does in the house.
   4. Arrive in the dolphin mask and claim to be Dolphine. That is enough for Shadow: "Dolphine! Come in." He lets Marinel in
      and leaves for the appointment.
-  5. The computer wants a password. Rub a pencil over the notepad to reveal its imprint.
+  5. The computer wants a password. Rub a pencil over the notepad to reveal its imprint. **To detail later:** the password. The game
+     uses PLUMAGE for now.
   6. At the DOS prompt, type `format c:`. The format follows real DOS.
   7. It starts raining at 16:00, on the Street and in the park too, and Shadow comes back dripping for his forgotten umbrella.
      Threaten to press Enter unless he says where the Pirate is. He refuses.
@@ -293,13 +295,16 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
      She has no further role.
   10. Return, press Enter and wipe the disk. Shadow moults with grief, and every feather carries the Pirate's real address.
       He wears a feathered metal-fan jacket, after the *Shadow of the Beast* game, and wrote the address inside every feather "in case I
-      forget". The feathers float to the floor and Marinel picks one up. It sets up Shadow's feather business in the credits.
+      forget". The feathers float to the floor. Marinel picks one up, reads the address
+      and lets it float away. It sets up Shadow's feather business in the credits.
 
 ### 9. The Pirate
 
 - **Steps:**
   1. Buy tear gas on credit at the pawnshop window on the shopping street. Marinel pawns the water pistol. The
      pawnbroker looks at it through the window: "Very realistic. That'll do as a pledge."
+     Marinel deals only once Ludwig has written the receipt: before that he still needs the pistol for the threat, and a wallet won back
+     early would spoil Ludwig's receipt puzzle.
   2. Use it on the gang on Cejl, search them and get the wallet and the briefcase back.
   3. Pay the debt and buy a police badge. The pawnbroker hands the pistol back: "Your pledge, sir. Very
      realistic." Marinel: "That's what worries me." It stays in his pocket until New York customs.
@@ -309,17 +314,19 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
   6. He arrives. Talk tough and flash the badge. The bluff fails: he says there is no evidence and locks himself in.
   7. From a phone booth, call him (his name is on the doorbell) and arrange to meet in front of the house at 14:00, on a different day
      than Shadow's appointment. Marinel poses as a buyer of a hundred games, cash, and disguises his voice by speaking through the dolphin
-     mask. The Pirate cannot resist a deal that size.
+     mask. The Pirate cannot resist a deal that size. The mask has done its job, and Marinel leaves it in the booth.
   8. Call the real Software Police for the same time. Their officers come in plain clothes.
-  9. At the newsstand, buy the newspaper with the Pirate's advert offering games for sale.
+  9. At the newsstand, buy the newspaper with the Pirate's advert offering games for sale. It is sold at any time, and Marinel knows the
+     advert for the Pirate's once he has the number from the directory.
   10. Once both calls are made and the newspaper is bought, the meeting starts when Marinel comes to the house. The officers arrive and
       notice the pencilled badge first, so for a moment Marinel is the suspect.
   11. The Pirate peeks out, sees Marinel with the officers and stays inside. Show an officer the advert, give him money and send him to buy
       a game. The Pirate takes him for a customer and is caught in the act. The officer returns with him under arrest, and keeps both the
       change and the game.
 - **Where:** next door to Shadow. Marinel has been standing in front of his house all the time.
+- **His face:** until the arrest he wears the hood of his cardigan up, with sunglasses, so his face stays in its shadow.
 - **After the arrest:**
-  1. The player sees the Pirate's face for the first time: an ordinary young man in a cardigan, a disappointment after the dramatic hands in
+  1. The officer pulls his hood down, and the player sees the Pirate's face for the first time: an ordinary young man in a cardigan, a disappointment after the dramatic hands in
      the prologue. Marinel: "I expected... more."
   2. The officers search the lair, the room from the prologue, seen from the inside: blinking drives and boxes of *Dark Force* with the label
      from Elba. The customer records mention *Score*, which seeds Act 2.

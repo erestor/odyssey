@@ -201,7 +201,8 @@ export default {
 		look: g => g.say('The keeper of the Score stand. He knows everybody, and everybody knows him.'),
 		interact: async g => {
 			faceMarinel(g, 'keeper');
-			await g.say('keeper', 'Score, the magazine for real players! The new issue is out. Subscribers only, sorry.');
+			await g.say('keeper', 'Score, the magazine for real players! The new issue is out.');
+			await g.dialog('keeper');
 		}
 	},
 	guide: {
@@ -692,6 +693,32 @@ export default {
 		y: 150,
 		visible: false
 	},
+	//until the arrest his hood is up and his face stays in its shadow, so that he is first seen at the arrest, as in the prologue
+	hoodedPirate: {
+		name: 'The Pirate',
+		talkColor: '#ff8080',
+		room: 'houses',
+		x: 246,
+		y: 170,
+		dir: 'W',
+		visible: false,
+		costume: {
+			//the hood, the shadow it casts on his face and the glint of his sunglasses
+			colors: {
+				shirt: '#8a6a4a', shirtShade: '#6a4a2a', pants: '#3a3a4a', hair: '#7a5a3a',
+				skin: '#1c1c24', skinShade: '#16161c', eyes: '#7a7a88', mouth: '#1c1c24'
+			}
+		},
+		look: g => g.say('The Pirate, at last. A cardigan with the hood up, and sunglasses. In October.'),
+		interact: async g => {
+			await g.say('hoodedPirate', 'Who are you? Get away from my door.');
+			await g.say('I need to look official.');
+		},
+		useItem: {
+			badge: g => bluff(g, 'badge'),
+			softwareBadge: g => bluff(g, 'softwareBadge')
+		}
+	},
 	pirate: {
 		name: 'The Pirate',
 		talkColor: '#ff8080',
@@ -703,20 +730,8 @@ export default {
 		costume: {
 			colors: { shirt: '#8a6a4a', shirtShade: '#6a4a2a', pants: '#3a3a4a', hair: '#4a3020' }
 		},
-		look: g => g.say(g.flag('arrested') ? 'The Pirate. An ordinary young man in a cardigan.' : 'The Pirate, at last. In a cardigan.'),
-		interact: async g => {
-			if (g.flag('arrested')) {
-				await g.dialog('pirate');
-				return;
-			}
-
-			await g.say('pirate', 'Who are you? Get away from my door.');
-			await g.say('I need to look official.');
-		},
-		useItem: {
-			badge: g => bluff(g, 'badge'),
-			softwareBadge: g => bluff(g, 'softwareBadge')
-		}
+		look: g => g.say('The Pirate. An ordinary young man in a cardigan.'),
+		interact: g => g.dialog('pirate')
 	},
 	officer: officer('#5a6a4a', '#8a6a3a', {
 		look: g => g.say('A Software Police officer in plain clothes. Very plain.')
