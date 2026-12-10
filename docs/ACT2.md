@@ -165,9 +165,9 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   3. Pretend to go for money. Instead, call the clerk from the phone booth opposite.
   4. While the clerk is away at the telephone, take the ticket from the counter.
   5. Persuade the attendant to let you on the plane.
-  6. In New York, walk through the checks. The stolen ticket is made out to someone else, and Marinel is pulled aside. An officer empties his
-     pockets one item at a time, growing more alarmed with each: the water pistol, the fishing rod, the pencilled police badge, the bayonet and
-     the Brazilian bullet launcher. Two policemen throw him in jail.
+  6. In New York, walk through the checks. The ticket is in Marinel's name, but Prague has told New York that it was never paid for, so he is
+     pulled aside. An officer empties his pockets one item at a time, growing more alarmed with each: the water pistol, the fishing rod,
+     the pencilled police badge, the bayonet and the Brazilian bullet launcher. Two policemen throw him in jail.
   7. Break the prison bread. There is a file inside.
   8. File through the bars and get past the sleeping guards. Marinel takes back the wallet, the briefcase and the other harmless
      things automatically on the way. The weapons stay with the police, as nothing needs them later.
@@ -178,6 +178,25 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 - **Dropped:** "sugar from Kennedy (?)" in the order of contacts of the notes, which nobody can place any more.
 - **Take along:** the empty cola can from the trash can, needed for Cpt. Vlada. It cannot be left behind: Marinel will not leave for home without
   it, saying "Something tells me I shouldn't walk past a perfectly good empty can."
+- **Details:**
+  - The jacket hangs in the wardrobe in the house in both acts. Without it the clerk says that tickets to New York are for businessmen:
+    "Nothing a jacket wouldn't fix."
+  - Marinel fills in the order form only once Bob has named Kennedy. He leaves the method of payment blank. The clerk types out the
+    ticket in his name, asks for twenty-four thousand crowns and lays it on the counter while he "gets the money from the bank".
+  - The name tag reads "Jana Veselá, tickets. Direct line 2470." Once it is read, the airport hotline booth can also call that line, and the
+    phone rings in the back office. Marinel poses as the telephone company testing the line (SPT Telecom in Czech) and asks her to count to a
+    thousand, slowly. She counts until the plane has left, so the ticket can be taken from the counter. Any other line brings her straight back.
+  - The attendant notices the missing PAID stamp. Only "Look at this jacket. Does this look like a man who doesn't pay?" gets Marinel on
+    board; the ticket stays with her.
+  - Prague telexes New York about the unpaid ticket. The customs officer takes whichever weapons Marinel still carries, in the order water
+    pistol, fishing rod, badge, bayonet, magazine, launcher. Everything else waits on the guard room table.
+  - Back in Prague, the clerk reminds Marinel that he still owes for New York, and the gate stays closed to him.
+  - The bread is slid through the bars as dinner. The bars without a file get "I'd need a file. Or a cake with a file in it."
+  - The taxi waits outside the prison. Czech crowns, Macrospore's account and paying on arrival all fail.
+  - Kennedy is touched once Marinel says he came "by way of a New York jail". Asked how he got rich, he says that money comes back for every
+    faxed article, from somewhere: "You don't ask a fax."
+  - After the talk Kennedy's limousine waits at the villa and takes Marinel to the airport, and Kennedy pays for a first-class flight home.
+  - Uvula's cave and Cpt. Vlada's house appear on the map once both Fuk and Kennedy have talked.
 
 ### 6. Fuk
 

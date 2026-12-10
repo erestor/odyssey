@@ -462,6 +462,51 @@ export default {
 			ellipse(context, 15, 11, 1, 1, '#c8c8c8');
 		},
 		look: g => g.say('A cassette labelled "Mixtape 1989". The previous agent\'s handwriting. Three song titles, then nothing.')
+	},
+	jacket: {
+		name: 'Jacket',
+		icon: context => {
+			polygon(context, [6, 2, 18, 2, 21, 15, 3, 15], '#6a5a3a');
+			polygon(context, [9, 2, 12, 9, 15, 2], '#e8e0d0');
+			rect(context, 11, 10, 2, 5, '#4a3a22');
+		},
+		look: g => g.say('The previous agent\'s jacket. Tweed, with leather elbows. In it I look like a man with money.')
+	},
+	orderForm: {
+		name: 'Order form',
+		icon: context => {
+			rect(context, 5, 2, 14, 13, '#f0f0e8');
+			for (let y = 5; y < 13; y += 3)
+				rect(context, 7, y, 10, 1, '#8a8a9a');
+		},
+		look: g => g.say('An order form for one ticket to New York, one way, made out to Mr. Marinel Smith. Method of payment: blank.')
+	},
+	nyTicket: {
+		name: 'Ticket to New York',
+		icon: context => {
+			rect(context, 3, 4, 18, 9, '#e8e8f0');
+			rect(context, 3, 4, 5, 9, '#3a5a9a');
+			rect(context, 10, 6, 8, 1, '#5a5a5a');
+			rect(context, 10, 9, 6, 1, '#5a5a5a');
+		},
+		look: g => g.say('A ticket to New York in my name. Everything on it is in order, except the PAID stamp, which is missing.')
+	},
+	file: {
+		name: 'File',
+		icon: context => {
+			rect(context, 4, 7, 13, 3, '#9a9aa0');
+			rect(context, 17, 7, 4, 3, '#5a3a1a');
+		},
+		look: g => g.say('A file, baked into prison bread. Somebody in this prison likes old films.')
+	},
+	colaCan: {
+		name: 'Cola can',
+		icon: context => {
+			rect(context, 8, 3, 8, 12, '#c02020');
+			rect(context, 8, 3, 8, 1, '#c8c8c8');
+			rect(context, 9, 7, 6, 2, '#f0f0f0');
+		},
+		look: g => g.say('An empty can of Coca-Cola from a rich man\'s trash. It still smells of the real thing.')
 	}
 };
 

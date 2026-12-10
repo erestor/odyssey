@@ -6,6 +6,7 @@ import { giveInvitation } from './rooms/bob-inside.js';
 import { cutFree, talkToDundy } from './rooms/camp.js';
 import { gasGang } from './rooms/cejl.js';
 import { giveCassette, giveFilm } from './rooms/fuk-inside.js';
+import { arrest } from './rooms/ny-airport.js';
 import { flameTests } from './rooms/chemistry.js';
 import { listen, showReceipt, talkToKleinert } from './rooms/informatics.js';
 import { claimPrize } from './rooms/invex-escom.js';
@@ -429,13 +430,16 @@ export default {
 		x: 86,
 		y: 152,
 		dir: 'S',
+		walkTo: { x: 86, y: 166, dir: 'N' },
 		costume: {
 			colors: { shirt: '#4a3a7a', shirtShade: '#3a2a6a', pants: '#2a2a4a', hair: '#c08040' }
 		},
 		look: g => g.say('The clerk behind the counter, with a name tag.'),
 		interact: buyTicket,
 		useItem: {
-			fee: buyTicket
+			fee: buyTicket,
+			orderForm: buyTicket,
+			wallet: g => g.say('clerk', 'That would not cover even the airport tax, sir.')
 		}
 	},
 	attendant: {
@@ -451,7 +455,8 @@ export default {
 		look: g => g.say('The attendant at the gate. She checks tickets with suspicion.'),
 		interact: board,
 		useItem: {
-			brazilTicket: board
+			brazilTicket: board,
+			nyTicket: board
 		}
 	},
 	pilot: {
@@ -947,6 +952,84 @@ export default {
 		useItem: {
 			film: giveFilm,
 			cassette: giveCassette
+		}
+	},
+
+	//Kennedy in New York
+	customsOfficer: {
+		name: 'Customs officer',
+		talkColor: '#a0c0ff',
+		room: 'nyAirport',
+		x: 186,
+		y: 160,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#c8d0e0', shirtShade: '#a8b0c0', pants: '#2a3a5a', hair: '#3a2a1a' }
+		},
+		look: g => g.say('A customs officer. He has seen everything come through here, and believed none of it.'),
+		interact: arrest
+	},
+	policeman: {
+		name: 'Policeman',
+		talkColor: '#80a0ff',
+		room: 'nyAirport',
+		x: 236,
+		y: 168,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#2a3a6a', shirtShade: '#1a2a5a', pants: '#1a2a4a', hair: '#1a1a1a' }
+		},
+		look: g => g.say('Two New York policemen, waiting for somebody. I hope it\'s somebody else.'),
+		interact: arrest
+	},
+	policeman2: {
+		name: 'Policeman',
+		talkColor: '#80a0ff',
+		room: 'nyAirport',
+		x: 260,
+		y: 174,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#2a3a6a', shirtShade: '#1a2a5a', pants: '#1a2a4a', hair: '#8a5a2a' }
+		},
+		look: g => g.say('Two New York policemen, waiting for somebody. I hope it\'s somebody else.'),
+		interact: arrest
+	},
+	taxiDriver: {
+		name: 'Taxi driver',
+		talkColor: '#ffe080',
+		room: 'nyStreet',
+		x: 200,
+		y: 172,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#3a3a3a', hair: '#2a2a2a' }
+		},
+		look: g => g.say('The taxi driver. He chews a toothpick and has an opinion about everything.'),
+		interact: async g => {
+			faceMarinel(g, 'taxiDriver');
+			await g.dialog('taxi');
+		}
+	},
+	kennedy: {
+		name: 'Kennedy',
+		talkColor: '#ffd0a0',
+		room: 'kennedyHall',
+		x: 230,
+		y: 170,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#f0f0f0', shirtShade: '#c8c8c8', pants: '#e8e8e0', hair: '#c8a040' }
+		},
+		look: g => g.say('Kennedy. A Score freelancer who got rich in New York, nobody knows how. In a white suit, at home.'),
+		interact: async g => {
+			faceMarinel(g, 'kennedy');
+			if (g.flag('kennedyDone')) {
+				await g.say('kennedy', 'Uvula and Cpt. Vlada. Give them my regards. Actually, don\'t.');
+				return;
+			}
+
+			await g.dialog('kennedy');
 		}
 	}
 };

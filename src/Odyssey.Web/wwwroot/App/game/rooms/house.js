@@ -119,6 +119,26 @@ export default {
 			}
 		},
 		{
+			id: 'wardrobe',
+			name: 'Wardrobe',
+			x: 44,
+			y: 86,
+			width: 26,
+			height: 64,
+			walkTo: { x: 58, y: 162, dir: 'N' },
+			look: g => g.say('A wardrobe. The previous agent\'s clothes, the previous agent\'s smell.'),
+			interact: async g => {
+				if (g.flag('tookJacket')) {
+					await g.say('The rest is shirts. Ironed, at least.');
+					return;
+				}
+
+				g.give('jacket');
+				g.setFlag('tookJacket');
+				await g.say('A tweed jacket with leather elbows. It fits, more or less. I\'ll keep it on.');
+			}
+		},
+		{
 			id: 'cassettes',
 			name: 'Cassette rack',
 			x: 120,
@@ -347,9 +367,13 @@ function paintBackground(context, width, height) {
 	rect(context, 0, 146, width, 4, '#5a4030');
 	gradient(context, 0, 150, width, height - 150, ['#6a4a30', '#5a3a24', '#4a2e1c']);
 
-	//door, window, bed, computer, fridge and the booth
+	//door, wardrobe, window, bed, computer, fridge and the booth
 	rect(context, 14, 90, 26, 60, '#5a3a20');
 	rect(context, 34, 120, 3, 3, '#c8a848');
+	rect(context, 44, 86, 26, 64, '#6a4a2a');
+	rect(context, 56, 88, 2, 60, '#4a3018');
+	rect(context, 52, 116, 2, 4, '#c8a848');
+	rect(context, 60, 116, 2, 4, '#c8a848');
 	rect(context, 60, 40, 40, 34, '#3a5a8a');
 	rect(context, 79, 40, 2, 34, '#5a4030');
 	rect(context, 80, 138, 70, 14, '#8a3030');

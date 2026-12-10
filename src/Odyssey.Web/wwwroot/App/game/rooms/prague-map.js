@@ -1,7 +1,8 @@
 import { readLetter } from '../items.js';
 import { dither, ellipse, polygon, rect } from '../../engine/paint.js';
 
-const inAct2 = g => g.flag('act2');
+const inAct2 = g => g.flag('act2'),
+	knowsTopEditors = g => g.flag('fukDone') && g.flag('kennedyDone');
 
 //the stations of the three underground lines as they ran in 1994: A green, B yellow, C red
 const lines = [
@@ -149,6 +150,23 @@ export default {
 			visible: g => g.flag('knowsFuk'),
 			look: 'Fuk\'s bunker, by Českomoravská. The other end of the yellow line.',
 			exit: { room: 'fukBunker', entry: 'map' }
+		}),
+		place({
+			id: 'uvula',
+			name: 'Uvula\'s cave',
+			x: 136,
+			y: 132,
+			picture: paintCave,
+			visible: knowsTopEditors,
+			look: 'Uvula\'s cave, under Vyšehrad on the red line. Bring gold, or don\'t bother.'
+		}),
+		place({
+			id: 'vlada',
+			name: 'Cpt. Vlada\'s house',
+			x: 214,
+			y: 164,
+			visible: knowsTopEditors,
+			look: 'Cpt. Vlada\'s house, by Roztyly on the red line. He never opens the door.'
 		})
 	]
 };
@@ -184,6 +202,11 @@ function paintHouse(context) {
 	polygon(context, [0, 7, 10, 0, 20, 7], '#a03020');
 	rect(context, 3, 7, 14, 9, '#e8d8b0');
 	rect(context, 8, 10, 4, 6, '#5a3a20');
+}
+
+function paintCave(context) {
+	polygon(context, [0, 16, 4, 4, 12, 0, 18, 6, 20, 16], '#7a7a6a');
+	polygon(context, [6, 16, 8, 9, 12, 8, 14, 16], '#1a1a1a');
 }
 
 function paintAirport(context) {

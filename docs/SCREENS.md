@@ -75,7 +75,7 @@ In Act 1 only the house, the station and, after Haquel pays the trip, the airpor
 
 ### Airport hall
 - **People:** clerk behind the counter with a name tag, attendant at the gate.
-- **Objects:** order forms, name tag (look for the phone number), ticket on the counter (while the clerk is away), phone booth opposite, gate, doors out.
+- **Objects:** order forms, name tag (look for the phone number), ticket on the counter (while the clerk is away), back office door (where the clerk's direct line rings), phone booth opposite, gate, doors out.
 - **Scenery:** crowds, departures board, with Brazil in Act 1 and New York in Act 2.
 - **Gates:** Brazil is closed for good after Dundy's rescue. In Act 2 only the gate to New York is open, until the one trip there is made.
 - **Get:** Brazil ticket (Act 1), stolen New York ticket (Act 2).
@@ -386,7 +386,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 ### Kennedy's hall
 - **People:** Kennedy.
 - **Get:** addresses of Uvula and Cpt. Vlada.
-- **Scenery:** statues, candlesticks.
+- **Scenery:** statues, candlesticks, fax machine.
 
 ### Vision, outside
 - **Objects:** entrance.

@@ -8,6 +8,7 @@ import fisherman from './dialogs/fisherman.js';
 import fuk from './dialogs/fuk.js';
 import haquel from './dialogs/haquel.js';
 import irena from './dialogs/irena.js';
+import kennedy from './dialogs/kennedy.js';
 import keeper from './dialogs/keeper.js';
 import ludwig from './dialogs/ludwig.js';
 import napoleon from './dialogs/napoleon.js';
@@ -17,6 +18,7 @@ import pirate from './dialogs/pirate.js';
 import quarrel from './dialogs/quarrel.js';
 import receptionist from './dialogs/receptionist.js';
 import shadow from './dialogs/shadow.js';
+import taxi from './dialogs/taxi.js';
 import ted from './dialogs/ted.js';
 import items from './items.js';
 import airport from './rooms/airport.js';
@@ -38,6 +40,7 @@ import elbaStudy from './rooms/elba-study.js';
 import elbaTerrace from './rooms/elba-terrace.js';
 import fukBunker from './rooms/fuk-bunker.js';
 import fukInside from './rooms/fuk-inside.js';
+import guardRoom from './rooms/guard-room.js';
 import haquelVilla from './rooms/haquel-villa.js';
 import headquarters from './rooms/headquarters.js';
 import house from './rooms/house.js';
@@ -56,10 +59,14 @@ import jungleMap from './rooms/jungle-map.js';
 import lab from './rooms/lab.js';
 import ludwigHouse from './rooms/ludwig-house.js';
 import jumbo from './rooms/jumbo.js';
+import kennedyHall from './rooms/kennedy-hall.js';
+import kennedyVilla from './rooms/kennedy-villa.js';
 import lair from './rooms/lair.js';
 import manhattan from './rooms/manhattan.js';
 import market from './rooms/market.js';
 import napoleonHouse from './rooms/napoleon-house.js';
+import nyAirport from './rooms/ny-airport.js';
+import nyStreet from './rooms/ny-street.js';
 import orion from './rooms/orion.js';
 import orionOutside from './rooms/orion-outside.js';
 import penguinHouse from './rooms/penguin-house.js';
@@ -68,6 +75,7 @@ import pirateLair from './rooms/pirate-lair.js';
 import physics from './rooms/physics.js';
 import pizzaWindow from './rooms/pizza-window.js';
 import pragueMap from './rooms/prague-map.js';
+import prisonCell from './rooms/prison-cell.js';
 import river from './rooms/river.js';
 import ruska from './rooms/ruska.js';
 import school from './rooms/school.js';
@@ -89,7 +97,7 @@ import cs from './translations/cs.js';
 
 //the game definition: everything the engine needs to know about the story.
 //the story is built in slices that follow docs/ACT1.md and docs/ACT2.md; so far the prologue, Napoleon, the dream of Elba, Ted and Silver, Dolphine, Invex,
-//Ludwig, Kleinert, Haquel, Brazil, Shadow of the Beast and the Pirate, which ends Act 1, and in Act 2 Irena, Peter Lee, Penguin, Bob and Fuk
+//Ludwig, Kleinert, Haquel, Brazil, Shadow of the Beast and the Pirate, which ends Act 1, and in Act 2 Irena, Peter Lee, Penguin, Bob, Fuk and Kennedy
 export default {
 	id: 'odyssey',
 	name: 'Odyssey',
@@ -122,7 +130,9 @@ export default {
 		receptionist,
 		penguin,
 		bob,
-		fuk
+		fuk,
+		taxi,
+		kennedy
 	},
 	rooms: {
 		manhattan,
@@ -189,7 +199,13 @@ export default {
 		videoBossOutside,
 		videoBoss,
 		fukBunker,
-		fukInside
+		fukInside,
+		nyAirport,
+		prisonCell,
+		guardRoom,
+		nyStreet,
+		kennedyVilla,
+		kennedyHall
 	},
 	checkpoints
 };

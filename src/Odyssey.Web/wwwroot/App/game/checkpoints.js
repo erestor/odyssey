@@ -353,5 +353,29 @@ export default [
 			g.setFlag('fukTracker');
 			g.setFlag('fukDone');
 		}
+	},
+	{
+		id: 'topEditors',
+		name: 'Act 2: Uvula and Cpt. Vlada',
+		room: 'pragueMap',
+		done: g => g.flag('kennedyDone'),
+		apply: g => {
+			for (const room of ['nyAirport', 'prisonCell', 'guardRoom', 'nyStreet', 'kennedyVilla', 'kennedyHall'])
+				g.state.visited[room] = true;
+
+			for (const item of ['waterPistol', 'rod', 'softwareBadge', 'badge', 'bayonet', 'magazine', 'launcher', 'loadedLauncher'])
+				g.take(item);
+
+			g.setFlag('tookJacket');
+			g.give('jacket');
+			g.setFlag('knowsClerkLine');
+			g.setFlag('ticketPrinted');
+			g.setFlag('tookNyTicket');
+			g.setFlag('flewToNewYork');
+			g.setFlag('brokeBread');
+			g.setFlag('tookCan');
+			g.give('colaCan');
+			g.setFlag('kennedyDone');
+		}
 	}
 ];
