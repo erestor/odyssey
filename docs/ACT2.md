@@ -195,6 +195,16 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   6. Fuk thinks hard, does not know where Olda lives, and gives the addresses of Uvula and Cpt. Vlada.
 - **Points:** each praise is a dialog where the most shameless flattery is the right answer, and Fuk keeps score aloud ("That's two
   points."). The violin is the hardest, as Marinel has to praise it without lying outright: "I've never heard anything like it."
+- **Details:**
+  - The four points (the film, the Spectrum music, the violin, the cassette) can be earned in any order, and Fuk counts them as they come.
+    A wrong answer earns "No points.", and Marinel can ask him to play again.
+  - The right praise of the Spectrum music is "That's not a Spectrum. That's an orchestra in a rubber keyboard." Calling it nice ("Nice is
+    for postcards.") or good for an 8-bit computer gets nothing. Calling the violin beautiful gets "Liar. I heard it too."
+  - The film is "Neon Rain", invented. Video-Boss rents it from the cyberpunk shelf at any time in Act 2, paid from the wallet. In Act 1 Marinel
+    will not rent anything: "Macrospore doesn't pay me to watch films." Fuk keeps the film and returns it to Brno himself.
+  - The cassette is in a rack in the house in both acts.
+  - With all four points Fuk names Uvula (a cave under Vyšehrad, "Bring gold, or don't bother.") and Cpt. Vlada (a house by Roztyly).
+    Their places join the map only once Kennedy has talked too.
 
 ### 7. Uvula
 

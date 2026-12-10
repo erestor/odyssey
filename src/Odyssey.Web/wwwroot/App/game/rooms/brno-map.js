@@ -67,7 +67,8 @@ export default {
 			x: 200,
 			y: 108,
 			picture: paintShop,
-			look: 'The Video-Boss video rental, in the centre of Brno.'
+			look: 'The Video-Boss video rental, in the centre of Brno.',
+			exit: { room: 'videoBossOutside', entry: 'map' }
 		}),
 		place({
 			id: 'ruska',

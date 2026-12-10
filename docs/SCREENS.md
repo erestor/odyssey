@@ -399,7 +399,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 - **Objects:** entrance. On the map of Brno in both acts; the film is rented only in Act 2.
 
 ### Video-Boss rental
-- **People:** shop assistant.
+- **People:** shop assistant, who looks like Big Boss, the frontman of Root: shaved head, long dark beard, all in black.
 - **Objects:** counter, video tapes; sci-fi, cyberpunk, horror and action shelves.
 - **Get:** cyberpunk film.
 

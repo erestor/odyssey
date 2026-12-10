@@ -337,5 +337,21 @@ export default [
 			g.setFlag('knowsKennedy');
 			g.setFlag('knowsFuk');
 		}
+	},
+	{
+		id: 'kennedy',
+		name: 'Act 2: Kennedy, after Fuk',
+		room: 'pragueMap',
+		done: g => g.flag('fukDone'),
+		apply: g => {
+			g.state.visited.fukInside = true;
+			g.setFlag('rentedFilm');
+			g.setFlag('tookCassette');
+			g.setFlag('fukFilm');
+			g.setFlag('fukMusic');
+			g.setFlag('fukViolin');
+			g.setFlag('fukTracker');
+			g.setFlag('fukDone');
+		}
 	}
 ];

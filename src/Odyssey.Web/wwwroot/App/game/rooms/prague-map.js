@@ -147,7 +147,8 @@ export default {
 			y: 36,
 			picture: paintBunker,
 			visible: g => g.flag('knowsFuk'),
-			look: 'Fuk\'s bunker, by Českomoravská. The other end of the yellow line.'
+			look: 'Fuk\'s bunker, by Českomoravská. The other end of the yellow line.',
+			exit: { room: 'fukBunker', entry: 'map' }
 		})
 	]
 };

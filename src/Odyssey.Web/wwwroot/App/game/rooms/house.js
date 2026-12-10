@@ -119,6 +119,27 @@ export default {
 			}
 		},
 		{
+			id: 'cassettes',
+			name: 'Cassette rack',
+			x: 120,
+			y: 70,
+			width: 20,
+			height: 30,
+			draw: paintCassettes,
+			walkTo: { x: 130, y: 160, dir: 'N' },
+			look: g => g.say('A rack of cassettes. The previous agent liked music. Or at least owned some.'),
+			interact: async g => {
+				if (g.flag('tookCassette')) {
+					await g.say('The rest are blank. Or worse, they\'re not.');
+					return;
+				}
+
+				g.give('cassette');
+				g.setFlag('tookCassette');
+				await g.say('"Mixtape 1989". The only one with a label.');
+			}
+		},
+		{
 			id: 'invitation',
 			name: 'Invitation',
 			x: 44,
@@ -313,6 +334,12 @@ async function callHotline(g) {
 	const choice = await g.choose([...places.map(booth => booth.name), 'Hang up.']);
 	if (choice < places.length)
 		await g.goTo(places[choice].room, 'booth');
+}
+
+function paintCassettes(context, time, g) {
+	rect(context, 120, 70, 20, 30, '#5a3a20');
+	for (let y = 72; y < 98; y += 4)
+		rect(context, 122, y, 16, 3, y === 72 && !g.flag('tookCassette') ? '#e0c040' : '#3a3a3a');
 }
 
 function paintBackground(context, width, height) {

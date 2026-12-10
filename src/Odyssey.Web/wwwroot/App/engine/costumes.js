@@ -63,7 +63,7 @@ const placeholderColors = {
 	mouth: '#802020'
 };
 
-//a 16x48 figure drawn in code, so the game is playable before any art exists
+//a 16x48 figure drawn in code, so the game is playable before any art exists; an optional beard color grows a beard down the chest
 export class PlaceholderCostume {
 	constructor(colors = {}) {
 		this.colors = { ...placeholderColors, ...colors };
@@ -154,7 +154,11 @@ export class PlaceholderCostume {
 			rect(context, 4, 3, 3, 6, c.hair);
 			rect(context, 9, 5, 1, 2, c.eyes);
 			rect(context, 12, 6, 1, 2, c.skin);
-			rect(context, 10, 9, 2, 1, talking ? c.mouth : c.skinShade);
+			if (c.beard) {
+				rect(context, 7, 8, 5, 4, c.beard);
+				rect(context, 8, 12, 4, 7, c.beard);
+			}
+			rect(context, 10, 9, 2, 1, talking ? c.mouth : c.beard ?? c.skinShade);
 		}
 		else {
 			rect(context, 4, 2, 8, 10, c.skin);
@@ -163,7 +167,12 @@ export class PlaceholderCostume {
 			rect(context, 11, 3, 1, 4, c.hair);
 			rect(context, 6, 6, 1, 2, c.eyes);
 			rect(context, 9, 6, 1, 2, c.eyes);
-			rect(context, 7, 10, 2, 1, talking ? c.mouth : c.skinShade);
+			if (c.beard) {
+				rect(context, 4, 8, 8, 4, c.beard);
+				rect(context, 5, 12, 6, 5, c.beard);
+				rect(context, 6, 17, 4, 3, c.beard);
+			}
+			rect(context, 7, 10, 2, 1, talking ? c.mouth : c.beard ?? c.skinShade);
 		}
 		return canvas;
 	}

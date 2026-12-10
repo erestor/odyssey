@@ -5,6 +5,7 @@ import bob from './dialogs/bob.js';
 import campbell from './dialogs/campbell.js';
 import dolphine from './dialogs/dolphine.js';
 import fisherman from './dialogs/fisherman.js';
+import fuk from './dialogs/fuk.js';
 import haquel from './dialogs/haquel.js';
 import irena from './dialogs/irena.js';
 import keeper from './dialogs/keeper.js';
@@ -35,6 +36,8 @@ import dolphineDoor from './rooms/dolphine-door.js';
 import dolphineHouse from './rooms/dolphine-house.js';
 import elbaStudy from './rooms/elba-study.js';
 import elbaTerrace from './rooms/elba-terrace.js';
+import fukBunker from './rooms/fuk-bunker.js';
+import fukInside from './rooms/fuk-inside.js';
 import haquelVilla from './rooms/haquel-villa.js';
 import headquarters from './rooms/headquarters.js';
 import house from './rooms/house.js';
@@ -78,13 +81,15 @@ import square from './rooms/square.js';
 import station from './rooms/station.js';
 import street from './rooms/street.js';
 import sunset from './rooms/sunset.js';
+import videoBoss from './rooms/video-boss.js';
+import videoBossOutside from './rooms/video-boss-outside.js';
 import village from './rooms/village.js';
 import { paintTitle } from './title.js';
 import cs from './translations/cs.js';
 
 //the game definition: everything the engine needs to know about the story.
 //the story is built in slices that follow docs/ACT1.md and docs/ACT2.md; so far the prologue, Napoleon, the dream of Elba, Ted and Silver, Dolphine, Invex,
-//Ludwig, Kleinert, Haquel, Brazil, Shadow of the Beast and the Pirate, which ends Act 1, and in Act 2 Irena, Peter Lee, Penguin and Bob
+//Ludwig, Kleinert, Haquel, Brazil, Shadow of the Beast and the Pirate, which ends Act 1, and in Act 2 Irena, Peter Lee, Penguin, Bob and Fuk
 export default {
 	id: 'odyssey',
 	name: 'Odyssey',
@@ -116,7 +121,8 @@ export default {
 		peterLee,
 		receptionist,
 		penguin,
-		bob
+		bob,
+		fuk
 	},
 	rooms: {
 		manhattan,
@@ -179,7 +185,11 @@ export default {
 		penguinInside,
 		bobShack,
 		bobInside,
-		pizzaWindow
+		pizzaWindow,
+		videoBossOutside,
+		videoBoss,
+		fukBunker,
+		fukInside
 	},
 	checkpoints
 };

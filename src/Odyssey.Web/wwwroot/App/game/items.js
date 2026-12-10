@@ -442,6 +442,26 @@ export default {
 			rect(context, 10, 8, 4, 3, '#c02020');
 		},
 		look: g => g.say('Spectral Software invites "an elite pilot" to tour their headquarters. No name, just warm words.')
+	},
+	film: {
+		name: 'Neon Rain',
+		icon: context => {
+			rect(context, 4, 3, 16, 11, '#1a1a1a');
+			rect(context, 6, 5, 12, 7, '#30c0a0');
+			rect(context, 8, 6, 1, 5, '#a0f0ff');
+			rect(context, 13, 7, 1, 4, '#a0f0ff');
+		},
+		look: g => g.say('"Neon Rain", a cyberpunk film on VHS from Video-Boss. Rewind before returning.')
+	},
+	cassette: {
+		name: 'Cassette',
+		icon: context => {
+			rect(context, 4, 4, 16, 10, '#3a3a3a');
+			rect(context, 6, 5, 12, 4, '#f0e8d0');
+			ellipse(context, 9, 11, 1, 1, '#c8c8c8');
+			ellipse(context, 15, 11, 1, 1, '#c8c8c8');
+		},
+		look: g => g.say('A cassette labelled "Mixtape 1989". The previous agent\'s handwriting. Three song titles, then nothing.')
 	}
 };
 

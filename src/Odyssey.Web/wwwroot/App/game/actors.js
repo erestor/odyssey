@@ -5,6 +5,7 @@ import { drinks, drunk, payBill } from './rooms/bar.js';
 import { giveInvitation } from './rooms/bob-inside.js';
 import { cutFree, talkToDundy } from './rooms/camp.js';
 import { gasGang } from './rooms/cejl.js';
+import { giveCassette, giveFilm } from './rooms/fuk-inside.js';
 import { flameTests } from './rooms/chemistry.js';
 import { listen, showReceipt, talkToKleinert } from './rooms/informatics.js';
 import { claimPrize } from './rooms/invex-escom.js';
@@ -903,6 +904,49 @@ export default {
 		interact: async g => {
 			await g.say('pizzaSeller', 'Pizza? Margherita, salami, or the special.');
 			await g.say('Not yet, thanks.');
+		}
+	},
+	videoClerk: {
+		name: 'Rental clerk',
+		talkColor: '#c0ffc0',
+		room: 'videoBoss',
+		x: 296,
+		y: 152,
+		dir: 'W',
+		walkTo: { x: 270, y: 172, dir: 'E' },
+		costume: {
+			colors: { shirt: '#1a1a1a', shirtShade: '#0a0a0a', pants: '#1a1a1a', shoes: '#0a0a0a', hair: '#e8b080', beard: '#4a3828' }
+		},
+		look: g => g.say('The clerk of Video-Boss. A shaved head, a long beard and black from head to toe. He looks like he fronts a band.'),
+		interact: async g => {
+			await g.say('videoClerk', 'Sci-fi, cyberpunk, horror, action. Pick a shelf.');
+			if (!g.flag('act2'))
+				await g.say('Just looking.');
+		}
+	},
+	fuk: {
+		name: 'Fuk',
+		talkColor: '#a0ffa0',
+		room: 'fukInside',
+		x: 150,
+		y: 166,
+		dir: 'N',
+		costume: {
+			colors: { shirt: '#2a2a2a', shirtShade: '#1a1a1a', pants: '#3a3a4a', hair: '#8a8a8a' }
+		},
+		look: g => g.say('Fuk. A film buff and a ZX Spectrum veteran. He looks at me like a film he has already seen.'),
+		interact: async g => {
+			faceMarinel(g, 'fuk');
+			if (g.flag('fukDone')) {
+				await g.say('fuk', 'Four points. I\'m still glowing. Like a cathode ray tube.');
+				return;
+			}
+
+			await g.dialog('fuk');
+		},
+		useItem: {
+			film: giveFilm,
+			cassette: giveCassette
 		}
 	}
 };

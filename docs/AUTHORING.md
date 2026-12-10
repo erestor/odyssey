@@ -115,7 +115,7 @@ hermit: {
 	talkColor: '#a0e8ff',
 	room: 'beach', x: 238, y: 172, dir: 'W',
 	speed: 64,                   //pixels per second at scale 1
-	costume: { colors: { hair: '#e0e0e0', shirt: '#6a7a3a' } },   //placeholder figure
+	costume: { colors: { hair: '#e0e0e0', shirt: '#6a7a3a', beard: '#c0c0c0' } },   //placeholder figure; beard is optional
 	look, interact, useItem      //same as objects
 }
 ```
