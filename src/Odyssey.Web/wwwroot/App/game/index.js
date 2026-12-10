@@ -1,18 +1,23 @@
 import actors from './actors.js';
 import checkpoints from './checkpoints.js';
+import barman from './dialogs/barman.js';
 import campbell from './dialogs/campbell.js';
 import dolphine from './dialogs/dolphine.js';
 import fisherman from './dialogs/fisherman.js';
 import haquel from './dialogs/haquel.js';
+import irena from './dialogs/irena.js';
 import keeper from './dialogs/keeper.js';
 import ludwig from './dialogs/ludwig.js';
 import napoleon from './dialogs/napoleon.js';
+import peterLee from './dialogs/peter-lee.js';
 import pirate from './dialogs/pirate.js';
 import quarrel from './dialogs/quarrel.js';
 import shadow from './dialogs/shadow.js';
 import ted from './dialogs/ted.js';
 import items from './items.js';
 import airport from './rooms/airport.js';
+import bar from './rooms/bar.js';
+import barOutside from './rooms/bar-outside.js';
 import boardroom from './rooms/boardroom.js';
 import brazilAirfield from './rooms/brazil-airfield.js';
 import brnoMap from './rooms/brno-map.js';
@@ -31,6 +36,8 @@ import house from './rooms/house.js';
 import houses from './rooms/houses.js';
 import huts from './rooms/huts.js';
 import informatics from './rooms/informatics.js';
+import irenaHouse from './rooms/irena-house.js';
+import irenaRoom from './rooms/irena-room.js';
 import invexEscom from './rooms/invex-escom.js';
 import invexHistory from './rooms/invex-history.js';
 import invexMap from './rooms/invex-map.js';
@@ -66,8 +73,8 @@ import { paintTitle } from './title.js';
 import cs from './translations/cs.js';
 
 //the game definition: everything the engine needs to know about the story.
-//the story is built in slices that follow docs/ACT1.md; so far the prologue, Napoleon, the dream of Elba, Ted and Silver, Dolphine, Invex, Ludwig, Kleinert, Haquel, Brazil, Shadow of the Beast and the Pirate,
-//which ends Act 1
+//the story is built in slices that follow docs/ACT1.md and docs/ACT2.md; so far the prologue, Napoleon, the dream of Elba, Ted and Silver, Dolphine, Invex,
+//Ludwig, Kleinert, Haquel, Brazil, Shadow of the Beast and the Pirate, which ends Act 1, and in Act 2 Irena and Peter Lee
 export default {
 	id: 'odyssey',
 	name: 'Odyssey',
@@ -93,7 +100,10 @@ export default {
 		fisherman,
 		shadow,
 		pirate,
-		keeper
+		keeper,
+		irena,
+		barman,
+		peterLee
 	},
 	rooms: {
 		manhattan,
@@ -145,7 +155,11 @@ export default {
 		houses,
 		shadowHall,
 		charvatska,
-		pirateLair
+		pirateLair,
+		irenaHouse,
+		irenaRoom,
+		barOutside,
+		bar
 	},
 	checkpoints
 };

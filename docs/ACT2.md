@@ -33,7 +33,7 @@ Steps are taken from the old notes, with the changes agreed since.
 - **Phone booths** place local calls and lead home, inside the country only. Calling home from a New York payphone gets a recording: "Your
   hotline plan does not include international calls."
 - **Public places** are on the map from the start of the act: the pizza window with the mailbox, Orion Systems and the stock exchange, the Vision
-  shop and Video-Boss, and the basketball court.
+  shop, and the basketball court. The Video-Boss rental is in Brno.
 - **The wallet** holds enough money for both the video rental and the pizza, in either order. It never covers a plane ticket, and a ticket to New York costs
   more than one to Brazil, so review fees from Act 1 do not cover it either. Marinel flies to New York only once.
 
@@ -41,8 +41,8 @@ Steps are taken from the old notes, with the changes agreed since.
 
 - Marinel travels around Prague by underground, and the map hints at lines A (green), B (yellow) and C (red).
 - He can always take the train to Brno. No booth there is open any more, so the train is the only way.
-- **Brno in Act 2** is down to the station, Invex (for the *Score* stand and the history exhibition) and Slovanské náměstí with the
-  school (for the physics hint). All the other places disappear from its map.
+- **Brno in Act 2** is down to the station, Invex (for the *Score* stand and the history exhibition), Slovanské náměstí with the
+  school (for the physics hint) and the Video-Boss rental (for the cyberpunk film). All the other places disappear from its map.
 
 | Location | Station | Line |
 |---|---|---|
@@ -51,7 +51,7 @@ Steps are taken from the old notes, with the changes agreed since.
 | Marinel's house | Strašnická | A |
 | Irena's family house | Skalka | A |
 | Orion Systems and the stock exchange | Náměstí Republiky | B |
-| Vision shop and Video-Boss rental | Národní třída | B |
+| Vision shop | Národní třída | B |
 | Peter Lee's bar | Anděl | B |
 | Bob's shack | Radlická | B |
 | Penguin's house | Nové Butovice | B |
@@ -155,7 +155,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   cannot resist flattery.
 - **Where:** a bunker outside. Inside there are electronic parts, bits of robots, old and new computers, a violin and a piano.
 - **Steps:**
-  1. Rent a cyberpunk film at the Video-Boss rental shop.
+  1. Rent a cyberpunk film at the Video-Boss rental shop in Brno.
   2. Bring it to Fuk. He already owns every cyberpunk film on three formats, but appreciates the gesture and reviews the box cover on
      the spot.
   3. Praise his music for the ZX Spectrum.

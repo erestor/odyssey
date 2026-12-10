@@ -269,5 +269,5 @@ export async function endAct(g) {
 		await g.narrate('End of Act 1.');
 	});
 	g.setFlag('act2');
-	await g.goTo('house', 'door');
+	await g.goTo('house', 'morning');
 }

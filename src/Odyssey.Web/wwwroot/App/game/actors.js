@@ -1,6 +1,7 @@
 import { threatenLudwig } from './dialogs/ludwig.js';
 import { deliverLetter, endDream, watchingSea } from './elba.js';
 import { board, buyTicket } from './rooms/airport.js';
+import { drinks, drunk, payBill } from './rooms/bar.js';
 import { cutFree, talkToDundy } from './rooms/camp.js';
 import { gasGang } from './rooms/cejl.js';
 import { flameTests } from './rooms/chemistry.js';
@@ -17,6 +18,16 @@ import { giveRareWood, showOrdinaryWood } from './rooms/station.js';
 import { tradeFish } from './rooms/village.js';
 
 const faceMarinel = (g, id) => g.actor(id).face(g.player);
+
+//what Peter Lee says between the drinks; the last one points at the end of the shelf
+const peterLeeLines = [
+	'A master does not speak with strangers.',
+	'A master does not speak with strangers. He drinks with them.',
+	'A master speaks... a little. With students.',
+	'Student! Pour, and the master will speak.',
+	'The master is almost... almost ready to speak.',
+	'Almost. One more. The bottle at the end of the shelf.'
+];
 
 export default {
 	//Marinel, the Macrospore agent
@@ -738,7 +749,78 @@ export default {
 	}),
 	officer2: officer('#6a4a5a', '#2a2a2a', {
 		look: g => g.say('The other officer. He is still looking at my badge.')
-	})
+	}),
+
+	//Act 2: Prague
+	olda: {
+		name: 'Mr. Olda',
+		talkColor: '#e0c0ff',
+		costume: {
+			colors: { shirt: '#4a4a5a', shirtShade: '#34343e', pants: '#3a3a44', hair: '#4a3a2a' }
+		}
+	},
+	irena: {
+		name: 'Irena',
+		talkColor: '#ffb0e0',
+		room: 'irenaRoom',
+		x: 250,
+		y: 164,
+		dir: 'N',
+		costume: {
+			colors: { shirt: '#7a3a9a', shirtShade: '#5a2a7a', pants: '#2a3a6a', hair: '#a03a1a' }
+		},
+		look: g => g.say('Irena, the youngest of Score. She rates the whole world by its puzzles.'),
+		interact: async g => {
+			faceMarinel(g, 'irena');
+			await g.dialog('irena');
+		}
+	},
+	barman: {
+		name: 'Barman',
+		talkColor: '#c0e0a0',
+		room: 'bar',
+		x: 272,
+		y: 134,
+		dir: 'S',
+		walkTo: { x: 262, y: 166, dir: 'N' },
+		costume: {
+			colors: { shirt: '#e8e8e8', shirtShade: '#c8c8c8', pants: '#2a2a2a', hair: '#2a2a2a' }
+		},
+		look: g => g.say('The barman. He has been polishing the same glass since I came in.'),
+		interact: g => g.dialog('barman'),
+		useItem: {
+			cheque: g => payBill(g),
+			wallet: g => g.say('The wallet stays in my pocket. It\'s on a tab.')
+		}
+	},
+	peterLee: {
+		name: 'Peter Lee',
+		talkColor: '#ffe060',
+		room: 'bar',
+		x: 200,
+		y: 164,
+		dir: 'E',
+		costume: {
+			colors: { shirt: '#e8c020', shirtShade: '#c8a010', pants: '#e8c020', hair: '#1a1a1a', shoes: '#1a1a1a' }
+		},
+		look: g => g.say(g.flag('peterLeeAsleep') ? 'Peter Lee, asleep on the bar in the crane stance.'
+			: drunk(g) ? 'Peter Lee, considerably less straight than before.' : 'Peter Lee, the kung fu master of Score. He sits very straight.'),
+		interact: async g => {
+			if (g.flag('peterLeeAsleep')) {
+				await g.say('peterLee', 'Zzz... hai... zzz...');
+				return;
+			}
+
+			faceMarinel(g, 'peterLee');
+			if (drunk(g)) {
+				await g.dialog('peterLee');
+				return;
+			}
+
+			await g.say('peterLee', peterLeeLines[Math.min(g.flag('drinks') || 0, drinks.length - 1)]);
+			g.face('E', 'peterLee');
+		}
+	}
 };
 
 //a Software Police officer in plain clothes: show him the advert, then give him the money for a game

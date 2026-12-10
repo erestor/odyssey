@@ -86,10 +86,10 @@ In Act 1 only the house, the station and, after Haquel pays the trip, the airpor
 ## Act 1: Brno
 
 ### Map of Brno
-Same style as the map of Prague. Places appear as they become known. Open from the start: station, Napoleon's house (once the letter is read), Street, Invex, Slovanské náměstí (school).
+Same style as the map of Prague. Places appear as they become known. Open from the start: station, Napoleon's house (once the letter is read), Street, Invex, Slovanské náměstí (school), Video-Boss.
 The others appear in story order: Ruská after the dream, Silver's block once Ted comes along, Dolphine's house once Silver gives the address,
 Cejl once Dolphine names Ludwig, Haquel's villa once the directory gives the address, and Charvatská once Shadow names it.
-In Act 2 only the station, Invex and Slovanské náměstí (school) remain.
+In Act 2 only the station, Invex, Slovanské náměstí (school) and Video-Boss remain.
 
 ### Napoleon's house
 Missing in the notes.
@@ -388,12 +388,15 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 - **Get:** addresses of Uvula and Cpt. Vlada.
 - **Scenery:** statues, candlesticks.
 
-### Vision and Video-Boss, outside
-- **Objects:** two entrances.
+### Vision, outside
+- **Objects:** entrance.
 
 ### Vision shop (flavor)
 - **People:** shop assistant.
 - **Objects:** counter, shelves with originals and their prices.
+
+### Video-Boss, outside (Brno)
+- **Objects:** entrance. On the map of Brno in both acts; the film is rented only in Act 2.
 
 ### Video-Boss rental
 - **People:** shop assistant.

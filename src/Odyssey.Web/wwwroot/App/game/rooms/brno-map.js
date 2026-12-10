@@ -2,8 +2,9 @@ import { dither, polygon, rect } from '../../engine/paint.js';
 
 const inAct1 = g => !g.flag('act2');
 
-//the map of Brno, by docs/ACT1.md and docs/SCREENS.md: the station, the Street, Invex and the school are open from the start,
-//Napoleon's house once the letter is read, and the other places once the story names them. Act 2 keeps only the station, Invex and the school.
+//the map of Brno, by docs/ACT1.md and docs/SCREENS.md: the station, the Street, Invex, the school and Video-Boss are open from the start,
+//Napoleon's house once the letter is read, and the other places once the story names them.
+//Act 2 keeps only the station, Invex, the school and Video-Boss.
 export default {
 	name: 'Brno',
 	map: true,
@@ -59,6 +60,14 @@ export default {
 			picture: paintSchool,
 			look: 'Slovanské náměstí, with the grammar school and a park.',
 			exit: { room: 'square', entry: 'map' }
+		}),
+		place({
+			id: 'videoBoss',
+			name: 'Video-Boss',
+			x: 200,
+			y: 108,
+			picture: paintShop,
+			look: 'The Video-Boss video rental, in the centre of Brno.'
 		}),
 		place({
 			id: 'ruska',
@@ -171,6 +180,12 @@ function paintStreet(context) {
 	rect(context, 12, 0, 6, 6, '#d0a080');
 	rect(context, 4, 10, 6, 6, '#b8a080');
 	rect(context, 12, 10, 6, 6, '#c8c0a0');
+}
+
+function paintShop(context) {
+	rect(context, 2, 4, 16, 12, '#d8c8a8');
+	rect(context, 3, 5, 14, 3, '#c03030');
+	rect(context, 7, 10, 6, 6, '#3a3a4a');
 }
 
 function paintPavilion(context) {

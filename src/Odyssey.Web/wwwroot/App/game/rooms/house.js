@@ -1,9 +1,9 @@
 import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
 
-//the hotline booths Marinel can call from the house, once he has been to their places
+//the hotline booths Marinel can call from the house, once he has been to their places; the Brno ones are closed in Act 2
 const booths = [
-	{ room: 'napoleonHouse', name: 'Napoleon\'s house, Brno' },
-	{ room: 'street', name: 'The Street, Brno' },
+	{ room: 'napoleonHouse', name: 'Napoleon\'s house, Brno', brno: true },
+	{ room: 'street', name: 'The Street, Brno', brno: true },
 	{ room: 'airport', name: 'Prague airport' }
 ];
 
@@ -40,9 +40,13 @@ export default {
 		door: { x: 40, y: 176, dir: 'E' },
 		booth: { x: 270, y: 170, dir: 'W' },
 		lab: { x: 256, y: 162, dir: 'S' },
-		bed: { x: 118, y: 172, dir: 'S' }
+		bed: { x: 118, y: 172, dir: 'S' },
+		morning: { x: 118, y: 172, dir: 'S' }
 	},
 	onEnter: async (g, { firstVisit, entry }) => {
+		if (entry === 'morning' && !g.flag('woke'))
+			return wakeUp(g);
+
 		if (!firstVisit || entry !== 'arrival')
 			return;
 
@@ -207,8 +211,17 @@ async function writeReview(g) {
 	g.setFlag('reviewReady');
 }
 
+//the morning after the Pirate's arrest, the start of Act 2
+async function wakeUp(g) {
+	await g.cutscene(async () => {
+		await g.narrate('Prague, the next morning.');
+		await g.say('One letter. How hard can it be?');
+	});
+	g.setFlag('woke');
+}
+
 async function callHotline(g) {
-	const places = booths.filter(booth => g.state.visited[booth.room]);
+	const places = booths.filter(booth => g.state.visited[booth.room] && !(booth.brno && g.flag('act2')));
 	if (!places.length) {
 		await g.say('The hotline only connects to the booths of places I have been to. So far, none.');
 		return;

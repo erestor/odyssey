@@ -362,6 +362,17 @@ export default {
 			rect(context, 3, 12, 4, 3, '#5a3a1a');
 		},
 		look: g => g.say('The bayonet from the launcher.')
+	},
+
+	//Act 2
+	cheque: {
+		name: 'Cheque',
+		icon: context => {
+			rect(context, 3, 5, 18, 9, '#e8e0c0');
+			rect(context, 5, 7, 8, 1, '#5a5a8a');
+			polygon(context, [10, 12, 14, 9, 19, 12, 15, 11], '#2a2a6a');
+		},
+		look: g => g.say('Peter Lee\'s cheque, signed with a kung fu flourish. Half of the signature is a footprint.')
 	}
 };
 

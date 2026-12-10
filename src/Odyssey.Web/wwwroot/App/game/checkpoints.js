@@ -267,5 +267,39 @@ export default [
 			g.take('newspaper');
 			g.setFlag('arrested');
 		}
+	},
+	{
+		id: 'act2',
+		name: 'Act 2: the morning after',
+		room: 'house',
+		entry: 'morning',
+		done: g => g.flag('act2'),
+		apply: g => {
+			g.setFlag('act2');
+		}
+	},
+	{
+		id: 'irena',
+		name: 'Act 2: Irena',
+		room: 'irenaHouse',
+		entry: 'map',
+		done: g => g.flag('knowsIrena'),
+		apply: g => {
+			g.setFlag('woke');
+			g.setFlag('knowsIrena');
+		}
+	},
+	{
+		id: 'peterLee',
+		name: 'Act 2: Peter Lee drinks for the magazine',
+		room: 'barOutside',
+		entry: 'map',
+		done: g => g.flag('knowsPeterLee'),
+		apply: g => {
+			g.setFlag('irenaOpen');
+			g.state.visited.irenaRoom = true;
+			g.setFlag('toldStory');
+			g.setFlag('knowsPeterLee');
+		}
 	}
 ];
