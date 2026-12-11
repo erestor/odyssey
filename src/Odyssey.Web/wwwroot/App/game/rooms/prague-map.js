@@ -100,7 +100,8 @@ export default {
 			y: 44,
 			picture: paintCourt,
 			visible: inAct2,
-			look: 'A basketball court by Invalidovna, on the yellow line.'
+			look: 'A basketball court by Invalidovna, on the yellow line.',
+			exit: { room: 'basketballCourt', entry: 'map' }
 		}),
 		place({
 			id: 'irena',
@@ -158,7 +159,8 @@ export default {
 			y: 132,
 			picture: paintCave,
 			visible: knowsTopEditors,
-			look: 'Uvula\'s cave, under Vyšehrad on the red line. Bring gold, or don\'t bother.'
+			look: 'Uvula\'s cave, under Vyšehrad on the red line. Bring gold, or don\'t bother.',
+			exit: { room: 'uvulaCave', entry: 'map' }
 		}),
 		place({
 			id: 'vlada',
@@ -166,7 +168,17 @@ export default {
 			x: 214,
 			y: 164,
 			visible: knowsTopEditors,
-			look: 'Cpt. Vlada\'s house, by Roztyly on the red line. He never opens the door.'
+			look: 'Cpt. Vlada\'s house, by Roztyly on the red line. He never opens the door.',
+			exit: { room: 'vladaHouse', entry: 'map' }
+		}),
+		place({
+			id: 'ice',
+			name: 'Ice\'s block of flats',
+			x: 244,
+			y: 172,
+			picture: paintBlock,
+			visible: g => g.flag('uvulaDone') && g.flag('vladaDone'),
+			look: 'Ice\'s block of flats in Jižní Město, by Háje at the end of the red line. The ugliest building in Prague, on purpose.'
 		})
 	]
 };
@@ -202,6 +214,12 @@ function paintHouse(context) {
 	polygon(context, [0, 7, 10, 0, 20, 7], '#a03020');
 	rect(context, 3, 7, 14, 9, '#e8d8b0');
 	rect(context, 8, 10, 4, 6, '#5a3a20');
+}
+
+function paintBlock(context) {
+	rect(context, 2, 0, 16, 16, '#9a9a8a');
+	for (let y = 2; y < 15; y += 3)
+		rect(context, 4, y, 12, 1, '#5a5a6a');
 }
 
 function paintCave(context) {

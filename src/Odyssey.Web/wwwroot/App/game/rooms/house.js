@@ -1,4 +1,5 @@
 import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
+import { marketNews } from './exchange.js';
 
 //the hotline booths Marinel can call from the house, once he has been to their places; the Brno ones are closed in Act 2
 const booths = [
@@ -81,6 +82,17 @@ export default {
 			walkTo: { x: 118, y: 166, dir: 'N' },
 			look: g => g.say('A bed with a brass bedpost. The previous agent\'s, I suppose.'),
 			interact: sleep
+		},
+		{
+			id: 'pillow',
+			name: 'Pillow',
+			x: 80,
+			y: 131,
+			width: 18,
+			height: 9,
+			walkTo: { x: 100, y: 166, dir: 'N' },
+			look: g => g.say(g.flag('rippedPillow') ? 'A pillow, ripped open. Feathers now, only feathers.' : 'A lumpy pillow. It rustles.'),
+			interact: ripPillow
 		},
 		{
 			id: 'computer',
@@ -186,13 +198,13 @@ export default {
 		},
 		{
 			id: 'lab',
-			name: 'Lab',
+			name: 'Cellar door',
 			x: 244,
 			y: 92,
 			width: 24,
 			height: 58,
 			walkTo: { x: 256, y: 156, dir: 'N' },
-			look: g => g.say('The door to the lab. The previous agent did chemistry. Or something like it.'),
+			look: g => g.say('The cellar door. The previous agent did chemistry down there. Or something like it.'),
 			exit: { room: 'lab', entry: 'house' }
 		},
 		{
@@ -328,11 +340,33 @@ async function flyZephyr(g) {
 //a new morning in Act 2; the invitation arrives the morning after the card was posted
 async function wakeUpAgain(g) {
 	await g.narrate('The next morning.');
+	const news = marketNews(g);
+	if (news)
+		await g.narrate(news);
+
 	if (!g.flag('cardPosted') || g.flag('invitationArrived'))
 		return;
 
 	g.setFlag('invitationArrived');
 	await g.narrate('Something drops through the letter slot.');
+}
+
+//the pillow rustles because the previous agent kept his savings in it; Marinel rips it open only once Uvula wants gold
+async function ripPillow(g) {
+	if (g.flag('rippedPillow')) {
+		await g.say('Only feathers left. And a few more on me.');
+		return;
+	}
+
+	if (!g.flag('uvulaWantsGold')) {
+		await g.say('Something in it rustles. The previous agent\'s business, not mine. For now.');
+		return;
+	}
+
+	g.setFlag('rippedPillow');
+	g.give('savings');
+	await g.narrate('Marinel rips the pillow open. Feathers, and banknotes.');
+	await g.say('The previous agent\'s savings. Not enough for a pile of gold. Unless it grows.');
 }
 
 //the morning after the Pirate's arrest, the start of Act 2

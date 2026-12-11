@@ -84,7 +84,7 @@ Its last level cannot be won, because the game is not finished.
 - The **Black Sheriffs** stay as a period reference to the self-styled "peacemaker" groups of the early 1990s, not as a racial label.
 - The Roma mugging is replaced by a **street gang**.
 - **Marinel's house** is Macrospore's safe house in Prague, left by the previous agent, who "took early retirement". It is a house rather than a
-  flat, which suits the lab and the kiln.
+  flat, which suits the lab in the cellar and the kiln.
 - **Travel** between Prague and Brno is possible by train at any time, as an alternative to the booths, with a station on both maps.
 - In **Prague**, Marinel gets around the map by underground, and the map hints at lines A, B and C.
 - **The house** is reached through a Macrospore hotline phone booth: booths in any unlocked town connect to the house, and the house's booth leads back out. The hotline is domestic only, so Brazil and New York are reached by plane. It keeps the fridge, lab and kiln one call away in both acts.

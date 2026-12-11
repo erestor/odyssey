@@ -7,12 +7,15 @@ import { cutFree, talkToDundy } from './rooms/camp.js';
 import { gasGang } from './rooms/cejl.js';
 import { giveCassette, giveFilm } from './rooms/fuk-inside.js';
 import { arrest } from './rooms/ny-airport.js';
+import { takePepsi } from './rooms/basketball-court.js';
+import { serve } from './rooms/vlada-hall.js';
 import { flameTests } from './rooms/chemistry.js';
 import { listen, showReceipt, talkToKleinert } from './rooms/informatics.js';
 import { claimPrize } from './rooms/invex-escom.js';
 import { buyDisks } from './rooms/invex-vr.js';
 import { talkToNapoleon } from './rooms/napoleon-house.js';
 import { showSequel } from './rooms/penguin-inside.js';
+import { orderPizza } from './rooms/pizza-window.js';
 import { lecture } from './rooms/physics.js';
 import { wearMask } from './rooms/houses.js';
 import { bluff, briefOfficer } from './pirate.js';
@@ -906,9 +909,9 @@ export default {
 			colors: { shirt: '#f0f0f0', shirtShade: '#d0d0d0', pants: '#3a3a3a', hair: '#2a1a10' }
 		},
 		look: g => g.say('The pizza seller. He has seen everything through that window, and liked none of it.'),
-		interact: async g => {
-			await g.say('pizzaSeller', 'Pizza? Margherita, salami, or the special.');
-			await g.say('Not yet, thanks.');
+		interact: orderPizza,
+		useItem: {
+			wallet: orderPizza
 		}
 	},
 	videoClerk: {
@@ -1031,6 +1034,66 @@ export default {
 
 			await g.dialog('kennedy');
 		}
+	},
+
+	//Uvula and Cpt. Vlada; Uvula is painted in his cave and the broker speaks from behind the counters, so both are never seen as figures
+	uvula: {
+		name: 'Uvula',
+		talkColor: '#ffd040',
+		room: 'uvulaCave',
+		x: 160,
+		y: 160,
+		visible: false,
+		costume: {
+			colors: { shirt: '#3a3a3a', shirtShade: '#2a2a2a', pants: '#2a2a2a', hair: '#5a4a3a' }
+		}
+	},
+	broker: {
+		name: 'Broker',
+		talkColor: '#c0e0ff',
+		room: 'exchange',
+		x: 160,
+		y: 160,
+		visible: false,
+		costume: {
+			colors: { shirt: '#3a3a4a', shirtShade: '#2a2a3a', pants: '#2a2a3a', hair: '#3a2a1a' }
+		}
+	},
+	vlada: {
+		name: 'Cpt. Vlada',
+		talkColor: '#c8e080',
+		room: 'vladaHall',
+		x: 210,
+		y: 170,
+		dir: 'W',
+		costume: {
+			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#4a5a2a', shoes: '#1a1a1a', hair: '#8a8a8a' }
+		},
+		look: g => g.say('Cpt. Vlada. Ex-army, crew cut, and a section of Score run like a barracks.'),
+		interact: g => {
+			faceMarinel(g, 'vlada');
+			return serve(g);
+		},
+		useItem: {
+			pizza: serve,
+			filledCan: serve,
+			pepsi: serve,
+			colaCan: serve
+		}
+	},
+	nerd: {
+		name: 'Nerd',
+		talkColor: '#e0c0ff',
+		room: 'basketballCourt',
+		x: 250,
+		y: 170,
+		dir: 'E',
+		walkTo: { x: 236, y: 174, dir: 'E' },
+		costume: {
+			colors: { shirt: '#e0e0a0', shirtShade: '#c0c080', pants: '#5a4a3a', hair: '#2a1a10' }
+		},
+		look: g => g.say('A nerd in thick glasses, guarding the ice box like a treasury.'),
+		interact: takePepsi
 	}
 };
 

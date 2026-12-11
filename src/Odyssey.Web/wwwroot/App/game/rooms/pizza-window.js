@@ -42,6 +42,29 @@ export default {
 	]
 };
 
+//the pizza for Cpt. Vlada, paid from the wallet; the special is a margherita with an olive
+export async function orderPizza(g) {
+	if (g.has('pizza')) {
+		await g.say('pizzaSeller', 'You\'ve got one already. Eat it while it\'s hot.');
+		await g.say('It\'s not for me.');
+		return;
+	}
+
+	const answers = ['Margherita.', 'Salami.', 'The special.', 'Not now, thanks.'];
+	await g.say('pizzaSeller', 'Pizza? Margherita, salami, or the special.');
+	const choice = await g.choose(answers);
+	await g.say(answers[choice]);
+	if (choice === 3)
+		return;
+
+	if (choice === 2)
+		await g.say('pizzaSeller', 'Nobody orders the special. It\'s a margherita with an olive.');
+
+	await g.narrate('Marinel pays from the wallet.');
+	await g.say('pizzaSeller', 'In a box. Don\'t tilt it.');
+	g.give('pizza');
+}
+
 async function postCard(g) {
 	g.take('filledCard');
 	g.setFlag('cardPosted');

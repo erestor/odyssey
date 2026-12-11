@@ -39,7 +39,7 @@ Cabin of a 747 with passengers, many of them smoking, stewardesses (safety demon
   - *Computer with disk drive:* finish games for the reviews and *Zephyr 3.0*. A review is saved on the floppy disk.
   - *Fridge:* holds the empty bottle, freezes the ice cube tray.
   - *Tap:* fills the bottle and the tray. The water pistol too, for a joke.
-  - *Kiln:* takes three pencils, only once Uvula wants a gem.
+  - *Kiln:* takes three pencils, only once Uvula wants a gem. It stands in the lab in the cellar.
   - *Table:* the pencils lie on it.
   - *Wardrobe:* holds the jacket.
   - *Cassette rack:* holds the cassette labelled "Mixtape 1989".
@@ -48,7 +48,7 @@ Cabin of a 747 with passengers, many of them smoking, stewardesses (safety demon
   - *Letter slot*: the invitation from the maker of *Zephyr 3.0* lands here after a sleep.
   - *Mouse hole:* joke only.
 - **Take:** four pencils, floppy disk, empty bottle, jacket, cassette, registration card.
-- **Exits:** lab, Prague map.
+- **Exits:** cellar door to the lab, Prague map.
 - **Changed from the notes:** the wallet is not on the table but carried from the start, because the gang has to steal it. The flashlight is
   dropped with the mouse hole puzzle.
 
@@ -58,6 +58,7 @@ The night broadcast in Act 2, a variant of the house in the dark.
 - **Exits:** none until the broadcast ends, then morning.
 
 ### Chemistry lab
+In the cellar of the house, down the stairs from the cellar door.
 - **Objects:** metal dish on a tripod with a burner and an asbestos gauze, where the battery is mixed.
 - **Take:** lithium sulphate, copper sulphate, table salt, potassium chloride (Act 1, only one at a time, can be swapped or taken again);
   ammonium chloride, manganese dioxide, zinc, carbon rod, sulphuric acid (Act 2, once Fuk asks for the battery).
@@ -65,7 +66,7 @@ The night broadcast in Act 2, a variant of the house in the dark.
   with lithium sulphate, salt cellars with table salt and potassium chloride.
 - **Scenery:** flasks, something boiling.
 - **Copper** for the battery is not in the lab. It is a wire from Fuk.
-- **Exits:** house.
+- **Exits:** stairs up to the house.
 
 ### Map of Prague
 Places appear as they become known, sharp on a typical view of Prague, blurred as if seen through glass, by the metro lines in [ACT2.md](ACT2.md).

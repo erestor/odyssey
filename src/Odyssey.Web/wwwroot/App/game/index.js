@@ -19,10 +19,13 @@ import quarrel from './dialogs/quarrel.js';
 import receptionist from './dialogs/receptionist.js';
 import shadow from './dialogs/shadow.js';
 import taxi from './dialogs/taxi.js';
+import uvula from './dialogs/uvula.js';
+import vlada from './dialogs/vlada.js';
 import ted from './dialogs/ted.js';
 import items from './items.js';
 import airport from './rooms/airport.js';
 import bar from './rooms/bar.js';
+import basketballCourt from './rooms/basketball-court.js';
 import barOutside from './rooms/bar-outside.js';
 import bobInside from './rooms/bob-inside.js';
 import bobShack from './rooms/bob-shack.js';
@@ -38,6 +41,7 @@ import dolphineDoor from './rooms/dolphine-door.js';
 import dolphineHouse from './rooms/dolphine-house.js';
 import elbaStudy from './rooms/elba-study.js';
 import elbaTerrace from './rooms/elba-terrace.js';
+import exchange from './rooms/exchange.js';
 import fukBunker from './rooms/fuk-bunker.js';
 import fukInside from './rooms/fuk-inside.js';
 import guardRoom from './rooms/guard-room.js';
@@ -91,13 +95,16 @@ import street from './rooms/street.js';
 import sunset from './rooms/sunset.js';
 import videoBoss from './rooms/video-boss.js';
 import videoBossOutside from './rooms/video-boss-outside.js';
+import uvulaCave from './rooms/uvula-cave.js';
 import village from './rooms/village.js';
+import vladaHall from './rooms/vlada-hall.js';
+import vladaHouse from './rooms/vlada-house.js';
 import { paintTitle } from './title.js';
 import cs from './translations/cs.js';
 
 //the game definition: everything the engine needs to know about the story.
 //the story is built in slices that follow docs/ACT1.md and docs/ACT2.md; so far the prologue, Napoleon, the dream of Elba, Ted and Silver, Dolphine, Invex,
-//Ludwig, Kleinert, Haquel, Brazil, Shadow of the Beast and the Pirate, which ends Act 1, and in Act 2 Irena, Peter Lee, Penguin, Bob, Fuk and Kennedy
+//Ludwig, Kleinert, Haquel, Brazil, Shadow of the Beast and the Pirate, which ends Act 1, and in Act 2 Irena, Peter Lee, Penguin, Bob, Fuk, Kennedy, Uvula and Cpt. Vlada
 export default {
 	id: 'odyssey',
 	name: 'Odyssey',
@@ -132,7 +139,9 @@ export default {
 		bob,
 		fuk,
 		taxi,
-		kennedy
+		kennedy,
+		uvula,
+		vlada
 	},
 	rooms: {
 		manhattan,
@@ -205,7 +214,12 @@ export default {
 		guardRoom,
 		nyStreet,
 		kennedyVilla,
-		kennedyHall
+		kennedyHall,
+		exchange,
+		uvulaCave,
+		vladaHouse,
+		vladaHall,
+		basketballCourt
 	},
 	checkpoints
 };

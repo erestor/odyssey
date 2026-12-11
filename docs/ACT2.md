@@ -245,6 +245,19 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   2. Give it to Uvula for a plastic **ice cube tray**, needed for Ice. The old notes call it a plastic bottle. Uvula keeps his treasure
      sorted in the tray, one jewel per compartment. With the diamond he moves it all into a proper chest and gives the tray away as
      "worthless now". Before that, he will not part with it.
+- **Details:**
+  - On the first visit Uvula answers from the dark: "Gold. Or go." Only then does Marinel rip the pillow open. Before that it just rustles.
+  - The exchange has three counters to invest (Orion Systems, Bohemia Glass, Moravia Mills, all invented) and three to sell
+    (share sales, gold, currency exchange). Whichever company Marinel picks, the market behaves the same. The morning radio and the board
+    report the fall after each night, and the soar after the third.
+  - Selling before the third night returns half the money. It can be invested again, and the three nights start over, so there is no
+    dead end. Before the soar, the pillow money buys only "a gold tooth".
+  - The gold is left on a flat stone in front of the cave. Uvula comes out the morning after the next sleep, purring on the pile, and
+    says that gold only glows, so a real treasure needs something that sparkles. That opens the kiln.
+  - The kiln stands in the lab in the cellar of the house. Houšková gives her hint in every Act 2 lecture, and the student's line is narrated.
+  - Uvula is painted on the screen rather than drawn as a figure, and his lines come from the top of the screen, as from the dark.
+  - Uvula gives Ice's address ("the ugliest block in Jižní Město, by Háje") and names Ice and Andrew as the two at the top. Ice's block
+    appears on the map once Uvula and Cpt. Vlada have both talked; its screens are not built yet.
 
 ### 8. Cpt. Vlada
 
@@ -266,7 +279,17 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   - Uvula, gossiping in his golden delirium: Vlada never opens the door "except for free food, the miser", and drinks only Coca-Cola: "He
     can smell a Pepsi can from the street."
   - Once both puzzles are solved, the spare hint is just a joke about the other editor.
-- **Name:** "Cpt. Zrada" in the screen notes is a joke name for Cpt. Vlada.
+- **Name:** "Cpt. Zrada" in the screen notes is a joke name for Cpt. Vlada. The name stays "Cpt. Vlada" in Czech too.
+- **Details:**
+  - The intercom gives five seconds, as a timed choice: Macrospore, Olda and encyclopaedias are dismissed, and so is silence. "A free
+    tasting! Pizza with cola!" opens the door, but only with a pizza in sight of the camera.
+  - The pizza seller offers margherita, salami and the special, which is a margherita with an olive. Any of them is paid from the wallet.
+  - At the court, the nerd keeps the drinks for players. After one game he says "Forget it, pal.", and the next try shoves him into the
+    ice box.
+  - Inside, Vlada wants the tasting served. A Pepsi can, an empty can or no cola at all gets Marinel thrown out, pizza and all, and he
+    has to ring again.
+  - Fed, Vlada answers in a dialog: Andrew answers neither the bell nor the phone, and Ice is the only way to him.
+  - After the tasting the intercom lets Marinel straight in.
 
 ### 9. Ice
 

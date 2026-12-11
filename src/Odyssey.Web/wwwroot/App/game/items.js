@@ -289,7 +289,7 @@ export default {
 				rect(context, 18, y, 2, 2, '#f0d0a0');
 			}
 		},
-		look: g => g.say('Four pencils from the house. Sharpened, and ready for anything.'),
+		look: g => g.say(g.flag('bakedPencils') ? 'One pencil left. The other three are a diamond now.' : 'Four pencils from the house. Sharpened, and ready for anything.'),
 		combine: {
 			strikeCaptainBox: async g => {
 				g.take('strikeCaptainBox');
@@ -507,8 +507,99 @@ export default {
 			rect(context, 9, 7, 6, 2, '#f0f0f0');
 		},
 		look: g => g.say('An empty can of Coca-Cola from a rich man\'s trash. It still smells of the real thing.')
+	},
+
+	//Uvula and Cpt. Vlada
+	savings: {
+		name: 'Money',
+		icon: paintMoney,
+		look: g => g.say(g.flag('soldEarly') ? 'What is left of the pillow money after the exchange had its way with it.' : 'The previous agent\'s savings, out of the pillow. Early retirement, my foot.')
+	},
+	shares: {
+		name: 'Shares',
+		icon: context => {
+			rect(context, 4, 3, 16, 12, '#e8e0c0');
+			rect(context, 6, 5, 12, 2, '#3a6a3a');
+			rect(context, 6, 9, 9, 1, '#8a8a7a');
+			rect(context, 6, 11, 11, 1, '#8a8a7a');
+		},
+		look: g => g.say('Shares, printed on very good paper. Which is something, as the price falls.')
+	},
+	fortune: {
+		name: 'Fortune',
+		icon: context => {
+			paintMoney(context);
+			rect(context, 2, 12, 20, 3, '#3a7a3a');
+		},
+		look: g => g.say('A fortune, from shares that soared. Gold has never been cheaper, they say.')
+	},
+	gold: {
+		name: 'Pile of gold',
+		icon: context => {
+			polygon(context, [2, 15, 8, 5, 16, 5, 22, 15], '#e0b030');
+			rect(context, 9, 7, 6, 2, '#f8e070');
+		},
+		look: g => g.say('A pile of gold, bought cheap. Heavy, and getting heavier.')
+	},
+	diamond: {
+		name: 'Diamond',
+		icon: context => {
+			polygon(context, [7, 6, 17, 6, 20, 9, 12, 16, 4, 9], '#c8f0ff');
+			rect(context, 9, 7, 6, 1, '#ffffff');
+		},
+		look: g => g.say('A small diamond, from three pencils and a very bad day in the kiln.')
+	},
+	iceTray: {
+		name: 'Ice cube tray',
+		icon: context => {
+			rect(context, 2, 6, 20, 8, '#80c0e0');
+			for (let x = 4; x < 20; x += 4)
+				rect(context, x, 8, 3, 4, '#c0e8f8');
+		},
+		look: g => g.say('A plastic ice cube tray. Uvula kept his jewels sorted in it, one per compartment. Worthless now, he says.')
+	},
+	pizza: {
+		name: 'Pizza',
+		icon: context => {
+			rect(context, 3, 5, 18, 10, '#f0f0e8');
+			rect(context, 3, 5, 18, 2, '#c02020');
+		},
+		look: g => g.say('A pizza in a box, still warm. It isn\'t for me. A captain gets it, with cola.')
+	},
+	pepsi: {
+		name: 'Pepsi',
+		icon: context => {
+			rect(context, 8, 3, 8, 12, '#2050c0');
+			rect(context, 8, 3, 8, 1, '#c8c8c8');
+			ellipse(context, 12, 9, 2, 2, '#f0f0f0');
+		},
+		look: g => g.say('A cold Pepsi from the ice box. Liquid, brown and fizzy. To a civilian, the same thing.'),
+		combine: {
+			colaCan: async g => {
+				g.take('pepsi');
+				g.take('colaCan');
+				g.give('filledCan');
+				await g.say('Pepsi, poured into the Coca-Cola can. On the outside, the real thing.');
+			}
+		}
+	},
+	filledCan: {
+		name: 'Full cola can',
+		icon: context => {
+			rect(context, 8, 3, 8, 12, '#c02020');
+			rect(context, 8, 3, 8, 1, '#c8c8c8');
+			rect(context, 9, 7, 6, 2, '#f0f0f0');
+			rect(context, 11, 2, 2, 1, '#2050c0');
+		},
+		look: g => g.say('A Coca-Cola can, full of Pepsi. A captain will never know. I hope.')
 	}
 };
+
+function paintMoney(context) {
+	rect(context, 3, 4, 18, 9, '#7a9a6a');
+	rect(context, 5, 6, 14, 5, '#a8c898');
+	ellipse(context, 12, 8, 2, 2, '#5a7a4a');
+}
 
 function paintGameBox(context, color) {
 	rect(context, 5, 2, 14, 13, color);

@@ -377,5 +377,34 @@ export default [
 			g.give('colaCan');
 			g.setFlag('kennedyDone');
 		}
+	},
+	{
+		id: 'iceAndrew',
+		name: 'Act 2: Ice and Andrew',
+		room: 'pragueMap',
+		done: g => g.flag('uvulaDone') && g.flag('vladaDone'),
+		apply: g => {
+			for (const room of ['uvulaCave', 'exchange', 'basketballCourt', 'vladaHouse', 'vladaHall'])
+				g.state.visited[room] = true;
+
+			g.setFlag('uvulaWantsGold');
+			g.setFlag('rippedPillow');
+			g.setFlag('sharesDay', 0);
+			g.setFlag('days', 4);
+			g.setFlag('goldLeft');
+			g.setFlag('goldDay', 3);
+			g.setFlag('uvulaGreeted');
+			g.setFlag('uvulaWantsGem');
+			g.setFlag('uvulaDone');
+			g.setFlag('bakedPencils');
+			g.setFlag('gaveDiamond');
+			g.give('iceTray');
+			g.setFlag('playedBall');
+			g.setFlag('nerdRefused');
+			g.setFlag('tookPepsi');
+			g.take('colaCan');
+			g.setFlag('vladaFed');
+			g.setFlag('vladaDone');
+		}
 	}
 ];

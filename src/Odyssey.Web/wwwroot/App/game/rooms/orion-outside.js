@@ -8,7 +8,8 @@ export default {
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		orion: { x: 96, y: 172, dir: 'S' }
+		orion: { x: 96, y: 172, dir: 'S' },
+		exchange: { x: 236, y: 172, dir: 'S' }
 	},
 	objects: [
 		sideExit('map', 'Prague', 'left', 'pragueMap'),
@@ -32,7 +33,7 @@ export default {
 			height: 44,
 			walkTo: { x: 236, y: 170, dir: 'N' },
 			look: g => g.say('The stock exchange. People go in with money and come out with opinions.'),
-			interact: g => g.say('I have nothing to invest. Yet.')
+			interact: g => g.flag('rippedPillow') ? g.goTo('exchange', 'door') : g.say('I have nothing to invest. Yet.')
 		}
 	]
 };
