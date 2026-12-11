@@ -9,7 +9,6 @@ const heard = g => g.flag('pirateWhy') && g.flag('pirateExcalibur'),
 		when: heard,
 		end: true,
 		run: async g => {
-			await g.say(text);
 			await g.say('pirate', reply);
 			await endAct(g);
 		}

@@ -152,7 +152,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
     sleeps. In Act 2 the bed always sends Marinel to sleep until the next morning.
   - Bob keeps the invitation, as it has no name on it: "It says 'elite pilot'. That's my name now." He gives Kennedy (in New York, rich, sends
     his articles by fax) and Fuk (a bunker by Českomoravská), and Fuk's bunker appears on the map.
-  - The pizza seller offers pizza, but Marinel declines for now ("Not yet, thanks."), as the pizza is for Cpt. Vlada. The stock exchange
+  - The pizza seller sells a pizza from the wallet at any time in Act 2; it is for Cpt. Vlada. The stock exchange
     next to Orion stays closed to Marinel until he has something to invest.
 
 ### 5. Kennedy (New York)

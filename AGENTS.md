@@ -68,5 +68,6 @@ Frontend-specific instructions are in `src/Odyssey.Web/AGENTS.md`. The format of
 ## Tests
 - Use Jasmine (`wwwroot/Tests`). Each test file is an ES module imported by `test-runner.html`; add new files there.
 - Test pure engine modules (geometry, pathfinding, text, state, rules, actor, room, storage, i18n). `content.tests.js` runs `validateGame` on the real
-  game definition, so broken references in the story fail the test run. Name specs as `method condition result` sentences, for example `findPath walks around a hole`.
+  game definition, so broken references in the story fail the test run. The walkthrough tests (`act*.tests.js`, see `docs/AUTHORING.md`) play
+  each part of the story between two checkpoints through the real scripts. Name specs as `method condition result` sentences, for example `findPath walks around a hole`.
 - If a test is 5 lines or shorter, do not insert any blank lines.

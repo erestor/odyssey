@@ -206,6 +206,27 @@ The rooms of the applied checkpoints count as visited, so their first-visit scen
 The content test applies all checkpoints in order and fails when one is not `done` afterwards or gives an unknown item,
 so a checkpoint that no longer matches the scripts is caught.
 
+### Walkthrough tests
+
+Each part of the story between two checkpoints has a walkthrough test (`Tests/act*.tests.js`) that plays it through the real scripts
+and ends when the next checkpoint is `done`. `Tests/walkthrough.js` runs the content without a screen: texts, walks and waits finish at once,
+and every action checks that the player could really do it.
+
+```js
+const w = await Walkthrough.at('topEditors');      //a new game jumped to the checkpoint
+await w.goTo('vladaHouse', 'map');                 //travel that is not the point of the test
+await w.answer('A free tasting! Pizza with cola!').interact('intercom');
+await w.use('pepsi', 'vlada');                     //the target must be clickable in the current room, the item in the inventory
+expect(w.said).toContain('A Pepsi can. Pepsi is for civilians. Out!');
+expect(w.reached('iceAndrew')).toBeTrue();
+```
+
+`answer` gives the next choices, dialog options and typing in order (`null` lets a timed choice run out); an answer left unused fails the action.
+`said` holds the source texts spoken during the last action, and a default reply shows as `'[look]'`, `'[interact]'`, `'[useItem]'` or `'[combine]'`.
+`choices` holds the options offered during the last action, `canClick(id)` tells whether something can be clicked in the current room,
+and `Walkthrough.start(...answers)` starts a new game with the answers for its opening scenes.
+A new story slice adds its checkpoint and its walkthrough.
+
 ## Translations (`translations/*.js`)
 
 Content is written in one language (`language`, English by default) and every other language has a catalog that maps
