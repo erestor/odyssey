@@ -255,4 +255,63 @@ describe('Act 2 walkthrough', () => {
 			expect(w.reached('radio')).toBeTrue();
 		});
 	});
+
+	describe('Radio', () => {
+		const chemicals = ['zinc', 'sulphuricAcid', 'ammoniumChloride', 'carbonRod', 'manganeseDioxide'];
+
+		it('the night show on the rebuilt receiver gives Olda\'s address', async () => {
+			const w = await Walkthrough.at('radio');
+			await sleep(w);
+			expect(w.flag('radioDone')).toBeFalsy();
+			await w.goTo('lab', 'house');
+			await w.interact('zinc');
+			expect(w.said).toContain('I don\'t need any of that. Not yet, anyway.');
+
+			await w.goTo('fukInside', 'door');
+			await w.use('deadReceiver', 'fuk');
+			expect(w.has('receiver')).toBeTrue();
+			expect(w.has('copperWire')).toBeTrue();
+			await w.goTo('lab', 'house');
+			for (const chemical of chemicals)
+				await w.interact(chemical);
+
+			await w.use('copperWire', 'burner');
+			expect(w.said).toContain('The wire goes on the poles last. There are no poles yet.');
+			await w.use('ammoniumChloride', 'burner');
+			expect(w.said).toContain('Wrong order. I should have listened in chemistry.');
+			expect(w.has('ammoniumChloride')).toBeFalse();
+
+			await w.goTo('chemistry', 'door');
+			await w.interact('jarosova');
+			expect(w.said).toContain('Wire the poles last. Any other order, and you get a green cloud and a detention.');
+			await w.goTo('lab', 'house');
+			await w.interact('ammoniumChloride');
+			await w.use('zinc', 'burner');
+			await w.use('sulphuricAcid', 'burner');
+			await w.use('carbonRod', 'burner');
+			expect(w.said).toContain('Not the order Professor Jarošová gave. From the beginning.');
+			for (const chemical of chemicals)
+				await w.interact(chemical);
+
+			for (const item of [...chemicals, 'copperWire'])
+				await w.use(item, 'burner');
+
+			expect(w.has('battery')).toBeTrue();
+			await w.interact('zinc');
+			expect(w.said).toContain('The battery is made. Enough chemistry for one life.');
+			await w.combine('battery', 'receiver');
+			expect(w.has('workingReceiver')).toBeTrue();
+
+			await w.goTo('pragueMap');
+			expect(w.canClick('olda')).toBeFalse();
+			await sleep(w);
+			expect(w.said).toContain('"For our friend at the end of the green line, and not the end where Irena lives."');
+			expect(w.said).toContain('Olda is in Dejvice. After six.');
+			expect(w.flag('night')).toBeFalse();
+			expect(w.has('workingReceiver')).toBeTrue();
+			await w.goTo('pragueMap');
+			expect(w.canClick('olda')).toBeTrue();
+			expect(w.reached('olda')).toBeTrue();
+		});
+	});
 });

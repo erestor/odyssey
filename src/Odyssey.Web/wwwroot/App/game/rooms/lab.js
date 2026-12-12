@@ -3,6 +3,23 @@ import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
 //the chemistry lab in the cellar of the safe house. In Act 1 Marinel takes one of the four salts for the village fire in Brazil, one at a time.
 export const salts = ['lithiumSulphate', 'copperSulphate', 'tableSalt', 'potassiumChloride'];
 
+//the battery for Andrew's receiver, in the order Professor Jarošová teaches in Act 2
+const recipe = ['zinc', 'sulphuricAcid', 'ammoniumChloride', 'carbonRod', 'manganeseDioxide', 'copperWire'],
+	dishLines = [
+		'A cup of zinc in the dish. The minus pole.',
+		'A drop of sulphuric acid, and the zinc shines.',
+		'Ammonium chloride, stirred into a paste.',
+		'The carbon rod, upright in the middle. The plus pole.',
+		'Manganese dioxide, packed round the rod.'
+	],
+	dishContents = [
+		'The metal dish on the burner, with a cup of zinc in it.',
+		'The metal dish on the burner, with a cup of shiny zinc in it.',
+		'The metal dish on the burner, with a zinc cup of paste in it.',
+		'A zinc cup of paste in the dish, with the carbon rod in the middle.',
+		'Zinc, paste, the rod and the manganese dioxide in the dish. Only the wire is missing.'
+	];
+
 export default {
 	name: 'Chemistry lab',
 	background: paintBackground,
@@ -54,27 +71,30 @@ export default {
 				pencils: bakePencils
 			}
 		},
-		{
-			id: 'flasks',
-			name: 'Flasks',
-			x: 210,
-			y: 100,
-			width: 50,
-			height: 26,
-			walkTo: { x: 234, y: 160, dir: 'N' },
-			look: g => g.say('Flasks of ammonium chloride and sulphuric acid, and glasses of manganese dioxide, zinc and a carbon rod. Somebody liked batteries.'),
-			interact: g => g.say('I don\'t need any of that. Not yet, anyway.')
-		},
+		chemical('zinc', 'Glass of zinc', 202, 'A glass of zinc shavings.', context => {
+			rect(context, 202, 116, 8, 10, '#c8d8e0');
+			rect(context, 203, 120, 6, 6, '#8a8a90');
+		}),
+		chemical('ammoniumChloride', 'Flask of ammonium chloride', 213, 'A flask of ammonium chloride. Sal ammoniac, the label says, for the old-fashioned.'),
+		chemical('sulphuricAcid', 'Flask of sulphuric acid', 233, 'A flask of sulphuric acid. The label has a skull on it, and the skull looks worried.'),
+		chemical('carbonRod', 'Glass with a carbon rod', 251, 'A glass with a carbon rod in it. Pencil lead for giants.', context => {
+			rect(context, 254, 104, 2, 16, '#2a2a2a');
+		}),
+		chemical('manganeseDioxide', 'Glass of manganese dioxide', 262, 'A glass of manganese dioxide. Black powder. Not that black powder.', context => {
+			rect(context, 262, 116, 8, 10, '#c8d8e0');
+			rect(context, 263, 120, 6, 6, '#2a2a2a');
+		}),
 		{
 			id: 'burner',
 			name: 'Burner',
-			x: 270,
-			y: 110,
-			width: 30,
-			height: 30,
+			x: 276,
+			y: 104,
+			width: 26,
+			height: 36,
 			walkTo: { x: 280, y: 160, dir: 'N' },
-			look: g => g.say('A burner on a tripod, with a metal dish on an asbestos gauze. Something is still boiling in a flask beside it.'),
-			interact: g => g.say('I\'d rather not find out what is boiling.')
+			look: lookAtDish,
+			interact: g => g.say('I\'d rather not find out what is boiling.'),
+			useItem: Object.fromEntries(recipe.map(item => [item, g => addToDish(g, item)]))
 		}
 	]
 };
@@ -98,6 +118,85 @@ async function bakePencils(g) {
 	g.setFlag('bakedPencils');
 	g.give('diamond');
 	await g.say('A diamond! A small one. Professor Houšková was right.');
+}
+
+//the dry cell, as Professor Jarošová teaches it: zinc cup, acid, paste, rod, manganese dioxide round it and the wire last.
+//any other order ruins the dish, and the chemicals are taken again from the bench
+async function addToDish(g, item) {
+	const step = g.flag('batteryStep') || 0;
+	if (item === 'copperWire' && step < recipe.length - 1) {
+		await g.say('The wire goes on the poles last. There are no poles yet.');
+		return;
+	}
+
+	g.take(item);
+	if (item !== recipe[step]) {
+		g.setFlag('batteryStep', 0);
+		await g.narrate('Fssst. A green cloud, a smell of rotten eggs, and a dish of grey sludge.');
+		await g.say(g.flag('heardCell') ?
+			'Not the order Professor Jarošová gave. From the beginning.' :
+			'Wrong order. I should have listened in chemistry.');
+		return;
+	}
+
+	if (item === 'copperWire') {
+		g.setFlag('batteryStep', 0);
+		g.setFlag('madeBattery');
+		g.give('battery');
+		await g.say('A battery. Thirty years out of date, and brand new.');
+		return;
+	}
+
+	g.setFlag('batteryStep', step + 1);
+	await g.say(dishLines[step]);
+}
+
+function lookAtDish(g) {
+	const step = g.flag('batteryStep') || 0;
+	return g.say(step ? dishContents[step - 1] :
+		'A burner on a tripod, with a metal dish on an asbestos gauze. Something is still boiling in a flask beside it.');
+}
+
+//a chemical for the battery; Marinel takes it only once Fuk has asked for the battery, and as often as the dish is ruined
+function chemical(item, name, x, look, draw) {
+	return {
+		id: item,
+		name,
+		x,
+		y: 104,
+		width: 14,
+		height: 22,
+		draw,
+		walkTo: { x: x + 6, y: 160, dir: 'N' },
+		look: g => g.say(look),
+		interact: g => takeChemical(g, item)
+	};
+}
+
+async function takeChemical(g, item) {
+	if (!g.flag('fukRebuilt')) {
+		await g.say('I don\'t need any of that. Not yet, anyway.');
+		return;
+	}
+
+	if (g.flag('madeBattery')) {
+		await g.say('The battery is made. Enough chemistry for one life.');
+		return;
+	}
+
+	if (g.has(item)) {
+		await g.say('I have some already.');
+		return;
+	}
+
+	g.give(item);
+	if (g.flag('heardCell') || g.flag('wonderedOrder')) {
+		await g.say('I take a little.');
+		return;
+	}
+
+	g.setFlag('wonderedOrder');
+	await g.say('Zinc, acid, salts, carbon. In which order, though? That\'s school chemistry. Which I slept through.');
 }
 
 //a jar Marinel can take; he carries only one salt and puts the previous one back

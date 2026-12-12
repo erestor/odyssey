@@ -5,7 +5,7 @@ import { drinks, drunk, payBill } from './rooms/bar.js';
 import { giveInvitation } from './rooms/bob-inside.js';
 import { cutFree, talkToDundy } from './rooms/camp.js';
 import { gasGang } from './rooms/cejl.js';
-import { giveCassette, giveFilm } from './rooms/fuk-inside.js';
+import { giveCassette, giveFilm, rebuildReceiver } from './rooms/fuk-inside.js';
 import { arrest } from './rooms/ny-airport.js';
 import { takePepsi } from './rooms/basketball-court.js';
 import { serve } from './rooms/vlada-hall.js';
@@ -954,7 +954,8 @@ export default {
 		},
 		useItem: {
 			film: giveFilm,
-			cassette: giveCassette
+			cassette: giveCassette,
+			deadReceiver: rebuildReceiver
 		}
 	},
 
@@ -1146,6 +1147,16 @@ export default {
 		costume: {
 			colors: { shirt: '#3a5a9a', shirtShade: '#2a4a7a', pants: '#2a4a7a', hair: '#5a4a3a' }
 		}
+	},
+
+	//Radio, who speaks only on air
+	radio: {
+		name: 'Radio',
+		talkColor: '#ffb0e0',
+		room: 'house',
+		x: 100,
+		y: 140,
+		visible: false
 	}
 };
 

@@ -374,6 +374,24 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
      - **The time,** from Cpt. Vlada in clipped orders: "And for the boss, who sits in meetings until six and only then gets to do any real
        work. Hang in there."
      - **A gag** from Uvula, who demands gold for his request. Andrew sends nothing, as he is playing.
+- **Details:**
+  - Fuk rebuilds the receiver on the spot when Marinel gives him the wreck, a Tesla "built to survive a war". He asks whether Marinel has a
+    cellar full of chemicals, and gives the copper wire for the terminals.
+  - The five chemicals stand on the lab bench and can be taken once Fuk has asked for the battery. They go into the metal dish on the
+    burner one at a time, in the order of the dry cell: zinc cup, sulphuric acid to clean it, ammonium chloride paste, the carbon rod in
+    the middle, manganese dioxide packed round it, and the copper wire last. Looking at the dish shows what is in it so far.
+  - Any other order ruins the dish with a green cloud, and Marinel takes the chemicals again from the bench. The wire is refused until
+    the rest is in, so it can never be lost. The battery goes into the receiver as an item combination.
+  - **The hint:** Fuk says "The rest is school chemistry", and the first chemical taken makes Marinel wonder about the order he slept
+    through. In Act 2 Professor Jarošová at the Brno school teaches the dry cell instead of flame tests, in the order above, and her
+    blackboard shows a drawing of it. After the lesson, Marinel's line on a wrong order names her.
+  - The broadcast plays when Marinel sleeps with the working receiver. The house goes dark with the receiver glowing on the bed, and the
+    whole show is one cutscene, after which comes the morning. Without the receiver the night passes as before.
+  - The station is RJ-99. The show opens with a filler dedication (for Jarmila in Kladno, "Ring Me Never" by the Wet Pavements), so it sounds
+    like a bad late-night show. The invented songs: "Last Stop" by Signal Box (Ice), "Overtime" by the Punch Clocks (Cpt. Vlada). Uvula's
+    request comes with a bill: the next one will cost a bar of gold, this one is a free sample.
+  - The first time, Marinel works out the dedications aloud: Dejvická, after six. Olda's office building appears on the map by Dejvická.
+    Marinel keeps the receiver, and the show repeats every night he sleeps. The checkpoint "Act 2: Mr. Olda" starts here.
 
 ### 12. Mr. Olda
 

@@ -428,5 +428,20 @@ export default [
 			g.setFlag('andrewDone');
 			g.give('deadReceiver');
 		}
+	},
+	{
+		id: 'olda',
+		name: 'Act 2: Mr. Olda',
+		room: 'pragueMap',
+		done: g => g.flag('radioDone'),
+		apply: g => {
+			g.take('deadReceiver');
+			g.setFlag('fukRebuilt');
+			g.setFlag('madeBattery');
+			g.setFlag('heardCell');
+			g.setFlag('days', 7);
+			g.setFlag('radioDone');
+			g.give('workingReceiver');
+		}
 	}
 ];

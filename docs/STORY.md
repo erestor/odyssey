@@ -100,7 +100,7 @@ Its last level cannot be won, because the game is not finished.
   *Falcon 3.0* by Spectrum HoloByte.
 - The leaked game is called ***Dark Force***. Its label is seen in the Pirate's lair, on Elba, on the review copy and at Olda's, and gives Kleinert's
   "dark force" a second meaning. It only winks at the 1990s shooter *Dark Forces*.
-- Two **school classrooms** give puzzle hints: chemistry (flame colours, Act 1) and physics (carbon and diamond, Act 2).
+- Two **school classrooms** give puzzle hints: chemistry (flame colours in Act 1, the dry cell in Act 2) and physics (carbon and diamond, Act 2).
 - Radio hosts **"The Richard John Night Show"**, a wink at a real broadcaster with a changed name.
 - A short **dream trip to Elba** in Napoleon's time replaces Francouz's cave.
 

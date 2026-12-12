@@ -209,6 +209,38 @@ export default {
 		icon: saltIcon('#e8e0f0'),
 		look: g => g.say('A little potassium chloride from the lab.')
 	},
+	zinc: {
+		name: 'Zinc',
+		icon: saltIcon('#8a8a90'),
+		look: g => g.say('Zinc shavings from the lab, for the battery.')
+	},
+	sulphuricAcid: {
+		name: 'Sulphuric acid',
+		icon: context => {
+			ellipse(context, 12, 14, 6, 6, '#e0d0a0');
+			rect(context, 10, 3, 4, 6, '#d0e0e8');
+			rect(context, 9, 2, 6, 2, '#8a8a8a');
+		},
+		look: g => g.say('A little sulphuric acid from the lab. I hold it at arm\'s length.')
+	},
+	ammoniumChloride: {
+		name: 'Ammonium chloride',
+		icon: saltIcon('#f0f0f0'),
+		look: g => g.say('A little ammonium chloride from the lab, for the battery.')
+	},
+	carbonRod: {
+		name: 'Carbon rod',
+		icon: context => {
+			rect(context, 11, 3, 3, 18, '#2a2a2a');
+			rect(context, 11, 3, 1, 18, '#5a5a5a');
+		},
+		look: g => g.say('A carbon rod from the lab. The plus pole, if I remember my chemistry. I don\'t.')
+	},
+	manganeseDioxide: {
+		name: 'Manganese dioxide',
+		icon: saltIcon('#2a2a2a'),
+		look: g => g.say('A little manganese dioxide from the lab. Black powder.')
+	},
 	fee: {
 		name: 'Review fee',
 		icon: context => {
@@ -630,8 +662,55 @@ export default {
 			rect(context, 18, 2, 1, 4, '#8a8a8a');
 		},
 		look: g => g.say('Andrew\'s old radio receiver. The blackout killed it, just before tonight\'s broadcast. It smells of it, too.')
+	},
+	receiver: {
+		name: 'Receiver',
+		icon: context => paintReceiver(context, '#2a2a2a'),
+		look: g => g.say('Andrew\'s receiver, rebuilt by Fuk. It wants a battery nobody has made for thirty years.')
+	},
+	copperWire: {
+		name: 'Copper wire',
+		icon: context => {
+			rect(context, 4, 14, 6, 2, '#c87a3a');
+			rect(context, 8, 10, 6, 2, '#c87a3a');
+			rect(context, 12, 6, 6, 2, '#c87a3a');
+			rect(context, 16, 4, 2, 4, '#e09a5a');
+		},
+		look: g => g.say('A copper wire from Fuk, for the terminals of a battery I don\'t have yet.')
+	},
+	battery: {
+		name: 'Battery',
+		icon: context => {
+			rect(context, 7, 4, 10, 16, '#8a8a90');
+			rect(context, 7, 4, 10, 3, '#c87a3a');
+			rect(context, 11, 2, 2, 2, '#3a3a3a');
+			rect(context, 9, 10, 6, 4, '#3a3a3a');
+		},
+		look: g => g.say('A home-made battery. It looks like a sausage, but it hums.'),
+		combine: {
+			receiver: async g => {
+				g.take('battery');
+				g.take('receiver');
+				g.give('workingReceiver');
+				await g.say('The battery goes in, with a little persuasion. A crackle, then a hiss. It works!');
+			}
+		}
+	},
+	workingReceiver: {
+		name: 'Working receiver',
+		icon: context => paintReceiver(context, '#40c040'),
+		look: g => g.say(g.flag('radioDone') ?
+			'The receiver. The Richard John Night Show comes on every night, at midnight.' :
+			'The receiver works. Andrew listened to the radio at night. Only to the dedications, he said.')
 	}
 };
+
+function paintReceiver(context, light) {
+	rect(context, 3, 6, 18, 10, '#5a4a3a');
+	rect(context, 5, 8, 8, 6, '#c8b890');
+	rect(context, 15, 9, 3, 3, light);
+	rect(context, 18, 2, 1, 4, '#8a8a8a');
+}
 
 function paintBottle(context, water) {
 	rect(context, 9, 2, 4, 4, '#a0c8a0');

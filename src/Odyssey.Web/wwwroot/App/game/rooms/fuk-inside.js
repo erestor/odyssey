@@ -113,6 +113,23 @@ export async function giveCassette(g) {
 	await score(g, 'fukTracker');
 }
 
+//the blackout killed Andrew's receiver; Fuk rebuilds it around a part that wants a battery nobody makes any more
+export async function rebuildReceiver(g) {
+	g.take('deadReceiver');
+	await g.say('fuk', 'What did you do to it? This was a perfectly good receiver. A Tesla. They built them to survive a war.');
+	await g.say('A blackout.');
+	await g.narrate('Fuk takes the receiver apart, swears in three languages and fits a part from the pile.');
+	await g.say('fuk', [
+		'There. But that part wants a battery nobody has made for thirty years. No shop sells one.',
+		'A battery is only chemistry, though. Zinc, carbon, a few salts. Got a cellar full of chemicals?'
+	]);
+	await g.say('As it happens, I do.');
+	await g.say('fuk', 'Then you\'ll need this. Copper wire, for the terminals. The rest is school chemistry.');
+	g.setFlag('fukRebuilt');
+	g.give('receiver');
+	g.give('copperWire');
+}
+
 //the most shameless flattery is the right answer
 export async function playSpectrum(g) {
 	await g.narrate('Fuk plays a tune on the Spectrum. Three channels of beeps, all of them busy.');

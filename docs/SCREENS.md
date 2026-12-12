@@ -54,14 +54,16 @@ Cabin of a 747 with passengers, many of them smoking, stewardesses (safety demon
 
 ### House at night
 The night broadcast in Act 2, a variant of the house in the dark.
-- **Objects:** receiver. Radio speaks and plays, and is never seen.
+- **Objects:** receiver, glowing on the bed. Radio speaks and plays, and is never seen.
 - **Exits:** none until the broadcast ends, then morning.
 
 ### Chemistry lab
 In the cellar of the house, down the stairs from the cellar door.
 - **Objects:** metal dish on a tripod with a burner and an asbestos gauze, where the battery is mixed.
-- **Take:** lithium sulphate, copper sulphate, table salt, potassium chloride (Act 1, only one at a time, can be swapped or taken again);
-  ammonium chloride, manganese dioxide, zinc, carbon rod, sulphuric acid (Act 2, once Fuk asks for the battery).
+- **Take:** lithium sulphate, copper sulphate, table salt, potassium chloride (Act 1, only one at a time, can be swapped or taken again).
+- **Take:** zinc, sulphuric acid, ammonium chloride, carbon rod, manganese dioxide (Act 2, once Fuk asks for the battery, again after
+  a ruined dish).
+- **Use:** the chemicals and Fuk's copper wire on the dish, in the order of the dry cell (Act 2).
 - **Containers:** flasks with ammonium chloride and sulphuric acid, glasses with manganese dioxide, zinc, the carbon rod and copper sulphate, a tube
   with lithium sulphate, salt cellars with table salt and potassium chloride.
 - **Scenery:** flasks, something boiling.
@@ -212,7 +214,8 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 
 ### Chemistry
 - **People:** Professor Jarošová, students.
-- **Objects:** blackboard with the flame colours.
+- **Objects:** blackboard with the flame colours. In Act 2 she teaches the dry cell instead, the hint for the battery, and the
+  blackboard shows a drawing of it.
 
 ### Physics
 - **People:** Professor Houšková, students, who chatter.

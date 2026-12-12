@@ -27,7 +27,7 @@ export function classroom({ name, blackboard, students, extra = [] }) {
 				y: 30,
 				width: 120,
 				height: 50,
-				look: g => g.say(blackboard)
+				look: g => g.say(typeof blackboard === 'function' ? blackboard(g) : blackboard)
 			},
 			{
 				id: 'students',

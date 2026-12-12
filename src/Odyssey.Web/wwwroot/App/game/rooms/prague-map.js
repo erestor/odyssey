@@ -190,6 +190,15 @@ export default {
 			visible: g => g.flag('iceDone'),
 			look: 'Andrew\'s tenement in Malá Strana, by Malostranská on the green line. Mind the pavement.',
 			exit: { room: 'andrewStreet', entry: 'map' }
+		}),
+		place({
+			id: 'olda',
+			name: 'Office building in Dejvice',
+			x: 44,
+			y: 62,
+			picture: paintTower,
+			visible: g => g.flag('radioDone'),
+			look: 'A very computerised high-rise by Dejvická, the other end of the green line. Olda is here. After six.'
 		})
 	]
 };
@@ -231,6 +240,14 @@ function paintBlock(context) {
 	rect(context, 2, 0, 16, 16, '#9a9a8a');
 	for (let y = 2; y < 15; y += 3)
 		rect(context, 4, y, 12, 1, '#5a5a6a');
+}
+
+function paintTower(context) {
+	rect(context, 5, 0, 12, 16, '#7a8a9a');
+	for (let y = 2; y < 14; y += 3)
+		rect(context, 7, y, 8, 2, '#b0d0e8');
+
+	rect(context, 9, 13, 4, 3, '#2a3a4a');
 }
 
 function paintTenement(context) {
