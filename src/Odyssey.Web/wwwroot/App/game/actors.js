@@ -1094,6 +1094,58 @@ export default {
 		},
 		look: g => g.say('A nerd in thick glasses, guarding the ice box like a treasury.'),
 		interact: takePepsi
+	},
+
+	//Ice and Andrew; the electrician is painted on the close-up of Andrew's door and only speaks from there
+	ice: {
+		name: 'Ice',
+		talkColor: '#c0f0ff',
+		room: 'iceBlock',
+		x: 178,
+		y: 170,
+		dir: 'S',
+		visible: false,
+		costume: {
+			colors: { shirt: '#f0f0f8', shirtShade: '#c8c8d8', pants: '#2a2a3a', shoes: '#1a1a1a', hair: '#d8d8e0' }
+		},
+		look: g => g.say('Ice, the editor-in-chief of Score. Cool, aloof, and holding a signed photo of himself.'),
+		interact: g => {
+			faceMarinel(g, 'ice');
+			return g.dialog('ice');
+		}
+	},
+	andrew: {
+		name: 'Andrew',
+		talkColor: '#b0ffb0',
+		room: 'andrewFlat',
+		x: 200,
+		y: 174,
+		dir: 'W',
+		visible: false,
+		costume: {
+			colors: { shirt: '#3a3a3a', shirtShade: '#2a2a2a', pants: '#4a4a6a', skin: '#f0e0d8', skinShade: '#d8c8c0', hair: '#4a3a2a' }
+		},
+		look: g => g.say('Andrew, the deputy editor-in-chief. Pale as a screen, and about as easy to switch off.'),
+		interact: async g => {
+			if (g.flag('andrewDone')) {
+				await g.say('He can\'t hear me. Level nine.');
+				return;
+			}
+
+			faceMarinel(g, 'andrew');
+			await g.dialog('andrew');
+		}
+	},
+	electrician: {
+		name: 'Electrician',
+		talkColor: '#ffe0a0',
+		room: 'andrewDoor',
+		x: 256,
+		y: 70,
+		visible: false,
+		costume: {
+			colors: { shirt: '#3a5a9a', shirtShade: '#2a4a7a', pants: '#2a4a7a', hair: '#5a4a3a' }
+		}
 	}
 };
 

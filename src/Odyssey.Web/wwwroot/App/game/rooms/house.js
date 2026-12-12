@@ -194,7 +194,37 @@ export default {
 			height: 54,
 			walkTo: { x: 228, y: 160, dir: 'N' },
 			look: g => g.say('A fridge. It hums in Czech.'),
-			interact: g => g.say('Empty, apart from a light that works.')
+			interact: openFridge,
+			useItem: {
+				waterTray: freezeTray,
+				iceTray: g => g.say('An empty tray freezes into an empty tray. Water first.')
+			}
+		},
+		{
+			id: 'tap',
+			name: 'Tap',
+			x: 302,
+			y: 102,
+			width: 16,
+			height: 22,
+			walkTo: { x: 298, y: 168, dir: 'E' },
+			look: g => g.say('A tap over a little sink. Prague water: it tastes of pipes, but honestly.'),
+			interact: g => g.say('I\'m not thirsty. Not for this.'),
+			useItem: {
+				bottle: async g => {
+					g.take('bottle');
+					g.give('waterBottle');
+					await g.say('A bottle of water. Prague\'s finest, from the tap.');
+				},
+				iceTray: async g => {
+					g.take('iceTray');
+					g.give('waterTray');
+					await g.say('Water in every compartment. Uvula\'s treasury, liquidated.');
+				},
+				waterPistol: g => g.say('Filled to the brim. Now it\'s a toy that shoots water. Still a toy.'),
+				waterBottle: g => g.say('It\'s full already.'),
+				waterTray: g => g.say('It\'s full already.')
+			}
 		},
 		{
 			id: 'lab',
@@ -351,6 +381,37 @@ async function wakeUpAgain(g) {
 	await g.narrate('Something drops through the letter slot.');
 }
 
+//the fridge holds the empty bottle, and freezes a tray of water overnight
+async function openFridge(g) {
+	const frozenOn = g.flag('trayInFridge');
+	if (frozenOn !== undefined && frozenOn !== false) {
+		if ((g.flag('days') || 0) <= frozenOn) {
+			await g.say('Still water. Ice takes a night.');
+			return;
+		}
+
+		g.setFlag('trayInFridge', false);
+		g.give('iceCubes');
+		await g.say('Frozen hard. A whole tray of ice cubes.');
+		return;
+	}
+
+	if (!g.flag('act2') || g.flag('tookBottle')) {
+		await g.say('Empty, apart from a light that works.');
+		return;
+	}
+
+	g.setFlag('tookBottle');
+	g.give('bottle');
+	await g.say('An empty bottle, kept cold. The only thing in here.');
+}
+
+async function freezeTray(g) {
+	g.take('waterTray');
+	g.setFlag('trayInFridge', g.flag('days') || 0);
+	await g.say('In it goes. Ice takes a night.');
+}
+
 //the pillow rustles because the previous agent kept his savings in it; Marinel rips it open only once Uvula wants gold
 async function ripPillow(g) {
 	if (g.flag('rippedPillow')) {
@@ -423,5 +484,9 @@ function paintBackground(context, width, height) {
 	rect(context, 272, 82, 28, 68, '#c02020');
 	rect(context, 276, 88, 20, 30, '#8ab0d0');
 	rect(context, 282, 122, 8, 10, '#202020');
+	rect(context, 302, 116, 16, 8, '#c8c8c8');
+	rect(context, 304, 118, 12, 3, '#8a8a8a');
+	rect(context, 309, 104, 2, 12, '#a8a8b0');
+	rect(context, 306, 104, 7, 2, '#a8a8b0');
 	ellipse(context, 154, 146, 4, 4, '#1a1008');
 }

@@ -178,7 +178,18 @@ export default {
 			y: 172,
 			picture: paintBlock,
 			visible: g => g.flag('uvulaDone') && g.flag('vladaDone'),
-			look: 'Ice\'s block of flats in Jižní Město, by Háje at the end of the red line. The ugliest building in Prague, on purpose.'
+			look: 'Ice\'s block of flats in Jižní Město, by Háje at the end of the red line. The ugliest building in Prague, on purpose.',
+			exit: { room: 'iceBlock', entry: 'map' }
+		}),
+		place({
+			id: 'andrew',
+			name: 'Andrew\'s tenement',
+			x: 96,
+			y: 60,
+			picture: paintTenement,
+			visible: g => g.flag('iceDone'),
+			look: 'Andrew\'s tenement in Malá Strana, by Malostranská on the green line. Mind the pavement.',
+			exit: { room: 'andrewStreet', entry: 'map' }
 		})
 	]
 };
@@ -220,6 +231,15 @@ function paintBlock(context) {
 	rect(context, 2, 0, 16, 16, '#9a9a8a');
 	for (let y = 2; y < 15; y += 3)
 		rect(context, 4, y, 12, 1, '#5a5a6a');
+}
+
+function paintTenement(context) {
+	rect(context, 2, 2, 16, 14, '#e0c8a0');
+	rect(context, 2, 0, 16, 3, '#a08060');
+	for (const x of [5, 12])
+		rect(context, x, 5, 3, 4, '#3a3a4a');
+
+	rect(context, 8, 11, 4, 5, '#2a2018');
 }
 
 function paintCave(context) {

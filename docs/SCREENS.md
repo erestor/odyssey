@@ -37,8 +37,8 @@ Cabin of a 747 with passengers, many of them smoking, stewardesses (safety demon
   - *Bed:* sleep, when the story allows (jet lag, shares, gold, post, broadcast). Otherwise "I'm not tired."
   - *Pillow:* rip open for the money, only once Uvula has asked for gold.
   - *Computer with disk drive:* finish games for the reviews and *Zephyr 3.0*. A review is saved on the floppy disk.
-  - *Fridge:* holds the empty bottle, freezes the ice cube tray.
-  - *Tap:* fills the bottle and the tray. The water pistol too, for a joke.
+  - *Fridge:* holds the empty bottle in Act 2, freezes the ice cube tray overnight.
+  - *Tap:* over a little sink right of the phone booth. Fills the bottle and the tray. The water pistol too, for a joke.
   - *Kiln:* takes three pencils, only once Uvula wants a gem. It stands in the lab in the cellar.
   - *Table:* the pencils lie on it.
   - *Wardrobe:* holds the jacket.

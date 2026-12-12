@@ -551,11 +551,7 @@ export default {
 	},
 	iceTray: {
 		name: 'Ice cube tray',
-		icon: context => {
-			rect(context, 2, 6, 20, 8, '#80c0e0');
-			for (let x = 4; x < 20; x += 4)
-				rect(context, x, 8, 3, 4, '#c0e8f8');
-		},
+		icon: context => paintTray(context, '#c0e8f8'),
 		look: g => g.say('A plastic ice cube tray. Uvula kept his jewels sorted in it, one per compartment. Worthless now, he says.')
 	},
 	pizza: {
@@ -592,8 +588,63 @@ export default {
 			rect(context, 11, 2, 2, 1, '#2050c0');
 		},
 		look: g => g.say('A Coca-Cola can, full of Pepsi. A captain will never know. I hope.')
+	},
+
+	//Ice and Andrew: ice for Ice's window, water for the electrician, and the spare key from under Andrew's doormat
+	bottle: {
+		name: 'Empty bottle',
+		icon: context => paintBottle(context, null),
+		look: g => g.say('An empty bottle, kept cold in the fridge. The previous agent\'s idea of a full fridge.')
+	},
+	waterBottle: {
+		name: 'Bottle of water',
+		icon: context => paintBottle(context, '#60a0e0'),
+		look: g => g.say('A bottle of Prague tap water. Conducts electricity nicely, I\'m told.')
+	},
+	waterTray: {
+		name: 'Tray of water',
+		icon: context => paintTray(context, '#60a0e0'),
+		look: g => g.say('The ice cube tray, full of water. It wants a night in the fridge.')
+	},
+	iceCubes: {
+		name: 'Ice cubes',
+		icon: context => paintTray(context, '#f0f8ff'),
+		look: g => g.say('A tray of ice cubes, frozen hard. Small, cold, and from a distance it knocks like a fan.')
+	},
+	key: {
+		name: 'Key',
+		icon: context => {
+			rect(context, 4, 7, 6, 6, '#a08040');
+			rect(context, 10, 9, 10, 2, '#a08040');
+			rect(context, 16, 11, 2, 3, '#a08040');
+			rect(context, 6, 9, 2, 2, '#4a3a20');
+		},
+		look: g => g.say('Andrew\'s spare key, from under the doormat. Rusty: he never needed it.')
+	},
+	deadReceiver: {
+		name: 'Dead receiver',
+		icon: context => {
+			rect(context, 3, 6, 18, 10, '#5a4a3a');
+			rect(context, 5, 8, 8, 6, '#c8b890');
+			rect(context, 15, 9, 3, 3, '#2a2a2a');
+			rect(context, 18, 2, 1, 4, '#8a8a8a');
+		},
+		look: g => g.say('Andrew\'s old radio receiver. The blackout killed it, just before tonight\'s broadcast. It smells of it, too.')
 	}
 };
+
+function paintBottle(context, water) {
+	rect(context, 9, 2, 4, 4, '#a0c8a0');
+	rect(context, 7, 6, 8, 14, '#a0c8a0');
+	if (water)
+		rect(context, 8, 10, 6, 9, water);
+}
+
+function paintTray(context, fill) {
+	rect(context, 2, 6, 20, 8, '#80c0e0');
+	for (let x = 4; x < 20; x += 4)
+		rect(context, x, 8, 3, 4, fill);
+}
 
 function paintMoney(context) {
 	rect(context, 3, 4, 18, 9, '#7a9a6a');

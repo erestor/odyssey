@@ -1,5 +1,6 @@
 import actors from './actors.js';
 import checkpoints from './checkpoints.js';
+import andrew from './dialogs/andrew.js';
 import barman from './dialogs/barman.js';
 import bob from './dialogs/bob.js';
 import campbell from './dialogs/campbell.js';
@@ -7,6 +8,7 @@ import dolphine from './dialogs/dolphine.js';
 import fisherman from './dialogs/fisherman.js';
 import fuk from './dialogs/fuk.js';
 import haquel from './dialogs/haquel.js';
+import ice from './dialogs/ice.js';
 import irena from './dialogs/irena.js';
 import kennedy from './dialogs/kennedy.js';
 import keeper from './dialogs/keeper.js';
@@ -24,6 +26,9 @@ import vlada from './dialogs/vlada.js';
 import ted from './dialogs/ted.js';
 import items from './items.js';
 import airport from './rooms/airport.js';
+import andrewDoor from './rooms/andrew-door.js';
+import andrewFlat from './rooms/andrew-flat.js';
+import andrewStreet from './rooms/andrew-street.js';
 import bar from './rooms/bar.js';
 import basketballCourt from './rooms/basketball-court.js';
 import barOutside from './rooms/bar-outside.js';
@@ -50,6 +55,7 @@ import headquarters from './rooms/headquarters.js';
 import house from './rooms/house.js';
 import houses from './rooms/houses.js';
 import huts from './rooms/huts.js';
+import iceBlock from './rooms/ice-block.js';
 import informatics from './rooms/informatics.js';
 import irenaHouse from './rooms/irena-house.js';
 import irenaRoom from './rooms/irena-room.js';
@@ -104,7 +110,7 @@ import cs from './translations/cs.js';
 
 //the game definition: everything the engine needs to know about the story.
 //the story is built in slices that follow docs/ACT1.md and docs/ACT2.md; so far the prologue, Napoleon, the dream of Elba, Ted and Silver, Dolphine, Invex,
-//Ludwig, Kleinert, Haquel, Brazil, Shadow of the Beast and the Pirate, which ends Act 1, and in Act 2 Irena, Peter Lee, Penguin, Bob, Fuk, Kennedy, Uvula and Cpt. Vlada
+//Ludwig, Kleinert, Haquel, Brazil, Shadow of the Beast and the Pirate, which ends Act 1, and in Act 2 Irena, Peter Lee, Penguin, Bob, Fuk, Kennedy, Uvula, Cpt. Vlada, Ice and Andrew
 export default {
 	id: 'odyssey',
 	name: 'Odyssey',
@@ -141,7 +147,9 @@ export default {
 		taxi,
 		kennedy,
 		uvula,
-		vlada
+		vlada,
+		ice,
+		andrew
 	},
 	rooms: {
 		manhattan,
@@ -219,7 +227,11 @@ export default {
 		uvulaCave,
 		vladaHouse,
 		vladaHall,
-		basketballCourt
+		basketballCourt,
+		iceBlock,
+		andrewStreet,
+		andrewDoor,
+		andrewFlat
 	},
 	checkpoints
 };

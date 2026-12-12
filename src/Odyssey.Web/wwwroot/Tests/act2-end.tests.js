@@ -151,4 +151,108 @@ describe('Act 2 walkthrough', () => {
 			expect(w.said.length).toBe(1);
 		});
 	});
+
+	describe('Ice and Andrew', () => {
+		const iceCubes = async w => {
+			await w.goTo('house', 'door');
+			await w.use('iceTray', 'tap');
+			await w.use('waterTray', 'fridge');
+			await w.interact('fridge');
+			expect(w.said).toContain('Still water. Ice takes a night.');
+			await sleep(w);
+			await w.interact('fridge');
+			expect(w.has('iceCubes')).toBeTrue();
+		};
+
+		const interviewIce = async w => {
+			await iceCubes(w);
+			await w.goTo('iceBlock', 'map');
+			await w.answer('Hide behind the corner.', 'It\'s THE interview. The cover interview with the editor-in-chief of Score.', 'Where does Mr. Olda live?')
+				.use('iceCubes', 'window');
+		};
+
+		it('Ice comes down only when he sees nobody, and gives in to THE interview', async () => {
+			const w = await Walkthrough.at('iceAndrew');
+			await iceCubes(w);
+			await w.goTo('iceBlock', 'map');
+			await w.answer('Stay where I am.').use('iceCubes', 'window');
+			expect(w.said).toContain('Too slow. Another cube, then.');
+			await w.answer(null).use('iceCubes', 'block');
+			expect(w.actors.get('ice').visible).toBeFalse();
+
+			await w.answer('Hide behind the corner.', 'I\'m from Macrospore.', 'Where does Mr. Olda live?', 'Goodbye.').use('iceCubes', 'window');
+			expect(w.said).toContain('Then you are not a fan. How disappointing. For you.');
+			expect(w.flag('iceDone')).toBeFalsy();
+			expect(w.actors.get('ice').visible).toBeFalse();
+
+			await w.answer('Hide behind the corner.', 'It\'s THE interview. The cover interview with the editor-in-chief of Score.', 'Where does Mr. Olda live?')
+				.use('iceCubes', 'window');
+			expect(w.flag('iceDone')).toBeTrue();
+			expect(w.has('iceTray')).toBeTrue();
+			await w.goTo('pragueMap');
+			expect(w.canClick('andrew')).toBeTrue();
+		});
+
+		it('Andrew calls the police on an open door and stays home until the next day', async () => {
+			const w = await Walkthrough.at('iceAndrew');
+			await interviewIce(w);
+			await w.goTo('andrewStreet', 'map');
+			expect(w.said).toContain('Release day! Release day! If they\'ve sold out, I\'ll die.');
+			await w.interact('door');
+			await w.interact('door');
+			expect(w.room.id).toBe('andrewDoor');
+			await w.interact('doormat');
+			await w.use('key', 'door');
+			expect(w.room.id).toBe('andrewFlat');
+			await w.interact('door');
+			await w.interact('stairs');
+			expect(w.said).toContain('My door! It\'s open! Somebody\'s been in! Police!');
+
+			await w.interact('door');
+			await w.use('key', 'door');
+			expect(w.room.id).toBe('andrewDoor');
+			await w.interact('stairs');
+			await w.interact('map');
+			await w.goTo('andrewStreet', 'map');
+			expect(w.said).not.toContain('Release day! Release day! If they\'ve sold out, I\'ll die.');
+
+			await sleep(w);
+			await w.goTo('andrewStreet', 'map');
+			expect(w.said).toContain('Release day! Release day! If they\'ve sold out, I\'ll die.');
+		});
+
+		it('a locked door and a dark flat bring the electrician, and the electrician lets Marinel in', async () => {
+			const w = await Walkthrough.at('iceAndrew');
+			await interviewIce(w);
+			await w.goTo('house', 'door');
+			await w.interact('fridge');
+			await w.use('bottle', 'tap');
+			expect(w.has('waterBottle')).toBeTrue();
+
+			await w.goTo('andrewStreet', 'map');
+			await w.interact('door');
+			await w.interact('doormat');
+			await w.use('key', 'door');
+			expect(w.canClick('fuses')).toBeFalse();
+			await w.interact('cabinet');
+			await w.interact('fuses');
+			expect(w.flag('fusesOut')).toBeTrue();
+			await w.interact('door');
+			await w.use('key', 'door');
+			expect(w.has('key')).toBeFalse();
+			await w.interact('stairs');
+			expect(w.said).toContain('They cut the power? How could they cut the power, man?');
+
+			await w.interact('door');
+			await w.interact('bell');
+			expect(w.said).toContain('Hey, queue up. I was here first.');
+			await w.use('waterBottle', 'electrician');
+			await w.answer('Macrospore.').interact('bell');
+			expect(w.room.id).toBe('andrewDoor');
+			await w.answer('The electrician.', 'Do you always sit in the dark?', 'Where does Mr. Olda live?').interact('bell');
+			expect(w.room.id).toBe('andrewFlat');
+			expect(w.has('deadReceiver')).toBeTrue();
+			expect(w.reached('radio')).toBeTrue();
+		});
+	});
 });

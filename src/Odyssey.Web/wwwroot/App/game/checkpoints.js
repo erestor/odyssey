@@ -406,5 +406,27 @@ export default [
 			g.setFlag('vladaFed');
 			g.setFlag('vladaDone');
 		}
+	},
+	{
+		id: 'radio',
+		name: 'Act 2: Radio',
+		room: 'pragueMap',
+		done: g => g.flag('andrewDone'),
+		apply: g => {
+			for (const room of ['iceBlock', 'andrewStreet', 'andrewDoor', 'andrewFlat'])
+				g.state.visited[room] = true;
+
+			g.setFlag('tookBottle');
+			g.setFlag('days', 6);
+			g.setFlag('iceGaveIn');
+			g.setFlag('iceDone');
+			g.setFlag('andrewOutDay', 6);
+			g.setFlag('andrewBack');
+			g.setFlag('foundFuses');
+			g.setFlag('electricianCalled');
+			g.setFlag('electricianDown');
+			g.setFlag('andrewDone');
+			g.give('deadReceiver');
+		}
 	}
 ];

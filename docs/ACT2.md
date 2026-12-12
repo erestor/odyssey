@@ -257,7 +257,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   - The kiln stands in the lab in the cellar of the house. Houšková gives her hint in every Act 2 lecture, and the student's line is narrated.
   - Uvula is painted on the screen rather than drawn as a figure, and his lines come from the top of the screen, as from the dark.
   - Uvula gives Ice's address ("the ugliest block in Jižní Město, by Háje") and names Ice and Andrew as the two at the top. Ice's block
-    appears on the map once Uvula and Cpt. Vlada have both talked; its screens are not built yet.
+    appears on the map once Uvula and Cpt. Vlada have both talked.
 
 ### 8. Cpt. Vlada
 
@@ -305,6 +305,16 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
      out of modesty. The same vanity as Kleinert's in Act 1. He gives in on the spot.
   4. He does not know Olda's address, but Andrew might, and he gives Andrew's address. "As long as his computer is on, he won't hear the
      bell, the phone or the end of the world. The only way is a power cut." Andrew leaves the house only to buy new games.
+- **Details:**
+  - The ice: the tray is filled at the tap in the house, and the fridge freezes it overnight, so one sleep is needed.
+  - The ice cube can be thrown at the block or at the window; it always flies to the right one. Then comes a three-second timed choice,
+    like Cpt. Vlada's intercom. Only "Hide behind the corner." works: Marinel stands behind the corner of the block, which hides him.
+    Waving, staying or letting the time run out shows Ice a man with a Macrospore briefcase, and he shuts the window. The tray holds
+    plenty of cubes, so Marinel can simply throw another.
+  - In the dialog Ice brushes off "I'm from Macrospore." and the question about Olda, and stays. Only THE interview wins him over.
+    "Goodbye." sends him back in, and another cube brings him down again.
+  - Ice gives Andrew's address (Malá Strana, by Malostranská on the green line) and the power cut hint. Andrew's tenement appears on
+    the map. The rest of the ice melts, and Marinel keeps the empty tray.
 
 ### 10. Andrew
 
@@ -324,6 +334,22 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
      hide: Olda did not give even him the new address. "I'm still sending the proofs to the old place."
   7. Halfway through, the lights come back on: the electrician fixed the fuses before he fainted. Andrew is back at the computer mid-sentence
      and does not hear another word. To be left alone, he tosses Marinel the dead receiver (see Radio).
+- **Details:**
+  - Andrew goes out the first time Marinel comes to the tenement each day: he hurries out of the door ("Release day! Release day!").
+    He comes back when Marinel comes down from his door after having been inside the flat.
+  - The spare key lies under a doormat that says "GAME OVER". Locking the door puts the key back under the mat.
+  - Marinel finds the fuses by opening the shoe cabinet, and unscrews them a turn.
+  - If the door is left open, Andrew calls the police. If the fuses are still in, he just goes back to playing. Either way he stays home
+    for the rest of the day, and after a night's sleep he goes out again and the plan starts over.
+  - The bottle of water comes from the house: the empty bottle from the fridge, filled at the tap.
+  - The electrician waits at the door without ringing, as the sticker says "Do not disturb. Ever." and he is paid by the hour, so Marinel
+    can come with the water at any time. He is painted on the close-up of the door, standing and then lying.
+  - At the bell Andrew asks "Who is it?". Only "The electrician." works. "Macrospore.", "A Score reader." and "Your new game." are sent
+    away, and Marinel can ring again.
+  - The fuses are inside the flat, so the electrician cannot have fixed them before he fainted. Instead he comes round during the
+    interview, steps in behind Marinel and screws them back in.
+  - Halfway through the interview Andrew says he is still sending the proofs to the old place, and the lights come back on mid-sentence.
+    The rest (the receiver, the dedications, Olda never missing the show) follows as in Radio, step 1. The checkpoint "Act 2: Radio" starts here.
 
 ### 11. Radio
 
