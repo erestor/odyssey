@@ -81,18 +81,25 @@ export async function talkToDundy(g) {
 	await g.say('dundy', 'Yes, it makes turning the pages a nuisance.');
 }
 
-//the launcher comes apart for the bayonet, and the bayonet cuts the ropes
-export async function cutFree(g, item) {
+//the launcher comes apart for the bayonet
+export async function takeApart(g) {
 	if (guarded(g)) {
 		await g.say('guard', 'Hey! Nobody goes near the prisoner.');
 		return;
 	}
 
-	if (item === 'launcher') {
-		await g.narrate('Marinel takes the launcher apart. The bayonet comes off.');
-		g.give('bayonet');
+	if (g.has('bayonet')) {
+		await g.say('The bayonet is off already. Now the ropes.');
+		return;
 	}
 
+	await g.say('The ropes want a blade. The launcher has one built in.');
+	await g.narrate('Marinel takes the launcher apart. The bayonet comes off.');
+	g.give('bayonet');
+}
+
+//the sharp blade of the bayonet cuts the ropes
+export async function cutFree(g) {
 	await g.cutscene(async () => {
 		await g.narrate('Marinel cuts the ropes.');
 		await g.say('dundy', 'Free! Haquel sent you? Of course he did. Did I ever tell you about the time in Lima...');

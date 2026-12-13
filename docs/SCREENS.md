@@ -184,7 +184,8 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **Exits:** Ludwig's house, Brno map.
 
 ### Ludwig's house
-- **People:** Ludwig in a bathrobe, after ringing. He is short-sighted.
+- **People:** Ludwig in a bathrobe, after ringing. He is short-sighted. He stays in the doorway until Marinel leaves, and talks only once the
+  water pistol is pointed at him.
 - **Objects:** doorbells, door.
 - **Get:** receipt, fee for a review (saved on the floppy disk).
 - **Exits:** Cejl.
@@ -393,11 +394,12 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 - **Scenery:** statues, candlesticks, fax machine.
 
 ### Vision, outside
-- **Objects:** entrance.
+- **Objects:** sign, shop window, entrance.
 
 ### Vision shop (flavor)
-- **People:** shop assistant.
-- **Objects:** counter, shelves with originals and their prices.
+- **People:** salesman.
+- **Objects:** counter, a Dark Force pre-order poster (1,990 Kč), shelves with originals and their prices: adventures (Castle of the
+  Seven Keys, 1,490 Kč), simulators (Zephyr 3.0, 1,690 Kč) and sequels (Space Courier 2, 1,290 Kč). The wallet is for pizza and films only.
 
 ### Video-Boss, outside (Brno)
 - **Objects:** entrance. On the map of Brno in both acts; the film is rented only in Act 2.

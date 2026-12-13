@@ -91,7 +91,8 @@ export default {
 			y: 110,
 			picture: paintShop,
 			visible: inAct2,
-			look: 'The Vision game shop, at Národní třída on the yellow line.'
+			look: 'The Vision game shop, at Národní třída on the yellow line.',
+			exit: { room: 'visionOutside', entry: 'map' }
 		}),
 		place({
 			id: 'court',
@@ -215,7 +216,7 @@ async function takeTrain(g) {
 	await g.goTo('brnoMap');
 }
 
-//a destination with a picture, a look line and the screen it leads to; places whose screens are not built yet say so
+//a destination with a picture, a look line and the screen it leads to
 function place({ id, name, x, y, picture = paintHouse, visible, look, exit }) {
 	return {
 		id,
@@ -227,7 +228,7 @@ function place({ id, name, x, y, picture = paintHouse, visible, look, exit }) {
 		picture,
 		visible,
 		look: g => g.say(look),
-		...exit ? { exit } : { interact: g => g.say('This part of Prague is not in the game yet.') }
+		exit
 	};
 }
 

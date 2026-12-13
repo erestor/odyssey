@@ -95,11 +95,6 @@ export default {
 };
 
 async function knockPirate(g) {
-	if (g.flag('arrested')) {
-		await g.goTo('pirateLair', 'door');
-		return;
-	}
-
 	if (!g.flag('knowsPirate')) {
 		await g.say('Nobody answers. I don\'t even know who lives here.');
 		return;

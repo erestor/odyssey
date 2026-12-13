@@ -435,7 +435,8 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 
 ## Flavor
 
-- **The Vision shop** sells original games. The old notes give it no role, so it is a place to see what originals cost.
+- **The Vision shop** sells original games. The old notes give it no role, so it is a place to see what originals cost: around 1,500 Kč a
+  game, and Dark Force on pre-order for 1,990 Kč, which sets up the 299 Kč on the price list in the ending.
 
 ## Items from the house
 

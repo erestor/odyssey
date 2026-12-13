@@ -1,8 +1,7 @@
-//Martin Ludwig at his door, in a bathrobe and short-sighted. The water pistol looks real to him.
+//Martin Ludwig at his door, in a bathrobe and short-sighted, once the water pistol has made him talk. It looks real to him.
 //the lines are drafts from docs/ACT1.md, to be rewritten in the dialog pass
-const threatened = g => g.flag('threatenedLudwig');
 
-//what he says when threatened with the water pistol, from the dialog or when the pistol is used on him
+//what he says when the water pistol is pointed at him
 export async function threatenLudwig(g) {
 	await g.say('ludwig', 'Is that... a gun? Don\'t shoot! I can\'t see a thing without my glasses, but I know a gun!');
 	await g.say('ludwig', 'I only publish Excalibur. I sign things. The secrets? Only Kleinert knows everyone\'s secrets.');
@@ -32,28 +31,16 @@ export default {
 					run: g => g.say('ludwig', 'Who\'s asking? Come closer. No, not that close.')
 				},
 				{
-					id: 'excalibur',
-					text: 'I\'d like to talk about Excalibur.',
-					when: g => !threatened(g),
-					run: g => g.say('ludwig', 'I talk to nobody about Excalibur. Not in my bathrobe.')
-				},
-				{
-					id: 'threaten',
-					text: 'Talk, or else.',
-					when: g => !threatened(g) && g.has('waterPistol'),
-					run: threatenLudwig
-				},
-				{
 					id: 'receipt',
 					text: 'I need an Excalibur subscription receipt.',
-					when: g => threatened(g) && !g.flag('gotReceipt'),
+					when: g => !g.flag('gotReceipt'),
 					goto: 'receipt',
 					run: g => g.say('ludwig', 'A receipt? Money first. Where is your money?')
 				},
 				{
 					id: 'review',
 					text: 'I wrote a game review for Excalibur.',
-					when: g => threatened(g) && g.flag('reviewReady') && !g.has('fee'),
+					when: g => g.flag('reviewReady') && !g.has('fee'),
 					run: payReview
 				},
 				{

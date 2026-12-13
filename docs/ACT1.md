@@ -162,7 +162,8 @@ It replaces Francouz's cave from the screen notes, which was based on the French
      of the unpublished game. Everything else stays with him.
      A water pistol lies next to him, a toy that the gang's youngest forgot in the scuffle. Take it.
      From now on the gang only eyes him, as he has nothing left worth taking.
-  3. Ludwig comes down in a bathrobe, annoyed. He is short-sighted, so the water pistol looks real. Threaten him with it. He tells everything
+  3. Ludwig comes down in a bathrobe, annoyed. He talks to nobody about *Excalibur* and tells Marinel to go away, but stays in the doorway
+     until Marinel leaves. He is short-sighted, so the water pistol looks real. Threaten him with it. He tells everything
      he knows, but only Kleinert knows everyone's secrets, and Kleinert wants proof of a subscription. "Everybody threatens me. The Pirate at
      least sends games."
   4. Ask for an *Excalibur* subscription receipt. Marinel has just lost his wallet, and Ludwig writes receipts for anything to dodge taxes,

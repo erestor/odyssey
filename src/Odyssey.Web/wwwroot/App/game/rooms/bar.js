@@ -125,11 +125,6 @@ export async function serveDrink(g) {
 
 //the cheque signed by Peter Lee pays the whole tab
 export async function payBill(g) {
-	if (!g.flag('billDue')) {
-		await g.say('barman', 'A cheque? For what?');
-		return;
-	}
-
 	g.take('cheque');
 	g.setFlag('billDue', false);
 	g.setFlag('billPaid');

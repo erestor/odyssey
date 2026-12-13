@@ -64,12 +64,7 @@ export async function serve(g) {
 	}
 
 	if (!g.has('filledCan')) {
-		if (g.has('pepsi'))
-			await g.say('vlada', 'A Pepsi can. Pepsi is for civilians. Out!');
-		else if (g.has('colaCan'))
-			await g.say('vlada', 'An empty can. Is this a joke, civilian? Out!');
-		else
-			await g.say('vlada', 'Pizza without cola is a ration, not a tasting. Out!');
+		await g.say('vlada', g.has('pepsi') ? 'A Pepsi can. Pepsi is for civilians. Out!' : 'An empty can. Is this a joke, civilian? Out!');
 
 		await g.goTo('vladaHouse', 'hall');
 		return;

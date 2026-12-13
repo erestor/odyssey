@@ -1,7 +1,8 @@
 import { dither, gradient, rect } from '../../engine/paint.js';
 import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 
-//Ludwig's house past Cejl: he comes down in a bathrobe when Marinel rings
+//Ludwig's house past Cejl: he comes down in a bathrobe when Marinel rings, and stays at the door until Marinel leaves.
+//he talks to nobody until the water pistol is pointed at him
 export default {
 	name: 'Ludwig\'s house',
 	...streetRoom,
@@ -53,7 +54,18 @@ async function ring(g) {
 	ludwig.visible = true;
 	ludwig.face(g.player);
 	await g.say('ludwig', 'Who rings at this hour? I am in my bathrobe!');
-	await g.dialog('ludwig');
+	await talkToLudwig(g);
+}
+
+//before the threat he only sends Marinel away; after it, he talks
+export async function talkToLudwig(g) {
+	if (g.flag('threatenedLudwig')) {
+		await g.dialog('ludwig');
+		return;
+	}
+
+	await g.say('I\'d like to talk about Excalibur.');
+	await g.say('ludwig', ['I talk to nobody about Excalibur. Not in my bathrobe.', 'Go away.']);
 }
 
 function paintBackground(context, width, height) {

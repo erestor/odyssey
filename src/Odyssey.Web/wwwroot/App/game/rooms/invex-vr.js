@@ -64,11 +64,6 @@ export async function buyDisks(g) {
 		return;
 	}
 
-	if (!g.has('wallet')) {
-		await g.say('No wallet, no disks.');
-		return;
-	}
-
 	await g.say('A box of floppy disks, please.');
 	await g.say('diskSeller', 'Ten disks, formatted. Cheapest at the fair.');
 	g.give('floppies');

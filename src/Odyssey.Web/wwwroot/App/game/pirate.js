@@ -16,11 +16,6 @@ export async function pawnshop(g) {
 	}
 
 	if (!g.flag('pawned')) {
-		if (!g.has('waterPistol')) {
-			await g.say('The tear gas would help. But I have nothing to pawn and no money.');
-			return;
-		}
-
 		await g.say('The tear gas, please. On credit.');
 		await g.say('pawnbroker', 'Credit needs a pledge.');
 		await g.narrate('Marinel holds the water pistol up to the glass.');

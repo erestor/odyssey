@@ -1,4 +1,5 @@
 import { dither, gradient, rect } from '../../engine/paint.js';
+import { hotlineBooth } from '../brno.js';
 
 //Napoleon's house in Brno: he talks through the door, which is also where Marinel learns talking, the map and the hotline booth
 export default {
@@ -40,20 +41,7 @@ export default {
 			look: g => g.say('A doorbell. It still works, judging by the wear.'),
 			interact: ring
 		},
-		{
-			id: 'booth',
-			name: 'Phone booth',
-			x: 272,
-			y: 90,
-			width: 28,
-			height: 66,
-			walkTo: { x: 270, y: 172, dir: 'E' },
-			look: g => g.say('A Macrospore hotline booth. It calls straight to the safe house.'),
-			interact: async g => {
-				await g.say('Hello, hotline? Home, please.');
-				await g.goTo('house', 'booth');
-			}
-		}
+		hotlineBooth(272)
 	]
 };
 

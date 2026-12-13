@@ -132,7 +132,7 @@ export default {
 	]
 };
 
-//a destination with a picture, a look line and the screen it leads to; places whose screens are not built yet say so
+//a destination with a picture, a look line and the screen it leads to
 function place({ id, name, x, y, picture = paintHouse, visible, look, exit }) {
 	return {
 		id,
@@ -144,7 +144,7 @@ function place({ id, name, x, y, picture = paintHouse, visible, look, exit }) {
 		picture,
 		visible,
 		look: g => g.say(look),
-		...exit ? { exit } : { interact: g => g.say('This part of Brno is not in the game yet.') }
+		exit
 	};
 }
 

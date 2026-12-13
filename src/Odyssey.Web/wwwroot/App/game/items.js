@@ -30,8 +30,7 @@ export default {
 			rect(context, 9, 2, 6, 3, '#2a1a10');
 			rect(context, 11, 8, 2, 2, '#c8a848');
 		},
-		look: g => g.say('The Macrospore briefcase. The new price list, for Mr. Olda\'s eyes only, and a review copy. Both sealed.'),
-		interact: g => g.say('Sealed. "For Mr. Olda\'s eyes only." My eyes will have to wait.')
+		look: g => g.say('The Macrospore briefcase. The new price list, for Mr. Olda\'s eyes only, and a review copy. Both sealed.')
 	},
 	wallet: {
 		name: 'Wallet',
@@ -303,7 +302,9 @@ export default {
 	launcher: {
 		name: 'Bullet launcher',
 		icon: launcherIcon,
-		look: g => g.say('A bullet launcher. It throws bullets rather than firing them, and has a bayonet built in.')
+		look: g => g.say(g.has('bayonet') ?
+			'A bullet launcher, without its bayonet. It still throws bullets, if I had any.' :
+			'A bullet launcher. It throws bullets rather than firing them, and has a bayonet built in.')
 	},
 	loadedLauncher: {
 		name: 'Loaded bullet launcher',

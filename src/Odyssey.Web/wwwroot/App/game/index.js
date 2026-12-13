@@ -105,6 +105,8 @@ import street from './rooms/street.js';
 import sunset from './rooms/sunset.js';
 import videoBoss from './rooms/video-boss.js';
 import videoBossOutside from './rooms/video-boss-outside.js';
+import vision from './rooms/vision.js';
+import visionOutside from './rooms/vision-outside.js';
 import uvulaCave from './rooms/uvula-cave.js';
 import village from './rooms/village.js';
 import vladaHall from './rooms/vlada-hall.js';
@@ -220,6 +222,8 @@ export default {
 		pizzaWindow,
 		videoBossOutside,
 		videoBoss,
+		visionOutside,
+		vision,
 		fukBunker,
 		fukInside,
 		nyAirport,

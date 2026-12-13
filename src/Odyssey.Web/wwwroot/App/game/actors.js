@@ -3,7 +3,7 @@ import { deliverLetter, endDream, watchingSea } from './elba.js';
 import { board, buyTicket } from './rooms/airport.js';
 import { drinks, drunk, payBill } from './rooms/bar.js';
 import { giveInvitation } from './rooms/bob-inside.js';
-import { cutFree, talkToDundy } from './rooms/camp.js';
+import { cutFree, takeApart, talkToDundy } from './rooms/camp.js';
 import { gasGang } from './rooms/cejl.js';
 import { giveCassette, giveFilm, rebuildReceiver } from './rooms/fuk-inside.js';
 import { arrest } from './rooms/ny-airport.js';
@@ -14,6 +14,7 @@ import { flameTests } from './rooms/chemistry.js';
 import { listen, showReceipt, talkToKleinert } from './rooms/informatics.js';
 import { claimPrize } from './rooms/invex-escom.js';
 import { buyDisks } from './rooms/invex-vr.js';
+import { talkToLudwig } from './rooms/ludwig-house.js';
 import { talkToNapoleon } from './rooms/napoleon-house.js';
 import { showSequel } from './rooms/penguin-inside.js';
 import { orderPizza } from './rooms/pizza-window.js';
@@ -289,7 +290,7 @@ export default {
 				await g.say('host', ['Nine hundred and ninety-nine tickets.', 'The draw starts at the thousandth. Rules are rules.']);
 		},
 		useItem: {
-			idCard: g => g.flag('drawStarted') ? claimPrize(g) : g.say('host', 'The draw has not even started.')
+			idCard: claimPrize
 		}
 	},
 
@@ -305,8 +306,8 @@ export default {
 			colors: { shirt: '#3a3a3a', shirtShade: '#2a2a2a', pants: '#2a2a4a', hair: '#1a1a1a' }
 		},
 		look: g => g.say(g.flag('gassedGang') ? 'The gang, still weeping. Nobody has ever been this sorry.' :
-			g.flag('mugged') ? 'The gang. They just eye me now. Nothing left worth taking.' : 'A street gang. They look interested in my briefcase.'),
-		interact: g => g.say('gang', g.flag('gassedGang') ? 'Sniff.' : g.flag('mugged') ? 'Nice... nothing.' : 'Nice briefcase.'),
+			'The gang. They just eye me now. Nothing left worth taking.'),
+		interact: g => g.say('gang', g.flag('gassedGang') ? 'Sniff.' : 'Nice... nothing.'),
 		useItem: {
 			tearGas: gasGang
 		}
@@ -335,9 +336,9 @@ export default {
 			colors: { shirt: '#a03060', shirtShade: '#802048', pants: '#a03060', hair: '#6a6a6a' }
 		},
 		look: g => g.say('Martin Ludwig, the publisher of Excalibur, in a bathrobe. He squints at me.'),
-		interact: async g => {
+		interact: g => {
 			faceMarinel(g, 'ludwig');
-			await g.dialog('ludwig');
+			return talkToLudwig(g);
 		},
 		useItem: {
 			waterPistol: async g => {
@@ -640,8 +641,8 @@ export default {
 		look: g => g.say('Dundy, tied up and reading by a lamp. He doesn\'t look in a hurry.'),
 		interact: talkToDundy,
 		useItem: {
-			launcher: g => cutFree(g, 'launcher'),
-			bayonet: g => cutFree(g, 'bayonet')
+			launcher: takeApart,
+			bayonet: cutFree
 		}
 	},
 
@@ -927,6 +928,23 @@ export default {
 			wallet: orderPizza
 		}
 	},
+	visionClerk: {
+		name: 'Salesman',
+		talkColor: '#c0d0ff',
+		room: 'vision',
+		x: 296,
+		y: 152,
+		dir: 'W',
+		walkTo: { x: 270, y: 172, dir: 'E' },
+		costume: {
+			colors: { shirt: '#2050a0', shirtShade: '#183c78', pants: '#3a3a3a', hair: '#8a6a3a' }
+		},
+		look: g => g.say('The salesman of Vision. He dusts the boxes more often than he sells them.'),
+		interact: async g => {
+			await g.say('visionClerk', 'Originals only, sir. With a box, a manual and a clear conscience.');
+			await g.say('And the price of a used car.');
+		}
+	},
 	videoClerk: {
 		name: 'Rental clerk',
 		talkColor: '#c0ffc0',
@@ -1122,11 +1140,6 @@ export default {
 		costume: {
 			colors: { shirt: '#f0f0f8', shirtShade: '#c8c8d8', pants: '#2a2a3a', shoes: '#1a1a1a', hair: '#d8d8e0' }
 		},
-		look: g => g.say('Ice, the editor-in-chief of Score. Cool, aloof, and holding a signed photo of himself.'),
-		interact: g => {
-			faceMarinel(g, 'ice');
-			return g.dialog('ice');
-		}
 	},
 	andrew: {
 		name: 'Andrew',
