@@ -17,6 +17,7 @@ import { validateGame } from './validate.js';
 import { Cursor } from './ui/cursor.js';
 import { DialogChoices } from './ui/dialog-choices.js';
 import { iconHeight, iconWidth, InventoryPanel } from './ui/inventory.js';
+import { drawMenuButton, menuButtonContains } from './ui/menu.js';
 import { openCheckpointMenu, openPauseMenu, openTitleMenu } from './ui/screens.js';
 import { Terminal } from './ui/terminal.js';
 import { colors } from './ui/theme.js';
@@ -101,6 +102,7 @@ export class Game {
 			await this._loadResources();
 		}
 		this.translator.use(settings.language);
+		this.display.hint.textContent = this.t('Turn the device sideways for a bigger picture.');
 		this.storage.saveSettings(settings);
 	}
 
@@ -455,6 +457,11 @@ export class Game {
 			return;
 		}
 
+		if (this.input.touch && menuButtonContains(x, y)) {
+			openPauseMenu(this);
+			return;
+		}
+
 		const target = this._targetAt(x, y),
 			point = { x: x + Math.round(this.cameraX), y };
 
@@ -771,6 +778,8 @@ export class Game {
 
 		InventoryPanel.drawButton(context, !this.busy && pointer.inside && InventoryPanel.buttonContains(pointer.x, pointer.y),
 			pickup && { icon: this.itemIcons.get(pickup.item), progress: pickup.elapsed / timing.pickup });
+		if (this.input.touch)
+			drawMenuButton(context, !this.busy && pointer.inside && menuButtonContains(pointer.x, pointer.y));
 		if (this.busy)
 			return;
 

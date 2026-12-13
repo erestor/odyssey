@@ -22,6 +22,8 @@ export default {
 	'Aspect': 'Poměr stran',
 	'Graphics': 'Grafika',
 	'Fullscreen': 'Celá obrazovka',
+	'Tap to type, hold to leave.': 'Klepnutím začneš psát, podržením odejdeš.',
+	'Turn the device sideways for a bigger picture.': 'Otoč zařízení na šířku, obraz bude větší.',
 
 	'Nothing special about it.': 'Nic zvláštního.',
 	'Just what it looks like.': 'Je to přesně to, co to je.',

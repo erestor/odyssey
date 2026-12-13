@@ -106,7 +106,8 @@ function openSettingsMenu(game) {
 			label: () => `${t('Graphics')}: ${renderProfiles[settings.profile]?.name ?? settings.profile}`,
 			action: () => change('profile', next(profiles, profile => profile.id === settings.profile).id)
 		},
-		{ label: 'Fullscreen', action: () => game.display.toggleFullscreen() }
+		//iPhones cannot show a page in fullscreen
+		...document.fullscreenEnabled ? [{ label: 'Fullscreen', action: () => game.display.toggleFullscreen() }] : []
 	]);
 }
 

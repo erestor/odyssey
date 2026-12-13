@@ -10,7 +10,8 @@ export const renderProfiles = {
 
 export const defaultSettings = {
 	profile: 'vga',
-	scaleMode: 'integer',
+	//touch screens are phones and tablets, where every pixel of the small screen counts
+	scaleMode: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'fit' : 'integer',
 	aspectCorrection: false,
 	textSpeed: 1
 };

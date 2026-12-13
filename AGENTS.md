@@ -54,6 +54,9 @@ Frontend-specific instructions are in `src/Odyssey.Web/AGENTS.md`. The format of
 - `i18n.js` translates texts of the content's source language through catalogs keyed by the source text (game catalogs in
   `game/translations`, the engine's in `engine/translations`). Content and engine pass source texts; they are translated where they are shown
   (`game.say`, `game.choose`, labels, menus), never stored translated. The language is a setting offered only in the Settings opened from the title menu.
+- `input.js` turns mouse, touch and keyboard into click and key events. On a touch screen a tap is a left click, a finger held still is a right click,
+  and a drag shows the hover label for what is under the finger until it lifts and clicks there. Touch screens also get a menu button
+  (they have no Escape key), the terminal types through a hidden text field that brings up the phone's keyboard, and scaling defaults to `fit`.
 - `pathfinding.js` finds paths over a walk area (outer polygon with holes) using a visibility graph and A*.
 - `text.js` and `font.js` render text with a built-in 5x8 bitmap font; accented letters are composed from base glyphs and marks, so Czech and other
   Latin scripts work without extra glyphs.

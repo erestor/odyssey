@@ -20,6 +20,10 @@ export class Display {
 		this.buffer = createCanvas(this.width, this.height);
 		this.bufferContext = this.buffer.getContext('2d');
 		container.appendChild(this.canvas);
+		//asks to turn a phone held upright sideways, where the game is bigger; the style shows it only then, the game writes it
+		this.hint = document.createElement('div');
+		this.hint.className = 'rotate-hint';
+		container.appendChild(this.hint);
 		new ResizeObserver(() => this.resize()).observe(container);
 	}
 
@@ -80,7 +84,9 @@ export class Display {
 	toggleFullscreen() {
 		if (document.fullscreenElement)
 			document.exitFullscreen();
-		else
-			this.container.requestFullscreen?.();
+		else {
+			//phones also turn the game sideways, where it fills the screen
+			this.container.requestFullscreen?.()?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+		}
 	}
 }

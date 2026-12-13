@@ -1,8 +1,24 @@
 import { logicalHeight, logicalWidth } from '../config.js';
+import { rectContains } from '../geometry.js';
+import { rect } from '../paint.js';
 import { lineHeight, measureText } from '../text.js';
 import { colors, drawPanel } from './theme.js';
 
-const padding = 6;
+const padding = 6,
+	button = { x: logicalWidth - 20, y: logicalHeight - 15, width: 18, height: 13 };
+
+//the button in the bottom right corner that opens the pause menu on touch screens, which have no Escape key
+export function menuButtonContains(x, y) {
+	return rectContains(button, x, y);
+}
+
+export function drawMenuButton(context, hovered) {
+	const color = hovered ? colors.highlight : colors.bag;
+	for (const top of [2, 6, 10]) {
+		rect(context, button.x + 3, button.y + top + 1, 14, 2, '#000');
+		rect(context, button.x + 2, button.y + top, 14, 2, color);
+	}
+}
 
 //a modal list of choices drawn on the game screen, operated by mouse or keyboard.
 //items are { label: string | () => string, action: () => {}, disabled: () => bool }
