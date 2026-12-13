@@ -44,6 +44,8 @@ export function createApi(game) {
 		//a full screen computer to type on; resolves { text, entered } or null when the player leaves it
 		type: options => game.type(options),
 		cutscene: script => game.cutscene(script),
+		//ends the game and goes back to the title menu, after the credits
+		quitToTitle: () => game.quitToTitle(),
 		random: list => list[Math.floor(Math.random() * list.length)]
 	};
 }

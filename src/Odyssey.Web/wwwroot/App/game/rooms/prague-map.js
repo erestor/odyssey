@@ -198,7 +198,8 @@ export default {
 			y: 62,
 			picture: paintTower,
 			visible: g => g.flag('radioDone'),
-			look: 'A very computerised high-rise by Dejvická, the other end of the green line. Olda is here. After six.'
+			look: 'A very computerised high-rise by Dejvická, the other end of the green line. Olda is here. After six.',
+			exit: { room: 'oldaBuilding', entry: 'map' }
 		})
 	]
 };

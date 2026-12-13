@@ -314,4 +314,102 @@ describe('Act 2 walkthrough', () => {
 			expect(w.reached('olda')).toBeTrue();
 		});
 	});
+
+	describe('Mr. Olda', () => {
+		const waitForSix = async w => {
+			await w.goTo('oldaBuilding', 'map');
+			await w.interact('bench');
+			await w.interact('door');
+			await w.interact('door');
+		};
+
+		it('the door is ajar only after six on the bench, and only until the night', async () => {
+			const w = await Walkthrough.at('olda');
+			await w.interact('olda');
+			await w.interact('door');
+			await w.interact('door');
+			expect(w.said).toContain('Locked. Mr. Olda is not in. Not yet, anyway.');
+
+			await waitForSix(w);
+			expect(w.room.id).toBe('oldaOffice');
+			await sleep(w);
+			await w.goTo('oldaDoor');
+			await w.interact('door');
+			expect(w.said).toContain('Locked. Mr. Olda is not in. Not yet, anyway.');
+		});
+
+		it('the bench, the windows and the bell tell the evening from the day', async () => {
+			const w = await Walkthrough.at('olda');
+			await w.interact('olda');
+			await w.look('windows');
+			expect(w.said).toContain('Rows of windows, rows of computers, rows of people in meetings.');
+			await w.interact('door');
+			await w.interact('bell');
+			expect(w.said).toContain('Nobody answers. Somewhere down the corridor, a meeting drones on.');
+
+			await w.interact('stairs');
+			await w.interact('bench');
+			expect(w.said).toContain('The building empties. The windows go dark, one by one. All but one.');
+			await w.look('windows');
+			expect(w.said).toContain('The windows have gone dark, one by one. All but one, on the top floor, flickering.');
+			await w.interact('bench');
+			expect(w.said).toEqual(['It\'s past six already. No time to sit around.']);
+			await w.interact('door');
+			await w.interact('bell');
+			expect(w.said).toContain('The bell rings inside. Nobody comes. The gunfire goes on.');
+		});
+
+		it('Olda ignores every other advice, and after IDDQD only waits for the handcuffs', async () => {
+			const w = await Walkthrough.at('olda');
+			await waitForSix(w);
+			expect(w.said).toContain('Gunfire. A monster screams. Mr. Olda doesn\'t turn round.');
+			await w.look('olda');
+			expect(w.said).toContain('Mr. Olda. A businessman by day. After six, a man with a shotgun on the screen and no ears.');
+			await w.answer('Never mind.').interact('olda');
+			expect(w.said).toEqual([]);
+			for (const advice of ['Jump!', 'Look behind you!']) {
+				await w.answer(advice).interact('olda');
+				expect(w.said).toContain('Mr. Olda plays on. He didn\'t hear a word.');
+			}
+
+			await w.answer('Type IDDQD.').interact('olda');
+			expect(w.flag('oldaCaught')).toBeTrue();
+			await w.look('olda');
+			expect(w.said).toContain('Mr. Olda, holding out his wrists. A publisher, caught red-handed with a pirated game.');
+			await w.look('computer');
+			expect(w.said).toContain('GAME OVER, says the screen. It says it with feeling.');
+			await w.interact('olda');
+			expect(w.said).toContain('Go on, then. Cuff me. After that last level I haven\'t the strength to run.');
+
+			await w.interact('door');
+			await w.interact('door');
+			expect(w.room.id).toBe('oldaOffice');
+			expect(w.said).not.toContain('Gunfire. A monster screams. Mr. Olda doesn\'t turn round.');
+			expect(w.has('briefcase')).toBeTrue();
+		});
+
+		it('Olda trusts only IDDQD, and the finished game in the briefcase ends the game', async () => {
+			const w = await Walkthrough.at('olda');
+			await waitForSix(w);
+			await w.use('briefcase', 'olda');
+			expect(w.said).toContain('He doesn\'t look up from the game. Not for a briefcase. Not for anything.');
+			await w.answer('Shoot the walls.').interact('olda');
+			expect(w.said).toContain('Mr. Olda plays on. He didn\'t hear a word.');
+			await w.answer('Mr. Olda? I\'m from Macrospore.').interact('olda');
+			expect(w.flag('oldaCaught')).toBeFalsy();
+
+			await w.answer('Type IDDQD.').interact('olda');
+			expect(w.said).toContain('That\'s Doom. Who are you, and why are you so bad at this?');
+			expect(w.said).toContain('Macrospore. I knew it.');
+			await w.use('briefcase', 'olda');
+			expect(w.said).toContain('"Dark Force: 299 Kč."');
+			expect(w.said).toContain('At that price... I might even have bought it.');
+			expect(w.said).toContain('Irena? You can all stop hiding.');
+			expect(w.has('briefcase')).toBeFalse();
+			expect(w.said).toContain('Gentlemen, our new cracker-in-chief.');
+			expect(w.said).toContain('THE END');
+			expect(w.said).toContain('Dedicated to all the readers of Score and Excalibur.');
+			expect(w.quit).toBeTrue();
+		});
+	});
 });

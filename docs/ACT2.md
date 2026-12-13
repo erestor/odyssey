@@ -412,6 +412,26 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   5. Olda picks up the phone and ends the stonewall he ordered: "Irena? You can all stop hiding." The act closes the way it opened, with his
      message to Irena, and the credits roll.
 - **Why Olda hides:** he holds a stolen pre-release, which the Pirate's customer records could reveal, and a Macrospore agent is looking for him.
+- **Details:**
+  - The building is by Dejvická on the map. A bench by its glass door waits until six, as on the square in Brno. The evening lasts until
+    Marinel sleeps; the next day he waits again. Before six the office door is locked and the bell gets no answer.
+  - After six the door stands ajar. Olda is hunched over the computer with his back to the door, and the first visit shows it in a short cutscene.
+  - Clicking Olda offers the advice: "Shoot the walls.", "Jump!", "Look behind you!", "Mr. Olda? I'm from Macrospore.", "Type IDDQD." and
+    "Never mind.". Everything but IDDQD is ignored, the Macrospore line included, as he hears nothing. The briefcase is ignored too while he plays.
+  - After IDDQD the monitor shows GAME OVER. Marinel's look at the Dark Force floppy disk gives him away by itself, in the same cutscene.
+    Olda holds out his wrists, and the briefcase used on him starts the finale.
+  - **The price:** "Dark Force: 299 Kč." Marinel: "299? That's a pizza and a film." Both are things he paid for in Act 2.
+  - Olda's telephone is unplugged, as he takes no calls after six; he plugs it in to call Irena.
+- **Credits:** one cutscene of gags without Marinel, then a black THE END card, a dedication "to all the readers of *Score* and
+  *Excalibur*", and the title menu.
+  1. Irena's room: her walkthrough in *Score*, November 1994. "Step one: get mugged on Cejl. Trust me."
+  2. A cemetery in Brno (the only new screen): Ludwig tells the coffin a new game came in, and Kleinert stands up: "Give it here."
+  3. The Brazilian airfield: Dundy, travel writer. "Come for the jungle. Stay, because the terrorists won't let you leave."
+  4. Dolphine's door, with a new name plate "Dolphine. Author.": "My name in the credits at last. Wait. These credits?"
+  5. Shadow's hall: Shadow sells feathers. "Moulted fresh daily."
+  6. The prison cell: the Pirate reads the new price in the paper and is deeply offended.
+  7. Macrospore's boardroom: the boss presents the Pirate as the new cracker-in-chief. "Do I get the games for free?" "At these
+     prices? You pay like everyone else."
 
 ## Flavor
 

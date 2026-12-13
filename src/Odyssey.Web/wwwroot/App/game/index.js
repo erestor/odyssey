@@ -42,6 +42,7 @@ import charvatska from './rooms/charvatska.js';
 import cejl from './rooms/cejl.js';
 import chemistry from './rooms/chemistry.js';
 import chiefHouse from './rooms/chief-house.js';
+import credits from './rooms/credits.js';
 import dolphineDoor from './rooms/dolphine-door.js';
 import dolphineHouse from './rooms/dolphine-house.js';
 import elbaStudy from './rooms/elba-study.js';
@@ -77,6 +78,9 @@ import market from './rooms/market.js';
 import napoleonHouse from './rooms/napoleon-house.js';
 import nyAirport from './rooms/ny-airport.js';
 import nyStreet from './rooms/ny-street.js';
+import oldaBuilding from './rooms/olda-building.js';
+import oldaDoor from './rooms/olda-door.js';
+import oldaOffice from './rooms/olda-office.js';
 import orion from './rooms/orion.js';
 import orionOutside from './rooms/orion-outside.js';
 import penguinHouse from './rooms/penguin-house.js';
@@ -110,7 +114,8 @@ import cs from './translations/cs.js';
 
 //the game definition: everything the engine needs to know about the story.
 //the story is built in slices that follow docs/ACT1.md and docs/ACT2.md; so far the prologue, Napoleon, the dream of Elba, Ted and Silver, Dolphine, Invex,
-//Ludwig, Kleinert, Haquel, Brazil, Shadow of the Beast and the Pirate, which ends Act 1, and in Act 2 Irena, Peter Lee, Penguin, Bob, Fuk, Kennedy, Uvula, Cpt. Vlada, Ice and Andrew
+//Ludwig, Kleinert, Haquel, Brazil, Shadow of the Beast and the Pirate, which ends Act 1, and in Act 2 Irena, Peter Lee, Penguin, Bob, Fuk, Kennedy, Uvula, Cpt. Vlada, Ice, Andrew,
+//Radio and Mr. Olda, with the credits
 export default {
 	id: 'odyssey',
 	name: 'Odyssey',
@@ -231,7 +236,11 @@ export default {
 		iceBlock,
 		andrewStreet,
 		andrewDoor,
-		andrewFlat
+		andrewFlat,
+		oldaBuilding,
+		oldaDoor,
+		oldaOffice,
+		...credits
 	},
 	checkpoints
 };

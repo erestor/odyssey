@@ -186,6 +186,10 @@ export class Walkthrough {
 		return script(this.api);
 	}
 
+	quitToTitle() {
+		this.quit = true;
+	}
+
 	removeItem(id) {
 		this.state.inventory = this.state.inventory.filter(item => item !== id);
 	}

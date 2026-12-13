@@ -460,23 +460,27 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 - **Get:** wrecked receiver.
 
 ### Mr. Olda's building
-- **Objects:** door, bench (wait until 6 o'clock).
+- **Objects:** glass door, windows (dark after 6 o'clock but for Olda's), bench (wait until 6 o'clock).
 - **Look:** a somewhat "computerised" high-rise with offices.
 
 ### Mr. Olda's door (close-up)
 - **Objects:** door plate "Mr. Olda", bell, door. Shut before 6 o'clock, ajar after it.
+- **Exits:** lift down to the street.
 
 ### Mr. Olda's office
 - **People:** Mr. Olda.
-- **Objects:** computer with the shooter, floppy disk with the label, telephone (Olda's closing call to Irena).
+- **Objects:** computer with the shooter, floppy disk with the label, telephone (unplugged until Olda's closing call to Irena),
+  certificate "Publisher of the Year 1993".
 - Modelled on the interview in *Score* 6.
 
 ## Credits (cutscenes)
 
-- Kleinert's funeral.
+- Kleinert's funeral, on a cemetery in Brno, the only new screen.
 - The Pirate's cell, reusing the prison cell.
 - Other gags reuse their screens: Irena's room (her walkthrough), Dolphine's door, Shadow's hall, the Macrospore boardroom, and the
   Brazilian airfield, where Dundy writes his travel book on the plane steps.
+- They show only the background of each screen, with the actors of the gag placed on it, then a black THE END card, the dedication to all the readers of *Score* and
+  *Excalibur*, and the title menu.
 
 ## Dropped screens
 

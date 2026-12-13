@@ -9,6 +9,7 @@ import { giveCassette, giveFilm, rebuildReceiver } from './rooms/fuk-inside.js';
 import { arrest } from './rooms/ny-airport.js';
 import { takePepsi } from './rooms/basketball-court.js';
 import { serve } from './rooms/vlada-hall.js';
+import { advise, openBriefcase } from './rooms/olda-office.js';
 import { flameTests } from './rooms/chemistry.js';
 import { listen, showReceipt, talkToKleinert } from './rooms/informatics.js';
 import { claimPrize } from './rooms/invex-escom.js';
@@ -766,8 +767,20 @@ export default {
 	olda: {
 		name: 'Mr. Olda',
 		talkColor: '#e0c0ff',
+		room: 'oldaOffice',
+		x: 240,
+		y: 166,
+		dir: 'N',
+		visible: false,
 		costume: {
 			colors: { shirt: '#4a4a5a', shirtShade: '#34343e', pants: '#3a3a44', hair: '#4a3a2a' }
+		},
+		look: g => g.say(g.flag('oldaCaught') ?
+			'Mr. Olda, holding out his wrists. A publisher, caught red-handed with a pirated game.' :
+			'Mr. Olda. A businessman by day. After six, a man with a shotgun on the screen and no ears.'),
+		interact: advise,
+		useItem: {
+			briefcase: openBriefcase
 		}
 	},
 	irena: {

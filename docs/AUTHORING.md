@@ -273,6 +273,7 @@ Change the source text and its catalog key together, otherwise the translation i
 | `g.actor(id)`, `g.player`, `g.room`, `g.state` | direct access when needed |
 | `g.time` | milliseconds since the game started, for things that change on their own |
 | `g.random(list)` | random element |
+| `g.quitToTitle()` | ends the game and goes back to the title menu, after the credits |
 
 The player cannot click while a script runs; a click or the space bar skips the current line of speech.
 
