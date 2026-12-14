@@ -85,7 +85,7 @@ export default {
 			},
 			walkTo: { x: 70, y: 166, dir: 'N' },
 			look: async g => {
-				await g.say('"Jana Veselá, tickets. Direct line 2470." Her own telephone. Somewhere in the back.');
+				await g.say('"Jana Veselá, tickets. Direct line 2470."');
 				g.setFlag('knowsClerkLine');
 			}
 		},
@@ -240,7 +240,7 @@ async function orderTicket(g) {
 	if (!g.has('jacket')) {
 		await g.say('clerk', 'New York, sir? Tickets to New York are for businessmen. Come back when you look like one.');
 		await g.say('What\'s wrong with how I look?');
-		await g.say('clerk', 'Nothing a jacket wouldn\'t fix.');
+		await g.say('clerk', 'Nothing a businessman would wear.');
 		return;
 	}
 

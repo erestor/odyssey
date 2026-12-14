@@ -61,7 +61,7 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('pistol');
 			await w.goTo('street', 'map');
 			await w.interact('pawnshop');
-			expect(w.said).toEqual(['Tear gas would sort out the gang. But I still need the pistol for Ludwig.']);
+			expect(w.said).toEqual(['Tear gas. Not today. I still need the pistol for Ludwig.']);
 			expect(w.has('waterPistol')).toBeTrue();
 		});
 
@@ -109,14 +109,18 @@ describe('Act 1 walkthrough', () => {
 			expect(w.reached('kleinert')).toBeTrue();
 		});
 
-		it('Urbánek keeps lecturing after one GOTO program, and geography stays locked', async () => {
+		it('the classroom chats on its own until one GOTO program starts Urbánek lecturing, and geography stays locked', async () => {
 			const w = await Walkthrough.at('ludwig');
 			await w.goTo('informatics', 'door');
 			await w.look('kleinert');
 			expect(w.said).toEqual(['Jan Kleinert. He knows everyone\'s secrets, says Ludwig.']);
 			await w.interact('urbanek');
-			expect(w.said[0]).toBe('Structured programming, Kleinert. Pascal. Procedures. Order.');
+			expect(w.said).toEqual(['One moment, young man. Kleinert is wrong about something.']);
+			const chatter = w.room.definition.chatter(w.api);
+			expect(chatter.length).toBe(7);
+			expect(chatter.flat().every(([speaker]) => speaker === 'kleinert' || speaker === 'urbanek')).toBeTrue();
 			await w.answer('10: writeln(\'Hello\'); goto 10;').interact('computer');
+			expect(w.room.definition.chatter(w.api)).toBeNull();
 			await w.interact('urbanek');
 			expect(w.said).toEqual(['...and every GOTO, young man, is a little lie about where your program is going.']);
 			await w.interact('computer');
@@ -322,7 +326,7 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('map');
 			await w.interact('camp');
 			await w.use('launcher', 'bush');
-			expect(w.said).toEqual(['It throws bullets. I have no bullets.']);
+			expect(w.said).toEqual(['The launcher is empty.']);
 			await w.combine('magazine', 'launcher');
 			await w.use('loadedLauncher', 'bush');
 			expect(w.flag('guardInPit')).toBeTrue();

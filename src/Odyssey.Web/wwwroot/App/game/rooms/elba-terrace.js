@@ -81,7 +81,7 @@ async function readDiary(g) {
 	g.setFlag('readDiary');
 	await g.say([
 		'A letter from a lady in Italy, pressed between the pages. Lovely handwriting.',
-		'I could copy that hand, given some paper.'
+		'The kind of hand a man would know anywhere.'
 	]);
 }
 

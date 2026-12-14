@@ -41,6 +41,7 @@ export default {
 	entries: { start: { x: 60, y: 176, dir: 'E' } },     //where the player appears; g.goTo(room, entry)
 	onEnter: async (g, { firstVisit, entry }) => {},
 	onLeave: async g => {},
+	chatter: g => [[['kleinert', '...'], ['urbanek', '...']], ...],   //talk among the actors while the player is free; null for none
 	objects: [...]
 };
 ```

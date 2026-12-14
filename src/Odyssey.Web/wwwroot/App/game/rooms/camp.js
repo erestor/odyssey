@@ -48,11 +48,11 @@ export default {
 			baseline: 172,
 			draw: context => ellipse(context, 140, 160, 20, 10, '#2a6a2a', '#3a8a3a', 0.4),
 			walkTo: { x: 100, y: 176, dir: 'E' },
-			look: g => g.say('A thick bush. Anything could be rustling in it.'),
-			interact: g => g.say('Rustling it myself won\'t fool anybody.'),
+			look: g => g.say('A thick bush. In the jungle, something is always rustling.'),
+			interact: g => g.say('Thorns. No, thank you.'),
 			useItem: {
 				loadedLauncher: throwBullets,
-				launcher: g => g.say('It throws bullets. I have no bullets.')
+				launcher: g => g.say('The launcher is empty.')
 			}
 		},
 		{

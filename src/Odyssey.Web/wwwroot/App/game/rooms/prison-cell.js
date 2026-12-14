@@ -46,7 +46,7 @@ export default {
 			height: 140,
 			walkTo: { x: 226, y: 176, dir: 'E' },
 			look: g => g.say('Bars. Behind them, the guard room. From the guard room, snoring.'),
-			interact: g => g.say('Solid New York steel. I\'d need a file. Or a cake with a file in it.'),
+			interact: g => g.say('Solid New York steel. Bare hands won\'t do it.'),
 			useItem: {
 				file: fileBars
 			}

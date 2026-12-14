@@ -22,7 +22,9 @@ export const timing = {
 	fade: 300,
 	cameraSpeed: 160,
 	cameraMargin: 100,
-	pickup: 1000
+	pickup: 1000,
+	chatterLine: 400,
+	chatterTopic: 4000
 };
 
 export const textTiming = {

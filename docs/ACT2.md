@@ -181,7 +181,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   it, saying "Something tells me I shouldn't walk past a perfectly good empty can."
 - **Details:**
   - The jacket hangs in the wardrobe in the house in both acts. Without it the clerk says that tickets to New York are for businessmen:
-    "Nothing a jacket wouldn't fix."
+    "Nothing a businessman would wear."
   - Marinel fills in the order form only once Bob has named Kennedy. He leaves the method of payment blank. The clerk types out the
     ticket in his name, asks for twenty-four thousand crowns and lays it on the counter while he "gets the money from the bank".
   - The name tag reads "Jana Veselá, tickets. Direct line 2470." Once it is read, the airport hotline booth can also call that line, and the
@@ -192,7 +192,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   - Prague telexes New York about the unpaid ticket. The customs officer takes whichever weapons Marinel still carries, in the order water
     pistol, fishing rod, badge, bayonet, magazine, launcher. Everything else waits on the guard room table.
   - Back in Prague, the clerk reminds Marinel that he still owes for New York, and the gate stays closed to him.
-  - The bread is slid through the bars as dinner. The bars without a file get "I'd need a file. Or a cake with a file in it."
+  - The bread is slid through the bars as dinner. The bars without a file get "Solid New York steel. Bare hands won't do it."
   - The taxi waits outside the prison. Czech crowns, Macrospore's account and paying on arrival all fail. The driver mentions that half the cabs
     in town drive Kennedy's guests at his expense, and Kennedy's account is offered only after another way to pay has failed.
   - Kennedy is touched once Marinel says he came "by way of a New York jail". Asked how he got rich, he says that money comes back for every

@@ -6,28 +6,82 @@ const floor = 150,
 	talk = [
 		[['urbanek', 'Structured programming, Kleinert. Pascal. Procedures. Order.'],
 			['kleinert', 'Line numbers never hurt anybody. 10 PRINT, 20 GOTO 10. Poetry.'],
-			['urbanek', 'Dijkstra, 1968. "Go To Statement Considered Harmful." I have it framed.']],
+			['urbanek', 'Dijkstra, 1968. "Go To Statement Considered Harmful." I have it framed.'],
+			['kleinert', 'Above your bed, I suppose.'],
+			['urbanek', 'Above my desk. Above my bed is Wirth.'],
+			['kleinert', 'My first program was eight lines of BASIC on a Spectrum. Six of them were GOTO.'],
+			['urbanek', 'And the other two?'],
+			['kleinert', 'REM. Apologising for the other six.'],
+			['urbanek', 'A student of mine once wrote a GOTO in an exam.'],
+			['kleinert', 'And?'],
+			['urbanek', 'He sells insurance now.'],
+			['kleinert', 'Happily, I hear.'],
+			['urbanek', 'That is not the point, Kleinert.']],
 		[['kleinert', 'Objects are the future. C++.'],
 			['urbanek', 'C++ has no standard. Every compiler speaks its own dialect.'],
 			['kleinert', 'The committee has just voted a template library into the draft.'],
-			['urbanek', 'Give it four more years.']],
+			['urbanek', 'Give it four more years.'],
+			['kleinert', 'Stepanov\'s library. Containers, iterators, algorithms. All generic.'],
+			['urbanek', 'Templates. Our Borland compiler chokes on them already.'],
+			['kleinert', 'Then buy Watcom.'],
+			['urbanek', 'With what? The faculty budget buys chalk. Some years.'],
+			['kleinert', 'In ten years every program will be made of objects.'],
+			['urbanek', 'Objects calling objects to ask what to do.'],
+			['kleinert', 'Exactly.'],
+			['urbanek', 'That was not a compliment.']],
 		[['urbanek', 'Have you seen that new book by the gang of four? Design Patterns.'],
 			['kleinert', 'A cookbook.'],
-			['kleinert', 'For people who cannot cook.']],
+			['kleinert', 'For people who cannot cook.'],
+			['urbanek', 'Twenty-three patterns. I counted.'],
+			['kleinert', 'Singleton. A global variable in a tie.'],
+			['urbanek', 'Factory. A procedure with ambitions.'],
+			['kleinert', 'Observer. A student watching the clock.'],
+			['urbanek', 'Visitor. You, in my office, every afternoon.'],
+			['kleinert', 'Somebody has to drink your coffee.'],
+			['urbanek', 'Mark my words. In a few years they will ask about patterns at every job interview.'],
+			['kleinert', 'Job interviews? In Brno? Here your uncle knows a man.']],
 		[['urbanek', 'Knuth is still writing The Art of Computer Programming.'],
 			['kleinert', 'Wasn\'t TeX supposed to take him a few months?'],
-			['urbanek', 'People frame his reward cheques for finding errors. Nobody cashes them.']],
+			['urbanek', 'People frame his reward cheques for finding errors. Nobody cashes them.'],
+			['kleinert', 'Two dollars fifty-six. One hexadecimal dollar.'],
+			['kleinert', 'I found an error in volume one once.'],
+			['urbanek', 'You?'],
+			['kleinert', 'I wrote to him.'],
+			['urbanek', 'And?'],
+			['kleinert', 'He sent a postcard. "Thank you. The error is yours."'],
+			['urbanek', 'You framed that too, I suppose.'],
+			['kleinert', 'Above my bed. Next to Kemeny and Kurtz.']],
 		[['kleinert', 'Remember the landing in Alien? The green wireframe on the Nostromo\'s monitors.'],
 			['urbanek', 'And the dinosaurs in Jurassic Park last year. Computer graphics, in films.'],
+			['kleinert', 'Silicon Graphics machines. Like the one on the stand at Invex.'],
+			['urbanek', 'One of those costs more than this whole faculty.'],
 			['kleinert', 'One day whole films will be made on computers.'],
-			['urbanek', 'Nonsense.']],
+			['urbanek', 'Nonsense.'],
+			['kleinert', 'No actors, no sets. Everything on the computer.'],
+			['urbanek', 'And who would go to see a film without actors?'],
+			['kleinert', 'Children. Start with toys. Toys are plastic anyway.'],
+			['urbanek', 'Nonsense, Kleinert. Twice.']],
 		[['urbanek', 'Did you read? A mathematics professor found that the new Pentium divides wrongly.'],
+			['kleinert', 'Nicely. Professor Nicely. He was counting twin primes.'],
+			['urbanek', 'Intel says an ordinary user meets the error once in twenty-seven thousand years.'],
+			['kleinert', 'Then it will happen to me on Monday.'],
 			['kleinert', 'And Shor says a quantum computer would break every code.'],
-			['urbanek', 'If anyone ever built one. At least Wiles has mended his proof of Fermat.']],
+			['urbanek', 'If anyone ever built one. At least Wiles has mended his proof of Fermat.'],
+			['kleinert', 'Three hundred and fifty years. And the margin was too small.'],
+			['urbanek', 'Wiles needed a hundred pages. Fermat was an optimist.'],
+			['kleinert', 'Or Fermat had a Pentium.']],
 		[['kleinert', 'Linux 1.0 came out in the spring.'],
 			['urbanek', 'A student toy. Turbo Pascal 7 is all anyone needs.'],
+			['kleinert', 'A Finnish student wrote a whole kernel. Alone.'],
+			['urbanek', 'Tanenbaum told him he would not get a good grade for it. Rightly.'],
 			['kleinert', 'And this Netscape browser?'],
-			['urbanek', 'No future.']]
+			['urbanek', 'No future.'],
+			['kleinert', 'The World Wide Web, Urbánek. Pages that link to pages, all over the world.'],
+			['urbanek', 'We have Gopher.'],
+			['kleinert', 'One day every company will have a page.'],
+			['urbanek', 'And what would a company put on a page? Its telephone number?'],
+			['kleinert', 'To start with.'],
+			['urbanek', 'No future, Kleinert.']]
 	],
 	programs = [
 		'writeln(\'Hello\');',
@@ -43,6 +97,8 @@ export default {
 	entries: {
 		door: { x: 30, y: 182, dir: 'E' }
 	},
+	//the two talk to each other while Marinel is around, until the GOTO lecture or Kleinert's death
+	chatter: g => g.flag('urbanekLecturing') || g.flag('kleinertDead') ? null : talk,
 	onEnter: g => {
 		const urbanek = g.actor('urbanek'),
 			lecturing = g.flag('urbanekLecturing');
@@ -95,14 +151,6 @@ export default {
 	]
 };
 
-//the endless talk: each listen plays the next topic
-export async function listen(g) {
-	const topic = (g.flag('talkTopic') ?? 0) % talk.length;
-	g.setFlag('talkTopic', topic + 1);
-	for (const [speaker, line] of talk[topic])
-		await g.say(speaker, line);
-}
-
 async function program(g) {
 	if (!g.flag('knowsKleinert')) {
 		await g.say('The computers are no use to me. I don\'t even know who that is, talking over there.');
@@ -154,14 +202,12 @@ function paintBackground(context, width, height) {
 export async function talkToKleinert(g) {
 	if (!g.flag('knowsKleinert')) {
 		await g.say('Excuse me... no. I don\'t even know who that is.');
-		await listen(g);
 		return;
 	}
 
 	if (!g.flag('urbanekLecturing')) {
 		await g.say('Mr. Kleinert?');
 		await g.say('kleinert', 'Not now. We are in the middle of something.');
-		await listen(g);
 		return;
 	}
 

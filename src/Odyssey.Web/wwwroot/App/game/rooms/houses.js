@@ -110,7 +110,7 @@ async function readBell(g) {
 		return;
 	}
 
-	await g.say('A name on the bell. The Pirate\'s name, in plain sight. The phone directory will have his number.');
+	await g.say('A name on the bell. The Pirate\'s name, in plain sight.');
 	g.setFlag('readPirateBell');
 }
 

@@ -1,5 +1,5 @@
 //the Pirate, the last quest of Act 1: tear gas from the pawnshop for the gang, a pencilled badge, a leaf on his door, two phone calls,
-//his own advert and a sting in front of his house. The lines are drafts from docs/ACT1.md, to be rewritten in the dialog pass.
+//his own advert and a sting in front of his house
 const meetingReady = g => g.flag('calledPirate') && g.flag('calledPolice') && g.flag('boughtPaper');
 
 //the pawnshop window: the water pistol pledged for tear gas on credit, then the debt paid from the wallet and a badge bought.
@@ -11,7 +11,7 @@ export async function pawnshop(g) {
 	}
 
 	if (!g.flag('gotReceipt')) {
-		await g.say(g.flag('mugged') ? 'Tear gas would sort out the gang. But I still need the pistol for Ludwig.' : 'Tear gas and a police badge. Nothing I need. Yet.');
+		await g.say(g.flag('mugged') ? 'Tear gas. Not today. I still need the pistol for Ludwig.' : 'Tear gas and a police badge. Nothing I need. Yet.');
 		return;
 	}
 

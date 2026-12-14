@@ -384,7 +384,7 @@ describe('Act 2 walkthrough', () => {
 			await w.interact('forms');
 			expect(w.has('orderForm')).toBeTrue();
 			await w.use('orderForm', 'clerk');
-			expect(w.said).toContain('Nothing a jacket wouldn\'t fix.');
+			expect(w.said).toContain('Nothing a businessman would wear.');
 
 			await w.interact('doors');
 			await w.interact('house');
@@ -418,7 +418,7 @@ describe('Act 2 walkthrough', () => {
 			expect(w.room.id).toBe('prisonCell');
 			expect(w.state.inventory).toEqual([]);
 			await w.interact('bars');
-			expect(w.said).toEqual(['Solid New York steel. I\'d need a file. Or a cake with a file in it.']);
+			expect(w.said).toEqual(['Solid New York steel. Bare hands won\'t do it.']);
 			await w.interact('bread');
 			await w.use('file', 'bars');
 			expect(w.room.id).toBe('guardRoom');

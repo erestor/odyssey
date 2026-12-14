@@ -388,6 +388,7 @@ export class Game {
 		this.state.playTime += dt;
 		this._updateTimers(dt);
 		this._updateTexts(dt);
+		this._updateChatter(dt);
 		for (const actor of this._actorsInRoom()) {
 			actor.scale = this.room.scaleAt(actor.y);
 			actor.update(dt);
@@ -580,6 +581,45 @@ export class Game {
 		line.resolve();
 	}
 
+	//chatter is the talk among the actors of a room while the player is free: the room's chatter(g) gives conversations, lists
+	//of [actorId, text], said line after line without stopping the game. Any script cuts it short, and the cut line comes again later
+	_updateChatter(dt) {
+		const chatter = this._chatter,
+			conversations = this.room.definition.chatter?.(this.api);
+
+		if (this.busy || !conversations?.length) {
+			const showing = chatter.showing;
+			chatter.showing = null;
+			chatter.wait = timing.chatterTopic;
+			if (this.texts.includes(showing))
+				this._finishText(showing);
+
+			return;
+		}
+
+		if (chatter.showing && !this.texts.includes(chatter.showing)) {
+			chatter.showing = null;
+			chatter.line++;
+			chatter.wait = timing.chatterLine;
+		}
+
+		chatter.wait -= dt;
+		if (this.texts.length || chatter.wait > 0)
+			return;
+
+		const conversation = conversations[chatter.topic % conversations.length];
+		if (chatter.line >= conversation.length) {
+			chatter.topic++;
+			chatter.line = 0;
+			chatter.wait = timing.chatterTopic;
+			return;
+		}
+
+		const [actorId, text] = conversation[chatter.line];
+		this.say(actorId, text);
+		chatter.showing = this.texts.at(-1);
+	}
+
 	async _sayLines(actorId, lines) {
 		for (const line of lines)
 			await this.say(actorId, line);
@@ -645,6 +685,7 @@ export class Game {
 		this.room = null;
 		this.texts = [];
 		this._timers = [];
+		this._chatters = new Map();
 		this.heldItem = null;
 		this.pickups = [];
 		this.hover = null;
@@ -661,6 +702,11 @@ export class Game {
 		this.room = room;
 		this.state.room = room.id;
 		this.hover = null;
+		//a room's chatter goes on with the conversation it was in, from its start
+		if (!this._chatters.has(room.id))
+			this._chatters.set(room.id, { topic: 0 });
+
+		this._chatter = Object.assign(this._chatters.get(room.id), { line: 0, wait: timing.chatterTopic, showing: null });
 		this._actorsInRoom().forEach(actor => {
 			actor.scale = room.scaleAt(actor.y);
 		});

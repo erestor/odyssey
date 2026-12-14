@@ -177,8 +177,9 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 - **Where:** the computer classroom of the grammar school on Slovanské náměstí, in an endless conversation with Professor Urbánek.
 - **Before Dolphine names him:** he is just a man talking to Urbánek. Marinel has no reason to interrupt, and the computers are no use yet: "I don't
   even know who that is."
-- **The endless talk:** Kleinert and Urbánek talk on and on, and the talk is long enough that a player can just stand and listen. Urbánek
-  is a strict Pascal man who hates `GOTO`, and the overheard lines are the hint for the program. Topics, all as of October 1994:
+- **The endless talk:** Kleinert and Urbánek talk on and on by themselves while Marinel is in the room, one conversation after another, until
+  the GOTO lecture. Clicking either of them only gets a brush-off. Urbánek is a strict Pascal man who hates `GOTO`, and the overheard
+  lines are the hint for the program. Topics, all as of October 1994:
   - Programming paradigms: structured against object-oriented, Pascal against C, and Kleinert's evil BASIC with its line numbers.
     Dijkstra's "Go To Statement Considered Harmful", quoted with reverence by Urbánek.
   - C++ has no standard yet, every compiler speaks its own dialect, and the committee has just voted a template library into the draft.

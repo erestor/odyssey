@@ -11,7 +11,7 @@ import { takePepsi } from './rooms/basketball-court.js';
 import { serve } from './rooms/vlada-hall.js';
 import { advise, openBriefcase } from './rooms/olda-office.js';
 import { flameTests } from './rooms/chemistry.js';
-import { listen, showReceipt, talkToKleinert } from './rooms/informatics.js';
+import { showReceipt, talkToKleinert } from './rooms/informatics.js';
 import { claimPrize } from './rooms/invex-escom.js';
 import { buyDisks } from './rooms/invex-vr.js';
 import { talkToLudwig } from './rooms/ludwig-house.js';
@@ -383,7 +383,7 @@ export default {
 			if (g.flag('urbanekLecturing'))
 				await g.say('urbanek', '...and every GOTO, young man, is a little lie about where your program is going.');
 			else
-				await listen(g);
+				await g.say('urbanek', 'One moment, young man. Kleinert is wrong about something.');
 		}
 	},
 	jarosova: {
