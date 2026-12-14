@@ -1,11 +1,10 @@
 //Martin Ludwig at his door, in a bathrobe and short-sighted, once the water pistol has made him talk. It looks real to him.
-//the lines are drafts from docs/ACT1.md, to be rewritten in the dialog pass
 
 //what he says when the water pistol is pointed at him
 export async function threatenLudwig(g) {
 	await g.say('ludwig', 'Is that... a gun? Don\'t shoot! I can\'t see a thing without my glasses, but I know a gun!');
-	await g.say('ludwig', 'I only publish Excalibur. I sign things. The secrets? Only Kleinert knows everyone\'s secrets.');
-	await g.say('ludwig', 'And he talks to nobody who doesn\'t subscribe to Excalibur. He wants proof.');
+	await g.say('ludwig', 'I only publish Excalibur. I sign things. Secrets? Kleinert collects those.');
+	await g.say('ludwig', 'He won\'t say good morning to anyone who can\'t prove they subscribe. Not even to me, and I publish the thing!');
 	await g.say('ludwig', 'Everybody threatens me. The Pirate at least sends games.');
 	g.setFlag('threatenedLudwig');
 }
@@ -29,6 +28,14 @@ export default {
 					text: 'Are you Martin Ludwig?',
 					once: true,
 					run: g => g.say('ludwig', 'Who\'s asking? Come closer. No, not that close.')
+				},
+				{
+					id: 'aboutKleinert',
+					text: 'What is Kleinert like?',
+					run: async g => {
+						await g.say('ludwig', 'Kleinert! Ten years he has written for me, and he has never once asked me for anything.');
+						await g.say('ludwig', 'Not a pen, not a raise, not the time of day. He would rather die.');
+					}
 				},
 				{
 					id: 'receipt',
@@ -73,11 +80,13 @@ export default {
 				},
 				{
 					id: 'kleinert',
-					text: 'It\'s for Kleinert.',
+					text: 'Kleinert wants to see it.',
+					when: g => g.state.dialogs.ludwig.chosen.includes('aboutKleinert'),
 					goto: 'root',
 					run: async g => {
-						await g.say('ludwig', 'For Kleinert? Kleinert will have to ask ME for something?');
-						await g.say('ludwig', 'Give me that pen. "Paid in full. Ten years in advance." Signed, Martin Ludwig.');
+						await g.say('ludwig', 'Kleinert wants something? From ME?');
+						await g.say('ludwig', 'Ten years I have waited for this. Give me that pen.');
+						await g.say('ludwig', '"Paid in full. Ten years in advance." Signed, Martin Ludwig.');
 						await g.say('ludwig', 'Tell him I said hello.');
 						g.give('receipt');
 						g.setFlag('gotReceipt');

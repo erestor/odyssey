@@ -1,5 +1,4 @@
 //Shadow of the Beast in his hall, back for his umbrella, with "format c:" waiting for Enter on his computer
-//the lines are drafts from docs/ACT1.md, to be rewritten in the dialog pass
 const stage = g => g.flag('format');
 
 export default {

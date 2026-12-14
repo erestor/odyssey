@@ -26,14 +26,22 @@ export default {
 					run: g => g.say('ice', ['Look at it. The ugliest block in Jižní Město.', 'Nobody would ever look for me here.'])
 				},
 				{
-					id: 'interview',
-					text: 'It\'s THE interview. The cover interview with the editor-in-chief of Score.',
+					id: 'ask',
+					text: 'Would you give Score an interview?',
 					when: g => !g.flag('iceGaveIn'),
+					run: g => g.say('ice', [
+						'An interview? For Score? I have refused my own magazine for years.',
+						'Out of modesty, of course. The cover always went to somebody lesser.'
+					])
+				},
+				{
+					id: 'interview',
+					text: 'Then let it be THE interview. On the cover, at last.',
+					when: g => !g.flag('iceGaveIn') && g.state.dialogs.ice.chosen.includes('ask'),
 					run: async g => {
 						await g.say('ice', [
-							'THE interview?',
-							'For years I have refused my own magazine. Out of modesty, of course.',
-							'...But one must not be selfish with one\'s readers. Ask.'
+							'THE interview. On the cover.',
+							'...One must not be selfish with one\'s readers. Ask.'
 						]);
 						g.setFlag('iceGaveIn');
 					}

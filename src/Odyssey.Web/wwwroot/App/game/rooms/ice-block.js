@@ -90,7 +90,7 @@ async function throwIce(g) {
 	}
 
 	await g.narrate('Marinel throws an ice cube. It flies up to the third floor, to the second window from the left. Tock.');
-	const choice = await g.choose(['Hide behind the corner.', 'Wave up at the window.', 'Stay where I am.'], { timeout: 3000 });
+	const choice = await g.choose(['Hide behind the corner.', 'Wave up at the window.', 'Stay where I am.'], { timeout: 3000, shuffle: true });
 	if (choice !== 0) {
 		await g.narrate('The window opens. A cool face looks out, sees a man with a Macrospore briefcase, and shuts the window.');
 		await g.say('Too slow. Another cube, then.');

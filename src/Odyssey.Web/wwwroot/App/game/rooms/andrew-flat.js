@@ -21,7 +21,7 @@ export default {
 
 		andrew.face(g.player);
 		await g.cutscene(async () => {
-			await g.say('andrew', 'The fuses are in the shoe cabinet, behind the... wait. You\'ve got no toolbox. You\'ve got a briefcase.');
+			await g.say('andrew', 'The fuses are somewhere in here. Find them, that\'s your job... wait. You\'ve got no toolbox. You\'ve got a briefcase.');
 			await g.say('An interview, for the readers. Since we\'re both sitting in the dark anyway.');
 			await g.say('andrew', ['An interview. In the dark.', '...Well. No power, no games. There\'s nothing else to do. Go on.']);
 		});
@@ -160,7 +160,7 @@ export async function andrewReports(g) {
 	await g.narrate('Andrew does not hear another word. Then, to be left alone, he tosses something over his shoulder.');
 	await g.say('andrew', [
 		'Here. My receiver. The blackout killed it, just before tonight\'s broadcast.',
-		'Radio\'s show. Olda never misses it. Only listen to the dedications.'
+		'Radio\'s show. Olda never misses it.'
 	]);
 	g.give('deadReceiver');
 	g.setFlag('andrewDone');

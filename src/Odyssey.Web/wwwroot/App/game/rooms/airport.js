@@ -302,7 +302,7 @@ async function callClerk(g) {
 		'Congratulations! You\'ve won a car!'
 	];
 
-	const choice = await g.choose(lines);
+	const choice = await g.choose(lines, { shuffle: true });
 	await g.say(lines[choice]);
 	if (choice === 0) {
 		await g.narrate('From the back office: "One... two... three..."');
@@ -347,7 +347,7 @@ async function boardForNewYork(g) {
 	await g.say('attendant', 'Your ticket, sir... There is no PAID stamp on it.');
 	const jacket = 'Look at this jacket. Does this look like a man who doesn\'t pay?',
 		answers = ['The stamp is in the post.', 'I\'m a Macrospore agent. On a mission.', jacket, 'Paid? Look how crumpled it is.'],
-		answer = answers[await g.choose(answers)];
+		answer = answers[await g.choose(answers, { shuffle: true })];
 
 	await g.say(answer);
 	if (answer !== jacket) {

@@ -65,17 +65,20 @@ export default {
 	]
 };
 
-//Kennedy is so rich that every driver in New York knows him; his account is the only one that works
+//Kennedy is so rich that every driver in New York knows him; his account works, and comes to mind once another way to pay has failed
 export async function rideToKennedy(g) {
-	await g.say('taxiDriver', 'Kennedy? The Kennedy with the villa? Everybody knows him. Who\'s paying, pal? Not you, by the look of you.');
+	await g.say('taxiDriver', 'Kennedy? The Kennedy with the villa? Half the cabs in town drive his guests, and he pays for every one.');
+	await g.say('taxiDriver', 'Who\'s paying, pal? Not you, by the look of you.');
 	const kennedy = 'Put it on Mr. Kennedy\'s account.',
-		answers = ['I\'ll pay in Czech crowns.', 'Put it on Macrospore\'s account.', 'I\'ll pay when we get there.', kennedy],
+		answers = ['I\'ll pay in Czech crowns.', 'Put it on Macrospore\'s account.', 'I\'ll pay when we get there.',
+			...g.flag('taxiRefused') ? [kennedy] : []],
 		replies = ['Crowns? What is that, a board game?', 'Macro-what? Never heard of them.', 'Sure. And I\'m the Statue of Liberty.'],
-		choice = await g.choose(answers);
+		choice = await g.choose(answers, { shuffle: true });
 
 	await g.say(answers[choice]);
 	if (answers[choice] !== kennedy) {
 		await g.say('taxiDriver', replies[choice]);
+		g.setFlag('taxiRefused');
 		return;
 	}
 

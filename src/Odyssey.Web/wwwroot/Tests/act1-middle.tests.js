@@ -22,9 +22,11 @@ describe('Act 1 walkthrough', () => {
 			expect(w.said).toContain('Everybody threatens me. The Pirate at least sends games.');
 			await w.use('waterPistol', 'ludwig');
 			expect(w.said).toEqual(['Put it away! I told you everything!']);
-			await w.answer('I need an Excalibur subscription receipt.', 'The gang on Cejl took my wallet.', 'Write it, or else.', 'It\'s for Kleinert.',
-				'Goodnight.').interact('ludwig');
+			await w.answer('I need an Excalibur subscription receipt.', 'The gang on Cejl took my wallet.', 'Write it, or else.', 'Let me think about it.',
+				'What is Kleinert like?', 'I need an Excalibur subscription receipt.', 'Kleinert wants to see it.', 'Goodnight.').interact('ludwig');
 
+			expect(w.choices[1]).not.toContain('Kleinert wants to see it.');
+			expect(w.choices.at(-2)).toContain('Kleinert wants to see it.');
 			expect(w.canClick('ludwig')).toBeFalse();
 			expect(w.said).toContain('Shoot me, then. A receipt for nothing? Never. It is a matter of principle. And taxes.');
 			expect(w.has('receipt')).toBeTrue();
@@ -279,7 +281,11 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('river');
 			await w.use('coin', 'fisherman');
 			expect(w.said).toEqual(['For what? I am fishing.']);
-			await w.answer('Catching anything?', 'There are no fish here anyway.', 'Here, a coin. Go and have a beer.').interact('fisherman');
+			await w.answer('Catching anything?', 'Good luck.').interact('fisherman');
+			expect(w.choices[0]).not.toContain('Since dawn, and not one bite? From fish that bite at anything?');
+			await w.answer('What do you fish for?', 'Since dawn, and not one bite? From fish that bite at anything?', 'Good luck.').interact('fisherman');
+			expect(w.said).toContain('Not that I brought any money. Who brings money fishing?');
+			await w.use('coin', 'fisherman');
 			expect(w.flag('fishermanGone')).toBeTrue();
 			expect(w.has('coin')).toBeFalse();
 
@@ -350,7 +356,9 @@ describe('Act 1 walkthrough', () => {
 		it('once the fisherman doubts the fish, the coin alone sends him for a beer, and the river gives one magazine', async () => {
 			const w = await Walkthrough.at('brazil');
 			await w.goTo('river', 'map');
-			await w.answer('There are no fish here anyway.', 'Catching anything?', 'Good luck.').interact('fisherman');
+			await w.answer('Catching anything?', 'What do you fish for?', 'Since dawn, and not one bite? From fish that bite at anything?',
+				'Catching anything?', 'Good luck.').interact('fisherman');
+
 			expect(w.said).toContain('Nothing. You were right.');
 			expect(w.flag('fishermanGone')).toBeFalsy();
 			await w.use('coin', 'fisherman');

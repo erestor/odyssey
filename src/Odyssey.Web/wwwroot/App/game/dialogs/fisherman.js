@@ -1,8 +1,6 @@
-import { leaveForBeer } from '../rooms/river.js';
-
 //the fisherman at the river, a terrorist on his day off: once he doubts there are any fish, a coin "for a beer" sends him away
-//the lines are drafts from docs/ACT1.md, to be rewritten in the dialog pass
-const doubts = g => g.flag('fishermanDoubts');
+const doubts = g => g.flag('fishermanDoubts'),
+	asked = (g, id) => g.state.dialogs.fisherman.chosen.includes(id);
 
 export default {
 	id: 'fisherman',
@@ -15,6 +13,11 @@ export default {
 					run: g => g.say('fisherman', doubts(g) ? 'Nothing. You were right.' : 'Not yet. I have been here since dawn.')
 				},
 				{
+					id: 'bait',
+					text: 'What do you fish for?',
+					run: g => g.say('fisherman', 'Piranhas. They bite at anything. Even at me, once.')
+				},
+				{
 					id: 'gun',
 					text: 'You fish with a submachine gun?',
 					once: true,
@@ -22,21 +25,15 @@ export default {
 				},
 				{
 					id: 'noFish',
-					text: 'There are no fish here anyway.',
-					when: g => !doubts(g),
+					text: 'Since dawn, and not one bite? From fish that bite at anything?',
+					when: g => !doubts(g) && asked(g, 'catch') && asked(g, 'bait'),
 					run: async g => {
-						await g.say('fisherman', 'No fish? Who says?');
-						await g.say('Since dawn, and not one bite. Everybody knows this river is empty.');
-						await g.say('fisherman', 'Everybody? Hm. Then why am I standing here?');
+						await g.say('fisherman', '...');
+						await g.say('fisherman', 'Hm. You are right. There is nothing in this river.');
+						await g.say('fisherman', 'My day off, and I spend it at an empty river. Somewhere out there is a cold beer with my name on it.');
+						await g.say('fisherman', 'Not that I brought any money. Who brings money fishing?');
 						g.setFlag('fishermanDoubts');
 					}
-				},
-				{
-					id: 'beer',
-					text: 'Here, a coin. Go and have a beer.',
-					when: g => doubts(g) && g.has('coin'),
-					end: true,
-					run: leaveForBeer
 				},
 				{
 					id: 'bye',

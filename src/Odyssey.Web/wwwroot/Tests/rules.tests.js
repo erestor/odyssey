@@ -1,4 +1,4 @@
-import { availableOptions, findCombination, resolveInteraction } from '../App/engine/rules.js';
+import { availableOptions, choiceOrder, findCombination, resolveInteraction } from '../App/engine/rules.js';
 
 describe('rules', () => {
 	const look = () => {},
@@ -48,5 +48,20 @@ describe('rules', () => {
 
 		expect(ids([], { flag: false })).toEqual(['who', 'again', 'bye']);
 		expect(ids(['who', 'again'], { flag: true })).toEqual(['again', 'secret', 'bye']);
+	});
+
+	it('choiceOrder keeps the order when nothing is shuffled', () => {
+		expect(choiceOrder(3)).toEqual([0, 1, 2]);
+		expect(choiceOrder(3, 0)).toEqual([0, 1, 2]);
+	});
+
+	it('choiceOrder shuffles every option for true', () => {
+		expect(choiceOrder(3, true, () => 0)).toEqual([1, 2, 0]);
+		expect(choiceOrder(3, true, () => 0.99)).toEqual([0, 1, 2]);
+	});
+
+	it('choiceOrder shuffles only the first options for a number and keeps the rest last', () => {
+		expect(choiceOrder(4, 3, () => 0)).toEqual([1, 2, 0, 3]);
+		expect(choiceOrder(2, 5, () => 0)).toEqual([1, 0]);
 	});
 });

@@ -158,7 +158,7 @@ async function ring(g) {
 	await g.say('andrew', 'Who is it?');
 	const answers = ['Macrospore.', 'The electrician.', 'A Score reader.', 'Your new game.'],
 		replies = ['Go away. I have no power and no patience.', '', 'Readers write letters. Go away.', 'I\'ve got my new game. I can\'t play it. Thanks for reminding me.'],
-		choice = await g.choose(answers);
+		choice = await g.choose(answers, { shuffle: true });
 
 	await g.say(answers[choice]);
 	if (choice !== 1) {

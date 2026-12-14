@@ -20,7 +20,7 @@ export async function forgeLetter(g) {
 		return;
 	}
 
-	const choice = await g.choose([...messages, 'Never mind.']);
+	const choice = await g.choose([...messages, 'Never mind.'], { shuffle: messages.length });
 	if (choice === messages.length)
 		return;
 

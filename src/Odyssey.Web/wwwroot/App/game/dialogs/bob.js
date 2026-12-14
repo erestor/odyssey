@@ -1,7 +1,7 @@
-//Bob trusts only pilots: proof that Marinel has flown Zephyr 3.0 to the end must come from its maker
+//Bob trusts only pilots: Marinel has to prove he has flown Zephyr 3.0 to the end, and only its maker can
 const proof = [
 	'Fly Zephyr 3.0 to the end. Only one in a thousand does.',
-	'The end shows a password, and only Spectral Software can confirm it. Bring me something from them.'
+	'And don\'t just tell me how it ends. Anybody can read that in a magazine.'
 ];
 
 export default {

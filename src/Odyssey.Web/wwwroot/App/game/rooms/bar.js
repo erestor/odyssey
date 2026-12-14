@@ -128,7 +128,7 @@ export async function payBill(g) {
 	g.take('cheque');
 	g.setFlag('billDue', false);
 	g.setFlag('billPaid');
-	await g.say('barman', 'A cheque. Signed with... a kick? It\'s Peter Lee\'s. He\'s good for it. Mostly.');
+	await g.say('barman', 'A cheque. Signed with... a kick? He\'s good for it. Mostly.');
 }
 
 //the barman does not let Marinel out with the bill unpaid

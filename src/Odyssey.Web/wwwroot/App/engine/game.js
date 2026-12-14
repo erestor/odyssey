@@ -9,7 +9,7 @@ import { Display } from './display.js';
 import { Translator } from './i18n.js';
 import { Input } from './input.js';
 import { Room } from './room.js';
-import { availableOptions, findCombination, resolveInteraction } from './rules.js';
+import { availableOptions, choiceOrder, findCombination, resolveInteraction } from './rules.js';
 import { GameState } from './state.js';
 import { Storage } from './storage.js';
 import { TextRenderer } from './text.js';
@@ -252,9 +252,12 @@ export class Game {
 		}
 	}
 
-	//settings are { timeout } in milliseconds; when it runs out, the choice resolves -1
-	choose(texts, { timeout } = {}) {
-		return new Promise(resolve => this.openOverlay(new DialogChoices(this, texts.map(text => this.t(text)), resolve, timeout)));
+	//settings are { timeout, shuffle }: when the timeout in milliseconds runs out, the choice resolves -1. Shuffle shows the options in
+	//random order, all of them for true or only the first ones for a number, so an exit can stay last; the index resolved is the original one
+	choose(texts, { timeout, shuffle } = {}) {
+		const order = choiceOrder(texts.length, shuffle);
+		return new Promise(resolve => this.openOverlay(new DialogChoices(this, order.map(index => this.t(texts[index])),
+			index => resolve(index < 0 ? index : order[index]), timeout)));
 	}
 
 	//options are { lines, prompt, text, stopAt, maxLength }, see Terminal

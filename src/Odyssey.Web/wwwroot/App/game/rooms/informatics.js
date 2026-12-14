@@ -115,7 +115,7 @@ async function program(g) {
 	}
 
 	await g.say('Turbo Pascal. Let\'s write something.');
-	const choice = await g.choose(programs);
+	const choice = await g.choose(programs, { shuffle: true });
 	await g.say(programs[choice]);
 	if (choice === 0) {
 		await g.say('urbanek', '...and Pascal, Kleinert, is a language for people who think.');

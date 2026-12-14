@@ -18,7 +18,7 @@ export default {
 			ted.y = g.player.y;
 			ted.face(g.player);
 			if (entry === 'map')
-				await g.say('ted', 'Silver, Sierra games. This I have to see.');
+				await g.say('ted', 'Silver with LucasArts games. This I have to see.');
 		}
 	},
 	objects: [

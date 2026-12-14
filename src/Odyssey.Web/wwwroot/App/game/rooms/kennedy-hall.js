@@ -75,8 +75,8 @@ export async function thinkHard(g) {
 	await g.narrate('Kennedy thinks hard.');
 	await g.say('kennedy', [
 		'No idea. Olda moved, and he didn\'t fax me the new address.',
-		'Ask the two at the top of the masthead. Uvula lives in a cave under Vyšehrad. Take gold.',
-		'And Cpt. Vlada has a house by Roztyly. Ring, and keep it short.',
+		'Ask the two at the top of the masthead. Uvula lives in a cave under Vyšehrad.',
+		'And Cpt. Vlada has a house by Roztyly. He doesn\'t open the door for visitors. He opens it for his stomach.',
 		'My limousine will take you to the airport. First class, on me.'
 	]);
 	g.setFlag('kennedyDone');

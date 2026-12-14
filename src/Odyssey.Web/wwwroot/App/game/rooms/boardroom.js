@@ -38,7 +38,7 @@ async function briefingEnd(g) {
 	await g.say('boss', 'You. Will you go?');
 	await g.say('colleague', 'I\'m terribly busy with the spring catalogue, sir.');
 	await g.say('boss', 'Of course you are. Marinel, what do you think about it?');
-	await g.say(excuses[await g.choose(excuses)]);
+	await g.say(excuses[await g.choose(excuses, { shuffle: true })]);
 	await g.say('boss', 'Splendid. You have been picked to go.');
 	await g.say('But, sir...');
 	await g.say('boss', 'None of that false modesty. You are the best man for the job, and your plane leaves tomorrow.');

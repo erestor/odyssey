@@ -64,7 +64,7 @@ async function mugging(g) {
 	await g.say('gang', 'Nice briefcase.');
 	const answers = ['It\'s sealed.', 'It\'s from Macrospore.', 'I\'m just passing through.'],
 		replies = ['We like sealed.', 'We like Macrospore.', 'So is your briefcase.'],
-		answer = await g.choose(answers);
+		answer = await g.choose(answers, { shuffle: true });
 
 	await g.say(answers[answer]);
 	await g.say('gang', replies[answer]);

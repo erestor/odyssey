@@ -174,7 +174,7 @@ export default {
 		interact: async g => {
 			faceMarinel(g, 'ted');
 			if (g.flag('knowsDolphine'))
-				await g.say('ted', 'Sierra. In Silver\'s flat. I still can\'t believe it.');
+				await g.say('ted', 'Not one LucasArts game in Silver\'s flat. I knew it.');
 			else
 				await g.dialog('ted');
 		}

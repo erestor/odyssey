@@ -1,5 +1,4 @@
 //Dolphine at the peephole: the big shot of Excalibur, bored by visitors. The talk hints at the two bribes that work.
-//the lines are drafts from docs/ACT1.md, to be rewritten in the dialog pass
 export default {
 	id: 'dolphine',
 	nodes: {
@@ -25,8 +24,7 @@ export default {
 					run: async g => {
 						await g.say('dolphine', 'The ladies of Brno know me. Most of them. Some of them.');
 						await g.say('dolphine', 'But all Brno talks about one woman now. The one at the Silicon Graphics stand at Invex.');
-						await g.say('dolphine', 'The most beautiful woman at the fair. And she\'s not even real.');
-						await g.say('dolphine', 'I would give anything for a copy of her.');
+						await g.say('dolphine', 'The most beautiful woman at the fair.');
 					}
 				},
 				{

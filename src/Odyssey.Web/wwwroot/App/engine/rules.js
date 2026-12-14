@@ -32,3 +32,17 @@ export function findCombination(items, first, second) {
 export function availableOptions(node, chosen, api) {
 	return node.options.filter(option => !(option.once && chosen.includes(option.id)) && (!option.when || option.when(api)));
 }
+
+//the order a choice shows its options in, as indexes into them: the first count options shuffled, the rest kept in place after them.
+//count is true for all of them and empty for none; random returns a number from 0 to 1, as Math.random does
+export function choiceOrder(length, count, random = Math.random) {
+	const order = [...Array(length).keys()],
+		shuffled = count === true ? length : Math.min(count || 0, length);
+
+	for (let i = shuffled - 1; i > 0; i--) {
+		const j = Math.floor(random() * (i + 1));
+		[order[i], order[j]] = [order[j], order[i]];
+	}
+
+	return order;
+}

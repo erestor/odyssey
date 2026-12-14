@@ -26,7 +26,7 @@ const beats = [
 async function tellStory(g) {
 	await g.say('irena', 'From the beginning. And don\'t leave out the puzzles.');
 	for (const beat of beats) {
-		const tall = await g.choose([beat.straight, beat.tall]) === 1;
+		const tall = await g.choose([beat.straight, beat.tall], { shuffle: true }) === 1;
 		await g.say(tall ? beat.tall : beat.straight);
 		await g.say('irena', tall ? beat.caught : beat.reply);
 	}

@@ -58,7 +58,7 @@ async function ring(g) {
 	await g.say('vlada', 'State your business. You have five seconds.');
 	const answers = ['I\'m from Macrospore.', 'A free tasting! Pizza with cola!', 'Is Mr. Olda here?', 'Encyclopaedias?'],
 		replies = ['Macrospore. Negative. Dismissed.', '', 'Classified. Dismissed.', 'I am an encyclopaedia. Dismissed.'],
-		choice = await g.choose(answers, { timeout: 5000 });
+		choice = await g.choose(answers, { timeout: 5000, shuffle: true });
 
 	if (choice < 0) {
 		await g.say('vlada', 'Five seconds. Dismissed.');

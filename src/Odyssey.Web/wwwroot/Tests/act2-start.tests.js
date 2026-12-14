@@ -13,7 +13,9 @@ describe('Act 2 walkthrough', () => {
 			await w.interact('station');
 			await w.interact('invex');
 			await w.interact('sigma');
-			await w.answer('Who writes for Score?', 'Where could I find Irena?', 'Goodbye.').interact('keeper');
+			await w.answer('Score or Excalibur, which is better?', 'Whose reviews do you like best?', 'Where could I find Irena?', 'Goodbye.')
+				.interact('keeper');
+
 			expect(w.said).toContain('Skalka, Prague. I\'ll remember that.');
 			expect(w.reached('irena')).toBeTrue();
 
@@ -91,7 +93,7 @@ describe('Act 2 walkthrough', () => {
 			await w.interact('peterLee');
 			expect(w.said).toEqual(['A master does not speak with strangers.']);
 
-			await w.answer('A beer for the gentleman, please.').interact('barman');
+			await w.answer('What is he drinking?', 'Then pour him a beer.').interact('barman');
 			expect(w.said).toContain('Nothing. One of us has to stay sober. Put it on my tab.');
 			for (let drink = 1; drink < 6; drink++)
 				await w.answer('Another one for him. Whatever comes next on the shelf.').interact('barman');
@@ -125,7 +127,7 @@ describe('Act 2 walkthrough', () => {
 			await w.interact('door');
 			await w.look('peterLee');
 			expect(w.said).toEqual(['Peter Lee, the kung fu master of Score. He sits very straight.']);
-			await w.answer('A beer for the gentleman, please.').interact('barman');
+			await w.answer('What is he drinking?', 'Then pour him a beer.').interact('barman');
 			for (let drink = 1; drink < 6; drink++)
 				await w.answer('Another one for him. Whatever comes next on the shelf.').interact('barman');
 
@@ -150,14 +152,14 @@ describe('Act 2 walkthrough', () => {
 		it('Peter Lee\'s cheque can be handed to the barman himself', async () => {
 			const w = await Walkthrough.at('peterLee');
 			await w.interact('door');
-			await w.answer('A beer for the gentleman, please.').interact('barman');
+			await w.answer('What is he drinking?', 'Then pour him a beer.').interact('barman');
 			for (let drink = 1; drink < 6; drink++)
 				await w.answer('Another one for him. Whatever comes next on the shelf.').interact('barman');
 
 			w.answer('Who would know?', 'About the bill, master...', 'They say a true master signs a cheque in one stroke.');
 			await w.interact('peterLee');
 			await w.use('cheque', 'barman');
-			expect(w.said).toEqual(['A cheque. Signed with... a kick? It\'s Peter Lee\'s. He\'s good for it. Mostly.']);
+			expect(w.said).toEqual(['A cheque. Signed with... a kick? He\'s good for it. Mostly.']);
 			expect(w.flag('billPaid')).toBeTrue();
 		});
 	});
@@ -251,6 +253,17 @@ describe('Act 2 walkthrough', () => {
 			expect(w.said).toEqual(['Fly where? Nobody I need to see lives abroad. Yet.']);
 
 			await w.interact('doors');
+			await w.interact('orion');
+			await w.interact('orion');
+			await w.answer('Goodbye.').interact('receptionist');
+			expect(w.choices[0]).not.toContain('Could I have an empty Strike Captain box?');
+			await w.interact('door');
+			await w.interact('map');
+			await w.interact('penguin');
+			await w.interact('bell');
+			await w.answer('Tell me about planes, then.', 'Goodbye.').interact('penguin');
+			await w.interact('door');
+			await w.interact('map');
 			await w.interact('orion');
 			await w.interact('orion');
 			await w.answer('Could I have an empty Strike Captain box?', 'Goodbye.').interact('receptionist');
@@ -418,6 +431,7 @@ describe('Act 2 walkthrough', () => {
 			await w.interact('payphone');
 			expect(w.said).toContain('A recording: "Your hotline plan does not include international calls. Goodbye."');
 			await w.answer('Take me to Mr. Kennedy.', 'I\'ll pay in Czech crowns.').interact('taxiDriver');
+			expect(w.choices[1]).not.toContain('Put it on Mr. Kennedy\'s account.');
 			expect(w.room.id).toBe('nyStreet');
 			await w.answer('Take me to Mr. Kennedy.', 'Put it on Mr. Kennedy\'s account.').interact('taxiDriver');
 			expect(w.room.id).toBe('kennedyVilla');

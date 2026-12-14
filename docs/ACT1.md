@@ -108,15 +108,16 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 - **Steps:** the quarrel is the great flame war of the time, LucasArts against Sierra.
   1. Ted is bored and suspicious, and will not talk about *Excalibur*: "Napoleon? Never heard of him." Tell him that Silver has great new
      games, and he perks up: "From whom?"
-  2. Answer LucasArts, then Sierra. Ted is a faithful LucasArts fan:
-     - "LucasArts." "Silver? LucasArts? Since when?"
-     - "Sierra." "That's more like it, the traitor." Silver owning Sierra games is the scandal he wants to see, and he comes along.
-     - Any other company: "Never heard of them," and he wanders off.
+  2. Answer LucasArts, then Sierra. Ted is a faithful LucasArts fan, and Silver is known as a Sierra fanatic:
+     - "LucasArts." "He swore he would never touch a LucasArts game. Has he finally seen the light?"
+     - "Sierra." "Of course. More ways to die every five minutes." LucasArts and Sierra on one shelf is what he wants to see,
+       and he comes along to tell Silver which one is better.
+     - Any other company: "There are only two companies, pal. LucasArts and the wrong one," and he wanders off.
 
      Both answers are needed, and the order only changes the jokes. A wrong pick just costs a line.
   3. Go with him to Silver's flat. Silver opens the door only to Ted. He has no new games and knows nothing.
-  4. Ted sees the Sierra shelf and the quarrel starts: "You can die in Sierra games!" "At least you can die!" Marinel can take sides
-     in a dialog, which only makes it worse.
+  4. Ted finds no LucasArts, only a Sierra shelf, and the quarrel starts: "You can die in Sierra games!" "At least you can die!"
+     Marinel can take sides in a dialog, which only makes it worse.
   5. At its height Silver shouts that even Dolphine says Sierra is better. Ted: "Dolphine says that because Sierra..." and he stops.
   6. Ask who Dolphine is. Each of them gives away a piece to win the argument: Ted says Dolphine is the big shot, Silver gives the address
      of the shack.
@@ -129,7 +130,7 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   game is not for children. He wants two things, and the talk hints at both:
   - **Fame:** he does everything at *Excalibur*, and his name is never anywhere, "not even in a readme".
   - **Women:** he brags about his conquests, and all Brno is talking about the most beautiful woman at Invex, the one at the Silicon
-    Graphics stand. "And she's not even real." He would give anything for a copy of her.
+    Graphics stand.
 
   He will not name anyone without a proper bribe: "Something that's worth it to me."
 - **Steps:**
@@ -167,8 +168,8 @@ It replaces Francouz's cave from the screen notes, which was based on the French
      he knows, but only Kleinert knows everyone's secrets, and Kleinert wants proof of a subscription. "Everybody threatens me. The Pirate at
      least sends games."
   4. Ask for an *Excalibur* subscription receipt. Marinel has just lost his wallet, and Ludwig writes receipts for anything to dodge taxes,
-     but not for nothing. Persuade him in a dialog: once Marinel says the receipt is for Kleinert, Ludwig grins and writes "paid in full, ten
-     years in advance". He loves the idea of Kleinert having to ask him for anything.
+     but not for nothing. Persuade him in a dialog. Asked about Kleinert, Ludwig complains that in ten years Kleinert has never once asked him
+     for anything. Once Marinel says Kleinert wants to see the receipt, Ludwig grins and writes "paid in full, ten years in advance".
 - **Later:** he pays for the reviews in the same spirit, by the page and grumbling.
 
 ### 5. Jan Kleinert
@@ -234,8 +235,9 @@ river, terrorist camp.
 2. A truck overturned in the street last week, and nobody has cleared it. Pick up the potatoes and pay him.
 3. The scientists need a rare wood that the villagers have, and will not talk about anything else.
 4. The villagers want fish fresh from the river, not from the market, but are afraid to go to the river.
-5. At the river stands a fisherman with a rod and a submachine gun, a terrorist on his day off. Persuade him in a dialog that there are no
-   fish here anyway, and give him the coin "for a beer". He leaves the rod behind.
+5. At the river stands a fisherman with a rod and a submachine gun, a terrorist on his day off. He has stood there since dawn, fishing for
+   piranhas that "bite at anything". Point out that not one has bitten, and he decides the river is empty and wishes for a beer he has no
+   money for. Give him the coin. He leaves the rod behind.
 6. Follow him. He goes straight to the terrorists.
 7. Use the rod to catch a small fish, then to fish out an ammunition magazine. A piranha surfaces with the magazine and snaps at his hand.
    Marinel bites it first, and it goes belly up from the shock. "Never start what you can't finish."
@@ -333,7 +335,8 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
      from Elba. The customer records mention *Score*, which seeds Act 2.
   3. The confession is a short dialog with no wrong answers. He was a student, and one game cost a month's grant: "I copied one for myself.
      Then for a friend. Then the friend had friends." He ran *Excalibur* the way the Emperor on Elba advised, with gifts its staff could not
-     refuse, so the player hears that advice a second time. Marinel answers with understanding, harshly, or "You could have just waited for
+     refuse, and puts it in his own words: "Nobody writes a bad word about the man who brings the presents." Nobody points out the echo,
+     it is left for the player to recognise. Marinel answers with understanding, harshly, or "You could have just waited for
      a sale." The Pirate stays smug: "Sales? From Macrospore? Ha."
   4. The officers drive him away. Marinel looks at the briefcase: "Now, Mr. Olda." Cut to Prague, and the end of Act 1.
 

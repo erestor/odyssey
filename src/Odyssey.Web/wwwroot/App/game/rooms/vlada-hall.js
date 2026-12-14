@@ -100,7 +100,7 @@ export async function vladaOnUvula(g) {
 
 	await g.say('vlada', [
 		'Uvula. Melts every honest paycheque into gold.',
-		'Markets are warfare, soldier. When the market retreats, you hold your position. Three nights. Then the enemy breaks.'
+		'Markets are warfare, soldier. When the market retreats, you hold your position. Then the enemy breaks.'
 	]);
 }
 

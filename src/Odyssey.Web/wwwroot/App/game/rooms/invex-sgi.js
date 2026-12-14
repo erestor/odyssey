@@ -91,7 +91,7 @@ async function copyRender(g) {
 		saleswoman.face(g.player);
 		await g.say('saleswoman', 'Excuse me, sir. Are you interested in buying it?');
 		const answers = ['Yes.', 'Just looking.'],
-			answer = await g.choose(answers);
+			answer = await g.choose(answers, { shuffle: true });
 
 		await g.say(answers[answer]);
 		if (answer === 1) {

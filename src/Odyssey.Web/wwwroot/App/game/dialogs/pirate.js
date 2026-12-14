@@ -1,7 +1,6 @@
 import { endAct } from '../pirate.js';
 
 //the Pirate's confession in his lair: no wrong answers, and every ending closes Act 1
-//the lines are drafts from docs/ACT1.md, to be rewritten in the dialog pass
 const heard = g => g.flag('pirateWhy') && g.flag('pirateExcalibur'),
 	answer = (id, text, reply) => ({
 		id,
@@ -34,14 +33,13 @@ export default {
 					text: 'And Excalibur?',
 					once: true,
 					run: async g => {
-						await g.say('pirate', 'A magazine needs games to review, and I had all of them first.');
-						await g.say('pirate', 'Give them gifts they cannot refuse, and they can never speak against you.');
-						await g.say('Where have I heard that before?');
+						await g.say('pirate', 'A magazine lives on games. Mine got every one before the shops did.');
+						await g.say('pirate', 'Nobody writes a bad word about the man who brings the presents.');
 						g.setFlag('pirateExcalibur');
 					}
 				},
-				answer('understand', 'I understand. Games cost a fortune.', 'See? Somebody finally gets it.'),
-				answer('bought', 'You bought a whole magazine with stolen games.', 'Bought? They begged.'),
+				answer('understand', 'I was a student once too.', 'Then you know what a grant buys. Half a game.'),
+				answer('bought', 'Presents, paid for with other people\'s work.', 'Their work, my generosity. Everybody was happy.'),
 				answer('sale', 'You could have just waited for a sale.', 'Sales? From Macrospore? Ha.')
 			]
 		}

@@ -1,5 +1,4 @@
 //Colonel Campbell on the terrace of Elba: polite, bored, and fond of Marinel.
-//the lines are drafts from docs/ACT1.md, to be rewritten in the dialog pass
 export default {
 	id: 'campbell',
 	nodes: {
@@ -14,14 +13,18 @@ export default {
 					id: 'lady',
 					text: 'You seem far away, Colonel.',
 					run: async g => {
-						await g.say('campbell', 'There is a lady in Italy, sir. I keep her letter in my diary.');
+						await g.say('campbell', 'There is a lady in Livorno, sir. She wrote to me once.');
+						await g.say('campbell', 'I have read it so often the ink is getting tired.');
 						await g.say('campbell', 'She never writes first.');
 					}
 				},
 				{
 					id: 'sea',
 					text: 'Lovely view of the sea.',
-					run: g => g.say('campbell', 'Isn\'t it? I look at it now and then. Through the spyglass. For ships, you understand.')
+					run: async g => {
+						await g.say('campbell', 'Isn\'t it? Italy is just over there, sir.');
+						await g.say('campbell', 'Not that I look. Much.');
+					}
 				},
 				{
 					id: 'bye',

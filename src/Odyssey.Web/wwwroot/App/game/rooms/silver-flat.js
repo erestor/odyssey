@@ -24,7 +24,7 @@ export default {
 			await g.say('silver', 'New games? I have no new games. And I know nothing, before you ask.');
 			await g.walk(236, 166, 'ted');
 			ted.face('N');
-			await g.say('ted', 'What is this? A whole shelf of Sierra! King\'s Quest, Space Quest, Leisure Suit Larry...');
+			await g.say('ted', 'Where is the LucasArts? Nothing but Sierra! King\'s Quest, Space Quest, Leisure Suit Larry...');
 			await g.say('ted', 'You can die in Sierra games!');
 			await g.say('silver', 'At least you can die!');
 		});

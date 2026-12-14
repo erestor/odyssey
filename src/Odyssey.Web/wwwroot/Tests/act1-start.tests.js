@@ -171,7 +171,7 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('ruska');
 
 			await w.answer('I\'d like to ask you about Excalibur.', 'Silver has great new games.', 'Origin.').interact('ted');
-			expect(w.said).toContain('Never heard of them.');
+			expect(w.said).toContain('Origin? There are only two companies, pal. LucasArts and the wrong one.');
 			expect(w.flag('tedComing')).toBeFalsy();
 			await w.answer('Silver has great new games.', 'Sierra.', 'LucasArts.', 'Come and see for yourself.').interact('ted');
 			expect(w.flag('tedComing')).toBeTrue();
@@ -182,7 +182,7 @@ describe('Act 1 walkthrough', () => {
 			expect(w.canClick('ted')).toBeFalse();
 			await w.interact('map');
 			await w.interact('silver');
-			expect(w.said).toEqual(['Silver, Sierra games. This I have to see.']);
+			expect(w.said).toEqual(['Silver with LucasArts games. This I have to see.']);
 			expect(w.reached('ted')).toBeTrue();
 		});
 	});
@@ -227,7 +227,7 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('map');
 			await w.interact('ruska');
 			await w.interact('ted');
-			expect(w.said).toEqual(['Sierra. In Silver\'s flat. I still can\'t believe it.']);
+			expect(w.said).toEqual(['Not one LucasArts game in Silver\'s flat. I knew it.']);
 		});
 
 		it('Silver does not open without Ted', async () => {
@@ -244,7 +244,7 @@ describe('Act 1 walkthrough', () => {
 			const w = await Walkthrough.at('silver');
 			await w.interact('door');
 			await w.answer('Are you Dolphine?', 'Who is above you?', 'Busy social life?', 'Goodbye.').interact('peephole');
-			expect(w.said).toContain('I would give anything for a copy of her.');
+			expect(w.said).toContain('But all Brno talks about one woman now. The one at the Silicon Graphics stand at Invex.');
 
 			await w.interact('back');
 			await w.interact('map');

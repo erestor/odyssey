@@ -1,5 +1,4 @@
 //Ted Johnson on Ruská, a faithful LucasArts fan. Both companies have to be named before he comes along to Silver's.
-//the lines are drafts from docs/ACT1.md, to be rewritten in the dialog pass
 const both = g => g.flag('saidLucasArts') && g.flag('saidSierra');
 
 export default {
@@ -17,7 +16,7 @@ export default {
 					text: 'Silver has great new games.',
 					when: g => !g.flag('tedComing'),
 					goto: 'company',
-					run: g => g.say('ted', 'Silver? New games? From whom?')
+					run: g => g.say('ted', 'Silver? That Sierra fanatic? New games from whom?')
 				},
 				{
 					id: 'bye',
@@ -34,7 +33,8 @@ export default {
 					text: 'LucasArts.',
 					when: g => !g.flag('saidLucasArts'),
 					run: async g => {
-						await g.say('ted', 'Silver? LucasArts? Since when? He has no taste.');
+						await g.say('ted', 'LucasArts? Silver? He swore he would never touch a LucasArts game.');
+						await g.say('ted', 'Has he finally seen the light?');
 						g.setFlag('saidLucasArts');
 					}
 				},
@@ -43,7 +43,7 @@ export default {
 					text: 'Sierra.',
 					when: g => !g.flag('saidSierra'),
 					run: async g => {
-						await g.say('ted', 'Sierra! That\'s more like it, the traitor.');
+						await g.say('ted', 'Sierra. Of course. More ways to die every five minutes.');
 						g.setFlag('saidSierra');
 					}
 				},
@@ -52,7 +52,7 @@ export default {
 					text: 'Origin.',
 					when: g => !both(g),
 					end: true,
-					run: g => g.say('ted', 'Never heard of them.')
+					run: g => g.say('ted', 'Origin? There are only two companies, pal. LucasArts and the wrong one.')
 				},
 				{
 					id: 'go',
@@ -60,7 +60,8 @@ export default {
 					when: both,
 					end: true,
 					run: async g => {
-						await g.say('ted', 'LucasArts AND Sierra? Silver? This I have to see. Let\'s go.');
+						await g.say('ted', 'LucasArts and Sierra on one shelf? This I have to see.');
+						await g.say('ted', 'Somebody has to tell him which one is better. Let\'s go.');
 						g.setFlag('tedComing');
 						g.actor('ted').room = null;
 					}

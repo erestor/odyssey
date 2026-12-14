@@ -72,7 +72,7 @@ export async function showSequel(g) {
 	let praised = false;
 	for (;;) {
 		const options = praised ? [interview, planes] : [praise, interview, planes],
-			choice = options[await g.choose(options, { timeout: patience })];
+			choice = options[await g.choose(options, { timeout: patience, shuffle: true })];
 
 		if (choice)
 			await g.say(choice);

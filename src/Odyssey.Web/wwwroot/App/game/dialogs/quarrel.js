@@ -1,5 +1,4 @@
 //the quarrel at Silver's: taking sides only makes it worse, until Silver lets Dolphine's name slip.
-//the lines are drafts from docs/ACT1.md, to be rewritten in the dialog pass
 async function worse(g) {
 	const sides = (g.flag('quarrelSides') ?? 0) + 1;
 	g.setFlag('quarrelSides', sides);

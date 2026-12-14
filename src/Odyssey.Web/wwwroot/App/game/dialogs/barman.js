@@ -9,9 +9,15 @@ export default {
 		root: {
 			options: [
 				{
-					id: 'beer',
-					text: 'A beer for the gentleman, please.',
+					id: 'drinking',
+					text: 'What is he drinking?',
 					when: g => !count(g),
+					run: g => g.say('barman', 'Water. Unless somebody else is paying.')
+				},
+				{
+					id: 'beer',
+					text: 'Then pour him a beer.',
+					when: g => !count(g) && g.state.dialogs.barman.chosen.includes('drinking'),
 					end: true,
 					run: serveDrink
 				},
@@ -32,7 +38,11 @@ export default {
 					id: 'him',
 					text: 'Is that Peter Lee?',
 					once: true,
-					run: g => g.say('barman', 'Every day. He drinks for the magazine, he says. He never talks to anybody he doesn\'t drink with.')
+					run: async g => {
+						await g.say('barman', 'I don\'t remember names. I remember drinks.');
+						await g.say('barman', 'That gentleman drinks tap water. Every day, same stool.');
+						await g.say('barman', 'He says a master needs nothing. He looks at my shelf a lot, for a man who needs nothing.');
+					}
 				},
 				{
 					id: 'bill',

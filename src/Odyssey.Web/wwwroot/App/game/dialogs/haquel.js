@@ -1,5 +1,4 @@
 //Haquel P. Tickwa in the pile of leaves: "There's nobody here" until Marinel tells him that Kleinert named the dark force and died.
-//the lines are drafts from docs/ACT1.md, to be rewritten in the dialog pass
 const talks = g => g.flag('haquelTalks');
 
 async function postcard(g) {

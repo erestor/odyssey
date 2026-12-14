@@ -1,5 +1,4 @@
 //Napoleon of Excalibur, the first contact: no puzzle, every choice leads on.
-//the lines are drafts from docs/ACT1.md, to be rewritten in the dialog pass
 export default {
 	id: 'napoleon',
 	nodes: {

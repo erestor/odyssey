@@ -135,7 +135,7 @@ export async function playSpectrum(g) {
 	await g.narrate('Fuk plays a tune on the Spectrum. Three channels of beeps, all of them busy.');
 	const praise = 'That\'s not a Spectrum. That\'s an orchestra in a rubber keyboard.',
 		answers = ['Nice.', 'Very good, for an 8-bit computer.', praise, 'Could you turn it down a bit?'],
-		answer = answers[await g.choose(answers)];
+		answer = answers[await g.choose(answers, { shuffle: true })];
 
 	await g.say(answer);
 	if (answer !== praise) {
@@ -152,7 +152,7 @@ export async function playViolin(g) {
 	await g.narrate('Fuk plays the violin. Somewhere in Prague, a dog howls along.');
 	const truth = 'I\'ve never heard anything like it.',
 		answers = ['Beautiful. Truly beautiful.', 'Maybe a little out of tune?', truth, 'Is there a cat in it?'],
-		answer = answers[await g.choose(answers)];
+		answer = answers[await g.choose(answers, { shuffle: true })];
 
 	await g.say(answer);
 	if (answer !== truth) {

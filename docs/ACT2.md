@@ -94,11 +94,11 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 - **Who:** he covers beat-'em-ups and claims to be a kung fu master. Sober he says only: "A master does not speak with strangers."
 - **Where:** a bar with a colourful sign, a barman and a few empty tables. Peter Lee is dressed in kung fu yellow.
 - **Steps:**
-  1. Order him a beer. When he finishes it, order the next drink, and so on through everything the barman has: beer, slivovice,
-     Becherovka, Fernet, absinthe, and last a dusty bottle with no label. Marinel orders on a tab, as the wallet is kept for the video
-     rental and the pizza, and drinks nothing himself: "One of us has to stay sober." Peter Lee's lines get looser and his kung fu sloppier
-     with every glass. Between the drinks his lines thaw one step at a time ("A master does not speak with strangers. He drinks with
-     them."), and the last one points at the dusty bottle at the end of the shelf.
+  1. The barman says he drinks water, "unless somebody else is paying". Order him a beer. When he finishes it, order the next drink, and so
+     on through everything the barman has: beer, slivovice, Becherovka, Fernet, absinthe, and last a dusty bottle with no label. Marinel
+     orders on a tab, as the wallet is kept for the video rental and the pizza, and drinks nothing himself: "One of us has to stay sober."
+     Peter Lee's lines get looser and his kung fu sloppier with every glass. Between the drinks his lines thaw one step at a time ("A master
+     does not speak with strangers. He drinks with them."), and the last one points at the dusty bottle at the end of the shelf.
   2. Drunk, he knows nothing about Olda, but names the two simulator maniacs, Penguin and Bob.
   3. The barman puts the bill in front of Marinel. Talk a cheque out of Peter Lee to pay it. He signs it with a kung fu flourish and falls
      asleep on the bar.
@@ -123,7 +123,8 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
      in, and tells him to show it to Bob.
 - **Details:**
   - Penguin stonewalls ("Planes, yes. Olda, no."), but talks about planes: his favourite is *Strike Captain* by Orion Systems, released on
-    11 March 1994, and he would know of a sequel before its makers. The woman at Orion hands out the box whenever Marinel asks.
+    11 March 1994, and he would know of a sequel before its makers. The woman at Orion hands out the box whenever Marinel asks,
+    once Penguin has told him about the game.
   - The waiting is real time: each choice while he admires the box lasts seven seconds, shown by a shrinking bar. Marinel must praise the
     game first and then ask for the interview. Silence, small talk, or asking before praising all count as waiting.
   - Penguin does not know where Olda lives either ("He moves more often than I upgrade.") and sends Marinel to Bob. Marinel leaves him the
@@ -192,7 +193,8 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
     pistol, fishing rod, badge, bayonet, magazine, launcher. Everything else waits on the guard room table.
   - Back in Prague, the clerk reminds Marinel that he still owes for New York, and the gate stays closed to him.
   - The bread is slid through the bars as dinner. The bars without a file get "I'd need a file. Or a cake with a file in it."
-  - The taxi waits outside the prison. Czech crowns, Macrospore's account and paying on arrival all fail.
+  - The taxi waits outside the prison. Czech crowns, Macrospore's account and paying on arrival all fail. The driver mentions that half the cabs
+    in town drive Kennedy's guests at his expense, and Kennedy's account is offered only after another way to pay has failed.
   - Kennedy is touched once Marinel says he came "by way of a New York jail". Asked how he got rich, he says that money comes back for every
     faxed article, from somewhere: "You don't ask a fax."
   - After the talk Kennedy's limousine waits at the villa and takes Marinel to the airport, and Kennedy pays for a first-class flight home.
@@ -274,10 +276,10 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   last bite he is at ease and answers. He does not know where Olda lives either, but explains that Andrew can only be reached through Ice.
 - **The pair:** Uvula and Vlada are rival editors, and each knows half: Uvula gives Ice's address, Vlada says Ice is the only way to
   Andrew. Marinel needs both to move on. Whichever is won over first hints at the other's puzzle, phrased so it is useful at any time:
-  - Vlada, seeing the market as warfare: "When the market retreats, you hold your position. Three nights, soldier. Then the enemy breaks."
+  - Vlada, seeing the market as warfare: "When the market retreats, you hold your position. Then the enemy breaks."
     He also grumbles that Uvula "melts every honest paycheque into gold".
-  - Uvula, gossiping in his golden delirium: Vlada never opens the door "except for free food, the miser", and drinks only Coca-Cola: "He
-    can smell a Pepsi can from the street."
+  - Uvula, gossiping in his golden delirium: Vlada is "a soldier, and a miser. Eats like a soldier, drinks like an American one. And he
+    notices everything." It hints at the free food, the Coca-Cola and the Pepsi can without naming them.
   - Once both puzzles are solved, the spare hint is just a joke about the other editor.
 - **Name:** "Cpt. Zrada" in the screen notes is a joke name for Cpt. Vlada. The name stays "Cpt. Vlada" in Czech too.
 - **Details:**
@@ -301,8 +303,8 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   1. Throw the ice at the third floor. It flies to the right window, second from the left. Hide.
   2. Ice looks out and sees nobody. He is vain: a tap on the window means a fan has found him, so he runs downstairs with a signed photo
      ready, and finds only Marinel.
-  3. Tell him it is THE interview for *Score*: the cover interview with the editor-in-chief that he has refused his own magazine for years,
-     out of modesty. The same vanity as Kleinert's in Act 1. He gives in on the spot.
+  3. Ask him for an interview for *Score*. He has refused his own magazine for years, out of modesty, and the cover always went to
+     "somebody lesser". Then offer him THE interview, on the cover at last. The same vanity as Kleinert's in Act 1. He gives in on the spot.
   4. He does not know Olda's address, but Andrew might, and he gives Andrew's address. "As long as his computer is on, he won't hear the
      bell, the phone or the end of the world. The only way is a power cut." Andrew leaves the house only to buy new games.
 - **Details:**
@@ -311,7 +313,8 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
     like Cpt. Vlada's intercom. Only "Hide behind the corner." works: Marinel stands behind the corner of the block, which hides him.
     Waving, staying or letting the time run out shows Ice a man with a Macrospore briefcase, and he shuts the window. The tray holds
     plenty of cubes, so Marinel can simply throw another.
-  - In the dialog Ice brushes off "I'm from Macrospore." and the question about Olda, and stays. Only THE interview wins him over.
+  - In the dialog Ice brushes off "I'm from Macrospore." and the question about Olda, and stays. Only THE interview wins him over, and it is
+    offered only after he has told why he refuses interviews.
     "Goodbye." sends him back in, and another cube brings him down again.
   - Ice gives Andrew's address (Malá Strana, by Malostranská on the green line) and the power cut hint. Andrew's tenement appears on
     the map. The rest of the ice melts, and Marinel keeps the empty tray.
@@ -361,8 +364,8 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   changed name. The songs and bands in the dedications are invented.
 - **Steps:**
   1. After the interview Andrew grumbles that the blackout killed his old receiver, just before tonight's broadcast. He had been listening to Radio
-     and tosses Marinel the remains, muttering: "Only listen to the dedications." He adds that Olda moved last week, that he is still sending the proofs to the old
-     place, but that Olda never misses the show. The electrician still gets his water, but has nothing Marinel needs.
+     and tosses Marinel the remains. He adds that Olda moved last week, that he is still sending the proofs to the old place, but that Olda
+     never misses the show. Which part of the show matters is left for the player to find. The electrician still gets his water, but has nothing Marinel needs.
   2. Take the wreck back to Fuk, who grumbles about what happened to a perfectly good receiver and rebuilds it.
   3. The part he fits needs an odd old battery that no shop sells any more. He gives Marinel a copper wire for it.
   4. In the house lab, combine ammonium chloride, manganese dioxide, zinc, a carbon rod, sulphuric acid and the copper wire to make it.

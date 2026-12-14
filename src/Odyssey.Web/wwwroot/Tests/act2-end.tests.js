@@ -246,7 +246,7 @@ describe('Act 2 walkthrough', () => {
 			expect(w.canClick('tray')).toBeTrue();
 			expect(w.canClick('chest')).toBeFalse();
 			await w.answer('What about Cpt. Vlada?', 'Could I have that ice cube tray?', 'Goodbye.').interact('cave');
-			expect(w.said).toContain('Vlada? The miser. He never opens the door, except for free food.');
+			expect(w.said).toContain('Vlada? A soldier, and a miser. Eats like a soldier, drinks like an American one.');
 			expect(w.said).toContain('My treasury? Never. Not for all the... well. For something that sparkles, maybe.');
 		});
 
@@ -330,8 +330,8 @@ describe('Act 2 walkthrough', () => {
 		const interviewIce = async w => {
 			await iceCubes(w);
 			await w.goTo('iceBlock', 'map');
-			await w.answer('Hide behind the corner.', 'It\'s THE interview. The cover interview with the editor-in-chief of Score.', 'Where does Mr. Olda live?')
-				.use('iceCubes', 'window');
+			await w.answer('Hide behind the corner.', 'Would you give Score an interview?', 'Then let it be THE interview. On the cover, at last.',
+				'Where does Mr. Olda live?').use('iceCubes', 'window');
 		};
 
 		it('Ice comes down only when he sees nobody, and gives in to THE interview', async () => {
@@ -345,11 +345,13 @@ describe('Act 2 walkthrough', () => {
 
 			await w.answer('Hide behind the corner.', 'I\'m from Macrospore.', 'Where does Mr. Olda live?', 'Goodbye.').use('iceCubes', 'window');
 			expect(w.said).toContain('Then you are not a fan. How disappointing. For you.');
+			expect(w.choices[1]).not.toContain('Then let it be THE interview. On the cover, at last.');
 			expect(w.flag('iceDone')).toBeFalsy();
 			expect(w.actors.get('ice').visible).toBeFalse();
 
-			await w.answer('Hide behind the corner.', 'It\'s THE interview. The cover interview with the editor-in-chief of Score.', 'Where does Mr. Olda live?')
-				.use('iceCubes', 'window');
+			await w.answer('Hide behind the corner.', 'Would you give Score an interview?', 'Then let it be THE interview. On the cover, at last.',
+				'Where does Mr. Olda live?').use('iceCubes', 'window');
+
 			expect(w.flag('iceDone')).toBeTrue();
 			expect(w.has('iceTray')).toBeTrue();
 			await w.goTo('pragueMap');

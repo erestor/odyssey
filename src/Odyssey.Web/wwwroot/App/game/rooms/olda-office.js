@@ -98,7 +98,7 @@ export async function advise(g) {
 		return;
 	}
 
-	const answer = advice[await g.choose(advice)];
+	const answer = advice[await g.choose(advice, { shuffle: advice.length - 1 })];
 	if (answer === 'Never mind.')
 		return;
 

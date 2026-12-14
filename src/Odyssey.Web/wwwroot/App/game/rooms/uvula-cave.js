@@ -198,8 +198,8 @@ export async function uvulaOnVlada(g) {
 	}
 
 	await g.say('uvula', [
-		'Vlada? The miser. He never opens the door, except for free food.',
-		'And he drinks only Coca-Cola. He can smell a Pepsi can from the street.'
+		'Vlada? A soldier, and a miser. Eats like a soldier, drinks like an American one.',
+		'And he notices everything.'
 	]);
 }
 

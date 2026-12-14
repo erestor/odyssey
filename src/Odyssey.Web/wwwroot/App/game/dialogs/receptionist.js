@@ -17,6 +17,15 @@ export default {
 					run: g => g.say('receptionist', 'No.')
 				},
 				{
+					id: 'plans',
+					text: 'Any plans after work?',
+					once: true,
+					run: async g => {
+						await g.say('receptionist', 'Strike Captain. Expert level. Alone.');
+						await g.say('receptionist', 'Please don\'t look at me like that. Or at anything else.');
+					}
+				},
+				{
 					id: 'sequel',
 					text: 'Is there a Strike Captain II coming?',
 					once: true,
@@ -26,7 +35,7 @@ export default {
 				{
 					id: 'box',
 					text: 'Could I have an empty Strike Captain box?',
-					when: g => !g.flag('gotStrikeBox'),
+					when: g => g.flag('knowsStrikeCaptain') && !g.flag('gotStrikeBox'),
 					run: async g => {
 						await g.say('receptionist', [
 							'An empty box? We keep a stack of display boxes for the shops.',

@@ -353,7 +353,7 @@ async function writeReview(g) {
 
 	await g.say(game.title);
 	await g.say(game.riddle);
-	if (await g.choose(game.answers) !== game.right) {
+	if (await g.choose(game.answers, { shuffle: true }) !== game.right) {
 		await g.say('Game over. Nobody will read a review of a game I couldn\'t finish.');
 		return;
 	}
@@ -374,7 +374,7 @@ async function flyZephyr(g) {
 	await g.say('Zephyr 3.0. The previous agent\'s save: mission one, crashed into a hangar.');
 	await g.narrate('Marinel flies mission after mission, until the last one.');
 	await g.say('The last mission. Fuel low, a crosswind, the runway ahead. The manual says: "Always land..."');
-	if (await g.choose(['...with the wind behind you, for speed."', '...into the wind."', '...on the hangar, like the previous agent."']) !== 1) {
+	if (await g.choose(['...with the wind behind you, for speed."', '...into the wind."', '...on the hangar, like the previous agent."'], { shuffle: true }) !== 1) {
 		await g.say('Crashed. The previous agent and I have that in common now.');
 		return;
 	}
