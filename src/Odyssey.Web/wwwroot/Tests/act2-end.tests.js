@@ -629,7 +629,7 @@ describe('Act 2 walkthrough', () => {
 
 			await w.combine('battery', 'receiver');
 			await w.lookAtItem('workingReceiver');
-			expect(w.said).toEqual(['The receiver works. Andrew listened to the radio at night. Only to the dedications, he said.']);
+			expect(w.said).toEqual(['The receiver works. Andrew listened to the radio at night.']);
 		});
 	});
 

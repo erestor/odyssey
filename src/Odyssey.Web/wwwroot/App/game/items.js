@@ -184,7 +184,7 @@ export default {
 	coin: {
 		name: 'Coin',
 		icon: context => ellipse(context, 12, 8, 5, 5, '#d0b040', '#f0d060', 0.3),
-		look: g => g.say('A coin from Haquel. Enough for a beer, he said, in any country.')
+		look: g => g.say('A coin from Haquel. For emergencies, he said.')
 	},
 
 	//Brazil
@@ -702,7 +702,7 @@ export default {
 		icon: context => paintReceiver(context, '#40c040'),
 		look: g => g.say(g.flag('radioDone') ?
 			'The receiver. The Richard John Night Show comes on every night, at midnight.' :
-			'The receiver works. Andrew listened to the radio at night. Only to the dedications, he said.')
+			'The receiver works. Andrew listened to the radio at night.')
 	}
 };
 

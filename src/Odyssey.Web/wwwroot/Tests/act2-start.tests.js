@@ -364,6 +364,15 @@ describe('Act 2 walkthrough', () => {
 			expect(w.has('cassette')).toBeTrue();
 		});
 
+		it('Video-Boss rents nothing and names nobody before Bob names Fuk', async () => {
+			const w = await Walkthrough.at('act2');
+			await w.goTo('videoBoss', 'door');
+			await w.interact('scifi');
+			expect(w.said).toEqual(['Not now. Macrospore doesn\'t pay me to watch films.']);
+			await w.interact('cyberpunk');
+			expect(w.has('film')).toBeFalse();
+		});
+
 		it('Video-Boss rents nothing before Act 2', async () => {
 			const w = await Walkthrough.at('lair');
 			await w.goTo('videoBoss', 'door');

@@ -28,7 +28,7 @@ A short scene in the boardroom, with one choice that changes nothing.
 5. The boss ignores the answer: Marinel has been picked to go. He starts to protest, but the boss will not hear of such false modesty. He is the
    best man for the job, and his plane leaves tomorrow.
 6. The boss gives him the crumpled letter from "Napoleon, formerly of *Excalibur*". "Is he... all right?" "He says he escaped. He didn't say from where."
-7. The executive gives him the briefcase. "The new price list, for Mr. Olda's eyes only." "And what are the prices?" They look at each other. "Very new."
+7. The executive gives him the briefcase. "The new price list, for Mr. Olda's eyes only. And a review copy of the finished game." "And what are the prices?" They look at each other. "Very new."
 8. The boss mentions the safe house in Prague, whose agent "took early retirement", and gives him the wallet: "Expenses. Bring receipts."
 
 ## Prologue: the flight
@@ -63,7 +63,7 @@ A short scene in the boardroom, with one choice that changes nothing.
 - **Talk:** every choice leads on.
   1. He opens the door a crack. *Excalibur* was an empire, and his leaving was exile: "I abdicated." He never says why he is called Napoleon,
      and he is quite tall.
-  2. He denies sending the letter, even when Marinel shows it to him. "It's signed Napoleon." "Plenty of people are Napoleon. Ask any doctor."
+  2. He denies sending the letter. "It's signed Napoleon." "Plenty of people are Napoleon. Ask any doctor."
   3. He gives in: the staff get all the games before they are released, for free, and nobody asks where from. "I asked once. The next day my modem
      was dead."
   4. He names Ted Johnson, who walks around Ruská, and Silver, who lives in a block of flats. "They know nothing, but they know it loudly."
@@ -142,7 +142,7 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   4. Claim it with the ID card. The photo looks nothing like Marinel, and after a long look the host says: "You've lost weight." The prize is
      a computer, too big to carry, so it will be delivered, and Marinel gets a deed of gift. He cannot keep it anyway: "Macrospore would
      call it a bribe. Now who would want a bribe..."
-  5. In pavilion A, buy floppy disks, sit down at the Silicon Graphics supercomputer and browse the pictures, among them a
+  5. In pavilion A, get floppy disks on expenses, sit down at the Silicon Graphics supercomputer and browse the pictures, among them a
      showcase 3D render of a heroine. The floppy disk from the house will not do: it is almost full of the previous agent's files, which Marinel
      will not delete, as they might be evidence. A review still fits, the render does not.
   6. A saleswoman asks whether Marinel wants to buy it. Say yes. She is stunned, since nobody has ever wanted the million-dollar machine, and he
@@ -155,7 +155,7 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 ### 4. Martin Ludwig
 
 - **Where:** his house has doorbells, and he comes down when Marinel rings. The way there leads through Cejl.
-  Reading the address, Marinel says: "It's past Cejl. Lovely neighbourhood, I hear."
+  Dolphine says he lives past Cejl. On his first visit Marinel says: "Past Cejl. Lovely neighbourhood, I hear."
 - **Steps:**
   1. The first time Marinel crosses Cejl, a street gang stops him. Talking does not help, whatever he picks ("Nice briefcase." "It's sealed."
      "We like sealed."). Then the Black Sheriffs arrive. "The law!" They join the gang.
@@ -164,7 +164,7 @@ It replaces Francouz's cave from the screen notes, which was based on the French
      A water pistol lies next to him, a toy that the gang's youngest forgot in the scuffle. Take it.
      From now on the gang only eyes him, as he has nothing left worth taking.
   3. Ludwig comes down in a bathrobe, annoyed. He talks to nobody about *Excalibur* and tells Marinel to go away, but stays in the doorway
-     until Marinel leaves. He is short-sighted, so the water pistol looks real. Threaten him with it. He tells everything
+     until Marinel leaves or says goodnight. He is short-sighted, so the water pistol looks real. Threaten him with it. He tells everything
      he knows, but only Kleinert knows everyone's secrets, and Kleinert wants proof of a subscription. "Everybody threatens me. The Pirate at
      least sends games."
   4. Ask for an *Excalibur* subscription receipt. Marinel has just lost his wallet, and Ludwig writes receipts for anything to dodge taxes,
@@ -216,8 +216,8 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   dark force and died. Then he only speaks about his captured friend Dundy, who wanted to expose the Pirate and fled to Brazil to write in
   safety. The Pirate's hired "terrorists" found him anyway, which sets up his career as a travel writer in the credits.
 - Haquel shows Dundy's last postcard, the first hint for the chemistry.
-- He pays for the rescue from inside the pile: the ticket to Brazil, and cash that covers the coin for the fisherman and later the carnival
-  mask. "Do you keep a bank in there?"
+- He pays for the rescue from inside the pile: the ticket to Brazil, some cash, which later buys the carnival mask, and a coin "for
+  emergencies", which the fisherman takes. "Do you keep a bank in there?"
 - **After the rescue:** Dundy has named the Pirate's main contact on the way home, Shadow of the Beast. Haquel comes out of the leaves, now
   willing to help, gives the address and brushes himself off.
 
@@ -226,7 +226,7 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 Locations: dusty jungle airfield, tropical market, street of huts, jungle map, village, chief's house, research station (three scientists),
 river, terrorist camp.
 
-- **Arrival:** the plane lands bumping over the stones on the runway. The pilot sighs: "Every time." He flies back whenever Marinel has a ticket.
+- **Arrival:** the plane lands bumping over the stones on the runway. The pilot sighs: "Every time." He flies Marinel back for nothing: only the flight out needs a ticket.
 - **The scientists** parody the expedition scientists of adventure games: a botanist who talks only about the rare wood, a weapons engineer
   bored because nobody needs weapons in botany, and an absent-minded professor who decides everything after long deliberation, and wrongly.
   That explains both the wrong wood and the bullet launcher.
@@ -280,9 +280,10 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 
 ### 8. Shadow of the Beast
 
-- **Where:** a house next to the shopping street. In his hall there is a calendar, and a computer with a notepad on the desk.
+- **Where:** a house next to the shopping street. When he opens the door, a calendar shows on a shelf behind him. In his hall
+  there is a computer with a notepad on the desk.
 - **Steps:**
-  1. He ignores all questions. The calendar shows an appointment at 16:00.
+  1. He ignores all questions. The calendar behind him shows an appointment at 16:00.
   2. Buy a carnival mask of a dolphin in the shop.
   3. Click a park bench to wait until 16:00. It moves time on in Brno as the bed does in the house.
   4. Arrive in the dolphin mask and claim to be Dolphine. That is enough for Shadow: "Dolphine! Come in." He lets Marinel in
@@ -320,7 +321,7 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
      than Shadow's appointment. Marinel poses as a buyer of a hundred games, cash, and disguises his voice by speaking through the dolphin
      mask. The Pirate cannot resist a deal that size. The mask has done its job, and Marinel leaves it in the booth.
   8. Call the real Software Police for the same time. Their officers come in plain clothes.
-  9. At the newsstand, buy the newspaper with the Pirate's advert offering games for sale. It is sold at any time, and Marinel knows the
+  9. At the newsstand, buy the newspaper with the Pirate's advert offering games for sale. It is sold whenever Marinel has his wallet, and Marinel knows the
      advert for the Pirate's once he has the number from the directory.
   10. Once both calls are made and the newspaper is bought, the meeting starts when Marinel comes to the house. The officers arrive and
       notice the pencilled badge first, so for a moment Marinel is the suspect.
@@ -348,6 +349,7 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 - **Napoleon's house**, the first contact, as soon as Marinel has read the letter.
 - **The Street** with the phone booth, the directory, the shop, the pawnshop window and the newsstand.
 - **The station.**
+- **Video-Boss**, the video rental, which rents nothing in Act 1.
 
 ## Optional flavor
 

@@ -21,7 +21,7 @@ Macrospore is losing money to piracy in the Czech Republic, and now its big unpu
 At the New York headquarters Marinel is briefed, and a cutaway shows the Pirate's lair. The boss hands him a crumpled letter signed
 "Napoleon, formerly of Excalibur", with a Brno address on the back, saying that the magazine knows where the leaked game came from.
 Macrospore has seen that its games are absurdly expensive and is lowering its prices worldwide. Marinel, who would rather not go, is also
-handed a briefcase with the new price list, sealed "for Mr. Olda's eyes only", and a sealed review copy of the leaked game. The list has to
+handed a briefcase with the new price list, sealed "for Mr. Olda's eyes only", and a sealed review copy of the finished game. The list has to
 reach Mr. Olda, the publisher who controls game distribution there.
 Marinel flies to Prague in a jumbo jet, where planes from New York land. He moves into Macrospore's safe house there, left behind by the previous
 agent, whose odd belongings are still inside. The first trip to Brno is by train, from the station on the map.
@@ -69,7 +69,7 @@ today's threat. Marinel earns their trust one subculture at a time:
 Mr. Olda is a gamer who just wants to finish his shooter in peace, and the shooter is a leaked pre-release of Macrospore's unpublished game, *Dark Force*.
 Its last level cannot be won, because the game is not finished.
 
-- Marinel hands him the finished game, the review copy from the briefcase. Olda happily agrees to buy it, then asks how much.
+- Marinel hands him the finished game, the review copy from the briefcase. Delighted, Olda asks what it will cost him.
 - He breaks the seal, braced for the usual robbery, and reads the new price. After a long silence: "At that price... I might even have bought it."
   Neither Marinel nor the player knows what is on the list until this moment.
 - The Pirate says he started because he could not afford games, while the fix was in the briefcase all along. In the credits he learns the new

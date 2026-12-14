@@ -42,7 +42,7 @@ Steps are taken from the old notes, with the changes agreed since.
 - Marinel travels around Prague by underground, and the map hints at lines A (green), B (yellow) and C (red).
 - He can always take the train to Brno. No booth there is open any more, so the train is the only way.
 - **Brno in Act 2** is down to the station, Invex (for the *Score* stand and the history exhibition), Slovanské náměstí with the
-  school (for the physics hint) and the Video-Boss rental (for the cyberpunk film). All the other places disappear from its map.
+  school (for the physics and chemistry hints) and the Video-Boss rental (for the cyberpunk film). All the other places disappear from its map.
 
 | Location | Station | Line |
 |---|---|---|
@@ -123,8 +123,8 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
      in, and tells him to show it to Bob.
 - **Details:**
   - Penguin stonewalls ("Planes, yes. Olda, no."), but talks about planes: his favourite is *Strike Captain* by Orion Systems, released on
-    11 March 1994, and he would know of a sequel before its makers. The woman at Orion hands out the box whenever Marinel asks,
-    once Penguin has told him about the game.
+    11 March 1994, and he would know of a sequel before its makers. The woman at Orion hands out the box once Marinel asks for it,
+    after Penguin has told him about the game.
   - The waiting is real time: each choice while he admires the box lasts seven seconds, shown by a shrinking bar. Marinel must praise the
     game first and then ask for the interview. Silence, small talk, or asking before praising all count as waiting.
   - Penguin does not know where Olda lives either ("He moves more often than I upgrade.") and sends Marinel to Bob. Marinel leaves him the
@@ -168,7 +168,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   5. Persuade the attendant to let you on the plane.
   6. In New York, walk through the checks. The ticket is in Marinel's name, but Prague has told New York that it was never paid for, so he is
      pulled aside. An officer empties his pockets one item at a time, growing more alarmed with each: the water pistol, the fishing rod,
-     the pencilled police badge, the bayonet and the Brazilian bullet launcher. Two policemen throw him in jail.
+     the pencilled police badge, the bayonet, the bitten magazine and the Brazilian bullet launcher. Two policemen throw him in jail.
   7. Break the prison bread. There is a file inside.
   8. File through the bars and get past the sleeping guards. Marinel takes back the wallet, the briefcase and the other harmless
      things automatically on the way. The weapons stay with the police, as nothing needs them later.
@@ -221,7 +221,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
     A wrong answer earns "No points.", and Marinel can ask him to play again.
   - The right praise of the Spectrum music is "That's not a Spectrum. That's an orchestra in a rubber keyboard." Calling it nice ("Nice is
     for postcards.") or good for an 8-bit computer gets nothing. Calling the violin beautiful gets "Liar. I heard it too."
-  - The film is "Neon Rain", invented. Video-Boss rents it from the cyberpunk shelf at any time in Act 2, paid from the wallet. In Act 1 Marinel
+  - The film is "Neon Rain", invented. Video-Boss rents it from the cyberpunk shelf once Bob has named Fuk, paid from the wallet. In Act 1 Marinel
     will not rent anything: "Macrospore doesn't pay me to watch films." Fuk keeps the film and returns it to Brno himself.
   - The cassette is in a rack in the house in both acts.
   - With all four points Fuk names Uvula (a cave under Vyšehrad, "Bring gold, or don't bother.") and Cpt. Vlada (a house by Roztyly).
@@ -235,8 +235,8 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 - **Name:** the character is Uvula. "Odula" in the screen notes was a twist referencing the Czech translation of Tolkien's Shelob.
 - **Gold:**
   1. Rip open the pillow in the house and invest the money found inside at the stock exchange.
-  2. Sleep three times while the shares keep falling.
-  3. The shares then soar and gold turns cheap. Sell the shares and buy gold.
+  2. Sleep three nights. After the first two the shares have fallen again.
+  3. After the third the shares soar and gold turns cheap. Sell the shares and buy gold.
   4. Leave the pile of gold in front of the cave. The next day Uvula is delirious with joy and answers everything, but does not know where
      Olda lives. The two at the top might know. He gives Ice's address; Cpt. Vlada knows the other half (see the pair below).
 - **Gem hint:** Uvula mentions wanting something that sparkles. At the grammar school in Brno, Professor Houšková holds up a pencil and a picture of a
@@ -268,7 +268,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 - **Where:** a small family house with a garden and an intercom.
 - **Pizza:** order a pizza at the pizza window, paying from the wallet recovered in Act 1. Marinel keeps it.
 - **Cola:**
-  1. Take the empty cola can to the basketball court and join the game.
+  1. Go to the basketball court and join the game.
   2. Try to take a Pepsi from the ice box. The nerd guarding it says to forget it.
   3. Shove him, take the Pepsi and pour it into the cola can.
 - **Steps:** ring, announce a free tasting of pizza with cola, walk in, serve it, and start asking once Vlada has eaten. The word "free"
@@ -316,7 +316,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   - In the dialog Ice brushes off "I'm from Macrospore." and the question about Olda, and stays. Only THE interview wins him over, and it is
     offered only after he has told why he refuses interviews.
     "Goodbye." sends him back in, and another cube brings him down again.
-  - Ice gives Andrew's address (Malá Strana, by Malostranská on the green line) and the power cut hint. Andrew's tenement appears on
+  - Ice gives Andrew's address (Malá Strana, "by the castle steps"; on the map by Malostranská on the green line) and the power cut hint. Andrew's tenement appears on
     the map. The rest of the ice melts, and Marinel keeps the empty tray.
 
 ### 10. Andrew
@@ -365,7 +365,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 - **Steps:**
   1. After the interview Andrew grumbles that the blackout killed his old receiver, just before tonight's broadcast. He had been listening to Radio
      and tosses Marinel the remains. He adds that Olda moved last week, that he is still sending the proofs to the old place, but that Olda
-     never misses the show. Which part of the show matters is left for the player to find. The electrician still gets his water, but has nothing Marinel needs.
+     never misses the show. Which part of the show matters is left for the player to find.
   2. Take the wreck back to Fuk, who grumbles about what happened to a perfectly good receiver and rebuilds it.
   3. The part he fits needs an odd old battery that no shop sells any more. He gives Marinel a copper wire for it.
   4. In the house lab, combine ammonium chloride, manganese dioxide, zinc, a carbon rod, sulphuric acid and the copper wire to make it.

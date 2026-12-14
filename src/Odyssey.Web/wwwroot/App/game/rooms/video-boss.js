@@ -11,7 +11,7 @@ const shelves = [
 //before Act 2 Marinel has no film to rent and nobody to rent it for
 const notNow = 'Not now. Macrospore doesn\'t pay me to watch films.';
 
-//inside Video-Boss: the film for Fuk is rented here, and only in Act 2
+//inside Video-Boss: the film for Fuk is rented here, once Bob has named Fuk
 export default {
 	name: 'Video-Boss',
 	background: paintBackground,
@@ -41,7 +41,7 @@ export default {
 			height: 90,
 			walkTo: { x: shelf.x + 24, y: 166, dir: 'N' },
 			look: g => g.say(shelf.look),
-			interact: shelf.id === 'cyberpunk' ? rentFilm : g => g.say(g.flag('act2') ? 'Not this one. Fuk is a cyberpunk man.' : notNow)
+			interact: shelf.id === 'cyberpunk' ? rentFilm : g => g.say(g.flag('knowsFuk') ? 'Not this one. Fuk is a cyberpunk man.' : notNow)
 		})),
 		{
 			id: 'counter',
@@ -62,7 +62,7 @@ export default {
 
 //Marinel rents the film for Fuk with the money from the wallet
 async function rentFilm(g) {
-	if (!g.flag('act2')) {
+	if (!g.flag('knowsFuk')) {
 		await g.say(notNow);
 		return;
 	}

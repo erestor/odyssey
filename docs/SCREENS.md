@@ -28,26 +28,25 @@ Tallest of three skyscrapers, with a blinking sign.
 Blinking drives and screens. Only the Pirate's hands are seen here. Boxes of disks with the *Dark Force* label of the leaked game.
 
 ### Jumbo jet (cutscene)
-Cabin of a 747 with passengers, many of them smoking, stewardesses (safety demonstration) and airport traffic in the windows.
+Cabin of a 747 with passengers, many of them smoking, a stewardess (safety demonstration) and airport traffic in the windows.
 
 ## Prague house (both acts)
 
 ### House
 - **Objects:**
-  - *Bed:* sleep, when the story allows (jet lag, shares, gold, post, broadcast). Otherwise "I'm not tired."
+  - *Bed:* sleep, when the story allows (jet lag, shares, gold, post, broadcast). Otherwise, in Act 1, "I'm not tired." In Act 2 he can always sleep.
   - *Pillow:* rip open for the money, only once Uvula has asked for gold.
   - *Computer with disk drive:* finish games for the reviews and *Zephyr 3.0*. A review is saved on the floppy disk.
   - *Fridge:* holds the empty bottle in Act 2, freezes the ice cube tray overnight.
   - *Tap:* over a little sink right of the phone booth. Fills the bottle and the tray. The water pistol too, for a joke.
-  - *Kiln:* takes three pencils, only once Uvula wants a gem. It stands in the lab in the cellar.
-  - *Table:* the pencils lie on it.
+  - *Pencils:* by the computer.
   - *Wardrobe:* holds the jacket.
   - *Cassette rack:* holds the cassette labelled "Mixtape 1989".
   - *Zephyr 3.0 box:* holds the registration card, only in Act 2.
   - *Phone booth*: the hotline. Offers the booths of the unlocked places.
-  - *Letter slot*: the invitation from the maker of *Zephyr 3.0* lands here after a sleep.
+  - *Invitation:* the invitation from the maker of *Zephyr 3.0* lies on the floor by the door after a sleep.
   - *Mouse hole:* joke only.
-- **Take:** four pencils, floppy disk, empty bottle, jacket, cassette, registration card.
+- **Take:** four pencils, floppy disk, empty bottle, jacket, cassette, registration card, invitation.
 - **Exits:** cellar door to the lab, Prague map.
 - **Changed from the notes:** the wallet is not on the table but carried from the start, because the gang has to steal it. The flashlight is
   dropped with the mouse hole puzzle.
@@ -60,6 +59,7 @@ The night broadcast in Act 2, a variant of the house in the dark.
 ### Chemistry lab
 In the cellar of the house, down the stairs from the cellar door.
 - **Objects:** metal dish on a tripod with a burner and an asbestos gauze, where the battery is mixed.
+- **Kiln:** takes three pencils, only once Uvula wants a gem.
 - **Take:** lithium sulphate, copper sulphate, table salt, potassium chloride (Act 1, only one at a time, can be swapped or taken again).
 - **Take:** zinc, sulphuric acid, ammonium chloride, carbon rod, manganese dioxide (Act 2, once Fuk asks for the battery, again after
   a ruined dish).
@@ -81,7 +81,7 @@ In Act 1 only the house, the station and, after Haquel pays the trip, the airpor
 - **Objects:** order forms, name tag (look for the phone number), ticket on the counter (while the clerk is away), back office door (where the clerk's direct line rings), phone booth opposite, gate, doors out.
 - **Scenery:** crowds, departures board, with Brazil in Act 1 and New York in Act 2.
 - **Gates:** Brazil is closed for good after Dundy's rescue. In Act 2 only the gate to New York is open, until the one trip there is made.
-- **Get:** Brazil ticket (Act 1), stolen New York ticket (Act 2).
+- **Get:** Brazil ticket (Act 1), order form and stolen New York ticket (Act 2).
 - **Rules:** in Act 2 the clerk only takes a man in a jacket seriously, which gives the jacket its purpose. The attendant is persuaded in a dialog.
 - **Exits:** Prague map, plane (by ticket).
 - **Merged:** the airport exterior of the notes has nothing to do in it, so its planes landing and taking off are only an arrival animation.
@@ -159,13 +159,13 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 ### A: virtual reality
 - **People:** man in the goggles, crowd in a queue, floppy disk seller.
 - **Objects:** disk stand, queue (joining it is hopeless).
-- **Get:** floppy disks, for money.
+- **Get:** floppy disks, on expenses.
 - **Scenery:** monitor showing what the man sees.
 - **Exits:** Silicon Graphics stand, map of Invex.
 
 ### A: Silicon Graphics stand
-- **People:** saleswoman, visitors.
-- **Objects:** chair, supercomputer, disk drive, magnet on the other side. The render does not fit on the house floppy disk: "Not enough room. Somebody
+- **People:** saleswoman.
+- **Objects:** chair, supercomputer, disk drive, a demonstration stand on the other side (a magnet, never named). The render does not fit on the house floppy disk: "Not enough room. Somebody
   kept a lot of holiday reports."
 - **Get:** disk with the render, corrupted by the magnet on the way out.
 - **Scenery:** the showcase render on the monitor.
@@ -184,7 +184,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **Exits:** Ludwig's house, Brno map.
 
 ### Ludwig's house
-- **People:** Ludwig in a bathrobe, after ringing. He is short-sighted. He stays in the doorway until Marinel leaves, and talks only once the
+- **People:** Ludwig in a bathrobe, after ringing. He is short-sighted. He stays in the doorway until Marinel leaves or says goodnight, and talks only once the
   water pistol is pointed at him.
 - **Objects:** doorbells, door.
 - **Get:** receipt, fee for a review (saved on the floppy disk).
@@ -220,7 +220,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 
 ### Physics
 - **People:** Professor Houšková, students, who chatter.
-- **Objects:** pencil and picture of a diamond. The hint is given in Act 2, before that she lectures about something else.
+- **Objects:** none. The pencil and the diamond are only in her lesson, given in Act 2; before that she lectures about something else.
 
 ### Haquel's villa
 - **Objects:** gate with a card reader (opened by Kleinert's chip card), bell, door, note on the door: "I'm in the park, with the leaves." It sends
@@ -241,7 +241,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 
 ### Shadow's and the Pirate's houses
 - **People:** Shadow and the Pirate at their doors, two Software Police officers. The Pirate keeps his hood up until the arrest.
-- **Objects:** two doors, two bells. The leaf is stuck on the Pirate's door.
+- **Objects:** Shadow's door with a calendar on a shelf behind him (the appointment at 16:00), the Pirate's door and bell. The leaf is stuck on the Pirate's door.
 - **Rule:** the meeting at 14:00 starts when Marinel comes here with both calls made and the newspaper bought. Nobody waits in front of the house before.
 - **Exits:** Shadow's hall, Street; the lair after the arrest.
 - **When:** the screen opens with Shadow's address. The Pirate's door does not react until Marinel has his address too.
@@ -270,7 +270,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **Exits:** market, jungle map, plane.
 
 ### Market
-- **People:** vegetable seller; fruit, fish and meat sellers.
+- **People:** vegetable seller, among fruit, fish and meat stalls.
 - **Rule:** everything can be bought with the loose change in Marinel's pocket, which the gang missed. He eats it or gives it away on the spot.
   Haquel's cash and the coin are never spent here.
 - **Scenery:** stalls, crowd. In the style of *Hero's Quest 3* and *Indy 4*.
@@ -310,7 +310,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 
 ### Terrorist camp
 - **People:** guard, sleeping terrorists, Dundy reading by a lamp.
-- **Objects:** three huts (one lit), bush, pit (a jaguar trap), ropes.
+- **Objects:** three huts (one lit), bush, pit (a jaguar trap). The ropes are cut by using the bayonet on Dundy.
 - **Get:** bayonet (take the launcher apart).
 
 ## Act 2: Prague
@@ -384,7 +384,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 - **Scenery:** passing cars.
 
 ### Kennedy's villa
-- **Objects:** door, trash can.
+- **Objects:** door, trash can, limousine (after the talk; it leaves only with the cola can).
 - **Take:** cola can.
 - **Scenery:** trees, bushes.
 
@@ -420,7 +420,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 
 ### Uvula's cave
 - **People:** Uvula.
-- **Objects:** place in front of the cave (gold), sign "Daruj zlato" (give gold), skulls, treasure sorted in an ice cube tray (in a chest
+- **Objects:** the cave mouth (Uvula answers from the dark), place in front of the cave (gold), sign "Daruj zlato" (give gold), skulls, treasure sorted in an ice cube tray (in a chest
   once he has the diamond).
 - **Get:** ice cube tray.
 
@@ -438,7 +438,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 
 ### Basketball court
 - **People:** five players, the nerd at the ice box.
-- **Objects:** ball, ice box.
+- **Objects:** the players (click to join the game), hoop, ice box.
 - **Get:** Pepsi.
 
 ### Ice's block of flats
@@ -452,7 +452,8 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 - **Scenery:** dogs, cats and what they left.
 
 ### Andrew's door (close-up)
-- **Objects:** bell, peephole, doormat, key, lock.
+- **Objects:** door (the lock), bell, peephole, doormat (the key under it), electrician.
+- **Exits:** stairs down.
 - **People:** electrician.
 
 ### Andrew's flat
@@ -463,10 +464,10 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 
 ### Mr. Olda's building
 - **Objects:** glass door, windows (dark after 6 o'clock but for Olda's), bench (wait until 6 o'clock).
-- **Look:** a somewhat "computerised" high-rise with offices.
+- **Look:** a very "computerised" high-rise with offices.
 
 ### Mr. Olda's door (close-up)
-- **Objects:** door plate "Mr. Olda", bell, door. Shut before 6 o'clock, ajar after it.
+- **Objects:** door plate "Mr. Olda. Publisher.", bell, door. Shut before 6 o'clock, ajar after it.
 - **Exits:** lift down to the street.
 
 ### Mr. Olda's office
@@ -498,9 +499,9 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 
 | Item | From | Used on | Then |
 |---|---|---|---|
-| Letter | prologue | Napoleon | kept by Napoleon |
+| Letter | prologue | read | kept |
 | Briefcase | prologue | gang takes and returns it; finale | to Olda |
-| Wallet | prologue | floppy disks, gang, pawnshop debt, badge, newspaper, sting, film, pizza | kept |
+| Wallet | prologue | gang, pawnshop debt, badge, newspaper, sting, film, pizza | kept |
 | Wax, paper, forged letter | Elba | Campbell | left in the dream |
 | Pencils (4) | house | notepad, badge, leaf, box, recommendation, card; three into the kiln | one kept |
 | Floppy disk (almost full) | house | reviews | kept |
@@ -515,10 +516,10 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Review fee | Ludwig | another Brazil ticket | gone |
 | Lithium sulphate (or a wrong salt) | lab | village fire | gone |
 | Potatoes, fish, both woods | Brazil | see ACT1 | gone |
-| Rod, launcher, bayonet | Brazil | river, camp, ropes | taken by the New York police |
+| Rod, launcher, bayonet | Brazil | river, camp, Dundy | taken by the New York police |
 | Magazine | river | launcher | gone |
 | Mask | shop | Shadow, the call to the Pirate | left in the booth |
-| Feather | Shadow | read for the Pirate's address | floats away |
+| Feather (read on the floor, not taken) | Shadow's hall | read for the Pirate's address | floats away |
 | Tear gas | pawnshop | gang | gone |
 | Badge | pawnshop | Pirate's bluff | taken by the New York police |
 | Leaf | park | Pirate's door | gone |
@@ -528,8 +529,10 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Recommendation | Penguin | Bob | gone |
 | Registration card, invitation | *Zephyr 3.0* box, post | mailbox, Bob | gone |
 | Jacket | house | airport clerk | kept |
+| Order form | airport forms | clerk | gone |
 | New York ticket, file | airport, cell | gate, bars | gone |
 | Cola can | Kennedy | Pepsi, then Vlada | gone |
+| Pepsi | basketball court | cola can | gone |
 | Film, cassette | rental, house | Fuk | gone |
 | Money, shares, gold | pillow, exchange | exchange, Uvula | gone |
 | Diamond | kiln | Uvula | gone |
