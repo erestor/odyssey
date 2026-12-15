@@ -79,11 +79,21 @@ describe('IdleAction', () => {
 
 describe('idle actions of the game', () => {
 	Object.entries(definition.idle).forEach(([id, script]) => {
-		it(`${id} plays and has a translation of every line`, async () => {
-			const w = await Walkthrough.at('napoleon');
-			await script(w.api);
+		it(`${id} plays, holds only poses there are and has a translation of every line`, async () => {
+			const w = await Walkthrough.at('napoleon'),
+				random = spyOn(Math, 'random'),
+				poses = [];
+
+			Object.defineProperty(w.player, 'pose', { get: () => poses.at(-1) ?? null, set: pose => poses.push(pose) });
+			//once for each variant an action may pick at random
+			for (const value of [0, 0.2, 0.4, 0.6, 0.8]) {
+				random.and.returnValue(value);
+				await script(w.api);
+			}
 			expect(w.said.length).toBeGreaterThan(0);
 			expect(w.said.filter(line => !definition.languages.cs.strings[line])).toEqual([]);
+			expect(poses.filter(pose => pose && !definition.actors.hero.costume.poses[pose])).toEqual([]);
+			expect(w.player.pose).toBeNull();
 		});
 	});
 });

@@ -38,6 +38,7 @@ export class Actor {
 		this.dir = data.dir ?? 'S';
 		this.visible = data.visible ?? true;
 		this.sitting = data.sitting ?? false;
+		this.pose = null; //a pose of the costume held while standing or sitting, not saved; walking and stopping ends it
 		this.talking = false;
 		this.stop();
 	}
@@ -50,6 +51,7 @@ export class Actor {
 	walk(path) {
 		this._settle(false);
 		this.sitting = false;
+		this.pose = null;
 		this._path = [...path];
 		if (!this._path.length)
 			return Promise.resolve(true);
@@ -61,6 +63,7 @@ export class Actor {
 
 	stop() {
 		this._path = [];
+		this.pose = null;
 		this._settle(false);
 	}
 
@@ -118,8 +121,9 @@ export class Actor {
 		if (!this.costume || !this.visible)
 			return;
 
-		const pose = this.walking ? 'walk' : this.talking ? 'talk' : 'idle',
-			animation = this.sitting ? `sit-${pose}` : pose,
+		const action = this.walking ? 'walk' : this.talking ? 'talk' : 'idle',
+			posed = this.pose ? `${this.pose}-${action}` : action,
+			animation = this.sitting ? `sit-${posed}` : posed,
 			frame = this.costume.frame(animation, this.dir, this._time),
 			width = Math.round(frame.width * this.scale),
 			height = Math.round(frame.height * this.scale),

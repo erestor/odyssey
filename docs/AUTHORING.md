@@ -26,7 +26,7 @@ export default {
 	sounds,                     //the sound effects, keyed by id, see Sounds
 	interfaceSounds: { item: 'item', key: 'key' },   //sounds of a new item and of typing on a computer
 	actors, items,
-	idle,                       //optional scripts the player's character does on his own, keyed by id, see Idle actions
+	idle,                       //optional scripts the player's character does on his own, see Idle actions
 	dialogs: { hermit },        //keys are dialog ids for g.dialog('hermit')
 	rooms: { beach, cave, map },   //keys are room ids
 	checkpoints,                //optional story checkpoints for testing, see Checkpoints
@@ -128,6 +128,12 @@ hermit: {
 }
 ```
 
+The placeholder figure can hold poses, such as looking at a phone: `costume: { colors, poses: { phone } }`. A pose is `{ frames, fps, side, body, paint }`,
+and its `paint(context, index, colors, talking)` adds the arms and what they hold to the figure, which faces the camera without arms (see `poses.js`).
+With `side: true` the figure stands sideways instead, and with `body: true` the pose paints all of it above the legs, for a bent back.
+There are 16 pixels of room on both sides of the figure.
+`g.pose('phone')` starts it and `g.pose(null)` or walking ends it. With a sprite sheet a pose is an animation named `phone-idle-S`, and `phone-talk-S` while talking.
+
 A sprite sheet costume replaces the placeholder once art exists:
 
 ```js
@@ -197,7 +203,8 @@ export default {
 };
 ```
 
-The action is picked at random, and none comes again before all the others have had their turn; the save game remembers which have.
+The action is picked at random, every one with the same chance, and none comes again before all the others have had their turn; the save game
+remembers which have. An action with variants, such as what a phone shows, is still one action and picks the variant itself with `g.random`.
 Unlike other scripts an idle action does not block the player: a click, opening the inventory or Escape stops it wherever it is,
 and what the script would do after its current `say`, `narrate`, `walk` or `wait` never happens. Therefore it must not change the story state,
 open a choice or a dialog, or leave the room. The space bar only skips the current line, and moving the mouse does not interrupt it.
@@ -205,8 +212,10 @@ open a choice or a dialog, or leave the room. The space bar only skips the curre
 Idle actions do not start on maps, where the player's character is not shown, and in a room with `chatter` going on. They can start in
 any other room and at any point of the story, so their texts must fit everywhere.
 
-Marinel thinks aloud about supernovae, Moore's law and the like. A new monologue is another entry of `idle.js` with its Czech lines in the catalog;
-`Tests/idle.tests.js` plays every action and fails on a line without a translation. The story takes place in October 1994, so Marinel must not know anything newer.
+Marinel thinks aloud about supernovae, Moore's law and the like, or does something, from holding his breath to looking at his mobile phone.
+New lines need their translation in the catalog;
+`Tests/idle.tests.js` plays every action and fails on a line without one. The story takes place in October 1994, so Marinel must not know anything newer.
+The phone is the one deliberate anachronism.
 
 ## Checkpoints (`checkpoints.js`)
 
@@ -295,6 +304,7 @@ Change the source text and its catalog key together, otherwise the translation i
 | `await g.narrate(text)` | narration at the top of the screen |
 | `await g.walk(x, y, actorId)` | walk along the walk area; actor defaults to the player |
 | `g.face('N' \| 'E' \| 'S' \| 'W' \| actor, actorId)` | turn an actor |
+| `g.pose(name, actorId)` | hold a pose of the actor's costume until the actor walks; `null` ends it, see Actors |
 | `await g.wait(ms)` | pause the script (stops while the game is paused) |
 | `g.flag(name)`, `g.setFlag(name, value = true)` | saved story state |
 | `g.has(item)`, `g.give(item)`, `g.take(item)` | inventory; a new item drops into the inventory bag |

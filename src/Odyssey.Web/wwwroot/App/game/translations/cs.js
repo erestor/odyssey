@@ -2833,5 +2833,44 @@ export default {
 	'The Germans and the Czechs swapped Y and Z. The French moved the A. The Czechs keep the digits under Shift. The digits!':
 		'Němci a Češi prohodili Y a Z. Francouzi přesunuli A. Češi mají číslice pod Shiftem. Číslice!',
 	'So everybody got a different wrong one. And when it\'s wrong the same way for long enough, they call it a standard.':
-		'Takže každý má jinou špatnou. A když je něco dost dlouho špatně stejným způsobem, říká se tomu norma.'
+		'Takže každý má jinou špatnou. A když je něco dost dlouho špatně stejným způsobem, říká se tomu norma.',
+
+	//other idle actions
+	'No signal.': 'Žádný signál.',
+	'Give it a few years.': 'Dejme tomu pár let.',
+	'Four percent.': 'Čtyři procenta.',
+	'And nobody has invented the charger yet.': 'A nabíječku ještě nikdo nevynalezl.',
+	'It says the date is wrong.': 'Prý má špatné datum.',
+	'Well, one of us is wrong.': 'No, jeden z nás dvou se plete.',
+	'No new messages.': 'Žádné nové zprávy.',
+	'Of course not. Who else has one of these?': 'Jasně že ne. Kdo jiný tohle má?',
+	'Hm.': 'Hm.',
+	'What? It\'s a calculator.': 'Co je? To je kalkulačka.',
+	'Ow. My neck. If these ever catch on, the whole world will stand like this.':
+		'Au. Můj krk. Jestli se tohle někdy rozšíří, bude takhle stát celý svět.',
+	'Stand up straight, my mother always said. She never had one of these.': 'Stůj rovně, říkala vždycky máma. Ta tohle nikdy neměla.',
+	'It took us millions of years to stand up straight. And one gadget to undo it.':
+		'Miliony let nám trvalo, než jsme se narovnali. A stačí jedna krabička a je to pryč.',
+	'A back like a question mark. And the answer is always "no signal".': 'Záda jako otazník. A odpověď je vždycky "žádný signál".',
+	'Watch this.': 'Koukejte.',
+	'Eight seconds.': 'Osm vteřin.',
+	'Guybrush Threepwood can do ten minutes.': 'Guybrush Threepwood vydrží deset minut.',
+	'Look behind you! A three-headed monkey!': 'Za vámi! Tříhlavá opice!',
+	'You looked.': 'Vy jste se otočili.',
+	'A rubber chicken with a pulley in the middle.': 'Gumové kuře s kladkou uprostřed.',
+	'Wrong game.': 'Špatná hra.',
+	'Open. Close. Push. Pull.': 'Otevři. Zavři. Zatlač. Zatáhni.',
+	'Give. Pick up. Look at. Talk to.': 'Dej. Vezmi. Prohlédni. Mluv s.',
+	'There used to be buttons for all that.': 'Na to všechno bývala tlačítka.',
+	'Now it\'s one click, and I\'m supposed to guess.': 'Teď je na to jedno kliknutí a já mám hádat.',
+	'Hello, hint line? I\'m stuck.': 'Haló, poradna pro hráče? Zasekl jsem se.',
+	'I\'ve been standing in one place for ages.': 'Stojím pořád na jednom místě.',
+	'No, I know what to do. It\'s whoever is holding the mouse.': 'Ne, já vím, co mám dělat. To ten, kdo drží myš.',
+	'How much a minute?': 'Kolik že stojí minuta?',
+	'I\'ve always wanted to try this.': 'Tohle jsem chtěl vždycky zkusit.',
+	'Ow.': 'Au.',
+	'Dr. Jones must have wrists of steel. And a whip.': 'Doktor Jones musí mít zápěstí z ocele. A bič.',
+	'Come on... Come on...': 'No tak... No tak...',
+	'No, no, no, the long one! I needed the long one!': 'Ne, ne, ne, tu dlouhou! Potřeboval jsem tu dlouhou!',
+	'Nobody saw that.': 'To nikdo neviděl.'
 };

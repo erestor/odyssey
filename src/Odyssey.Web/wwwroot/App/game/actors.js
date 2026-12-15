@@ -6,6 +6,7 @@ import { giveInvitation } from './rooms/bob-inside.js';
 import { cutFree, takeApart, talkToDundy } from './rooms/camp.js';
 import { gasGang } from './rooms/cejl.js';
 import { giveCassette, giveFilm, rebuildReceiver } from './rooms/fuk-inside.js';
+import * as poses from './poses.js';
 import { arrest } from './rooms/ny-airport.js';
 import { takePepsi } from './rooms/basketball-court.js';
 import { serve } from './rooms/vlada-hall.js';
@@ -43,7 +44,8 @@ export default {
 	hero: {
 		talkColor: '#ffffff',
 		costume: {
-			colors: { shirt: '#3a4a6a', shirtShade: '#2a3450', pants: '#2a2a34', hair: '#6a4020' }
+			colors: { shirt: '#3a4a6a', shirtShade: '#2a3450', pants: '#2a2a34', hair: '#6a4020' },
+			poses
 		}
 	},
 

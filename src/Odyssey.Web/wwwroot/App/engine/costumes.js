@@ -2,14 +2,14 @@ import { createCanvas } from './canvas.js';
 import { rect } from './paint.js';
 
 //a costume provides animation frames for an actor: frame(animation, dir, time) where animation is 'idle', 'walk' or 'talk',
-//or 'sit-idle' and 'sit-talk' for an actor who sits.
+//or 'sit-idle' and 'sit-talk' for an actor who sits. An actor in a pose has its name before the action: 'phone-idle', 'sit-phone-talk'.
 //definition { sheet: 'actors/hero.png', frameWidth, frameHeight, animations } uses a sprite sheet,
 //anything else draws a placeholder figure in the given colors.
 export async function createCostume(definition, assets) {
 	if (definition?.sheet)
 		return new SheetCostume(await assets.image(definition.sheet), definition);
 
-	return new PlaceholderCostume(definition?.colors);
+	return new PlaceholderCostume(definition?.colors, definition?.poses);
 }
 
 //sprite sheet laid out in a grid of equally sized frames, numbered left to right and top to bottom.
@@ -64,12 +64,16 @@ const placeholderColors = {
 	mouth: '#802020'
 };
 
-const seatDrop = 8;
+const seatDrop = 8,
+	poseMargin = 16; //room on both sides of a figure in a pose, for what it reaches out with
 
-//a 16x48 figure drawn in code, so the game is playable before any art exists; an optional beard color grows a beard down the chest
+//a 16x48 figure drawn in code, so the game is playable before any art exists; an optional beard color grows a beard down the chest.
+//poses are { name: { frames, fps, side, body, paint: (context, index, colors, talking) => {} } }: the figure is drawn without arms and paint adds
+//them. It faces the camera, or stands sideways with side, and paint draws the whole of it above the legs with body
 export class PlaceholderCostume {
-	constructor(colors = {}) {
+	constructor(colors = {}, poses = {}) {
 		this.colors = { ...placeholderColors, ...colors };
+		this.poses = poses;
 		this.width = 16;
 		this.height = 48;
 		this._frames = new Map();
@@ -79,13 +83,15 @@ export class PlaceholderCostume {
 		const count = animation === 'walk' ? 4 : animation.endsWith('talk') ? 2 : 1,
 			fps = animation === 'walk' ? 8 : 6,
 			index = Math.floor(time / 1000 * fps) % count,
-			flip = dir === 'W',
-			facing = flip ? 'E' : dir,
-			key = `${animation}-${facing}-${index}`;
+			pose = this.poses[animation.split('-').at(-2)],
+			poseIndex = pose ? Math.floor(time / 1000 * (pose.fps ?? 1)) % (pose.frames ?? 1) : 0,
+			flip = dir === 'W' && (!pose || !!pose.side),
+			facing = pose ? (pose.side ? 'E' : 'S') : flip ? 'E' : dir,
+			key = `${animation}-${facing}-${index}-${poseIndex}`;
 
 		let canvas = this._frames.get(key);
 		if (!canvas) {
-			canvas = this._draw(animation, facing, index);
+			canvas = this._draw(animation, facing, index, pose, poseIndex);
 			this._frames.set(key, canvas);
 		}
 
@@ -93,24 +99,27 @@ export class PlaceholderCostume {
 			source: canvas,
 			sx: 0,
 			sy: 0,
-			sw: this.width,
+			sw: canvas.width,
 			sh: this.height,
-			width: this.width,
+			width: canvas.width,
 			height: this.height,
-			anchorX: this.width / 2,
+			anchorX: canvas.width / 2,
 			anchorY: this.height,
 			flip
 		};
 	}
 
-	_draw(animation, facing, index) {
-		const canvas = createCanvas(this.width, this.height),
+	_draw(animation, facing, index, pose, poseIndex) {
+		const margin = pose ? poseMargin : 0,
+			canvas = createCanvas(this.width + margin * 2, this.height),
 			context = canvas.getContext('2d'),
 			c = this.colors,
 			side = facing === 'E',
 			walking = animation === 'walk',
 			sitting = animation.startsWith('sit'),
 			talking = animation.endsWith('talk') && index === 1;
+
+		context.translate(margin, 0);
 
 		//legs; a sitting figure has its thighs forward and the rest of it lower by the height of the seat
 		if (sitting && side) {
@@ -145,19 +154,28 @@ export class PlaceholderCostume {
 
 		//torso and arms
 		context.translate(0, sitting ? seatDrop : 0);
+		if (pose?.body) {
+			pose.paint(context, poseIndex, c, talking);
+			return canvas;
+		}
+
 		if (side) {
 			const swing = walking ? [0, 2, 0, -2][index] : 0;
 			rect(context, 5, 13, 6, 18, c.shirt);
-			rect(context, 7 + swing, 15, 3, 11, c.shirtShade);
-			rect(context, 7 + swing, 26, 3, 3, c.skin);
+			if (!pose) {
+				rect(context, 7 + swing, 15, 3, 11, c.shirtShade);
+				rect(context, 7 + swing, 26, 3, 3, c.skin);
+			}
 		}
 		else {
 			const swing = walking ? [0, 1, 0, -1][index] : 0;
 			rect(context, 3, 13, 10, 18, c.shirt);
-			rect(context, 1, 14 + swing, 2, 12, c.shirt);
-			rect(context, 1, 26 + swing, 2, 3, c.skin);
-			rect(context, 13, 14 - swing, 2, 12, c.shirt);
-			rect(context, 13, 26 - swing, 2, 3, c.skin);
+			if (!pose) {
+				rect(context, 1, 14 + swing, 2, 12, c.shirt);
+				rect(context, 1, 26 + swing, 2, 3, c.skin);
+				rect(context, 13, 14 - swing, 2, 12, c.shirt);
+				rect(context, 13, 26 - swing, 2, 3, c.skin);
+			}
 		}
 		rect(context, 7, 12, 2, 1, c.skinShade);
 
@@ -190,6 +208,7 @@ export class PlaceholderCostume {
 			}
 			rect(context, 7, 10, 2, 1, talking ? c.mouth : c.beard ?? c.skinShade);
 		}
+		pose?.paint(context, poseIndex, c, talking);
 		return canvas;
 	}
 }

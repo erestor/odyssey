@@ -1,14 +1,42 @@
 //what Marinel does on his own when the player does nothing for a while, see Idle actions in docs/AUTHORING.md.
-//so far he only thinks aloud, about whatever a nerd of October 1994 thinks about; nothing here may be news of a later year.
-//it happens anywhere in the story, so the monologues must not count on a place, an item or anything that has happened
-const monologue = lines => async g => {
+//it happens anywhere in the story, so nothing may count on a place, an item or anything that has happened
+const faceCamera = g => {
 	if (!g.player.sitting)
 		g.face('S');
+};
 
+//sideways, for the poses seen from the side; the way he faces already if it is one
+const faceSide = g => {
+	if (!['E', 'W'].includes(g.player.dir))
+		g.face('E');
+};
+
+const monologue = lines => async g => {
+	faceCamera(g);
 	await g.say(lines);
 };
 
+//what the phone shows, and what he thinks of it
+const phoneMessages = [
+	['No signal.', 'Give it a few years.'],
+	['Four percent.', 'And nobody has invented the charger yet.'],
+	['It says the date is wrong.', 'Well, one of us is wrong.'],
+	['No new messages.', 'Of course not. Who else has one of these?'],
+	['Hm.', 'What? It\'s a calculator.']
+];
+
+//once he has straightened up
+const postureRemarks = [
+	'Ow. My neck. If these ever catch on, the whole world will stand like this.',
+	'Stand up straight, my mother always said. She never had one of these.',
+	'It took us millions of years to stand up straight. And one gadget to undo it.',
+	'A back like a question mark. And the answer is always "no signal".'
+];
+
+//every monologue and every action here has the same chance
 export default {
+	//first what he thinks aloud about, as a nerd of October 1994; nothing in the monologues may be news of a later year
+
 	//a star that dies
 	supernova: monologue([
 		'You know what\'s underrated? Supernovae.',
@@ -187,5 +215,140 @@ export default {
 		'There are no hammers in a computer. But we still tiptoe around a problem from Milwaukee.',
 		'The Germans and the Czechs swapped Y and Z. The French moved the A. The Czechs keep the digits under Shift. The digits!',
 		'So everybody got a different wrong one. And when it\'s wrong the same way for long enough, they call it a standard.'
-	])
+	]),
+
+	//and then what he does. The one thing he owns that is newer than 1994; nobody else in the game ever mentions it
+	phone: async g => {
+		const [message, opinion] = g.random(phoneMessages);
+		faceSide(g);
+		g.pose('pocket');
+		await g.wait(500);
+		g.pose('phone');
+		await g.wait(3000);
+		await g.say(message);
+		await g.wait(1500);
+		await g.say(opinion);
+		await g.wait(1500);
+		faceCamera(g);
+		g.pose('neck');
+		await g.say(g.random(postureRemarks));
+		g.pose(null);
+	},
+
+	//Monkey Island: Guybrush Threepwood and his one talent
+	holdBreath: async g => {
+		faceCamera(g);
+		await g.say('Watch this.');
+		g.sound('breathIn');
+		for (const [pose, time] of [['breathIn', 2500], ['breathRed', 2000], ['breathPurple', 2000], ['breathBlue', 1500]]) {
+			g.pose(pose);
+			await g.wait(time);
+		}
+		g.pose(null);
+		g.sound('gasp');
+		await g.wait(1200);
+		await g.say([
+			'Eight seconds.',
+			'Guybrush Threepwood can do ten minutes.'
+		]);
+	},
+
+	//Monkey Island again: the oldest trick in the book
+	threeHeadedMonkey: async g => {
+		faceCamera(g);
+		g.pose('point');
+		await g.say('Look behind you! A three-headed monkey!');
+		await g.wait(2500);
+		g.pose(null);
+		await g.say('You looked.');
+	},
+
+	//and the least useful thing in it
+	rubberChicken: async g => {
+		faceCamera(g);
+		g.pose('pocket');
+		await g.wait(700);
+		g.pose('chicken');
+		g.sound('squeak');
+		await g.wait(1500);
+		await g.say([
+			'A rubber chicken with a pulley in the middle.',
+			'Wrong game.'
+		]);
+		g.pose('pocket');
+		await g.wait(700);
+		g.pose(null);
+	},
+
+	//the verbs under the picture in the older games
+	verbs: async g => {
+		faceCamera(g);
+		g.pose('think');
+		await g.say([
+			'Open. Close. Push. Pull.',
+			'Give. Pick up. Look at. Talk to.'
+		]);
+		await g.wait(800);
+		await g.say('There used to be buttons for all that.');
+		g.pose(null);
+		await g.say('Now it\'s one click, and I\'m supposed to guess.');
+	},
+
+	//the telephone number in the box for players who got stuck
+	hintLine: async g => {
+		faceCamera(g);
+		g.pose('call');
+		g.sound('dial');
+		await g.wait(2300);
+		await g.say([
+			'Hello, hint line? I\'m stuck.',
+			'I\'ve been standing in one place for ages.'
+		]);
+		await g.wait(1200);
+		await g.say('No, I know what to do. It\'s whoever is holding the mouse.');
+		await g.wait(1200);
+		await g.say('How much a minute?');
+		g.sound('hangUp');
+		g.pose(null);
+		await g.say('I\'ll wait.');
+	},
+
+	//Indiana Jones, without the whip
+	whip: async g => {
+		faceSide(g);
+		await g.say('I\'ve always wanted to try this.');
+		g.pose('whipBack');
+		await g.wait(700);
+		g.pose('whipCrack');
+		g.sound('whip');
+		await g.wait(900);
+		faceCamera(g);
+		g.pose('wrist');
+		await g.say([
+			'Ow.',
+			'Dr. Jones must have wrists of steel. And a whip.'
+		]);
+		g.pose(null);
+	},
+
+	gameBoy: async g => {
+		faceCamera(g);
+		g.pose('gameBoy');
+		g.sound('gameBoy');
+		await g.wait(2600);
+		await g.say('Come on... Come on...');
+		g.sound('gameBoy');
+		await g.wait(1800);
+		await g.say('No, no, no, the long one! I needed the long one!');
+		g.sound('gameOver');
+		await g.wait(1800);
+		g.pose(null);
+		if (!g.player.sitting) {
+			for (const dir of ['E', 'W', 'S']) {
+				g.face(dir);
+				await g.wait(500);
+			}
+		}
+		await g.say('Nobody saw that.');
+	}
 };

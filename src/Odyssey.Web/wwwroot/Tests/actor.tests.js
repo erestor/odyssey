@@ -28,6 +28,16 @@ describe('Actor', () => {
 		expect(actor.sitting).toBeFalse();
 	});
 
+	it('walk and stop end a pose', () => {
+		const actor = create();
+		actor.pose = 'phone';
+		actor.walk([{ x: 30, y: 100 }]);
+		expect(actor.pose).toBeNull();
+		actor.pose = 'phone';
+		actor.stop();
+		expect(actor.pose).toBeNull();
+	});
+
 	it('walk with an empty path resolves true at once', async () => {
 		expect(await create().walk([])).toBeTrue();
 	});

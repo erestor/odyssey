@@ -870,5 +870,53 @@ export default {
 				[[196, 0.5], [233, 0.25], [262, 0.5], [233, 0.25], [196, 0.5], [175, 0.25], [196, 0.75]]),
 			{ wave: 'sine', pitch: 1900, fm: { ratio: 2.4, depth: 0.5 }, at: 2.75, length: 0.5, gain: 0.5 }
 		]
+	},
+
+	//what Marinel does when he is bored
+	breathIn: {
+		gain: 0.5,
+		layers: [
+			{ noise: 'bandpass', pitch: [700, 1800], q: 1.2, length: 0.8, attack: 0.3, gain: 0.8, hold: true }
+		]
+	},
+	gasp: {
+		gain: 0.6,
+		layers: [
+			{ noise: 'bandpass', pitch: [1400, 500], q: 1, length: 0.5, attack: 0.03, gain: 1.2 },
+			{ noise: 'bandpass', pitch: [600, 1900], q: 1.2, at: 0.5, length: 0.45, attack: 0.2, gain: 1 },
+			{ noise: 'bandpass', pitch: [1200, 450], q: 1, at: 0.95, length: 0.6, attack: 0.05, gain: 0.8 }
+		]
+	},
+	//a rubber toy, squeezed and let go
+	squeak: {
+		gain: 0.35,
+		layers: [
+			{ wave: 'square', pitch: [900, 1700, 1500], length: 0.18, gain: 0.5, hold: true, lowpass: 4000 },
+			{ wave: 'square', pitch: [1300, 700], at: 0.28, length: 0.25, gain: 0.35, lowpass: 3000 }
+		]
+	},
+	whip: {
+		gain: 0.6,
+		reverb: 0.35,
+		layers: [
+			{ noise: 'bandpass', pitch: [500, 2600], q: 1.5, length: 0.2, attack: 0.15, gain: 0.8, hold: true },
+			{ noise: 'highpass', pitch: 2200, at: 0.2, length: 0.07, attack: 0.001, gain: 2.2 }
+		]
+	},
+	//a game in the pocket: blips as the pieces turn, and a line that goes
+	gameBoy: {
+		gain: 0.22,
+		layers: [
+			...tune({ wave: 'square', gain: 0.5 }, [
+				[523, 0.1], [659, 0.1], [587, 0.2], [523, 0.1], [440, 0.1], [494, 0.2], [523, 0.1], [587, 0.1], [698, 0.2], [659, 0.4]
+			]),
+			{ wave: 'square', pitch: [880, 1760], at: 1.7, length: 0.2, gain: 0.5, hold: true }
+		]
+	},
+	gameOver: {
+		gain: 0.22,
+		layers: [
+			...tune({ wave: 'square', gain: 0.5 }, [[494, 0.15], [466, 0.15], [440, 0.15], [415, 0.15], [[392, 130], 0.8]])
+		]
 	}
 };

@@ -35,6 +35,10 @@ export function createApi(game) {
 
 		walk: (x, y, actorId) => game.walkActor(actor(actorId), { x, y }),
 		face: (target, actorId) => actor(actorId).face(target),
+		//holds a pose of the actor's costume until the actor walks or gets another one, null for none
+		pose: (name, actorId) => {
+			actor(actorId).pose = name;
+		},
 		wait: ms => game.wait(ms),
 		goTo: (room, entry) => game.enterRoom(room, entry),
 
