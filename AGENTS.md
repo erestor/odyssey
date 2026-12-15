@@ -51,6 +51,8 @@ Frontend-specific instructions are in `src/Odyssey.Web/AGENTS.md`. The format of
   A room with `map: true` is a map: the player is not placed in it and clicks on its objects act without walking.
 - `rules.js` holds the interface rules that need no screen (which handler a click runs, item combinations, available dialog options),
   so they can be tested. `validate.js` checks the references in the game content; `game.js` logs its problems at startup.
+- `idle.js` runs an idle action, a script the player's character starts on his own while the player does nothing. It does not block the game and
+  stops for good at the first click; `game.js` decides when one starts, `rules.js` which one.
 - `i18n.js` translates texts of the content's source language through catalogs keyed by the source text (game catalogs in
   `game/translations`, the engine's in `engine/translations`). Content and engine pass source texts; they are translated where they are shown
   (`game.say`, `game.choose`, labels, menus), never stored translated. The language is a setting offered only in the Settings opened from the title menu.

@@ -26,6 +26,7 @@ export default {
 	sounds,                     //the sound effects, keyed by id, see Sounds
 	interfaceSounds: { item: 'item', key: 'key' },   //sounds of a new item and of typing on a computer
 	actors, items,
+	idle,                       //optional scripts the player's character does on his own, keyed by id, see Idle actions
 	dialogs: { hermit },        //keys are dialog ids for g.dialog('hermit')
 	rooms: { beach, cave, map },   //keys are room ids
 	checkpoints,                //optional story checkpoints for testing, see Checkpoints
@@ -181,6 +182,31 @@ export default {
 
 Register dialogs under `dialogs` in `index.js` and start one from a script with `await g.dialog('hermit')`.
 Option ids must be unique within a dialog, because the progress of `once` options is saved by id.
+
+## Idle actions (`idle.js`)
+
+When the player does nothing for a while (40 to 80 seconds, `idleMin` and `idleMax` in `engine/config.js`), his character starts one
+of the idle actions on his own:
+
+```js
+export default {
+	yawn: async g => {
+		g.face('S');
+		await g.say(['It must be late.', 'Or early.']);
+	}
+};
+```
+
+The action is picked at random, and none comes again before all the others have had their turn; the save game remembers which have.
+Unlike other scripts an idle action does not block the player: a click, opening the inventory or Escape stops it wherever it is,
+and what the script would do after its current `say`, `narrate`, `walk` or `wait` never happens. Therefore it must not change the story state,
+open a choice or a dialog, or leave the room. The space bar only skips the current line, and moving the mouse does not interrupt it.
+
+Idle actions do not start on maps, where the player's character is not shown, and in a room with `chatter` going on. They can start in
+any other room and at any point of the story, so their texts must fit everywhere.
+
+Marinel thinks aloud about supernovae, Moore's law and the like. A new monologue is another entry of `idle.js` with its Czech lines in the catalog;
+`Tests/idle.tests.js` plays every action and fails on a line without a translation. The story takes place in October 1994, so Marinel must not know anything newer.
 
 ## Checkpoints (`checkpoints.js`)
 

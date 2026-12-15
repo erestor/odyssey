@@ -24,6 +24,7 @@ import taxi from './dialogs/taxi.js';
 import uvula from './dialogs/uvula.js';
 import vlada from './dialogs/vlada.js';
 import ted from './dialogs/ted.js';
+import idle from './idle.js';
 import items from './items.js';
 import music from './music.js';
 import sounds from './sounds.js';
@@ -139,6 +140,7 @@ export default {
 	interfaceSounds: { item: 'item', key: 'key' },
 	actors,
 	items,
+	idle,
 	dialogs: {
 		campbell,
 		napoleon,

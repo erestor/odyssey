@@ -1,4 +1,4 @@
-import { availableOptions, choiceOrder, findCombination, resolveInteraction } from '../App/engine/rules.js';
+import { availableOptions, choiceOrder, findCombination, nextIdleAction, resolveInteraction } from '../App/engine/rules.js';
 
 describe('rules', () => {
 	const look = () => {},
@@ -63,5 +63,15 @@ describe('rules', () => {
 	it('choiceOrder shuffles only the first options for a number and keeps the rest last', () => {
 		expect(choiceOrder(4, 3, () => 0)).toEqual([1, 2, 0, 3]);
 		expect(choiceOrder(2, 5, () => 0)).toEqual([1, 0]);
+	});
+
+	it('nextIdleAction adds an action not done yet', () => {
+		expect(nextIdleAction(['a', 'b', 'c'], ['b'], () => 0)).toEqual(['b', 'a']);
+		expect(nextIdleAction(['a', 'b', 'c'], ['b'], () => 0.99)).toEqual(['b', 'c']);
+	});
+
+	it('nextIdleAction starts over when all are done, but not with the last one', () => {
+		expect(nextIdleAction(['a', 'b'], ['b', 'a'], () => 0)).toEqual(['a', 'b']);
+		expect(nextIdleAction(['a'], ['a'], () => 0)).toEqual(['a']);
 	});
 });

@@ -26,7 +26,10 @@ export const timing = {
 	cameraMargin: 100,
 	pickup: 1000,
 	chatterLine: 400,
-	chatterTopic: 4000
+	chatterTopic: 4000,
+	//how long the player does nothing before an idle action starts, a random time between the two
+	idleMin: 40000,
+	idleMax: 80000
 };
 
 export const textTiming = {

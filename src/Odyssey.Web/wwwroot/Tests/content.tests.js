@@ -137,6 +137,10 @@ describe('validateGame', () => {
 		]);
 	});
 
+	it('validateGame reports an idle action that is not a script', () => {
+		expect(validateGame(game({ idle: { yawn: () => {}, sigh: ['Sigh.'] } }))).toEqual(['idle action \'sigh\': must be a script']);
+	});
+
 	it('validateGame reports a missing start node', () => {
 		const dialog = { start: 'hello', nodes: { root: { options: [] } } };
 		expect(validateGame(game({ dialogs: { guard: dialog } }))).toEqual(['dialog \'guard\': missing start node \'hello\'']);

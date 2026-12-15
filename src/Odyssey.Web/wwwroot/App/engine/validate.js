@@ -116,6 +116,10 @@ export function validateGame(definition) {
 	for (const [dialogId, dialog] of Object.entries(definition.dialogs ?? {}))
 		validateDialog(dialog, `dialog '${dialogId}'`, report);
 
+	Object.entries(definition.idle ?? {})
+		.filter(([, action]) => typeof action !== 'function')
+		.forEach(([id]) => report(`idle action '${id}'`, 'must be a script'));
+
 	const checkpointIds = new Set();
 	for (const checkpoint of definition.checkpoints ?? []) {
 		const where = `checkpoint '${checkpoint.id}'`;

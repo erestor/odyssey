@@ -2578,5 +2578,260 @@ export default {
 	'A long silence.': 'Dlouhé ticho.',
 	'At that price... I might even have bought it.': 'Za tu cenu... bych si ji možná i koupil.',
 	'Mr. Olda plugs in the telephone and dials.': 'Pan Olda zapojí telefon a vytočí číslo.',
-	'Irena? You can all stop hiding.': 'Ireno? Už se nemusíte schovávat.'
+	'Irena? You can all stop hiding.': 'Ireno? Už se nemusíte schovávat.',
+
+	//idle monologues
+	'You know what\'s underrated? Supernovae.': 'Víte, co lidi nedoceňují? Supernovy.',
+	'A big star burns hydrogen for ten million years. Then helium, for one million. Then carbon, for a few hundred years.':
+		'Velká hvězda spaluje vodík deset milionů let. Pak helium, to vydrží milion. Pak uhlík, pár set let.',
+	'Oxygen lasts half a year. Silicon lasts one day. It\'s exactly how I write reports.':
+		'Kyslík vystačí na půl roku. Křemík na jeden den. Přesně takhle já píšu hlášení.',
+	'And then there\'s iron, and iron is the end. Fusing iron costs more than it pays. Every big star goes bankrupt on iron.':
+		'A pak přijde železo a s ním konec. Slučovat železo stojí víc, než to vynese. Každá velká hvězda zkrachuje na železe.',
+	'The core is heavier than the Sun and as big as the Earth. In less than a second it falls in, and it\'s as big as Manhattan.':
+		'Jádro je těžší než Slunce a velké jako Země. Za necelou vteřinu se zhroutí a je velké jako Manhattan.',
+	'Parking would be about the same.': 'S parkováním by to tam bylo podobné.',
+	'The rest of the star falls after it, bounces, and flies off in every direction, at thousands of kilometres a second.':
+		'Zbytek hvězdy padá za ním, odrazí se a rozletí se na všechny strany, tisíce kilometrů za vteřinu.',
+	'For a few weeks, one star can outshine a whole galaxy.': 'Na pár týdnů dokáže jedna hvězda přezářit celou galaxii.',
+	'In 1987 one went off next door. Next door means a hundred and seventy thousand light years.':
+		'V roce 1987 jedna bouchla hned vedle. Hned vedle znamená sto sedmdesát tisíc světelných let.',
+	'The neutrinos came first, hours before the light. Detectors deep in the mines caught them. All two dozen of them.':
+		'První dorazila neutrina, hodiny před světlem. Zachytily je detektory hluboko v dolech. Celé dva tucty.',
+	'And trillions went through every single person on Earth. Through me, too. I was asleep. I\'ve never forgiven myself.':
+		'A každým člověkem na Zemi jich proletěly biliony. I mnou. Já spal. Nikdy jsem si to neodpustil.',
+	'The calcium in your teeth, the iron in your blood, all of it was made in a star. We\'re what is left after the explosion.':
+		'Vápník v zubech, železo v krvi, to všechno vzniklo ve hvězdách. Jsme to, co zbylo po výbuchu.',
+	'On Mondays you can tell.': 'V pondělí je to na nás vidět.',
+	'Betelgeuse goes next. The shoulder of Orion. It could be tonight. It could be in a hundred thousand years.':
+		'Další na řadě je Betelgeuze. Orionovo rameno. Možná dnes v noci. Možná za sto tisíc let.',
+	'I\'ll wait.': 'Já počkám.',
+	'I\'ve been thinking about Moore\'s law again.': 'Zase jsem přemýšlel o Moorově zákonu.',
+	'In 1965 Gordon Moore drew a graph for a magazine. It had a handful of points on it.':
+		'V roce 1965 nakreslil Gordon Moore do jednoho časopisu graf. Měl na něm pár bodů.',
+	'He put a ruler through them and said: the number of parts on a chip doubles every year.':
+		'Přiložil k nim pravítko a řekl: počet součástek na čipu se každý rok zdvojnásobí.',
+	'Ten years later he had another look and said: fine, every two years. And so it has, ever since.':
+		'Za deset let se na to podíval znovu a řekl: tak dobře, každé dva roky. A od té doby to tak je.',
+	'It isn\'t a law, of course. Nobody goes to jail for a slow chip. It\'s a promise the industry made, and now it\'s too scared to break it.':
+		'Zákon to samozřejmě není. Za pomalý čip se nezavírá. Je to slib, který průmysl dal a teď se bojí ho porušit.',
+	'The first microprocessor had 2,300 transistors. A Pentium has over three million.':
+		'První mikroprocesor měl 2300 tranzistorů. Pentium jich má přes tři miliony.',
+	'If cars did that, a Cadillac would go around the world on a thimble of petrol, and cost less than its parking ticket.':
+		'Kdyby to uměla auta, cadillac by objel svět na náprstek benzínu a stál by míň než pokuta za parkování.',
+	'It would also stop twice a day for no reason.': 'Taky by se dvakrát denně bezdůvodně zastavil.',
+	'Now move the ruler along. Twenty years from now: three billion transistors. On one chip.':
+		'A teď posuňte pravítko dál. Za dvacet let: tři miliardy tranzistorů. Na jednom čipu.',
+	'Everybody will carry a supercomputer in a pocket, with all of human knowledge in it.':
+		'Každý bude nosit v kapse superpočítač a v něm všechno lidské vědění.',
+	'And what will they do with it? They\'ll play Solitaire.': 'A co s ním budou dělat? Hrát Solitaire.',
+	'It has to end one day. You can\'t make a transistor smaller than an atom.':
+		'Jednou to skončit musí. Tranzistor nemůže být menší než atom.',
+	'Every ten years somebody proves that it ends in ten years. That number also refuses to change.':
+		'Každých deset let někdo dokáže, že to za deset let skončí. Tohle číslo se taky odmítá měnit.',
+	'So never buy a computer today. Next year you get twice as much for the same money.':
+		'Takže si nikdy nekupujte počítač dnes. Za rok dostanete za stejné peníze dvakrát tolik.',
+	'I\'ve been about to buy one since 1983.': 'Já se chystám jeden koupit od roku 1983.',
+	'People think an aeroplane goes boom when it breaks the sound barrier. One bang, and it\'s through.':
+		'Lidi si myslí, že letadlo třeskne, když prolomí zvukovou bariéru. Jedna rána a je na druhé straně.',
+	'It booms all the way. You only hear it once because it only passes you once.':
+		'Ono třeská celou cestu. Slyšíte to jednou, protože kolem vás letí jen jednou.',
+	'Think of a boat that\'s faster than its own waves. They can\'t get out of its way, so they pile up into a wake.':
+		'Představte si loď rychlejší než její vlastní vlny. Nestíhají jí uhnout, tak se nahrnou na sebe.',
+	'The plane does it with air. It makes a cone, and drags it over the ground behind it, like a carpet fifty miles wide.':
+		'Letadlo to dělá se vzduchem. Táhne za sebou kužel a ten jede po zemi jako koberec široký osmdesát kilometrů.',
+	'When the edge of the carpet runs over you, bang. Two bangs, in fact. One from the nose and one from the tail.':
+		'Když vás přejede okraj koberce, bác. Vlastně dvakrát bác. Jednou od přídě a jednou od ocasu.',
+	'And the pilot hears nothing. He\'s ahead of his own noise. I\'ve had bosses like that.':
+		'A pilot neslyší nic. Je napřed před vlastním hlukem. Takové šéfy už jsem měl.',
+	'Chuck Yeager was the first. October 1947. He had two broken ribs from a fall off a horse, and didn\'t tell the Air Force.':
+		'První byl Chuck Yeager. Říjen 1947. Měl dvě zlomená žebra po pádu z koně a letectvu to neřekl.',
+	'He couldn\'t reach over to close the hatch. So a friend sawed him a piece of broom handle.':
+		'Nedosáhl si na poklop, aby ho zavřel. Tak mu kamarád uřízl kus násady od koštěte.',
+	'The sound barrier was broken with the help of a broom. They don\'t put that on the stamps.':
+		'Zvuková bariéra padla za pomoci koštěte. Tohle na známky nedávají.',
+	'And the whip did it thousands of years before him. That crack is a small sonic boom. Every lion tamer is supersonic.':
+		'A bič to dokázal tisíce let před ním. To prásknutí je malý sonický třesk. Každý krotitel lvů je nadzvukový.',
+	'The speed of sound isn\'t even one number. It depends on the temperature. The colder the air, the slower the sound.':
+		'Rychlost zvuku ani není jedno číslo. Závisí na teplotě. Čím studenější vzduch, tím pomalejší zvuk.',
+	'So in theory you only need to go somewhere cold enough, and run.': 'Takže teoreticky stačí najít dost studené místo a rozběhnout se.',
+	'Concorde does it from Paris to New York in three and a half hours. By local time, it lands before it takes off.':
+		'Concorde to letí z Paříže do New Yorku tři a půl hodiny. Podle místního času přistane dřív, než odletí.',
+	'Macrospore flies me economy. The only thing that goes boom there is the seat in front.':
+		'Macrospore mě posílá turistickou třídou. Jediné, co tam třeskne, je sedadlo přede mnou.',
+	'Here\'s something they don\'t tell you at the airport. Flying changes your age.': 'Tohle vám na letišti neřeknou. Létání mění váš věk.',
+	'1971. Two physicists, Hafele and Keating, buy tickets around the world. Two for themselves, and two for a Mr. Clock.':
+		'Rok 1971. Dva fyzici, Hafele a Keating, koupí letenky kolem světa. Dvě pro sebe a dvě pro pana Hodiny.',
+	'Mr. Clock is four atomic clocks, strapped to the seats of an ordinary airliner. I hope somebody offered them peanuts.':
+		'Pan Hodiny jsou čtvery atomové hodiny, připoutané na sedadlech obyčejného letadla. Snad jim někdo nabídl oříšky.',
+	'They go around to the east, then around to the west, and compare them with the clocks that stayed at home.':
+		'Obletí svět na východ, pak na západ, a porovnají je s hodinami, které zůstaly doma.',
+	'After the trip east, they were 59 nanoseconds behind. After the trip west, 273 ahead. Just as Einstein ordered.':
+		'Po cestě na východ se zpozdily o 59 nanosekund. Po cestě na západ byly o 273 napřed. Přesně jak Einstein objednal.',
+	'Because a moving clock runs slow. That\'s 1905. And a clock higher up runs fast. That\'s 1915.':
+		'Protože hodiny v pohybu jdou pomaleji. To je rok 1905. A hodiny výš nad zemí jdou rychleji. To je rok 1915.',
+	'So people on the top floor age faster than people in the basement. The rent ought to reflect that.':
+		'Takže lidi v posledním patře stárnou rychleji než lidi ve sklepě. Mělo by se to promítnout do nájmu.',
+	'It isn\'t only for professors. The Air Force has just filled the sky with 24 satellites that tell you where you are.':
+		'Není to jen pro profesory. Letectvo právě zaplnilo oblohu 24 družicemi, které vám řeknou, kde jste.',
+	'They do it with clocks. And up there a clock gains 38 millionths of a second every day.':
+		'Dělají to pomocí hodin. A hodiny se tam nahoře každý den předejdou o 38 miliontin vteřiny.',
+	'That sounds like nothing. But in that time light travels eleven kilometres.':
+		'To zní jako nic. Jenže světlo za tu dobu uletí jedenáct kilometrů.',
+	'Forget Einstein on Monday, and on Tuesday you\'re in the wrong town.': 'V pondělí zapomenete na Einsteina a v úterý jste v jiném městě.',
+	'So the factory sets the clocks wrong on purpose, to make them right. I\'d love to see the form for that.':
+		'Tak je v továrně schválně seřídí špatně, aby šly dobře. Ten formulář bych chtěl vidět.',
+	'And a pilot, after a whole career up there, is some fifty millionths of a second older than he should be.':
+		'A pilot je po celé kariéře tam nahoře asi o padesát miliontin vteřiny starší, než by měl být.',
+	'Nobody has measured what waiting for the luggage does. I believe time stops altogether.':
+		'Co s časem dělá čekání na kufry, to nikdo nezměřil. Podle mě se úplně zastaví.',
+	'Three doors. Behind one of them is a car. Behind the other two, goats.': 'Troje dveře. Za jedněmi je auto. Za zbylými dvěma kozy.',
+	'You pick a door. The host knows where the car is, and he opens another one. A goat. Now, do you stay or do you switch?':
+		'Vyberete si dveře. Moderátor ví, kde je auto, a otevře jiné. Koza. A teď: zůstanete, nebo změníte?',
+	'It makes no difference, everybody says. Two doors, fifty-fifty. And everybody is wrong.':
+		'To je jedno, řekne každý. Dvoje dveře, půl na půl. A každý se plete.',
+	'You switch. You always switch. It doubles your chances.': 'Změníte. Vždycky změníte. Zdvojnásobí vám to šance.',
+	'Four years ago Marilyn vos Savant wrote that in her column in a Sunday magazine. She got ten thousand letters.':
+		'Před čtyřmi lety to napsala Marilyn vos Savant do své rubriky v nedělním magazínu. Přišlo jí deset tisíc dopisů.',
+	'Nearly a thousand came from people with a PhD, explaining that she was an idiot. On university paper.':
+		'Skoro tisícovka byla od lidí s doktorátem, kteří jí vysvětlovali, že je hloupá. Na univerzitním papíře.',
+	'She was right, of course.': 'Měla samozřejmě pravdu.',
+	'Look. Your first pick is right one time in three. So two times in three, the car is behind the other two doors.':
+		'Koukejte. První volba vyjde jednou ze tří. Takže dvakrát ze tří je auto za těmi druhými dvěma dveřmi.',
+	'And the host has just thrown the goat out for you. For free. The whole two thirds are now behind one door.':
+		'A moderátor z nich pro vás právě vyřadil kozu. Zadarmo. Celé dvě třetiny jsou teď za jedněmi dveřmi.',
+	'Still no? Take a hundred doors. You pick one. He opens ninety-eight. Ninety-eight goats. And you want to keep yours?':
+		'Pořád nic? Vezměte sto dveří. Vyberete si jedny. On otevře devadesát osm. Devadesát osm koz. A vy si necháte ty svoje?',
+	'Schools all over America tried it with paper cups. Two out of three. Every time.':
+		'Zkoušely to školy po celé Americe s papírovými kelímky. Dva ze tří. Pokaždé.',
+	'I showed it to my boss, with three cups and a doughnut. He ate the doughnut.':
+		'Já to ukázal šéfovi se třemi hrnky a koblihou. Koblihu snědl.',
+	'What nobody ever asks is what happens to the goats.': 'Na jedno se ale nikdo nikdy nezeptá. Co je pak s těmi kozami.',
+	'Or what if you came for a goat. It starts in winter, and it mows the lawn.':
+		'A co když jste si přišli pro kozu. V zimě nastartuje a poseká vám trávník.',
+	'There\'s one program Macrospore would pay anything for. You put a game in, and it tells you whether the game can ever get stuck.':
+		'Za jeden program by Macrospore dal cokoli. Vložíte do něj hru a on vám řekne, jestli se může někdy zaseknout.',
+	'It can\'t be done. I don\'t mean it\'s hard. I mean it can\'t be done, ever, and there\'s a proof.':
+		'Nejde to. Neříkám, že je to těžké. Říkám, že to nejde a nikdy nepůjde, a je na to důkaz.',
+	'Alan Turing, 1936. There were no computers yet. He proved what they can\'t do before anybody had built one.':
+		'Alan Turing, 1936. Počítače ještě nebyly. Dokázal, co neumí, dřív, než vůbec někdo nějaký postavil.',
+	'It goes like this. Say you\'ve got the program. It reads any other program, and says "this one stops" or "this one runs forever".':
+		'Je to takhle. Řekněme, že ten program máte. Přečte si jakýkoli jiný a řekne "tenhle skončí", nebo "tenhle poběží věčně".',
+	'Now I write a nasty little program of my own. It asks yours what it\'s going to do. And then it does the opposite.':
+		'A teď napíšu já malý protivný prográmek. Zeptá se toho vašeho, co udělá. A pak udělá pravý opak.',
+	'Yours says it stops? It runs forever. Yours says it runs forever? It stops. On the spot. Out of spite.':
+		'Váš řekne, že skončí? Poběží věčně. Váš řekne, že poběží věčně? Skončí. Okamžitě. Natruc.',
+	'Whatever yours says, it\'s wrong. So it can\'t exist.': 'Ať váš řekne cokoli, plete se. Takže nemůže existovat.',
+	'The greatest proof in computer science, and it\'s a teenager.': 'Nejslavnější důkaz informatiky, a je to puberťák.',
+	'And you can\'t just wait and see. If it\'s still running after a year, maybe it only needs a year and a day.':
+		'A nejde ani prostě počkat. Když běží i po roce, třeba potřebuje jen rok a den.',
+	'I put it in a report once. "Reason for the delay: Turing, 1936." They asked for his phone number.':
+		'Jednou jsem to dal do hlášení. "Důvod zpoždění: Turing, 1936." Chtěli na něj telefon.',
+	'It\'s the same with meetings. From the inside, there\'s no known method of telling whether one will end.':
+		'S poradami je to stejné. Zevnitř se žádnou známou metodou nedá zjistit, jestli někdy skončí.',
+	'And with people who talk to themselves.': 'A s lidmi, kteří si povídají sami pro sebe.',
+	'I could tell you whether I\'m about to stop. But then I\'d have to do the opposite.':
+		'Mohl bych vám říct, jestli už končím. Jenže pak bych musel udělat pravý opak.',
+	'Take a pack of cards and shuffle it well. Now look at it. Nobody in history has ever seen that order before.':
+		'Vezměte balíček karet a pořádně ho zamíchejte. A teď se podívejte. Tohle pořadí v dějinách ještě nikdo neviděl.',
+	'No, really. Fifty-two cards have fifty-two factorial orders. That\'s an eight with sixty-seven zeros.':
+		'Ne, vážně. Dvaapadesát karet má dvaapadesát faktoriál pořadí. To je osmička a šedesát sedm nul.',
+	'The Earth doesn\'t have that many atoms. I checked. Well, I checked the arithmetic.':
+		'Tolik atomů nemá ani Země. Ověřoval jsem to. Teda, ověřoval jsem počty.',
+	'Say everybody on Earth had been shuffling since the Big Bang, a thousand times a second each.':
+		'Řekněme, že by všichni lidé na Zemi míchali od velkého třesku, každý tisíckrát za vteřinu.',
+	'By now they\'d have done less than a billionth of a billionth of a billionth of a billionth of it. And their wrists would hurt.':
+		'Dodnes by zvládli míň než miliardtinu miliardtiny miliardtiny miliardtiny. A bolela by je zápěstí.',
+	'But how do you shuffle well? A mathematician called Diaconis worked it out. At fourteen he ran away from home with a magician.':
+		'Jenže jak se míchá pořádně? Spočítal to matematik jménem Diaconis. Ve čtrnácti utekl z domova s kouzelníkem.',
+	'Seven times. The ordinary riffle, seven times. Six isn\'t enough, and eight is showing off.':
+		'Sedmkrát. Obyčejné prolnutí dvou půlek, sedmkrát. Šest je málo a osm už je machrování.',
+	'Most people do it three times. After three you can still read the last game in the cards, like dinner on an unwashed plate.':
+		'Většina lidí to udělá třikrát. Po třech je v kartách pořád vidět minulá hra, jako večeře na neumytém talíři.',
+	'When computers started dealing for bridge clubs, the players complained. The hands were too wild.':
+		'Když v bridžových klubech začaly rozdávat počítače, hráči si stěžovali. Že prý ty listy jsou moc divoké.',
+	'They weren\'t wild. For the first time in their lives, they were random.': 'Nebyly divoké. Poprvé v životě byly náhodné.',
+	'And if you riffle perfectly, card by card, eight times in a row, the pack is back exactly as it was.':
+		'A když prolnete karty dokonale, jednu po druhé, osmkrát za sebou, je balíček přesně tam, kde byl.',
+	'Eight perfect shuffles, and you\'ve done nothing at all. I know whole departments that work like that.':
+		'Osm dokonalých zamíchání, a neudělali jste vůbec nic. Znám celá oddělení, která takhle fungují.',
+	'My own pack has fifty-one cards. One went under the sofa.': 'Já mám v balíčku jen jedenapadesát karet. Jedna zapadla pod gauč.',
+	'Fifty-one factorial. Much more manageable.': 'Jedenapadesát faktoriál. To už se dá zvládnout.',
+	'Winter, 1961. Edward Lorenz has a computer the size of a desk, and it makes weather. Not good weather. Twelve numbers.':
+		'Zima 1961. Edward Lorenz má počítač velký jako psací stůl a ten dělá počasí. Žádnou slávu. Dvanáct čísel.',
+	'He wants to see a part of it again. So he types the numbers in from the printout, and goes for a coffee.':
+		'Chce se na kousek podívat znovu. Tak opíše čísla z výpisu a jde si na kafe.',
+	'When he comes back, it\'s different weather. First it agrees, then it wobbles, then it\'s another planet.':
+		'Když se vrátí, je to jiné počasí. Nejdřív souhlasí, pak se rozkolísá a pak je to jiná planeta.',
+	'A blown tube, he thinks. But no. The computer had .506127 in its memory. The printout said .506.':
+		'Prasklá elektronka, myslí si. Ale ne. Počítač měl v paměti 0,506127. Na výpisu stálo 0,506.',
+	'One part in four thousand. A sneeze. And two months later, it\'s the difference between sunshine and a storm.':
+		'Jedna čtyřtisícina. Kýchnutí. A o dva měsíce později je to rozdíl mezi sluníčkem a bouřkou.',
+	'"Does the flap of a butterfly\'s wings in Brazil set off a tornado in Texas?" That was the title of his lecture.':
+		'"Může mávnutí motýlích křídel v Brazílii vyvolat tornádo v Texasu?" Tak se jmenovala jeho přednáška.',
+	'He didn\'t even write it. He was late with the title, so a colleague made one up.':
+		'Ani ho nevymyslel. Nestihl název dodat včas, tak ho za něj vymyslel kolega.',
+	'Everybody remembers the butterfly. But it means you\'d have to know about every butterfly. And every sneeze. To the last decimal.':
+		'Motýla si pamatuje každý. Jenže to znamená, že byste museli vědět o každém motýlovi. A o každém kýchnutí. Na poslední desetinné místo.',
+	'So the forecast is good for a few days. For two weeks ahead, you may as well ask the butterfly.':
+		'Takže předpověď platí na pár dní. Na dva týdny dopředu se můžete rovnou zeptat motýla.',
+	'And there are no dice in it. Every step follows exactly from the one before. You still can\'t tell where it\'s going.':
+		'A žádná náhoda v tom není. Každý krok přesně plyne z předchozího. A stejně nepoznáte, kam to jde.',
+	'When you plot it, it draws two loops, round and round, and never the same way twice. They look like the wings of a butterfly.':
+		'Když to nakreslíte, vzniknou dvě smyčky, pořád dokola a nikdy dvakrát stejně. Vypadají jako motýlí křídla.',
+	'I\'m not making this up.': 'Tohle si nevymýšlím.',
+	'It makes you careful. I\'ve been standing here for a while without moving a finger. And maybe that\'s why there\'s no tornado in Texas.':
+		'Člověk je pak opatrný. Už tu chvíli stojím a nehnu ani prstem. A možná proto teď není v Texasu tornádo.',
+	'You\'re welcome, Texas.': 'Není zač, Texasu.',
+	'In July a comet crashed into Jupiter, and what did people talk about? The World Cup.':
+		'V červenci narazila do Jupiteru kometa, a o čem lidi mluvili? O mistrovství světa ve fotbale.',
+	'Shoemaker-Levy 9. Jupiter had caught it and torn it apart. Twenty-one pieces, one behind another, like a train.':
+		'Shoemaker-Levy 9. Jupiter ji chytil a roztrhal. Jednadvacet kusů, jeden za druhým, jako vlak.',
+	'They found it by accident. It was cloudy, and the good film was too expensive to waste on clouds.':
+		'Našli ji náhodou. Bylo zataženo a dobrý film byl moc drahý, aby ho plýtvali na mraky.',
+	'So they loaded a spoiled one that somebody had let the light into. The picture of their lives, on film from the bin.':
+		'Tak založili zkažený, na který někdo pustil světlo. Snímek jejich života, na filmu do koše.',
+	'Then somebody worked out the orbit. It wouldn\'t go round again. It would hit, in July 1994. No train in the world is so punctual.':
+		'Pak někdo spočítal dráhu. Další oblet už nebude. Narazí, v červenci 1994. Tak přesně nejezdí žádný vlak na světě.',
+	'The Hubble telescope was ready, with its new glasses. The old ones didn\'t fit, you know. One and a half billion dollars, and it was short-sighted.':
+		'Hubbleův dalekohled byl připravený, s novými brýlemi. Předtím totiž neostřil. Půldruhé miliardy dolarů, a byl krátkozraký.',
+	'And the experts said: don\'t expect much. A comet is a dirty snowball. Jupiter will swallow it like an aspirin.':
+		'A odborníci říkali: moc nečekejte. Kometa je špinavá sněhová koule. Jupiter ji spolkne jako aspirin.',
+	'Then the first piece went in, at sixty kilometres a second. The fireball rose three thousand kilometres above the clouds.':
+		'Pak dopadl první kus, šedesát kilometrů za vteřinu. Ohnivá koule vystoupala tři tisíce kilometrů nad mraky.',
+	'Piece G left a black eye as big as the Earth. You could see it with a telescope from a department store.':
+		'Kus G mu udělal monokl velký jako Země. Byl vidět i dalekohledem z obchoďáku.',
+	'Six million megatons. That\'s every bomb in the world, six hundred times over.':
+		'Šest milionů megatun. To jsou všechny bomby světa šestsetkrát.',
+	'Better him than us. Jupiter is the goalkeeper of the solar system. He doesn\'t catch everything, though.':
+		'Lepší on než my. Jupiter je brankář sluneční soustavy. Všechno ale nechytí.',
+	'The dinosaurs\' one was ten kilometres across. They had a hundred and sixty million years, and not one telescope.':
+		'Ten, co potkal dinosaury, měřil deset kilometrů. Měli na to sto šedesát milionů let, a ani jeden dalekohled.',
+	'Let that be a lesson.': 'Budiž nám to poučením.',
+	'I took the whole week off to watch it. It was cloudy. Every single night.':
+		'Vzal jsem si na to celý týden dovolenou. Bylo zataženo. Každou noc.',
+	'Q, W, E, R, T, Y. Doesn\'t anybody ever ask why?': 'Q, W, E, R, T, Y. To se nikdo nikdy nezeptá proč?',
+	'Milwaukee, around 1870. Christopher Sholes builds a typewriter. With the letters in alphabetical order, like a sane person.':
+		'Milwaukee, kolem roku 1870. Christopher Sholes staví psací stroj. S písmeny podle abecedy, jako rozumný člověk.',
+	'But every letter sits on a little hammer, and when two neighbours go up together, they jam.':
+		'Jenže každé písmeno sedí na malém kladívku, a když vyletí dvě sousední naráz, zaseknou se.',
+	'So he moves the letters around until they stop. Years of it. That\'s the story, anyway.':
+		'Tak písmena přehazuje, dokud to nepřestane. Celé roky. Aspoň se to tak vypráví.',
+	'They also say he did it to slow the typists down. That\'s slander. It\'s the jams that were slow.':
+		'Taky se říká, že chtěl písařky zpomalit. To je pomluva. Pomalé bylo to zasekávání.',
+	'Now look at the top row. You can write the word "typewriter" on it. Handy, if you sell typewriters and can\'t type.':
+		'A podívejte se na horní řadu. Dá se na ní napsat slovo "typewriter". Hodí se, když psací stroje prodáváte a psát neumíte.',
+	'Remington put it into production. The gun people. The pen is mightier than the sword, so they covered both.':
+		'Vyrábět ho začal Remington. Ti od pušek. Pero je mocnější než meč, tak se pojistili z obou stran.',
+	'In the thirties a professor named Dvorak made a better one. All the vowels in the middle row. The fingers hardly travel.':
+		'Ve třicátých letech vymyslel jistý profesor Dvorak lepší. Všechny samohlásky v prostřední řadě. Prsty skoro necestují.',
+	'His typists won the contests. And nobody switched.': 'Jeho písařky vyhrávaly soutěže. A nikdo nepřešel.',
+	'Everybody had learned QWERTY, because every machine had QWERTY, because everybody had learned QWERTY.':
+		'Všichni se naučili QWERTY, protože všechny stroje měly QWERTY, protože se všichni naučili QWERTY.',
+	'There are no hammers in a computer. But we still tiptoe around a problem from Milwaukee.':
+		'V počítači žádná kladívka nejsou. A my pořád chodíme po špičkách kolem problému z Milwaukee.',
+	'The Germans and the Czechs swapped Y and Z. The French moved the A. The Czechs keep the digits under Shift. The digits!':
+		'Němci a Češi prohodili Y a Z. Francouzi přesunuli A. Češi mají číslice pod Shiftem. Číslice!',
+	'So everybody got a different wrong one. And when it\'s wrong the same way for long enough, they call it a standard.':
+		'Takže každý má jinou špatnou. A když je něco dost dlouho špatně stejným způsobem, říká se tomu norma.'
 };

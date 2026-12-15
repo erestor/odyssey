@@ -7,10 +7,11 @@ import { defaultSettings, logicalHeight, logicalWidth, renderProfiles, textTimin
 import { createCostume } from './costumes.js';
 import { Display } from './display.js';
 import { Translator } from './i18n.js';
+import { IdleAction } from './idle.js';
 import { Input } from './input.js';
 import { MusicPlayer } from './music.js';
 import { Room } from './room.js';
-import { availableOptions, choiceOrder, findCombination, resolveInteraction } from './rules.js';
+import { availableOptions, choiceOrder, findCombination, nextIdleAction, resolveInteraction } from './rules.js';
 import { SoundPlayer } from './sound.js';
 import { GameState } from './state.js';
 import { Storage } from './storage.js';
@@ -76,6 +77,9 @@ export class Game {
 		this._renderScale = 0;
 		this._rooms = new Map();
 		this._timers = [];
+		this._idle = null;
+		this._idleWait = timing.idleMax;
+		this._idlePointer = {};
 		this._last = 0;
 		this._accumulator = 0;
 	}
@@ -399,6 +403,7 @@ export class Game {
 		this._updateTimers(dt);
 		this._updateTexts(dt);
 		this._updateChatter(dt);
+		this._updateIdle(dt);
 		for (const actor of this._actorsInRoom()) {
 			actor.scale = this.room.scaleAt(actor.y);
 			actor.update(dt);
@@ -412,6 +417,7 @@ export class Game {
 
 	_handleEvent(event) {
 		const overlay = this.overlays.at(-1);
+		this._postponeIdle();
 		if (event.type === 'key' && this.options.dev && this._handleDevKey(event.key))
 			return;
 
@@ -447,15 +453,19 @@ export class Game {
 		if (key === '.' || key === ' ')
 			this.skipTexts();
 		else if (key === 'Escape') {
-			if (this.heldItem)
+			if (this._idle)
+				this._stopIdle();
+			else if (this.heldItem)
 				this.heldItem = null;
 			else if (this.busy)
 				this.skipTexts();
 			else
 				openPauseMenu(this);
 		}
-		else if ((key === 'i' || key === 'I') && !this.busy)
+		else if ((key === 'i' || key === 'I') && !this.busy) {
+			this._stopIdle();
 			this.openInventory();
+		}
 		else if (key === 'f' || key === 'F')
 			this.display.toggleFullscreen();
 	}
@@ -466,6 +476,7 @@ export class Game {
 			return;
 		}
 
+		this._stopIdle();
 		if (InventoryPanel.buttonContains(x, y)) {
 			this.openInventory();
 			return;
@@ -633,6 +644,50 @@ export class Game {
 		chatter.showing = this.texts.at(-1);
 	}
 
+	//while the player does nothing, his character starts one of the game definition's idle actions. The player stays free: a click,
+	//the inventory or Escape stops the action, and moving the mouse only puts off the next one. Not while others talk, see chatter
+	_updateIdle(dt) {
+		const { x, y } = this.input.pointer,
+			moved = x !== this._idlePointer.x || y !== this._idlePointer.y,
+			actions = this.definition.idle ?? {};
+
+		this._idlePointer = { x, y };
+		if (this._idle?.running)
+			return;
+
+		if (this._idle || moved || !this._canIdle()) {
+			this._idle = null;
+			this._postponeIdle();
+			return;
+		}
+
+		this._idleWait -= dt;
+		if (this._idleWait > 0 || !Object.keys(actions).length)
+			return;
+
+		this.state.idled = nextIdleAction(Object.keys(actions), this.state.idled);
+		this._idle = new IdleAction(actions[this.state.idled.at(-1)], this.api);
+	}
+
+	_canIdle() {
+		return !this.busy && !this.overlays.length && !this.player.walking && this._actorsInRoom().includes(this.player) &&
+			!this.room.definition.chatter?.(this.api)?.length;
+	}
+
+	_postponeIdle() {
+		this._idleWait = timing.idleMin + Math.random() * (timing.idleMax - timing.idleMin);
+	}
+
+	_stopIdle() {
+		if (!this._idle)
+			return;
+
+		this._idle.stop();
+		this._idle = null;
+		this.player.stop();
+		this.skipTexts();
+	}
+
 	async _sayLines(actorId, lines) {
 		for (const line of lines)
 			await this.say(actorId, line);
@@ -694,6 +749,7 @@ export class Game {
 	}
 
 	_reset(state) {
+		this._stopIdle();
 		this.state = state;
 		this.room = null;
 		this.texts = [];

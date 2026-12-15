@@ -25,6 +25,7 @@ describe('GameState', () => {
 				inventory: ['torch'],
 				visited: { cave: true },
 				taken: { 'beach.driftwood': true },
+				idled: ['yawn'],
 				playTime: 1234.4
 			}),
 			json = state.toJSON();
@@ -32,6 +33,7 @@ describe('GameState', () => {
 		expect(json.version).toBe(stateVersion);
 		expect(json.playTime).toBe(1234);
 		expect(json.taken).toEqual({ 'beach.driftwood': true });
+		expect(json.idled).toEqual(['yawn']);
 		expect(new GameState(json).toJSON()).toEqual(json);
 	});
 });

@@ -46,3 +46,13 @@ export function choiceOrder(length, count, random = Math.random) {
 
 	return order;
 }
+
+//adds the next idle action to the list of those done: a random one not done yet, so it is the last of the returned list.
+//once all are done a new round starts, with any but the one done last; random returns a number from 0 to 1, as Math.random does
+export function nextIdleAction(ids, done, random = Math.random) {
+	if (ids.every(id => done.includes(id)))
+		done = ids.length > 1 ? done.slice(-1) : [];
+
+	const left = ids.filter(id => !done.includes(id));
+	return [...done, left[Math.floor(random() * left.length)]];
+}
