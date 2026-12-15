@@ -118,6 +118,8 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   3. Go with him to Silver's flat. Silver opens the door only to Ted. He has no new games and knows nothing.
   4. Ted finds no LucasArts, only a Sierra shelf, and the quarrel starts: "You can die in Sierra games!" "At least you can die!"
      Marinel can take sides in a dialog, which only makes it worse.
+     - **Deadly:** the Sierra shelf hangs on one nail. Silver warns Marinel the first time he reaches for a game. The second time the shelf falls on
+       him: "You see? One wrong click and you're dead! Sierra!" "He should have saved first."
   5. At its height Silver shouts that even Dolphine says Sierra is better. Ted: "Dolphine says that because Sierra..." and he stops.
   6. Ask who Dolphine is. Each of them gives away a piece to win the argument: Ted says Dolphine is the big shot, Silver gives the address
      of the shack.
@@ -239,6 +241,8 @@ river, terrorist camp.
 5. At the river stands a fisherman with a rod and a submachine gun, a terrorist on his day off. He has stood there since dawn, fishing for
    piranhas that "bite at anything". Point out that not one has bitten, and he decides the river is empty and wishes for a beer he has no
    money for. Give him the coin. He leaves the rod behind.
+   - **Deadly:** asked about the submachine gun, he says that he does not like questions about his work. If Marinel then calls him a terrorist and
+     asks about Dundy, he shoots, and Marinel ends in the river: "Oh. Now they bite."
 6. Follow him. He goes straight to the terrorists.
 7. Use the rod to catch a small fish, then to fish out an ammunition magazine. A piranha surfaces with the magazine and snaps at his hand.
    Marinel bites it first, and it goes belly up from the shock. "Never start what you can't finish."

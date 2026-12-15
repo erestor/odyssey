@@ -50,6 +50,8 @@ export function createApi(game) {
 		//starts a sound from the game definition's sounds and goes on at once
 		sound: id => game.sounds.play(id),
 		cutscene: script => game.cutscene(script),
+		//the player dies or loses: shows the text with a menu to go back to the last save. Nothing after it in the script happens
+		gameOver: text => game.gameOver(text),
 		//ends the game and goes back to the title menu, after the credits
 		quitToTitle: () => game.quitToTitle(),
 		random: list => list[Math.floor(Math.random() * list.length)]

@@ -503,6 +503,37 @@ export default {
 			{ wave: 'square', pitch: 1000, at: 0.95, length: 0.12, gain: 0.2, hold: true }
 		]
 	},
+	//a short burst from the fisherman's submachine gun, over the water
+	shots: {
+		gain: 0.5,
+		reverb: 0.5,
+		layers: [
+			{ noise: 'lowpass', pitch: [3800, 300], length: 0.11, attack: 0.001, gain: 1.6, times: 6, every: 0.09, vary: 0.1 },
+			{ wave: 'sine', pitch: [170, 50], length: 0.08, attack: 0.001, gain: 1.1, times: 6, every: 0.09, vary: 0.1 },
+			{ noise: 'lowpass', pitch: [2600, 300], at: 1.1, length: 0.8, attack: 0.02, gain: 1.4 }
+		]
+	},
+	//Silver's shelf: the nail, the creak, and forty-one boxes
+	shelfFalls: {
+		gain: 0.5,
+		reverb: 0.15,
+		layers: [
+			{ wave: 'triangle', pitch: [2400, 1500], length: 0.08, gain: 0.6 },
+			{ wave: 'sawtooth', pitch: [90, 210], at: 0.2, length: 0.7, gain: 0.3, hold: true, lowpass: 900, tremolo: { rate: 24, depth: 0.8 } },
+			{ noise: 'lowpass', pitch: [900, 60], at: 1, length: 0.5, attack: 0.001, gain: 2.2 },
+			{ wave: 'sine', pitch: [110, 38], at: 1, length: 0.5, gain: 1.4 },
+			{ noise: 'bandpass', pitch: 900, q: 1.2, at: 1.05, length: 0.07, gain: 1.3, times: 11, every: 0.09, vary: 0.5 }
+		]
+	},
+	//the game is over: three low bells going down
+	lost: {
+		gain: 0.4,
+		reverb: 0.7,
+		layers: [
+			...tune({ wave: 'triangle', gain: 0.8 }, [[220, 0.55], [208, 0.55], [[165, 163], 2]]),
+			{ wave: 'sine', pitch: [82, 55], at: 1.1, length: 2.2, gain: 0.9 }
+		]
+	},
 	//Mr. Olda's game
 	gunfire: {
 		gain: 0.4,

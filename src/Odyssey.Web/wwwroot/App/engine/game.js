@@ -21,7 +21,7 @@ import { Cursor } from './ui/cursor.js';
 import { DialogChoices } from './ui/dialog-choices.js';
 import { iconHeight, iconWidth, InventoryPanel } from './ui/inventory.js';
 import { drawMenuButton, menuButtonContains } from './ui/menu.js';
-import { openCheckpointMenu, openPauseMenu, openTitleMenu } from './ui/screens.js';
+import { openCheckpointMenu, openGameOverMenu, openPauseMenu, openTitleMenu } from './ui/screens.js';
 import { Terminal } from './ui/terminal.js';
 import { colors } from './ui/theme.js';
 
@@ -77,6 +77,7 @@ export class Game {
 		this._renderScale = 0;
 		this._rooms = new Map();
 		this._timers = [];
+		this._lastSave = null;
 		this._idle = null;
 		this._idleWait = timing.idleMax;
 		this._idlePointer = {};
@@ -152,21 +153,32 @@ export class Game {
 
 	async loadGame(slot) {
 		const record = await this.storage.load(slot);
-		if (!record)
-			return;
-
-		this.closeAllOverlays();
-		this._reset(new GameState(record.state));
-		for (const [id, data] of Object.entries(this.state.actors))
-			this.actors.get(id)?.restore(data);
-
-		this._showRoom(await this._getRoom(this.state.room));
-		await this._fadeTo(0);
+		if (record)
+			await this._restore(record);
 	}
 
 	async saveGame(slot) {
 		this.state.actors = Object.fromEntries([...this.actors].map(([id, actor]) => [id, actor.toJSON()]));
-		await this.storage.save(slot, { label: this.room.name, savedAt: Date.now(), state: this.state.toJSON() });
+		//a copy, as the state goes on changing
+		this._lastSave = { label: this.room.name, savedAt: Date.now(), state: new GameState(this.state.toJSON()).toJSON() };
+		await this.storage.save(slot, this._lastSave);
+	}
+
+	//the player died or lost: the script that led here never goes on, and the menu offers the way back to the last save, see restart
+	async gameOver(text) {
+		this.skipTexts();
+		this.music.play(null);
+		this.sounds.play(this.definition.interfaceSounds?.gameOver);
+		await this._fadeTo(1);
+		openGameOverMenu(this, text);
+		this._fadeTo(0);
+		return new Promise(() => {});
+	}
+
+	//goes back to where the game was last saved, by itself or by the player, or loaded. The record is kept in memory, because the autosave
+	//in the storage may come from another game than the one the player has loaded
+	restart() {
+		return this._lastSave ? this._restore(this._lastSave) : this.newGame();
 	}
 
 	quitToTitle() {
@@ -748,8 +760,20 @@ export class Game {
 		}
 	}
 
+	async _restore(record) {
+		this.closeAllOverlays();
+		this._reset(new GameState(record.state));
+		this._lastSave = record;
+		for (const [id, data] of Object.entries(this.state.actors))
+			this.actors.get(id)?.restore(data);
+
+		this._showRoom(await this._getRoom(this.state.room));
+		await this._fadeTo(0);
+	}
+
 	_reset(state) {
 		this._stopIdle();
+		this._lastSave = null;
 		this.state = state;
 		this.room = null;
 		this.texts = [];

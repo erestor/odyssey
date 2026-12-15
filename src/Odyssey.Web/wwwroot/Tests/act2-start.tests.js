@@ -422,7 +422,7 @@ describe('Act 2 walkthrough', () => {
 			expect(w.has('nyTicket')).toBeFalse();
 			expect(w.has('waterPistol')).toBeTrue();
 
-			await w.interact('checks');
+			await w.answer('A price list. It\'s sealed.').interact('checks');
 			expect(w.said).toContain('The airline. Prague telexed us. One ticket to New York, never paid for.');
 			expect(w.room.id).toBe('prisonCell');
 			expect(w.state.inventory).toEqual([]);

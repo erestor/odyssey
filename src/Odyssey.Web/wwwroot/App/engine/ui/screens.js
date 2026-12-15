@@ -1,5 +1,7 @@
-import { renderProfiles } from '../config.js';
+import { logicalHeight, logicalWidth, renderProfiles } from '../config.js';
+import { rect } from '../paint.js';
 import { Menu } from './menu.js';
+import { colors } from './theme.js';
 
 const saveSlots = 8,
 	textSpeeds = [{ value: 0.6, name: 'Slow' }, { value: 1, name: 'Normal' }, { value: 1.6, name: 'Fast' }],
@@ -44,6 +46,26 @@ export function openCheckpointMenu(game, checkpoints) {
 		});
 
 	menu.checkpoints = true;
+	game.openOverlay(menu);
+}
+
+//the screen after the player died or lost, with the text that says how. It can be left only by one of its items
+export function openGameOverMenu(game, text) {
+	const menu = new Menu(game, {
+		top: 138,
+		backdrop: context => {
+			rect(context, 0, 0, logicalWidth, logicalHeight, '#000');
+			game.text.draw(context, game.t('Game over'), logicalWidth / 2, 28, { color: colors.title, scale: 3 });
+			game.text.draw(context, game.t(text), logicalWidth / 2, 80, { maxWidth: 260 });
+		},
+		items: [
+			{ label: game.t('Try again'), action: () => game.restart() },
+			{ label: game.t('Load game'), action: async () => openLoadMenu(game, await game.storage.list()) },
+			{ label: game.t('Quit to title'), action: () => game.quitToTitle() }
+		]
+	});
+
+	menu.covers = true;
 	game.openOverlay(menu);
 }
 

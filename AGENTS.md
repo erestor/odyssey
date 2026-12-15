@@ -53,6 +53,8 @@ Frontend-specific instructions are in `src/Odyssey.Web/AGENTS.md`. The format of
   so they can be tested. `validate.js` checks the references in the game content; `game.js` logs its problems at startup.
 - `idle.js` runs an idle action, a script the player's character starts on his own while the player does nothing. It does not block the game and
   stops for good at the first click; `game.js` decides when one starts, `rules.js` which one.
+- `gameOver` in `game.js` ends a script for good when the player dies, and `restart` goes back to the last save, which is kept in memory.
+  Where and how the player may lose is in `docs/AUTHORING.md` (Losing the game).
 - `i18n.js` translates texts of the content's source language through catalogs keyed by the source text (game catalogs in
   `game/translations`, the engine's in `engine/translations`). Content and engine pass source texts; they are translated where they are shown
   (`game.say`, `game.choose`, labels, menus), never stored translated. The language is a setting offered only in the Settings opened from the title menu.

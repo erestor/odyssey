@@ -12,6 +12,13 @@ const weapons = [
 	{ item: 'loadedLauncher', officer: 'And what... what in God\'s name is THAT? Is it loaded?', marinel: 'A Brazilian bullet launcher. Loaded, but it only throws them. Totally different.' }
 ];
 
+//the last question before the cell; the sign over the checks says what not to answer
+const questions = [
+	{ marinel: 'A price list. It\'s sealed.', officer: 'Sealed. Of course it is.' },
+	{ marinel: 'No, sir.', officer: 'That\'s what they all say.' },
+	{ marinel: 'Only the bomb in the briefcase.' }
+];
+
 //the arrival hall in New York: the checks, where the police already know about the unpaid ticket
 export default {
 	name: 'New York airport',
@@ -55,6 +62,15 @@ export default {
 			interact: arrest
 		},
 		{
+			id: 'sign',
+			name: 'Sign',
+			x: 100,
+			y: 20,
+			width: 120,
+			height: 14,
+			look: g => g.say('"No fruit. No meat. No jokes about bombs." The last line is underlined. Twice.')
+		},
+		{
 			id: 'travellers',
 			name: 'Travellers',
 			x: 20,
@@ -67,7 +83,8 @@ export default {
 	]
 };
 
-//the police know the ticket was never paid; an officer empties Marinel's pockets, and the harmless things wait in the guard room
+//the police know the ticket was never paid; an officer empties Marinel's pockets, and the harmless things wait in the guard room.
+//a joke about a bomb ends the game
 export async function arrest(g) {
 	await g.cutscene(async () => {
 		await g.walk(150, 176);
@@ -83,12 +100,28 @@ export async function arrest(g) {
 			await g.say(weapon.marinel);
 		}
 
+		await g.say('customsOfficer', 'Anything else you want to tell me? Think before you answer, sir. There\'s a sign.');
+		const answer = questions[await g.choose(questions.map(question => question.marinel), { shuffle: true })];
+		await g.say(answer.marinel);
+		if (!answer.officer)
+			await jokeAboutBomb(g);
+
+		await g.say('customsOfficer', answer.officer);
 		await g.say('customsOfficer', 'Officers!');
 		await g.say('policeman', 'You have the right to remain silent. Use it, pal.');
 	});
 	g.setFlag('nyStash', [...g.state.inventory]);
 	g.state.inventory = [];
 	await g.goTo('prisonCell', 'arrest');
+}
+
+async function jokeAboutBomb(g) {
+	await g.say('customsOfficer', '...');
+	await g.say('It was a joke.');
+	g.sound('siren');
+	await g.narrate('Forty policemen, six dogs and a robot later...');
+	await g.say('customsOfficer', 'The judge liked it too. Twenty years.');
+	await g.gameOver('Twenty years for one joke. When Marinel Smith gets out, nobody remembers what a floppy disk was.');
 }
 
 function paintBackground(context, width, height) {

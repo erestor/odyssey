@@ -10,6 +10,8 @@ export default {
 	'Resume': 'Pokračovat',
 	'Quit to title': 'Do hlavního menu',
 	'Back': 'Zpět',
+	'Game over': 'Konec hry',
+	'Try again': 'Zkusit znovu',
 	'Autosave': 'Autouložení',
 	'Text speed': 'Rychlost textu',
 	'Slow': 'Pomalá',

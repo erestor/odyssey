@@ -24,7 +24,7 @@ export default {
 	titleMusic: 'title',        //the track played on the title screen, see Music
 	music,                      //the tracks, keyed by id, see Music
 	sounds,                     //the sound effects, keyed by id, see Sounds
-	interfaceSounds: { item: 'item', key: 'key' },   //sounds of a new item and of typing on a computer
+	interfaceSounds: { item: 'item', key: 'key', gameOver: 'lost' },   //sounds of a new item, of typing on a computer and of the game over screen
 	actors, items,
 	idle,                       //optional scripts the player's character does on his own, see Idle actions
 	dialogs: { hermit },        //keys are dialog ids for g.dialog('hermit')
@@ -217,7 +217,43 @@ New lines need their translation in the catalog;
 `Tests/idle.tests.js` plays every action and fails on a line without one. The story takes place in October 1994, so Marinel must not know anything newer.
 The phone is the one deliberate anachronism.
 
+## Losing the game
+
+The player can die, or lose in another way, by a wrong action. It is rare, there only to take away the certainty that nothing can happen:
+
+| Where | Wrong action | Warning before it |
+|---|---|---|
+| Silver's flat (Act 1) | taking a game from the Sierra shelf a second time | Silver: the shelf hangs on one nail; the look at the shelf says so too |
+| River in Brazil (Act 1) | asking the fisherman about the terrorists and Dundy | he does not like it when people ask about his work; the question is offered only after he has said so |
+| New York airport (Act 2) | joking about a bomb to the customs officer | the sign over the checks, which the officer mentions |
+
+A script ends the game with `g.gameOver`, usually as the last line of a cutscene:
+
+```js
+g.sound('shelfFalls');
+await g.narrate('The box comes out. So does the nail.');
+await g.gameOver('Killed by forty-one Sierra games. In a LucasArts game this would never have happened.');
+```
+
+The screen fades to black and shows the text under "Game over", with three choices: try again, load a game, or quit to the title.
+"Try again" goes back to the last save in the game being played: the autosave, made whenever the player has entered a room, or a later save
+of the player's own, or the save game just loaded. Everything that happened since is undone, so a script may change flags and
+actors for the last scene as it likes (`shelfFell`).
+
+Rules for a new one:
+
+- **Warn first.** The player must be able to see it coming, from a line, a look or a sign.
+- **Only on a choice of the player.** Never in an idle action, by chance, or in a first visit scene.
+- **In a room the player walked into.** The autosave comes after the `onEnter` of the room, so a death during `onEnter` goes back to the room before,
+  and one right after a `g.goTo` in the same script goes back to the middle of that script, which does not go on.
+- **No dead ends.** A mistake ends the game at once. The player must never go on playing a game that can no longer be won.
+- Add it to the table above and to `Tests/game-over.tests.js`. In a walkthrough test `over` holds the text of the screen, or `null` when the last
+  action did not end the game.
+
 ## Checkpoints (`checkpoints.js`)
+
+These are a tool for testing. What the player returns to after losing is the last save, see Losing the game.
+
 
 Checkpoints let the author jump ahead in the story while testing, as if the player had played everything before.
 They work only when the app runs in Development, where the host marks the game container with `data-dev`:
@@ -265,6 +301,7 @@ expect(w.reached('iceAndrew')).toBeTrue();
 
 `answer` gives the next choices, dialog options and typing in order (`null` lets a timed choice run out); an answer left unused fails the action.
 `said` holds the source texts spoken during the last action, and a default reply shows as `'[look]'`, `'[interact]'`, `'[useItem]'` or `'[combine]'`.
+`over` holds the text of the game over screen when the last action ended the game, see Losing the game.
 `choices` holds the options offered during the last action, `canClick(id)` tells whether something can be clicked in the current room,
 and `Walkthrough.start(...answers)` starts a new game with the answers for its opening scenes.
 A new story slice adds its checkpoint and its walkthrough.
@@ -317,6 +354,7 @@ Change the source text and its catalog key together, otherwise the translation i
 | `g.time` | milliseconds since the game started, for things that change on their own |
 | `g.random(list)` | random element |
 | `g.sound('rustle')` | start a sound effect and go on at once, see Sounds |
+| `await g.gameOver(text)` | the player dies or loses: shows the text on the game over screen, see Losing the game. Nothing after it in the script happens |
 | `g.quitToTitle()` | ends the game and goes back to the title menu, after the credits |
 
 The player cannot click while a script runs; a click or the space bar skips the current line of speech.
@@ -379,8 +417,8 @@ await g.narrate('Marinel throws the bullets into the bush. It rustles.');
 
 A door sounds for whoever arrives by an entry with a `sound`, on both sides: `entries: { door: { x: 40, y: 182, dir: 'E', sound: 'door' } }`.
 An exit can have one too, for leaving to a map or a close-up without entries: `exit: { room: 'map', sound: 'door' }`.
-`interfaceSounds: { item, key }` of the game definition names the sounds of a new item, which gives way to a sound already playing,
-and of a key typed on a computer.
+`interfaceSounds: { item, key, gameOver }` of the game definition names the sounds of a new item, which gives way to a sound already playing,
+of a key typed on a computer, and of the game over screen.
 
 A recipe is a list of layers that sound together:
 

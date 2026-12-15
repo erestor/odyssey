@@ -7,11 +7,15 @@ import { findCombination, resolveInteraction } from '../App/engine/rules.js';
 import { GameState } from '../App/engine/state.js';
 import definition from '../App/game/index.js';
 
+//thrown to leave the script when the player dies
+const gameOver = new Error('game over');
+
 //plays the story through the real scripts of the game content without a screen, for the walkthrough tests.
 //texts, walks and waits finish at once, choices are answered from the list the test gives with answer, and every action checks
 //that the player could really do it: the target can be clicked in the current room and the item is in the inventory.
 //said holds the source texts spoken during the last action; a default reply shows as '[look]', '[interact]', '[useItem]' or '[combine]'.
 //choices holds the options of every choice and dialog offered during the last action.
+//over holds the text of the game over screen when the last action killed the player; it cuts the script short, as in the game.
 export class Walkthrough {
 	constructor() {
 		this.definition = definition;
@@ -24,6 +28,7 @@ export class Walkthrough {
 		this.said = [];
 		this.choices = [];
 		this.answers = [];
+		this.over = null;
 		this._rooms = new Map();
 		this.sounds = { play: id => this._checkSound(id), playIfQuiet: id => this._checkSound(id) };
 		this.api = createApi(this);
@@ -187,6 +192,11 @@ export class Walkthrough {
 		return script(this.api);
 	}
 
+	gameOver(text) {
+		this.over = text;
+		throw gameOver;
+	}
+
 	quitToTitle() {
 		this.quit = true;
 	}
@@ -225,7 +235,15 @@ export class Walkthrough {
 	async _perform(action) {
 		this.said = [];
 		this.choices = [];
-		await action();
+		this.over = null;
+		try {
+			await action();
+		}
+		catch (error) {
+			if (error !== gameOver)
+				throw error;
+		}
+
 		if (this.answers.length)
 			throw new Error(`answers left unused: ${this.answers.join(' / ')}`);
 	}

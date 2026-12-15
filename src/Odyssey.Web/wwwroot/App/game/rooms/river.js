@@ -72,6 +72,22 @@ export async function leaveForBeer(g) {
 	await g.say('He\'s heading into the jungle, gun and all. I should follow him.');
 }
 
+//Marinel asks about his work in spite of the warning: the fisherman shoots, Marinel ends in the river, and the fish bite at last
+export async function fishermanShoots(g) {
+	await g.cutscene(async () => {
+		g.actor('fisherman').face(g.player);
+		await g.say('fisherman', 'Dundy. So. And it was such a nice day off.');
+		await g.say('I meant... lovely weather for the time of year.');
+		g.sound('shots');
+		g.player.visible = false;
+		await g.narrate('A short burst. A long splash.');
+		g.face('N', 'fisherman');
+		g.sound('piranha');
+		await g.say('fisherman', 'Oh. Now they bite.');
+		await g.gameOver('Marinel Smith was the best bait of the season. There are fish in the river after all.');
+	});
+}
+
 async function follow(g) {
 	if (!g.flag('knowsCamp')) {
 		await g.cutscene(() => g.narrate('Marinel follows the fisherman through the jungle. He goes straight to the terrorists.'));

@@ -21,14 +21,15 @@ export function drawMenuButton(context, hovered) {
 }
 
 //a modal list of choices drawn on the game screen, operated by mouse or keyboard.
-//items are { label: string | () => string, action: () => {}, disabled: () => bool }
+//items are { label: string | () => string, action: () => {}, disabled: () => bool }; backdrop(context) draws what is behind the menu
 export class Menu {
-	constructor(game, { title = null, items, onCancel = null, top = null }) {
+	constructor(game, { title = null, items, onCancel = null, top = null, backdrop = null }) {
 		this.game = game;
 		this.title = title;
 		this.items = items;
 		this.onCancel = onCancel;
 		this.top = top;
+		this.backdrop = backdrop;
 		this.pauses = true;
 		this.selected = -1;
 		this._pointer = null;
@@ -67,6 +68,7 @@ export class Menu {
 		const layout = this._layout(),
 			text = this.game.text;
 
+		this.backdrop?.(context);
 		drawPanel(context, layout.x, layout.y, layout.width, layout.height);
 		if (this.title)
 			text.draw(context, this.title, layout.x + layout.width / 2, layout.y + padding, { color: colors.title });

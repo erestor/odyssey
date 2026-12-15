@@ -169,6 +169,8 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
   6. In New York, walk through the checks. The ticket is in Marinel's name, but Prague has told New York that it was never paid for, so he is
      pulled aside. An officer empties his pockets one item at a time, growing more alarmed with each: the water pistol, the fishing rod,
      the pencilled police badge, the bayonet, the bitten magazine and the Brazilian bullet launcher. Two policemen throw him in jail.
+     - **Deadly:** before that the officer asks whether there is anything else. A sign over the checks forbids jokes about bombs, and "Only the bomb
+       in the briefcase." costs twenty years and the game. The price list, or "No, sir.", leads to jail as it should.
   7. Break the prison bread. There is a file inside.
   8. File through the bars and get past the sleeping guards. Marinel takes back the wallet, the briefcase and the other harmless
      things automatically on the way. The weapons stay with the police, as nothing needs them later.

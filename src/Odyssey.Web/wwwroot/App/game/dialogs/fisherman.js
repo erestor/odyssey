@@ -1,4 +1,7 @@
-//the fisherman at the river, a terrorist on his day off: once he doubts there are any fish, a coin "for a beer" sends him away
+import { fishermanShoots } from '../rooms/river.js';
+
+//the fisherman at the river, a terrorist on his day off: once he doubts there are any fish, a coin "for a beer" sends him away.
+//he says himself that he is not to be asked about his work, and whoever does it anyway is dead
 const doubts = g => g.flag('fishermanDoubts'),
 	asked = (g, id) => g.state.dialogs.fisherman.chosen.includes(id);
 
@@ -21,7 +24,16 @@ export default {
 					id: 'gun',
 					text: 'You fish with a submachine gun?',
 					once: true,
-					run: g => g.say('fisherman', 'It is my day off. I never leave it at home.')
+					run: g => g.say('fisherman', [
+						'It is my day off. I never leave it at home.',
+						'People ask me about my work. I do not like it when people ask.'
+					])
+				},
+				{
+					id: 'terrorist',
+					text: 'You\'re one of the terrorists! What have you done with Dundy?',
+					when: g => asked(g, 'gun'),
+					run: fishermanShoots
 				},
 				{
 					id: 'noFish',

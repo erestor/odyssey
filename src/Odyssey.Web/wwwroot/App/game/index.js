@@ -137,7 +137,7 @@ export default {
 	music,
 	sounds,
 	//a new item, and a key typed on a computer
-	interfaceSounds: { item: 'item', key: 'key' },
+	interfaceSounds: { item: 'item', key: 'key', gameOver: 'lost' },
 	actors,
 	items,
 	idle,
