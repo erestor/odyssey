@@ -4,11 +4,12 @@ import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 //the street in front of Peter Lee's bar on Anděl
 export default {
 	name: 'Peter Lee\'s bar',
+	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		door: { x: 160, y: 172, dir: 'S' }
+		door: { x: 160, y: 172, dir: 'S', sound: 'door' }
 	},
 	objects: [
 		sideExit('map', 'Prague', 'left', 'pragueMap'),

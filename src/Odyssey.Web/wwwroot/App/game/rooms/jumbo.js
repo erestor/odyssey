@@ -3,6 +3,7 @@ import { dither, rect } from '../../engine/paint.js';
 //prologue: the flight to Prague. Marinel rants at the gate, the safety demonstration cuts him off, and the smokers take over the cabin.
 export default {
 	name: 'Jumbo jet',
+	music: 'flight',
 	background: paintBackground,
 	walkArea: [0, 160, 320, 160, 320, 199, 0, 199],
 	entries: {
@@ -58,6 +59,7 @@ async function flight(g) {
 	await g.say('stewardess', 'Oxygen masks will drop from the panel above you. Life vests are under your seats.');
 	await g.say('stewardess', 'Smoking is permitted in rows 20 to 40.');
 	await g.say('Row 19. Of course.');
+	g.sound('takeOff');
 	g.setFlag('takenOff');
 	g.actor('stewardess').visible = false;
 	for (let step = 1; step <= 4; step++) {

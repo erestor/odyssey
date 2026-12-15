@@ -41,6 +41,7 @@ export default {
 					run: async g => {
 						await postcard(g);
 						await g.say('haquel', 'Bring him back. I\'ll pay. Here, a ticket to Brazil. Some cash for the way, and a coin for emergencies.');
+						g.sound('coins');
 						g.give('brazilTicket');
 						g.give('cash');
 						g.give('coin');

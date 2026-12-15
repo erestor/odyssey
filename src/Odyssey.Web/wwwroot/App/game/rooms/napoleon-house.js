@@ -4,6 +4,7 @@ import { hotlineBooth } from '../brno.js';
 //Napoleon's house in Brno: he talks through the door, which is also where Marinel learns talking, the map and the hotline booth
 export default {
 	name: 'Napoleon\'s house',
+	music: 'brno',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
@@ -28,7 +29,10 @@ export default {
 			height: 56,
 			walkTo: { x: 184, y: 172, dir: 'N' },
 			look: g => g.say('A door with the name plate "N. B." Napoleon Bonaparte, I presume.'),
-			interact: g => g.say('Locked. There is a bell.')
+			interact: async g => {
+				g.sound('locked');
+				await g.say('Locked. There is a bell.');
+			}
 		},
 		{
 			id: 'bell',
@@ -53,6 +57,7 @@ async function ring(g) {
 	}
 
 	if (!napoleon.visible) {
+		g.sound('doorbell');
 		await g.say('(ring)');
 		napoleon.visible = true;
 		napoleon.face(g.player);

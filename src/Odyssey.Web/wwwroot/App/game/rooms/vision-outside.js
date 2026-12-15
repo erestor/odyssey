@@ -7,11 +7,12 @@ const windows = [82, 190];
 //the street in front of the Vision game shop at Národní třída
 export default {
 	name: 'Vision',
+	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		door: { x: 160, y: 172, dir: 'S' }
+		door: { x: 160, y: 172, dir: 'S', sound: 'shopDoor' }
 	},
 	objects: [
 		sideExit('map', 'Prague', 'left', 'pragueMap'),

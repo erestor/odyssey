@@ -5,11 +5,12 @@ const dontLook = g => g.say('receptionist', 'Please don\'t look at anything. Com
 //inside Orion Systems: a woman at the door makes sure nobody sees anything, and gives away a display box just to be rid of Marinel
 export default {
 	name: 'Orion Systems',
+	music: 'indoors',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 182, dir: 'E' }
+		door: { x: 40, y: 182, dir: 'E', sound: 'door' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (firstVisit)

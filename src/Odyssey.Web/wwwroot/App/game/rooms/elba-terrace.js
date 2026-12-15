@@ -4,6 +4,7 @@ import { gradient, rect } from '../../engine/paint.js';
 //the dream of Elba: the terrace where Colonel Campbell watches the door of the study, and now and then the sea
 export default {
 	name: 'Elba',
+	music: 'elba',
 	background: paintBackground,
 	walkArea: [0, 152, 320, 152, 320, 199, 0, 199],
 	scaling: { top: 152, topScale: 0.95, bottom: 199, bottomScale: 1.05 },

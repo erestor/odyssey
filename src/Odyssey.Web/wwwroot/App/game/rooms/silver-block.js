@@ -3,6 +3,7 @@ import { dither, gradient, rect } from '../../engine/paint.js';
 //the block of flats where Silver lives
 export default {
 	name: 'Silver\'s block of flats',
+	music: 'brno',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },

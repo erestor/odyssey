@@ -1,19 +1,27 @@
 import { logicalHeight, logicalWidth } from './config.js';
 import { toPoints } from './geometry.js';
 import { engineTranslations } from './i18n.js';
+import { trackProblems } from './music.js';
 import { WalkArea } from './pathfinding.js';
+import { soundProblems } from './sound.js';
 
 //checks the references in a game definition that the engine cannot check while playing:
 //a typo in a room, entry, item, dialog node or object id would otherwise fail silently. Returns a list of problems.
 export function validateGame(definition) {
 	const problems = [],
 		rooms = definition.rooms ?? {},
+		music = definition.music ?? {},
+		sounds = definition.sounds ?? {},
 		items = definition.items ?? {},
 		actors = definition.actors ?? {},
 		report = (where, message) => problems.push(`${where}: ${message}`),
 		checkItem = (where, id) => {
 			if (!items[id])
 				report(where, `unknown item '${id}'`);
+		},
+		checkSound = (where, id) => {
+			if (id && !sounds[id])
+				report(where, `unknown sound '${id}'`);
 		},
 		checkUseItem = (where, useItem) => Object.keys(useItem ?? {}).filter(id => id !== 'default').forEach(id => checkItem(`${where} useItem`, id)),
 		checkEntry = (where, room, entry) => {
@@ -27,7 +35,16 @@ export function validateGame(definition) {
 		report('game', `unknown player actor '${definition.player}'`);
 
 	checkEntry('game start', definition.start?.room, definition.start?.entry);
+	if (definition.titleMusic && !music[definition.titleMusic])
+		report('game', `unknown title music '${definition.titleMusic}'`);
 
+	for (const [id, track] of Object.entries(music))
+		trackProblems(track).forEach(problem => report(`music '${id}'`, problem));
+
+	for (const [id, recipe] of Object.entries(sounds))
+		soundProblems(recipe).forEach(problem => report(`sound '${id}'`, problem));
+
+	Object.values(definition.interfaceSounds ?? {}).forEach(id => checkSound('game interfaceSounds', id));
 	const targets = new Set(Object.keys(actors));
 	for (const [roomId, room] of Object.entries(rooms)) {
 		const where = `room '${roomId}'`,
@@ -41,8 +58,16 @@ export function validateGame(definition) {
 		if (room.map && (room.width ?? logicalWidth) > logicalWidth)
 			report(where, 'a map cannot scroll, it must not be wider than the screen');
 
-		for (const [name, entry] of Object.entries(room.entries ?? {}))
+		//in a game with music every room names its music, so that a new room is not left silent by mistake
+		if (definition.music && room.music === undefined)
+			report(where, 'no music (music: null is silence)');
+		else if (room.music && !music[room.music])
+			report(where, `unknown music '${room.music}'`);
+
+		for (const [name, entry] of Object.entries(room.entries ?? {})) {
 			checkWalkable(`entry '${name}'`, entry);
+			checkSound(`${where} entry '${name}'`, entry.sound);
+		}
 
 		for (const object of room.objects ?? []) {
 			const objectName = `object '${object.id ?? object.name}'`,
@@ -64,8 +89,10 @@ export function validateGame(definition) {
 			if (object.item)
 				checkItem(objectWhere, object.item);
 
-			if (object.exit)
+			if (object.exit) {
 				checkEntry(`${objectWhere} exit`, object.exit.room, object.exit.entry);
+				checkSound(`${objectWhere} exit`, object.exit.sound);
+			}
 
 			if (object.walkTo)
 				checkWalkable(`${objectName} walkTo`, object.walkTo);

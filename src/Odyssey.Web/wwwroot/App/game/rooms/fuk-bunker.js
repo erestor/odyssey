@@ -4,11 +4,12 @@ import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 //Fuk's bunker by Českomoravská, a concrete hump in the grass with an aerial on top
 export default {
 	name: 'Fuk\'s bunker',
+	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		door: { x: 160, y: 172, dir: 'S' }
+		door: { x: 160, y: 172, dir: 'S', sound: 'steelDoor' }
 	},
 	objects: [
 		sideExit('map', 'Prague', 'left', 'pragueMap'),

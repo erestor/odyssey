@@ -11,11 +11,12 @@ const password = 'PLUMAGE',
 
 export default {
 	name: 'Shadow\'s hall',
+	music: 'lair',
 	background: paintBackground,
 	walkArea: [10, 150, 310, 150, 316, 199, 4, 199],
 	scaling: { top: 150, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 180, dir: 'E' }
+		door: { x: 40, y: 180, dir: 'E', sound: 'door' }
 	},
 	onEnter: g => {
 		const shadow = g.actor('shadow');
@@ -74,6 +75,7 @@ export default {
 			interact: g => g.say('Blank. But the pen left a dent in it.'),
 			useItem: {
 				pencils: async g => {
+					g.sound('pencil');
 					await g.say('An old trick. A pencil over the dents...');
 					await g.say('"PLUMAGE". Of course.');
 					g.setFlag('rubbedNotepad');
@@ -251,6 +253,7 @@ async function finishFormat(g) {
 		return;
 	}
 
+	g.sound('hardDisk');
 	await g.type({ lines: [...lines, confirm + 'Y', '', 'Formatting 503M', '100 percent completed.', '', 'Format complete.'], prompt });
 	g.setFlag('format', 'done');
 	await g.cutscene(async () => {
@@ -267,6 +270,7 @@ async function shadowReturns(g) {
 	shadow.y = 180;
 	shadow.visible = true;
 	await g.cutscene(async () => {
+		g.sound('doorBang');
 		await g.narrate('The door bangs. Shadow is back, dripping, for his umbrella.');
 		await g.walk(250, 176, 'shadow');
 		await g.say('shadow', 'Dolphine? That is not Dolphine. Get away from my computer!');

@@ -5,11 +5,12 @@ const warning = 'Irena, it\'s Olda. A man with a Macrospore briefcase is coming.
 //Irena's room, where Act 2 opens: the answering machine plays Olda's warning as Marinel walks in
 export default {
 	name: 'Irena\'s room',
+	music: 'indoors',
 	background: paintBackground,
 	walkArea: [0, 150, 320, 150, 320, 199, 0, 199],
 	scaling: { top: 150, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 180, dir: 'E' }
+		door: { x: 40, y: 180, dir: 'E', sound: 'door' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (firstVisit)
@@ -66,6 +67,7 @@ export default {
 async function opening(g) {
 	const irena = g.actor('irena');
 	await g.walk(100, 176);
+	g.sound('answeringMachine');
 	await g.narrate('The answering machine clicks.');
 	await g.say('olda', warning);
 	irena.face(g.player);

@@ -57,6 +57,10 @@ Frontend-specific instructions are in `src/Odyssey.Web/AGENTS.md`. The format of
 - `input.js` turns mouse, touch and keyboard into click and key events. On a touch screen a tap is a left click, a finger held still is a right click,
   and a drag shows the hover label for what is under the finger until it lifts and clicks there. Touch screens also get a menu button
   (they have no Escape key), the terminal types through a hidden text field that brings up the phone's keyboard, and scaling defaults to `fit`.
+- `music.js` synthesizes the ambient music with the Web Audio API from track recipes in `game/music.js`; each room names its track.
+  The `Composer` plans chords and notes and needs no audio, so it can be tested; the `MusicPlayer` plays them and fades between tracks.
+- `sound.js` synthesizes the sound effects from the recipes in `game/sounds.js`: `g.sound(id)` in scripts, and a `sound` on room entries and exits
+  for doors. Both it and `music.js` build on `audio.js` (the audio context with its volume, started by the first click or key).
 - `pathfinding.js` finds paths over a walk area (outer polygon with holes) using a visibility graph and A*.
 - `text.js` and `font.js` render text with a built-in 5x8 bitmap font; accented letters are composed from base glyphs and marks, so Czech and other
   Latin scripts work without extra glyphs.
@@ -70,7 +74,7 @@ Frontend-specific instructions are in `src/Odyssey.Web/AGENTS.md`. The format of
 
 ## Tests
 - Use Jasmine (`wwwroot/Tests`). Each test file is an ES module imported by `test-runner.html`; add new files there.
-- Test pure engine modules (geometry, pathfinding, text, state, rules, actor, room, storage, i18n). `content.tests.js` runs `validateGame` on the real
+- Test pure engine modules (geometry, pathfinding, text, state, rules, actor, room, storage, i18n, music, sound). `content.tests.js` runs `validateGame` on the real
   game definition, so broken references in the story fail the test run. The walkthrough tests (`act*.tests.js`, see `docs/AUTHORING.md`) play
   each part of the story between two checkpoints through the real scripts. Name specs as `method condition result` sentences, for example `findPath walks around a hole`.
 - If a test is 5 lines or shorter, do not insert any blank lines.

@@ -12,6 +12,7 @@ const trapSet = g => g.flag('electricianCalled') || g.flag('andrewDone');
 //Andrew's tenement in Malá Strana: dog mess on the pavement, dogs and cats about, and the front door always open
 export default {
 	name: 'Andrew\'s tenement',
+	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
@@ -55,7 +56,10 @@ export default {
 			height: 18,
 			walkTo: { x: 172, y: 164, dir: 'N' },
 			look: g => g.say('Bells. "Andrew" on the third floor, in a font from a game.'),
-			interact: g => andrewOut(g) ? g.say('Nobody home. He\'s out buying a game.') : g.say('Nobody answers. From a window upstairs: explosions.')
+			interact: async g => {
+				g.sound('buzzer');
+				await g.say(andrewOut(g) ? 'Nobody home. He\'s out buying a game.' : 'Nobody answers. From a window upstairs: explosions.');
+			}
 		},
 		{
 			id: 'dogs',
@@ -124,6 +128,7 @@ async function comeHome(g) {
 			andrew.visible = false;
 			g.setFlag('fusesOut', false);
 			g.setFlag('flatOpen', false);
+			g.sound('siren');
 			await g.narrate('Marinel strolls away, whistling. By the time the police leave, Andrew has the fuses back in and the door locked.');
 			await g.say('He\'ll want another game tomorrow, I suppose.');
 			return;
@@ -131,6 +136,7 @@ async function comeHome(g) {
 
 		andrew.visible = false;
 		if (!g.flag('fusesOut')) {
+			g.sound('muffledGame');
 			await g.narrate('A moment later, explosions from a window upstairs.');
 			await g.say('Back at the computer. He won\'t come out again today.');
 			return;
@@ -138,6 +144,7 @@ async function comeHome(g) {
 
 		await g.wait(1500);
 		await g.say('andrew', 'They cut the power? How could they cut the power, man?');
+		g.sound('car');
 		await g.narrate('Andrew phones an electrician. Twenty minutes later a van pulls up, and a man with a toolbox goes upstairs.');
 		g.setFlag('electricianCalled');
 	});

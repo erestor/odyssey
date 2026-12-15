@@ -34,6 +34,7 @@ export function hotlineBooth(x, y = 90) {
 		walkTo: { x: x - 2, y: 172, dir: 'E' },
 		look: g => g.say('A Macrospore hotline booth. It calls straight to the safe house.'),
 		interact: async g => {
+			g.sound('dial');
 			await g.say('Hello, hotline? Home, please.');
 			await g.goTo('house', 'booth');
 		}

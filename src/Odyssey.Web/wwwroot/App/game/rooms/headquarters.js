@@ -3,6 +3,7 @@ import { gradient, rect } from '../../engine/paint.js';
 //prologue: the tallest of three skyscrapers, with the blinking Macrospore sign
 export default {
 	name: 'Macrospore',
+	music: 'newYork',
 	map: true, //a cutscene screen without Marinel
 	background: paintBackground,
 	objects: [

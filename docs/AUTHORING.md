@@ -21,6 +21,10 @@ export default {
 	start: { room: 'beach', entry: 'start' },
 	narratorColor: '#ffe070',   //color of g.narrate() text
 	titleScreen: painter,       //title backdrop, a painter function or an image path
+	titleMusic: 'title',        //the track played on the title screen, see Music
+	music,                      //the tracks, keyed by id, see Music
+	sounds,                     //the sound effects, keyed by id, see Sounds
+	interfaceSounds: { item: 'item', key: 'key' },   //sounds of a new item and of typing on a computer
 	actors, items,
 	dialogs: { hermit },        //keys are dialog ids for g.dialog('hermit')
 	rooms: { beach, cave, map },   //keys are room ids
@@ -34,6 +38,7 @@ export default {
 ```js
 export default {
 	name: 'Beach',                         //shown in save slots
+	music: 'sea',                          //the track played here, see Music; null for silence
 	width: 480,                            //default 320; wider rooms scroll with the player
 	background: 'rooms/beach/bg.png',      //image path under wwwroot/Assets, or a painter (context, width, height) => {}
 	walkArea: { outer: [...], holes: [[...], [...]] },   //or just a flat polygon; omitted = the whole room
@@ -274,9 +279,98 @@ Change the source text and its catalog key together, otherwise the translation i
 | `g.actor(id)`, `g.player`, `g.room`, `g.state` | direct access when needed |
 | `g.time` | milliseconds since the game started, for things that change on their own |
 | `g.random(list)` | random element |
+| `g.sound('rustle')` | start a sound effect and go on at once, see Sounds |
 | `g.quitToTitle()` | ends the game and goes back to the title menu, after the credits |
 
 The player cannot click while a script runs; a click or the space bar skips the current line of speech.
+
+## Music (`music.js`)
+
+The music is synthesized in the browser by `engine/music.js`, ambient in the style of the orchestral adventure scores of the mid 90s:
+slow chords on pads, a choir, glassy bells and the noises of the place, all in a long reverb. Each track is a recipe:
+
+```js
+sea: {
+	root: 39,                              //MIDI note of the bass (39 is E flat 2)
+	chordLength: 10,                       //seconds per chord
+	chords: [[0, 4, 7, 11, 2], [5, 9, 0, 4, 11]],   //semitones above the root, the first one is the bass; played in order and repeated
+	pad: { gain: 0.9, brightness: 1000, wave: 'sawtooth' },   //held chords; brightness is the filter in Hz, wave defaults to sawtooth
+	choir: { gain: 0.7, vowel: 'a' },      //the top three notes sung on a vowel: a, e, o or u
+	bells: { gain: 0.5, rate: 4 },         //glassy bells on notes of the chord, rate per minute on average
+	arpeggio: { gain: 0.5, step: 0.25 },   //plucked notes up and down the chord, one every step seconds
+	pulse: { gain: 0.8, every: 1 },        //a low thump on the bass every so many seconds
+	drips: { gain: 0.6, rate: 14 },        //drops of water, rate per minute
+	drone: { gain: 0.8 },                  //the root held for as long as the track plays
+	noise: { kind: 'sea', gain: 0.8 },     //wind, sea, rain, city, crowd, insects, jet or vents; a list plays several
+	reverb: 0.7                            //how much goes to the reverb, 0 to 1
+}
+```
+
+For a place with a band, a track can have a written tune instead, with a short chord for every bar:
+
+```js
+bar: {
+	root: 43,
+	chordLength: 1.04,                     //one bar
+	swing: 0.25,                           //how late every second step comes, as a part of the step
+	chords: [[0, 3, 7, 9], [7, 11, 2, 5]], //the third note is the fifth of the chord, for the bass
+	melody: { gain: 0.8, lines: ['. 3 2 3 7 - 3 .', '. 2 1 2 7 - 5 2'] },   //one line for each chord, in semitones above the root two octaves up
+	bassline: { gain: 0.8, line: 'x - . . x - . .' },   //the bass and the fifth of the chord in turns
+	keys: { gain: 0.7, line: '. . x . . . x .' },       //the chord on an electric piano
+	brushes: { gain: 0.7, line: 'x . X x x . X x' },    //x is a cymbal, X a snare drum
+	reverb: 0.15
+}
+```
+
+A line divides its chord into equal steps separated by spaces: `.` is a rest, `-` holds the note before it, anything else starts a note.
+A clarinet plays the melody with a saxophone below it, and every second time through the chords a steel drum plays it alone.
+
+Every layer but the chords is optional. A track with only a drone and noises needs no chords and is just the sound of the place. A room
+names its track with `music`; moving to a room with another track fades over to it in three seconds, and a room with the same track lets
+it play on. In a game with music every room must name one (or `null` for silence), which `validateGame` checks along with the recipes.
+Browsers start sound only after the first click or key press, and the volume is a setting (off, quiet, normal, loud).
+
+## Sounds (`sounds.js`)
+
+Sound effects are synthesized by `engine/sound.js` from recipes as well. `g.sound('rustle')` starts one and the script goes on at once,
+so it usually stands right before the line that tells what happens:
+
+```js
+g.sound('rustle');
+await g.narrate('Marinel throws the bullets into the bush. It rustles.');
+```
+
+A door sounds for whoever arrives by an entry with a `sound`, on both sides: `entries: { door: { x: 40, y: 182, dir: 'E', sound: 'door' } }`.
+An exit can have one too, for leaving to a map or a close-up without entries: `exit: { room: 'map', sound: 'door' }`.
+`interfaceSounds: { item, key }` of the game definition names the sounds of a new item, which gives way to a sound already playing,
+and of a key typed on a computer.
+
+A recipe is a list of layers that sound together:
+
+```js
+pitFall: {
+	gain: 0.55,                            //volume of the whole sound
+	reverb: 0.4,                           //how much goes to the reverb, 0 to 1
+	layers: [
+		{ wave: 'sine', pitch: [1300, 260], at: 0.2, length: 1, gain: 0.45, hold: true },
+		{ noise: 'lowpass', pitch: [600, 60], at: 1.25, length: 0.4, gain: 1.8 }
+	]
+}
+```
+
+| Layer | |
+|---|---|
+| `wave` | `sine`, `square`, `sawtooth` or `triangle`; or instead of it: |
+| `noise` | white noise through a `lowpass`, `bandpass` or `highpass` filter; `q` makes the filter sharper |
+| `pitch` | in Hz, of the wave or of the filter; a list glides through its pitches |
+| `at`, `length` | start and length in seconds |
+| `gain`, `attack`, `hold` | volume, seconds it takes to rise, and whether it holds to the end instead of dying away |
+| `lowpass` | dulls the layer above this frequency in Hz, for a sound behind a door or from a small speaker |
+| `fm: { ratio, depth }` | makes a wave metallic or glassy, for bells, coins and glass |
+| `tremolo: { rate, depth }` | makes the volume tremble, for creaks, motors and growls |
+| `times`, `every`, `vary` | repeats the layer every so many seconds, each time a little different by up to the part `vary` |
+
+`validateGame` checks the recipes and the sounds of entries and exits; the walkthrough tests fail on a `g.sound` that does not exist.
 
 ## Painting placeholder art
 

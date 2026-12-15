@@ -14,11 +14,12 @@ const notNow = 'Not now. Macrospore doesn\'t pay me to watch films.';
 //inside Video-Boss: the film for Fuk is rented here, once Bob has named Fuk
 export default {
 	name: 'Video-Boss',
+	music: 'indoors',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 182, dir: 'E' }
+		door: { x: 40, y: 182, dir: 'E', sound: 'shopDoor' }
 	},
 	objects: [
 		{
@@ -74,6 +75,7 @@ async function rentFilm(g) {
 
 	await g.say('This one. "Neon Rain".');
 	await g.say('videoClerk', 'Neon Rain. Good choice. One day, and rewind it.');
+	g.sound('coins');
 	await g.narrate('Marinel pays from the wallet.');
 	g.give('film');
 	g.setFlag('rentedFilm');

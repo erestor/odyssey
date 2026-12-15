@@ -3,6 +3,7 @@ import { readAdvert } from './pirate.js';
 
 //reading Napoleon's letter puts his house on the map of Brno
 export async function readLetter(g) {
+	g.sound('paper');
 	await g.say([
 		'"To Macrospore, New York. I have escaped. I know where your games go. Come to Brno. Napoleon, formerly of Excalibur."',
 		'His address is on the back. Brno. Wherever that is.'
@@ -55,6 +56,7 @@ export default {
 		look: g => g.say('A blob of red sealing wax from the Emperor\'s candles.'),
 		combine: {
 			forgedLetter: async g => {
+				g.sound('stamp');
 				g.take('wax');
 				g.take('forgedLetter');
 				g.give('sealedLetter');
@@ -292,6 +294,7 @@ export default {
 		look: g => g.say('An ammunition magazine from the river. Still slightly bitten.'),
 		combine: {
 			launcher: async g => {
+				g.sound('click');
 				g.take('magazine');
 				g.take('launcher');
 				g.give('loadedLauncher');
@@ -325,11 +328,13 @@ export default {
 		look: g => g.say(g.flag('bakedPencils') ? 'One pencil left. The other three are a diamond now.' : 'Four pencils from the house. Sharpened, and ready for anything.'),
 		combine: {
 			strikeCaptainBox: async g => {
+				g.sound('pencil');
 				g.take('strikeCaptainBox');
 				g.give('sequelBox');
 				await g.say('A "II" after the title, and 1994 becomes 1995. Strike Captain II. Orion Systems should hire me.');
 			},
 			recommendation: async g => {
+				g.sound('pencil');
 				g.take('recommendation');
 				g.give('filledRecommendation');
 				await g.say('My name, in my neatest capitals. Now I\'m a recommended gamer.');
@@ -340,16 +345,19 @@ export default {
 					return;
 				}
 
+				g.sound('pencil');
 				g.take('registrationCard');
 				g.give('filledCard');
 				await g.say('The password from the end of Zephyr 3.0: CONTRAIL. Spectral Software can check it.');
 			},
 			badge: async g => {
+				g.sound('pencil');
 				g.take('badge');
 				g.give('softwareBadge');
 				await g.say('In my neatest capitals: "SOFTWARE". Now it\'s a Software Police badge. Almost.');
 			},
 			leaf: async g => {
+				g.sound('pencil');
 				g.take('leaf');
 				g.give('leafNote');
 				await g.say('Something he cannot resist: "Your hundred blank disks have arrived."');
@@ -605,6 +613,7 @@ export default {
 		look: g => g.say('A cold Pepsi from the ice box. Liquid, brown and fizzy. To a civilian, the same thing.'),
 		combine: {
 			colaCan: async g => {
+				g.sound('fizz');
 				g.take('pepsi');
 				g.take('colaCan');
 				g.give('filledCan');
@@ -690,6 +699,7 @@ export default {
 		look: g => g.say('A home-made battery. It looks like a sausage, but it hums.'),
 		combine: {
 			receiver: async g => {
+				g.sound('crackle');
 				g.take('battery');
 				g.take('receiver');
 				g.give('workingReceiver');

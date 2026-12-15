@@ -11,19 +11,20 @@ const floor = 150,
 		height: 64,
 		walkTo: { x: x + 15, y: 160, dir: 'N' },
 		look: g => g.say(look),
-		...exit ? { exit } : { interact: g => g.say('Locked. Geography is not on today.') }
+		...exit ? { exit } : { interact: tryGeography }
 	});
 
 export default {
 	name: 'School corridor',
+	music: 'school',
 	background: paintBackground,
 	walkArea: [0, floor, 320, floor, 320, 199, 0, 199],
 	scaling: { top: floor, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		entrance: { x: 30, y: 182, dir: 'E' },
-		chemistry: { x: 75, y: 164, dir: 'S' },
-		physics: { x: 145, y: 164, dir: 'S' },
-		informatics: { x: 290, y: 170, dir: 'W' }
+		entrance: { x: 30, y: 182, dir: 'E', sound: 'door' },
+		chemistry: { x: 75, y: 164, dir: 'S', sound: 'door' },
+		physics: { x: 145, y: 164, dir: 'S', sound: 'door' },
+		informatics: { x: 290, y: 170, dir: 'W', sound: 'door' }
 	},
 	objects: [
 		{
@@ -55,6 +56,11 @@ export default {
 		}
 	]
 };
+
+async function tryGeography(g) {
+	g.sound('locked');
+	await g.say('Locked. Geography is not on today.');
+}
 
 function paintBackground(context, width, height) {
 	dither(context, 0, 0, width, floor, '#d8d0b0', '#c8c0a0', 0.25);

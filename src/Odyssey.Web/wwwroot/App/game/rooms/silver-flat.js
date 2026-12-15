@@ -3,11 +3,12 @@ import { dither, rect } from '../../engine/paint.js';
 //Silver's flat, where Ted finds the Sierra shelf and the great flame war of the time breaks out
 export default {
 	name: 'Silver\'s flat',
+	music: 'indoors',
 	background: paintBackground,
 	walkArea: [0, 150, 320, 150, 320, 199, 0, 199],
 	scaling: { top: 150, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 180, dir: 'E' }
+		door: { x: 40, y: 180, dir: 'E', sound: 'door' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (!g.flag('tedComing') || g.flag('knowsDolphine'))

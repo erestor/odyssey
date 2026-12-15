@@ -3,6 +3,7 @@ import { dither, gradient, rect } from '../../engine/paint.js';
 //the guard room next to the cell: the guards sleep, Marinel's harmless things wait on the table, the weapons stay locked up
 export default {
 	name: 'Guard room',
+	music: 'tension',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
@@ -18,6 +19,7 @@ export default {
 			g.face('N');
 			g.state.inventory = g.flag('nyStash');
 			g.setFlag('nyStash', false);
+			g.sound('snore');
 			await g.narrate('On the table: the wallet, the briefcase and the rest of Marinel\'s things. He takes them back, quietly.');
 			await g.say('The weapons are in the locked cabinet. The New York police can keep them. Let them explain the launcher.');
 		});
@@ -51,7 +53,10 @@ export default {
 			width: 30,
 			height: 62,
 			look: g => g.say('A locked cabinet with my water pistol in it. And the rest. Evidence.'),
-			interact: g => g.say('Locked. And I\'m in no hurry to explain a bullet launcher twice.')
+			interact: async g => {
+				g.sound('locked');
+				await g.say('Locked. And I\'m in no hurry to explain a bullet launcher twice.');
+			}
 		},
 		{
 			id: 'cells',

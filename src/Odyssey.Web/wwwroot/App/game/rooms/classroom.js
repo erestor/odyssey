@@ -6,11 +6,12 @@ const floor = 150;
 export function classroom({ name, blackboard, students, extra = [] }) {
 	return {
 		name,
+		music: 'school',
 		background: paintBackground,
 		walkArea: [0, floor, 320, floor, 320, 199, 0, 199],
 		scaling: { top: floor, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
 		entries: {
-			door: { x: 30, y: 182, dir: 'E' }
+			door: { x: 30, y: 182, dir: 'E', sound: 'door' }
 		},
 		objects: [
 			{

@@ -4,11 +4,12 @@ import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 //Bob's wooden shack by Radlická, with smoke from the chimney: the fireplace heats, the power is saved for the computer
 export default {
 	name: 'Bob\'s shack',
+	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		door: { x: 160, y: 172, dir: 'S' }
+		door: { x: 160, y: 172, dir: 'S', sound: 'door' }
 	},
 	objects: [
 		sideExit('map', 'Prague', 'left', 'pragueMap'),
@@ -50,6 +51,7 @@ export default {
 };
 
 async function knock(g) {
+	g.sound('knock');
 	await g.say('(knock knock)');
 	await g.wait(600);
 	if (!g.flag('bobLetIn')) {
@@ -67,6 +69,7 @@ async function showRecommendation(g) {
 	await g.say('A friend of Penguin. With a recommendation.');
 	await g.say('bob', 'Slide it under the door.');
 	g.take('filledRecommendation');
+	g.sound('paper');
 	await g.narrate('Marinel slides the recommendation under the door.');
 	await g.say('bob', [
 		'Penguin\'s stamp. Hm.',

@@ -7,6 +7,7 @@ const guarded = g => !g.flag('guardInPit');
 
 export default {
 	name: 'Terrorist camp',
+	music: 'tension',
 	...groundRoom,
 	background: paintBackground,
 	entries: {
@@ -94,6 +95,7 @@ export async function takeApart(g) {
 	}
 
 	await g.say('The ropes want a blade. The launcher has one built in.');
+	g.sound('bayonet');
 	await g.narrate('Marinel takes the launcher apart. The bayonet comes off.');
 	g.give('bayonet');
 }
@@ -101,6 +103,7 @@ export async function takeApart(g) {
 //the sharp blade of the bayonet cuts the ropes
 export async function cutFree(g) {
 	await g.cutscene(async () => {
+		g.sound('ropes');
 		await g.narrate('Marinel cuts the ropes.');
 		await g.say('dundy', 'Free! Haquel sent you? Of course he did. Did I ever tell you about the time in Lima...');
 		await g.narrate('On the flight home Dundy talks without stopping.');
@@ -118,9 +121,11 @@ export async function cutFree(g) {
 async function throwBullets(g) {
 	const guard = g.actor('guard');
 	await g.cutscene(async () => {
+		g.sound('rustle');
 		await g.narrate('Marinel throws the bullets into the bush. It rustles.');
 		await g.say('guard', 'Who\'s there? A jaguar?');
 		await g.walk(165, 176, 'guard');
+		g.sound('pitFall');
 		await g.narrate('The guard falls into the pit. His own jaguar trap.');
 		guard.visible = false;
 		await g.say('guard', 'Who dug this?!');

@@ -33,14 +33,15 @@ const games = [
 //Macrospore's safe house in Prague, left by the previous agent. Marinel sleeps, calls the hotline and goes out from here.
 export default {
 	name: 'Safe house',
+	music: 'indoors',
 	background: paintBackground,
 	walkArea: [10, 150, 310, 150, 316, 199, 4, 199],
 	scaling: { top: 150, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
 	entries: {
 		arrival: { x: 40, y: 176, dir: 'E' },
-		door: { x: 40, y: 176, dir: 'E' },
+		door: { x: 40, y: 176, dir: 'E', sound: 'door' },
 		booth: { x: 270, y: 170, dir: 'W' },
-		lab: { x: 256, y: 162, dir: 'S' },
+		lab: { x: 256, y: 162, dir: 'S', sound: 'door' },
 		bed: { x: 118, y: 172, dir: 'S' },
 		morning: { x: 118, y: 172, dir: 'S' }
 	},
@@ -70,7 +71,7 @@ export default {
 			height: 62,
 			walkTo: { x: 32, y: 160, dir: 'W' },
 			look: g => g.say('The way out to Prague.'),
-			exit: { room: 'pragueMap' }
+			exit: { room: 'pragueMap', sound: 'door' }
 		},
 		{
 			id: 'bed',
@@ -212,16 +213,21 @@ export default {
 			interact: g => g.say('I\'m not thirsty. Not for this.'),
 			useItem: {
 				bottle: async g => {
+					g.sound('tap');
 					g.take('bottle');
 					g.give('waterBottle');
 					await g.say('A bottle of water. Prague\'s finest, from the tap.');
 				},
 				iceTray: async g => {
+					g.sound('tap');
 					g.take('iceTray');
 					g.give('waterTray');
 					await g.say('Water in every compartment. Uvula\'s treasury, liquidated.');
 				},
-				waterPistol: g => g.say('Filled to the brim. Now it\'s a toy that shoots water. Still a toy.'),
+				waterPistol: async g => {
+					g.sound('tap');
+					await g.say('Filled to the brim. Now it\'s a toy that shoots water. Still a toy.');
+				},
 				waterBottle: g => g.say('It\'s full already.'),
 				waterTray: g => g.say('It\'s full already.')
 			}
@@ -309,6 +315,7 @@ async function sleep(g) {
 	if (g.flag('act2')) {
 		await g.cutscene(async () => {
 			await g.say('Good night, Prague.');
+			g.sound('snore');
 			await g.narrate('Marinel sleeps.');
 		});
 		if (g.has('workingReceiver'))
@@ -358,7 +365,9 @@ async function writeReview(g) {
 		return;
 	}
 
+	g.sound('fanfare');
 	await g.say('Finished! Now the review: "Long, but at least it ends."');
+	g.sound('floppyDrive');
 	await g.narrate('Marinel saves the review on the floppy disk.');
 	g.setFlag('reviews', count + 1);
 	g.setFlag('reviewReady');
@@ -372,13 +381,16 @@ async function flyZephyr(g) {
 	}
 
 	await g.say('Zephyr 3.0. The previous agent\'s save: mission one, crashed into a hangar.');
+	g.sound('flyingGame');
 	await g.narrate('Marinel flies mission after mission, until the last one.');
 	await g.say('The last mission. Fuel low, a crosswind, the runway ahead. The manual says: "Always land..."');
 	if (await g.choose(['...with the wind behind you, for speed."', '...into the wind."', '...on the hangar, like the previous agent."'], { shuffle: true }) !== 1) {
+		g.sound('crash');
 		await g.say('Crashed. The previous agent and I have that in common now.');
 		return;
 	}
 
+	g.sound('fanfare');
 	await g.narrate('The end credits roll. Then a password: CONTRAIL.');
 	await g.say('Only one pilot in a thousand sees this. Now I\'m one of them.');
 	g.setFlag('zephyrDone');
@@ -389,6 +401,7 @@ async function flyZephyr(g) {
 async function nightShow(g) {
 	g.setFlag('night');
 	await g.cutscene(async () => {
+		g.sound('crackle');
 		await g.narrate('Midnight. Marinel switches on the receiver.');
 		await g.say('radio', [
 			'Good evening, night owls, and good morning, insomniacs.',
@@ -397,24 +410,28 @@ async function nightShow(g) {
 			'First, for Jarmila in Kladno, from somebody still waiting by the phone. Jarmila, the phone works.',
 			'"Ring Me Never", by the Wet Pavements.'
 		]);
+		g.sound('songBad');
 		await g.narrate('A song plays. It is not good.');
 		await g.say('radio', [
 			'Next, from a friend who lives up high and keeps cool.',
 			'"For our friend at the end of the green line, and not the end where Irena lives."',
 			'"Last Stop", by Signal Box.'
 		]);
+		g.sound('songSynthesiser');
 		await g.narrate('Something with a lot of synthesiser plays.');
 		await g.say('radio', [
 			'A request in the form of orders, from a captain who did not give his name.',
 			'"And for the boss, who sits in meetings until six and only then gets to do any real work. Hang in there. Over."',
 			'"Overtime", by the Punch Clocks.'
 		]);
+		g.sound('songTimeClock');
 		await g.narrate('A song with a time clock in the rhythm section plays.');
 		await g.say('radio', [
 			'And a request from under Vyšehrad, with a bill: the next one will cost us a bar of gold. This one is a free sample.',
 			'Nothing this week from our friend with the joystick. Andrew, if you can hear this... No. You can\'t.',
 			'That\'s all for tonight. Sleep well, and tell nobody where you heard it.'
 		]);
+		g.sound('static');
 		await g.narrate('Static.');
 		if (!g.flag('radioDone')) {
 			await g.say([
@@ -438,6 +455,7 @@ async function wakeUpAgain(g) {
 		return;
 
 	g.setFlag('invitationArrived');
+	g.sound('letterbox');
 	await g.narrate('Something drops through the letter slot.');
 }
 
@@ -484,6 +502,7 @@ async function ripPillow(g) {
 		return;
 	}
 
+	g.sound('rip');
 	g.setFlag('rippedPillow');
 	g.give('savings');
 	await g.narrate('Marinel rips the pillow open. Feathers, and banknotes.');
@@ -507,6 +526,7 @@ async function callHotline(g) {
 	}
 
 	const choice = await g.choose([...places.map(booth => booth.name), 'Hang up.']);
+	g.sound(choice < places.length ? 'dial' : 'hangUp');
 	if (choice < places.length)
 		await g.goTo(places[choice].room, 'booth');
 }

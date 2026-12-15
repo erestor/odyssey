@@ -15,6 +15,7 @@ const weapons = [
 //the arrival hall in New York: the checks, where the police already know about the unpaid ticket
 export default {
 	name: 'New York airport',
+	music: 'newYork',
 	background: paintBackground,
 	walkArea: [0, 154, 320, 154, 320, 199, 0, 199],
 	scaling: { top: 154, topScale: 0.9, bottom: 199, bottomScale: 1.05 },

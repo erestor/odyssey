@@ -14,6 +14,7 @@ const building = g => g.flag('hutStarted');
 
 export default {
 	name: 'Village',
+	music: 'jungle',
 	...groundRoom,
 	background: paintBackground,
 	entries: {
@@ -84,6 +85,7 @@ export default {
 export async function tradeFish(g) {
 	g.take('fish');
 	await g.say('villagers', 'Fresh from the river! You are brave. Take wood.');
+	g.sound('wood');
 	g.give('ordinaryWood');
 	g.setFlag('hutStarted');
 	await g.narrate('With the wood that is left, the villagers start building a hut, and light a fire beside it.');
@@ -96,6 +98,7 @@ async function burn(g, salt) {
 	}
 
 	const { line, colour } = colours[salt];
+	g.sound('fireFlare');
 	g.take(salt);
 	g.setFlag('fireColour', colour);
 	await g.narrate(line);
@@ -107,6 +110,7 @@ async function burn(g, salt) {
 
 	g.setFlag('redFire');
 	await g.say('villagers', 'A man whose fire burns red! Bring him the wood of the rare tree!');
+	g.sound('wood');
 	await g.narrate('The villagers fetch wood from the rare tree.');
 	g.give('rareWood');
 }

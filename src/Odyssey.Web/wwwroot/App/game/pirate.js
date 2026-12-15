@@ -34,6 +34,7 @@ export async function pawnshop(g) {
 
 	await g.say('My debt. And the police badge, please.');
 	await g.say('pawnbroker', 'The badge. Collectors love it.');
+	g.sound('coins');
 	g.give('badge');
 	await g.say('pawnbroker', 'And your pledge, sir. Very realistic.');
 	g.give('waterPistol');
@@ -55,6 +56,7 @@ export async function buyPaper(g) {
 
 	await g.say('The daily, please.');
 	await g.say('newsagent', 'There you go. Small ads on the back.');
+	g.sound('coins');
 	g.give('newspaper');
 	g.setFlag('boughtPaper');
 	await readAdvert(g);
@@ -83,7 +85,7 @@ export async function phone(g) {
 		{ text: 'Call the safe house.', run: callHome },
 		{ text: 'Call the Pirate.', when: () => g.flag('pirateLocked') && !g.flag('calledPirate'), run: callPirate },
 		{ text: 'Call the Software Police.', when: () => !g.flag('calledPolice'), run: callPolice },
-		{ text: 'Hang up.', run: () => {} }
+		{ text: 'Hang up.', run: () => g.sound('hangUp') }
 	].filter(call => !call.when || g.flag('knowsPirateNumber') && call.when());
 
 	if (calls.length === 2) {
@@ -95,6 +97,7 @@ export async function phone(g) {
 }
 
 async function callHome(g) {
+	g.sound('dial');
 	await g.say('Hello, hotline? Home, please.');
 	await g.goTo('house', 'booth');
 }
@@ -105,19 +108,23 @@ async function callPirate(g) {
 		return;
 	}
 
+	g.sound('dial');
 	await g.narrate('Marinel speaks through the dolphin mask.');
 	await g.say('Hello. I want games. A hundred of them. Cash.');
 	await g.say('hoodedPirate', 'A hundred? Who is this?');
 	await g.say('A buyer. With a lot of friends.');
 	await g.say('hoodedPirate', 'Tomorrow at two. In front of my house. Bring cash.');
+	g.sound('hangUp');
 	g.setFlag('calledPirate');
 	g.take('mask');
 	await g.say('The mask has done its job. I leave it in the booth. Somebody will have a nice carnival.');
 }
 
 async function callPolice(g) {
+	g.sound('dial');
 	await g.say('Software Police? I have a pirate for you. Tomorrow at two, in front of his house.');
 	await g.say('officer', 'A pirate? We\'ll send two officers. Plain clothes.');
+	g.sound('hangUp');
 	g.setFlag('calledPolice');
 }
 
@@ -159,6 +166,7 @@ export async function bluff(g, item) {
 		await g.say('hoodedPirate', 'Says who? You have no evidence. Not one disk.');
 		await g.say('hoodedPirate', 'Good day, officer.');
 		pirate.visible = false;
+		g.sound('doorBang');
 		await g.narrate('He locks himself in.');
 	});
 	g.setFlag('pirateLocked');
@@ -185,6 +193,7 @@ export async function startMeeting(g) {
 		pirate.visible = true;
 		await g.say('hoodedPirate', 'Customers? ...Police!');
 		pirate.visible = false;
+		g.sound('doorBang');
 		await g.narrate('The Pirate peeks out, sees the officers and slams the door.');
 		await g.say('officer', 'He saw us. Now he won\'t open to anybody in a uniform. Or without one.');
 	});
@@ -225,6 +234,7 @@ async function sting(g) {
 	g.take('newspaper');
 	await g.walk(226, 168, 'officer');
 	g.face('N', 'officer');
+	g.sound('doorbell');
 	await g.narrate('The officer rings. The door opens a crack.');
 	pirate.x = 246;
 	pirate.y = 170;
@@ -256,6 +266,7 @@ function unmask(g, hooded) {
 //after the confession the officers drive the Pirate away; Marinel goes back to the original job, Mr. Olda, and Act 1 ends in Prague
 export async function endAct(g) {
 	await g.cutscene(async () => {
+		g.sound('car');
 		await g.narrate('The officers drive the Pirate away.');
 		for (const id of ['pirate', 'officer', 'officer2'])
 			g.actor(id).visible = false;

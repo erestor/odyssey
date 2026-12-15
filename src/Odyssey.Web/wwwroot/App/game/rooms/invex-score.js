@@ -4,6 +4,7 @@ import { hallRoom, paintHall, sideExit } from '../invex.js';
 //pavilion Sigma: the Score magazine stand, open in both acts
 export default {
 	name: 'Score stand',
+	music: 'invex',
 	...hallRoom,
 	background: paintBackground,
 	entries: {

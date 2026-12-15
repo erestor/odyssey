@@ -4,11 +4,12 @@ import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 //Irena's family house by Skalka: ring, and she calls down that it's open
 export default {
 	name: 'Irena\'s house',
+	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		door: { x: 176, y: 172, dir: 'S' }
+		door: { x: 176, y: 172, dir: 'S', sound: 'door' }
 	},
 	objects: [
 		sideExit('map', 'Prague', 'left', 'pragueMap'),
@@ -32,6 +33,7 @@ export default {
 			look: g => g.say('The front door.'),
 			interact: async g => {
 				if (!g.flag('irenaOpen')) {
+					g.sound('locked');
 					await g.say('Locked. There is a bell.');
 					return;
 				}
@@ -54,6 +56,7 @@ export default {
 };
 
 async function ring(g) {
+	g.sound('doorbell');
 	await g.say('(ring)');
 	await g.wait(800);
 	await g.say('irena', 'It\'s open! Upstairs, the door with the posters!');

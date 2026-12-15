@@ -141,4 +141,32 @@ describe('validateGame', () => {
 		const dialog = { start: 'hello', nodes: { root: { options: [] } } };
 		expect(validateGame(game({ dialogs: { guard: dialog } }))).toEqual(['dialog \'guard\': missing start node \'hello\'']);
 	});
+
+	it('validateGame reports rooms without music, unknown tracks and broken recipes in a game with music', () => {
+		const music = { calm: { root: 48, chordLength: 8, chords: [[0, 4, 7]] }, broken: { chords: [] } },
+			rooms = { ...roomWith([]), cellar: { music: 'storm' }, attic: { music: null } };
+
+		expect(validateGame(game({ music, rooms, titleMusic: 'fanfare' }))).toEqual([
+			'game: unknown title music \'fanfare\'',
+			'music \'broken\': needs chords',
+			'music \'broken\': needs a chordLength in seconds',
+			'room \'hall\': no music (music: null is silence)',
+			'room \'cellar\': unknown music \'storm\''
+		]);
+	});
+
+	it('validateGame reports unknown sounds of entries, exits and the interface and broken recipes', () => {
+		const sounds = { door: { layers: [{ wave: 'sine', pitch: 440, length: 1 }] }, broken: {} },
+			rooms = {
+				...roomWith([{ id: 'gate', exit: { room: 'cellar', sound: 'gate' } }]),
+				cellar: { entries: { stairs: { x: 10, y: 190, sound: 'stairs' }, hatch: { x: 10, y: 190, sound: 'door' } } }
+			};
+
+		expect(validateGame(game({ sounds, rooms, interfaceSounds: { item: 'drop' } }))).toEqual([
+			'sound \'broken\': needs layers',
+			'game interfaceSounds: unknown sound \'drop\'',
+			'room \'hall\' object \'gate\' exit: unknown sound \'gate\'',
+			'room \'cellar\' entry \'stairs\': unknown sound \'stairs\''
+		]);
+	});
 });

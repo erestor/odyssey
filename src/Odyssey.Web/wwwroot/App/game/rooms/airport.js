@@ -8,6 +8,7 @@ const flightsOver = g => g.flag('dundyFree'),
 
 export default {
 	name: 'Prague airport',
+	music: 'prague',
 	background: paintBackground,
 	walkArea: [0, 150, 320, 150, 320, 199, 0, 199],
 	scaling: { top: 150, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
@@ -170,6 +171,7 @@ export async function board(g) {
 	await g.cutscene(async () => {
 		await g.say('attendant', 'Have a nice flight, sir.');
 		g.take('brazilTicket');
+		g.sound('propeller');
 		await g.narrate('To Brazil...');
 	});
 	await g.goTo('brazilAirfield', 'plane');
@@ -197,6 +199,7 @@ export async function buyTicket(g) {
 	}
 
 	await g.say('One ticket to Brazil, please. Here, every crown of it.');
+	g.sound('coins');
 	g.take('fee');
 	g.give('brazilTicket');
 	await g.say('clerk', 'Exactly the price. Have a nice flight.');
@@ -219,6 +222,7 @@ async function fillInForm(g) {
 		return;
 	}
 
+	g.sound('pencil');
 	await g.narrate('Marinel fills in an order form: one ticket to New York, one way, Mr. Marinel Smith.');
 	await g.say('Method of payment... I\'ll leave that blank.');
 	g.give('orderForm');
@@ -257,6 +261,7 @@ async function orderTicket(g) {
 
 	g.take('orderForm');
 	await g.say('clerk', 'Mr. Marinel Smith, Prague to New York, one way.');
+	g.sound('typewriter');
 	await g.narrate('The clerk types out the ticket and lays it on the counter.');
 	await g.say('clerk', 'Twenty-four thousand crowns, sir.');
 	await g.say('Twenty-four... Of course. I\'ll just get the money. From the bank. Outside.');
@@ -267,6 +272,7 @@ async function orderTicket(g) {
 //the booth calls home, and in Act 2 also the clerk's direct line, which takes her away to the back office
 async function phone(g) {
 	if (!g.flag('knowsClerkLine') || !inAct2(g) || g.flag('clerkAway') || g.flag('flewToNewYork')) {
+		g.sound('dial');
 		await g.say('Hello, hotline? Home, please.');
 		await g.goTo('house', 'booth');
 		return;
@@ -274,6 +280,7 @@ async function phone(g) {
 
 	const choice = await g.choose(['Call the clerk\'s direct line.', 'Call home.', 'Hang up.']);
 	if (choice === 1) {
+		g.sound('dial');
 		await g.say('Hello, hotline? Home, please.');
 		await g.goTo('house', 'booth');
 	} else if (choice === 0) {
@@ -289,7 +296,9 @@ async function callClerk(g) {
 
 	const clerk = g.actor('clerk');
 	await g.cutscene(async () => {
+		g.sound('dial');
 		await g.narrate('Marinel dials 2470. In the back office, a telephone rings.');
+		g.sound('telephone');
 		await g.say('clerk', 'My direct line? Excuse me.');
 		await g.walk(132, 152, 'clerk');
 		clerk.visible = false;
@@ -367,6 +376,7 @@ async function boardForNewYork(g) {
 		clerk.x = 86;
 		clerk.y = 152;
 		clerk.face('S');
+		g.sound('takeOff');
 		await g.narrate('To New York...');
 	});
 	await g.goTo('nyAirport', 'plane');

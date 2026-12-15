@@ -3,11 +3,12 @@ import { dither, rect } from '../../engine/paint.js';
 //inside Bob's shack: the computer and the fireplace that heats instead of the power
 export default {
 	name: 'Bob\'s shack',
+	music: 'indoors',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 182, dir: 'E' }
+		door: { x: 40, y: 182, dir: 'E', sound: 'door' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (!firstVisit)

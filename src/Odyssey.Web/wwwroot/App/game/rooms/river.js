@@ -7,6 +7,7 @@ const gone = g => g.flag('fishermanGone');
 
 export default {
 	name: 'River',
+	music: 'jungle',
 	...groundRoom,
 	background: paintBackground,
 	entries: {
@@ -68,6 +69,7 @@ export default {
 //the coin "for a beer" sends the fisherman away, once he doubts there are fish here at all
 export async function leaveForBeer(g) {
 	const fisherman = g.actor('fisherman');
+	g.sound('coins');
 	g.take('coin');
 	await g.say('fisherman', 'A beer. Yes. Keep the rod, there are no fish here anyway.');
 	await g.walk(330, 176, 'fisherman');
@@ -87,6 +89,7 @@ async function follow(g) {
 
 async function fish(g) {
 	if (!g.flag('caughtFish')) {
+		g.sound('castRod');
 		await g.narrate('Marinel casts. Something bites at once.');
 		await g.say('A small fish. No fish here, he said.');
 		g.give('fish');
@@ -100,8 +103,10 @@ async function fish(g) {
 	}
 
 	await g.cutscene(async () => {
+		g.sound('castRod');
 		await g.narrate('Marinel casts again. Something heavy...');
 		await g.say('An ammunition magazine! Somebody\'s day off went badly.');
+		g.sound('piranha');
 		await g.narrate('A piranha surfaces with the magazine and snaps at his hand. Marinel bites it first.');
 		await g.narrate('The piranha goes belly up from the shock.');
 		await g.say('Never start what you can\'t finish.');

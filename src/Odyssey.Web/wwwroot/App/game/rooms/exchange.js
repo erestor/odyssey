@@ -14,11 +14,12 @@ const news = [
 //the stock exchange next to Orion Systems: three counters to invest, three to sell, and the board with the prices
 export default {
 	name: 'Stock exchange',
+	music: 'indoors',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 30, y: 182, dir: 'E' }
+		door: { x: 30, y: 182, dir: 'E', sound: 'door' }
 	},
 	objects: [
 		{
@@ -94,6 +95,7 @@ async function invest(g, praise) {
 		return;
 	}
 
+	g.sound('paper');
 	g.take('savings');
 	g.give('shares');
 	g.setFlag('sharesDay', g.flag('days') || 0);
@@ -109,6 +111,7 @@ async function sellShares(g) {
 	}
 
 	if (soaring(g)) {
+		g.sound('paper');
 		g.take('shares');
 		g.give('fortune');
 		await g.say('broker', 'Up four hundred percent, sir! Congratulations!');
@@ -120,6 +123,7 @@ async function sellShares(g) {
 	if (await g.choose(['Sell anyway.', 'Hold.']) === 1)
 		return;
 
+	g.sound('paper');
 	g.take('shares');
 	g.give('savings');
 	g.setFlag('soldEarly');
@@ -134,6 +138,7 @@ async function buyGold(g) {
 	}
 
 	if (g.has('fortune')) {
+		g.sound('gold');
 		g.take('fortune');
 		g.give('gold');
 		await g.say('broker', 'A pile of gold, at the lowest price in history. Shall I wrap it?');

@@ -5,6 +5,7 @@ const excuses = ['I\'m in the middle of something else, sir.', 'I\'ve just start
 //prologue: the briefing, with one choice that changes nothing. It is cut by a look at the Pirate's lair.
 export default {
 	name: 'Boardroom',
+	music: 'newYork',
 	background: paintBackground,
 	walkArea: [0, 150, 320, 150, 320, 199, 0, 199],
 	entries: {

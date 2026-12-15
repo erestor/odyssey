@@ -5,6 +5,7 @@ import { hallRoom, paintHall, sideExit } from '../invex.js';
 
 export default {
 	name: 'ESCOM',
+	music: 'invex',
 	...hallRoom,
 	background: paintBackground,
 	entries: {
@@ -86,6 +87,7 @@ async function startDraw(g) {
 	g.setFlag('drawStarted');
 	await g.cutscene(async () => {
 		await g.say('Ticket number one thousand. Not that I can win. Macrospore staff.');
+		g.sound('applause');
 		await g.say('host', 'One thousand! Ladies and gentlemen, the draw begins!');
 		await g.say('host', 'This may take a while.');
 		await g.narrate('Some people in the crowd lose patience and leave.');
@@ -104,6 +106,7 @@ export async function claimPrize(g) {
 	await g.say('host', 'Let me see the card...');
 	await g.wait(1500);
 	await g.say('host', 'You\'ve lost weight.');
+	g.sound('applause');
 	await g.say('host', 'The computer is too big to carry, so we\'ll deliver it. Here is the deed of gift.');
 	g.give('deed');
 	g.setFlag('wonComputer');

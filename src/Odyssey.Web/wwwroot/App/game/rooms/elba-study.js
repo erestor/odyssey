@@ -3,6 +3,7 @@ import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
 //the dream of Elba: the Emperor's study, on the layout of the dropped Francouz's cave
 export default {
 	name: 'Elba',
+	music: 'elba',
 	background: paintBackground,
 	walkArea: [0, 152, 320, 152, 320, 199, 0, 199],
 	scaling: { top: 152, topScale: 0.95, bottom: 199, bottomScale: 1.05 },

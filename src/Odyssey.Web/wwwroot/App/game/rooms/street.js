@@ -14,12 +14,13 @@ const walkers = [
 //Shadow's and the Pirate's houses are round the corner, once Marinel has Shadow's address.
 export default {
 	name: 'Street',
+	music: 'brno',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
 		booth: { x: 270, y: 176, dir: 'W' },
-		shop: { x: 56, y: 170, dir: 'S' },
+		shop: { x: 56, y: 170, dir: 'S', sound: 'shopDoor' },
 		houses: { x: 290, y: 182, dir: 'W' }
 	},
 	objects: [

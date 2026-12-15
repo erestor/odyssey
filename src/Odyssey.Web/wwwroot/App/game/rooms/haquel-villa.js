@@ -5,6 +5,7 @@ import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 const opened = g => g.flag('gateOpen'),
 	card = {
 		chipCard: async g => {
+			g.sound('cardLock');
 			await g.say('Kleinert\'s card... the reader blinks green, and the gate swings open.');
 			g.take('chipCard');
 			g.setFlag('gateOpen');
@@ -13,6 +14,7 @@ const opened = g => g.flag('gateOpen'),
 
 export default {
 	name: 'Haquel\'s villa',
+	music: 'brno',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
@@ -35,7 +37,10 @@ export default {
 					rect(context, x, 110, 2, 46, '#2a2a2a');
 			},
 			look: g => g.say('An iron gate with a card reader. No keyhole, no handle, no luck.'),
-			interact: g => g.say('Locked. It wants a card.'),
+			interact: async g => {
+				g.sound('locked');
+				await g.say('Locked. It wants a card.');
+			},
 			useItem: card
 		},
 		{
@@ -58,7 +63,10 @@ export default {
 			height: 10,
 			walkTo: { x: 192, y: 168, dir: 'N' },
 			look: g => g.say('A bell. "H. P. Tickwa."'),
-			interact: g => g.say('(ring) Nobody. Of course nobody.')
+			interact: async g => {
+				g.sound('doorbell');
+				await g.say('(ring) Nobody. Of course nobody.');
+			}
 		},
 		{
 			id: 'door',

@@ -5,6 +5,7 @@ import { groundRoom, jungleExit, paintGround, paintJungle } from '../brazil.js';
 //who decides everything after long deliberation, and wrongly. The rare wood buys the bullet launcher.
 export default {
 	name: 'Research station',
+	music: 'jungle',
 	...groundRoom,
 	background: paintBackground,
 	entries: {

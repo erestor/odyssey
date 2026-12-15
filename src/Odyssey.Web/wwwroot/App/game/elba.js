@@ -24,6 +24,7 @@ export async function forgeLetter(g) {
 	if (choice === messages.length)
 		return;
 
+	g.sound('pencil');
 	g.take('forgedLetter');
 	g.take('sealedLetter');
 	g.give('forgedLetter');

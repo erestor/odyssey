@@ -76,8 +76,10 @@ export default {
 
 async function signCheque(g) {
 	await g.say('peterLee', 'One stroke? ONE stroke? Watch the master.');
+	g.sound('pencil');
 	await g.narrate('Peter Lee signs a cheque with a kung fu flourish...');
 	g.give('cheque');
+	g.sound('snore');
 	await g.narrate('...and falls asleep on the bar.');
 	g.setFlag('peterLeeAsleep');
 }

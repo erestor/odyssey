@@ -4,6 +4,7 @@ import { hallRoom, paintHall, sideExit } from '../invex.js';
 //pavilion A: virtual reality, with a hopeless queue and a floppy disk seller
 export default {
 	name: 'Virtual reality',
+	music: 'invex',
 	...hallRoom,
 	background: paintBackground,
 	entries: {
@@ -66,6 +67,7 @@ export async function buyDisks(g) {
 
 	await g.say('A box of floppy disks, please.');
 	await g.say('diskSeller', 'Ten disks, formatted. Cheapest at the fair.');
+	g.sound('coins');
 	g.give('floppies');
 	await g.say('I\'ll put it on expenses.');
 }

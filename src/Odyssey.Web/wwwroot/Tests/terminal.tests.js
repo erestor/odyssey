@@ -17,9 +17,10 @@ describe('terminal', () => {
 
 	describe('Terminal', () => {
 		let result, closed;
-		const open = options => new Terminal({ input: { startTyping() {}, stopTyping() {} }, closeOverlay: () => { closed = true; } }, options, value => {
-			result = value;
-		});
+		const game = { input: { startTyping() {}, stopTyping() {} }, definition: {}, sounds: { play() {} }, closeOverlay: () => { closed = true; } },
+			open = options => new Terminal(game, options, value => {
+				result = value;
+			});
 
 		beforeEach(() => {
 			result = undefined;

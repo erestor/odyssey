@@ -4,11 +4,12 @@ import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 //the street in front of the Video-Boss rental in the centre of Brno
 export default {
 	name: 'Video-Boss',
+	music: 'brno',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		door: { x: 160, y: 172, dir: 'S' }
+		door: { x: 160, y: 172, dir: 'S', sound: 'shopDoor' }
 	},
 	objects: [
 		sideExit('map', 'Brno', 'left'),

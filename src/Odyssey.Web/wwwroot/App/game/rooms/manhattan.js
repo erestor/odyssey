@@ -3,6 +3,7 @@ import { gradient, rect, seeded, speckle } from '../../engine/paint.js';
 //prologue: the skyline of Manhattan before 2001, then on to Macrospore
 export default {
 	name: 'Manhattan',
+	music: 'newYork',
 	map: true, //a cutscene screen without Marinel
 	background: paintBackground,
 	onEnter: async g => {

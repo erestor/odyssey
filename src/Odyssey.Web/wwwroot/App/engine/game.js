@@ -8,8 +8,10 @@ import { createCostume } from './costumes.js';
 import { Display } from './display.js';
 import { Translator } from './i18n.js';
 import { Input } from './input.js';
+import { MusicPlayer } from './music.js';
 import { Room } from './room.js';
 import { availableOptions, choiceOrder, findCombination, resolveInteraction } from './rules.js';
+import { SoundPlayer } from './sound.js';
 import { GameState } from './state.js';
 import { Storage } from './storage.js';
 import { TextRenderer } from './text.js';
@@ -50,6 +52,8 @@ export class Game {
 		this.display = new Display(container);
 		this.input = new Input(this.display);
 		this.assets = new Assets(definition.assetsUrl ?? 'Assets/');
+		this.music = new MusicPlayer(definition.music ?? {});
+		this.sounds = new SoundPlayer(definition.sounds ?? {});
 		this.api = createApi(this);
 		this.cursor = new Cursor(this);
 		this.text = null;
@@ -84,6 +88,7 @@ export class Game {
 		validateGame(this.definition).forEach(problem => console.warn(problem));
 		await this.applySettings();
 		this.mode = 'title';
+		this.music.play(this.definition.titleMusic);
 		await openTitleMenu(this);
 		requestAnimationFrame(now => this._frame(now));
 		if (this.options.dev && this.options.checkpoint)
@@ -101,6 +106,8 @@ export class Game {
 			this.text = new TextRenderer(profile.renderScale);
 			await this._loadResources();
 		}
+		this.music.setVolume(settings.music);
+		this.sounds.setVolume(settings.sound);
 		this.translator.use(settings.language);
 		this.display.hint.textContent = this.t('Turn the device sideways for a bigger picture.');
 		this.storage.saveSettings(settings);
@@ -163,6 +170,7 @@ export class Game {
 		this._reset(null);
 		this.mode = 'title';
 		this.fade.level = 0;
+		this.music.play(this.definition.titleMusic);
 		openTitleMenu(this);
 	}
 
@@ -180,6 +188,7 @@ export class Game {
 				player = this.player,
 				firstVisit = !this.state.visited[id];
 
+			this.sounds.play(entry.sound);
 			player.restore({ room: room.isMap ? null : id, x: entry.x, y: entry.y, dir: entry.dir ?? 'S' });
 			this.state.visited[id] = true;
 			this._showRoom(room);
@@ -303,6 +312,7 @@ export class Game {
 
 		this.state.inventory.push(id);
 		this.pickups.push({ item: id, elapsed: 0 });
+		this.sounds.playIfQuiet(this.definition.interfaceSounds?.item);
 	}
 
 	//picks up an object of the current room that has an item: the item goes to the inventory and the object is gone for good
@@ -510,7 +520,10 @@ export class Game {
 			return () => this.pickUp(target.object.id);
 
 		if (result.exit)
-			return () => this.enterRoom(result.exit.room, result.exit.entry);
+			return () => {
+				this.sounds.play(result.exit.sound);
+				return this.enterRoom(result.exit.room, result.exit.entry);
+			};
 
 		return result.script ?? this._defaultReply(result.reply);
 	}
@@ -702,6 +715,7 @@ export class Game {
 		this.room = room;
 		this.state.room = room.id;
 		this.hover = null;
+		this.music.play(room.definition.music);
 		//a room's chatter goes on with the conversation it was in, from its start
 		if (!this._chatters.has(room.id))
 			this._chatters.set(room.id, { topic: 0 });

@@ -34,6 +34,9 @@ export class Terminal {
 
 	//keys come from a keyboard, text events with the whole line from the keyboard of a phone (see Input)
 	handle(event) {
+		if (event.type === 'text' || event.type === 'key' && event.key !== 'Escape')
+			this.game.sounds.play(this.game.definition.interfaceSounds?.key);
+
 		if (event.key === 'Enter')
 			this._close({ text: this.text, entered: true });
 		else if (event.key === 'Escape' || (event.type === 'click' && event.button === 2))

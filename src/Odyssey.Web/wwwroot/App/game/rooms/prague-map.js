@@ -27,6 +27,7 @@ const lines = [
 //the public places are there from the start of Act 2, the homes of the Score people once somebody names them.
 export default {
 	name: 'Prague',
+	music: 'prague',
 	map: true,
 	background: paintBackground,
 	objects: [
@@ -207,6 +208,7 @@ export default {
 
 async function takeTrain(g) {
 	await g.cutscene(async () => {
+		g.sound('train');
 		await g.narrate('By train to Brno...');
 		if (!g.flag('readLetter')) {
 			await g.say('Plenty of time to read that letter at last.');

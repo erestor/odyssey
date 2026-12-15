@@ -25,6 +25,8 @@ import uvula from './dialogs/uvula.js';
 import vlada from './dialogs/vlada.js';
 import ted from './dialogs/ted.js';
 import items from './items.js';
+import music from './music.js';
+import sounds from './sounds.js';
 import airport from './rooms/airport.js';
 import andrewDoor from './rooms/andrew-door.js';
 import andrewFlat from './rooms/andrew-flat.js';
@@ -130,6 +132,11 @@ export default {
 	start: { room: 'manhattan' },
 	narratorColor: '#ffe070',
 	titleScreen: paintTitle,
+	titleMusic: 'title',
+	music,
+	sounds,
+	//a new item, and a key typed on a computer
+	interfaceSounds: { item: 'item', key: 'key' },
 	actors,
 	items,
 	dialogs: {

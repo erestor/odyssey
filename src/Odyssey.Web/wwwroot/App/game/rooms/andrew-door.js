@@ -7,6 +7,7 @@ const electricianStanding = g => g.flag('electricianCalled') && !g.flag('electri
 //Andrew's door on the third floor, a close-up: the bell, the peephole, the doormat with the spare key under it, and later the electrician
 export default {
 	name: 'Andrew\'s door',
+	music: 'prague',
 	map: true,
 	background: paintBackground,
 	objects: [
@@ -106,6 +107,10 @@ async function openDoor(g) {
 		return;
 	}
 
+	g.sound('locked');
+	if (g.flag('andrewDone') || !andrewOut(g))
+		g.sound('muffledGame');
+
 	if (g.flag('andrewDone'))
 		await g.say('Locked. Behind it, explosions. Level nine.');
 	else if (andrewOut(g))
@@ -118,6 +123,7 @@ async function openDoor(g) {
 async function useKey(g) {
 	if (g.flag('flatOpen')) {
 		g.setFlag('flatOpen', false);
+		g.sound('keyTurn');
 		g.take('key');
 		await g.say('Locked, and the key back under the mat. As if I\'d never been here.');
 		return;
@@ -130,6 +136,7 @@ async function useKey(g) {
 
 	g.setFlag('flatOpen');
 	g.setFlag('wasInside');
+	g.sound('keyTurn');
 	await g.narrate('The key turns. The door opens on darkness and the hum of a computer.');
 	await g.goTo('andrewFlat', 'door');
 }
@@ -138,6 +145,7 @@ async function useKey(g) {
 async function douse(g) {
 	g.take('waterBottle');
 	g.setFlag('electricianDown');
+	g.sound('zap');
 	await g.narrate('Marinel throws the water. The electrician conducts it nicely, and lies down for a rest.');
 	await g.say('Sorry. Andrew needs an interview more than he needs light.');
 }
@@ -149,6 +157,7 @@ async function ring(g) {
 		return;
 	}
 
+	g.sound('buzzer');
 	if (!electricianLying(g)) {
 		await g.say(andrewOut(g) ? 'Nobody home. He\'s out buying a game.' : 'Nobody answers. Ice was right: not with the computer on.');
 		return;

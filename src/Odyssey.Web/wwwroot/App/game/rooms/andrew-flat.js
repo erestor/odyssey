@@ -6,12 +6,13 @@ const dark = g => g.flag('fusesOut');
 //Andrew's flat: curtains drawn, a gamer's corner, a Sega, and the fuses behind the shoes in the shoe cabinet
 export default {
 	name: 'Andrew\'s flat',
+	music: 'indoors',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 36, y: 182, dir: 'E' },
-		interview: { x: 120, y: 180, dir: 'E' }
+		door: { x: 36, y: 182, dir: 'E', sound: 'door' },
+		interview: { x: 120, y: 180, dir: 'E', sound: 'door' }
 	},
 	onEnter: async (g, { entry }) => {
 		const andrew = g.actor('andrew');
@@ -37,7 +38,7 @@ export default {
 			height: 66,
 			walkTo: { x: 24, y: 176, dir: 'W' },
 			look: g => g.say('The door out to the landing.'),
-			exit: { room: 'andrewDoor' }
+			exit: { room: 'andrewDoor', sound: 'door' }
 		},
 		{
 			id: 'curtains',
@@ -142,6 +143,7 @@ async function blowFuses(g) {
 	}
 
 	g.setFlag('fusesOut');
+	g.sound('powerDown');
 	await g.narrate('Marinel unscrews the fuses a turn. The monitor dies, and the flat goes dark.');
 	await g.say('Game over, Andrew. Now out, lock up, and wait.');
 }
@@ -153,10 +155,12 @@ export async function andrewReports(g) {
 		'I\'m still sending the proofs to the old place. But he never misses the...'
 	]);
 	g.setFlag('fusesOut', false);
+	g.sound('powerUp');
 	await g.narrate('The lights come back on. The electrician has come round, stepped in behind Marinel, and screwed the fuses back in.');
 	await g.say('andrew', 'Power! Where was I? Level nine.');
 	await g.walk(232, 162, 'andrew');
 	await g.say('He never misses the what?');
+	g.sound('thud');
 	await g.narrate('Andrew does not hear another word. Then, to be left alone, he tosses something over his shoulder.');
 	await g.say('andrew', [
 		'Here. My receiver. The blackout killed it, just before tonight\'s broadcast.',

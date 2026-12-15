@@ -3,11 +3,12 @@ import { dither, gradient, rect } from '../../engine/paint.js';
 //Cpt. Vlada's hall: a carpet, a framed army photo and pizza boxes stacked with military precision
 export default {
 	name: 'Cpt. Vlada\'s hall',
+	music: 'indoors',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 182, dir: 'E' }
+		door: { x: 40, y: 182, dir: 'E', sound: 'door' }
 	},
 	onEnter: async g => {
 		g.actor('vlada').face(g.player);
@@ -74,6 +75,7 @@ export async function serve(g) {
 	g.take('filledCan');
 	await g.cutscene(async () => {
 		await g.narrate('Cpt. Vlada eats in military silence. Every slice stands at attention before it goes.');
+		g.sound('gulp');
 		await g.narrate('He drinks. He pauses. He drinks again.');
 		await g.say('vlada', '...Acceptable. At ease, soldier. Ask.');
 	});

@@ -4,6 +4,7 @@ import { groundRoom, jungleExit, paintGround, paintJungle } from '../brazil.js';
 //the street of huts, with the truck that overturned last week; everybody takes its potatoes for free
 export default {
 	name: 'Street of huts',
+	music: 'jungle',
 	...groundRoom,
 	background: paintBackground,
 	entries: {

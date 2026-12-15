@@ -7,11 +7,12 @@ export const evening = g => g.flag('eveningDay') === (g.flag('days') || 0);
 //Mr. Olda's office building in Dejvice: a very computerised high-rise, with a bench to wait for six o'clock
 export default {
 	name: 'Office building in Dejvice',
+	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		door: { x: 160, y: 172, dir: 'S' }
+		door: { x: 160, y: 172, dir: 'S', sound: 'lift' }
 	},
 	objects: [
 		sideExit('map', 'Prague', 'left', 'pragueMap'),
@@ -24,7 +25,7 @@ export default {
 			height: 44,
 			walkTo: { x: 160, y: 164, dir: 'N' },
 			look: g => g.say('A glass door that opens by itself. Very computerised. Mr. Olda\'s office is upstairs, says the board.'),
-			exit: { room: 'oldaDoor' }
+			exit: { room: 'oldaDoor', sound: 'lift' }
 		},
 		{
 			id: 'windows',

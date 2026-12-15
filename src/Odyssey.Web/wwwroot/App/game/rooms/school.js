@@ -4,11 +4,12 @@ import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 //the grammar school on Slovanské náměstí, from outside
 export default {
 	name: 'Grammar school',
+	music: 'brno',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
 		square: { x: 30, y: 182, dir: 'E' },
-		corridor: { x: 160, y: 172, dir: 'S' }
+		corridor: { x: 160, y: 172, dir: 'S', sound: 'door' }
 	},
 	objects: [
 		sideExit('square', 'Slovanské náměstí', 'left', 'square', 'school'),

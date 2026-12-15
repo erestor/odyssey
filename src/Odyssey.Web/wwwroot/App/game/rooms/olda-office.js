@@ -10,11 +10,12 @@ const iddqd = 'Type IDDQD.',
 //Mr. Olda's office, modelled on the interview in Score 6: the computer with the shooter, the floppy disk with the label, the telephone
 export default {
 	name: 'Mr. Olda\'s office',
+	music: 'tension',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 36, y: 182, dir: 'E' }
+		door: { x: 36, y: 182, dir: 'E', sound: 'door' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		Object.assign(g.actor('olda'), { room: 'oldaOffice', x: 240, y: 166, visible: true });
@@ -25,6 +26,7 @@ export default {
 		await g.cutscene(async () => {
 			await g.narrate('Mr. Olda is hunched over his computer, his back to the door, lit by the monitor.');
 			await g.say('Mr. Olda?');
+			g.sound('monster');
 			await g.narrate('Gunfire. A monster screams. Mr. Olda doesn\'t turn round.');
 		});
 	},
@@ -38,7 +40,7 @@ export default {
 			height: 66,
 			walkTo: { x: 24, y: 176, dir: 'W' },
 			look: g => g.say('The door, the way Mr. Olda left it. Ajar.'),
-			exit: { room: 'oldaDoor' }
+			exit: { room: 'oldaDoor', sound: 'door' }
 		},
 		{
 			id: 'computer',
@@ -104,6 +106,7 @@ export async function advise(g) {
 
 	await g.say(answer);
 	if (answer !== iddqd) {
+		g.sound('gunfire');
 		await g.narrate('Mr. Olda plays on. He didn\'t hear a word.');
 		return;
 	}
@@ -111,6 +114,7 @@ export async function advise(g) {
 	const olda = g.actor('olda');
 	await g.cutscene(async () => {
 		await g.say('olda', 'IDDQD. Of course!');
+		g.sound('iddqd');
 		await g.narrate('Mr. Olda stops shooting and types I, D, D, Q, D. Nothing happens. A monster walks up and kills him, his hands still on the keys.');
 		g.setFlag('oldaCaught');
 		olda.face(g.player);
@@ -139,6 +143,7 @@ export async function openBriefcase(g) {
 		await g.say('With the last level.');
 		await g.say('olda', 'And how much will it cost me?');
 		await g.say('I don\'t know. The price list is for your eyes only.');
+		g.sound('paper');
 		await g.narrate([
 			'Mr. Olda breaks the seal on the price list, braced for the usual robbery.',
 			'"Dark Force: 299 Kč."'
@@ -146,6 +151,7 @@ export async function openBriefcase(g) {
 		await g.say('299? That\'s a pizza and a film.');
 		await g.narrate('A long silence.');
 		await g.say('olda', 'At that price... I might even have bought it.');
+		g.sound('dial');
 		await g.narrate('Mr. Olda plugs in the telephone and dials.');
 		await g.say('olda', 'Irena? You can all stop hiding.');
 	});

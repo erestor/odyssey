@@ -12,6 +12,7 @@ const copy = {
 
 export default {
 	name: 'Silicon Graphics',
+	music: 'invex',
 	...hallRoom,
 	background: paintBackground,
 	entries: {
@@ -102,6 +103,7 @@ async function copyRender(g) {
 		await g.say('saleswoman', 'You... want to buy it? Nobody has ever... I\'ll get the forms!');
 		await g.walk(300, 160, 'saleswoman');
 		await g.say('Quick, before she comes back.');
+		g.sound('floppyDrive');
 		g.take('floppies');
 		g.give('renderDisk');
 		g.setFlag('copiedRender');

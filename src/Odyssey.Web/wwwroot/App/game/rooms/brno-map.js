@@ -7,6 +7,7 @@ const inAct1 = g => !g.flag('act2');
 //Act 2 keeps only the station, Invex, the school and Video-Boss.
 export default {
 	name: 'Brno',
+	music: 'brno',
 	map: true,
 	background: paintBackground,
 	objects: [
@@ -20,6 +21,7 @@ export default {
 			picture: paintStation,
 			look: g => g.say('Brno main station. Trains to Prague leave all the time.'),
 			interact: async g => {
+				g.sound('train');
 				await g.cutscene(() => g.narrate('By train to Prague...'));
 				await g.goTo('pragueMap');
 			}

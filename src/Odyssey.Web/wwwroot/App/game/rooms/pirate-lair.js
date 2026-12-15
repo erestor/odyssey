@@ -5,11 +5,12 @@ import { drives, paintLair } from './lair.js';
 //the Pirate's lair from the prologue, seen from the inside while the officers search it; the confession ends Act 1
 export default {
 	name: 'The Pirate\'s lair',
+	music: 'lair',
 	background: paintBackground,
 	walkArea: [10, 150, 310, 150, 316, 199, 4, 199],
 	scaling: { top: 150, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 180, dir: 'E' }
+		door: { x: 40, y: 180, dir: 'E', sound: 'door' }
 	},
 	onEnter: async g => {
 		const pirate = g.actor('pirate');

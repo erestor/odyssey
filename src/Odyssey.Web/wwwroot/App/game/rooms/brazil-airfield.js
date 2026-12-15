@@ -4,6 +4,7 @@ import { groundRoom, jungleExit, paintGround, paintJungle } from '../brazil.js';
 //the dusty jungle airfield: the plane lands bumping over the stones, and the pilot flies Marinel home for nothing
 export default {
 	name: 'Airfield',
+	music: 'jungle',
 	...groundRoom,
 	background: paintBackground,
 	entries: {
@@ -16,6 +17,7 @@ export default {
 			return;
 
 		await g.cutscene(async () => {
+			g.sound('landing');
 			await g.narrate('The plane lands, bumping over the stones on the runway.');
 			await g.say('pilot', 'Every time.');
 		});
@@ -62,6 +64,7 @@ async function flyHome(g) {
 	if (await g.choose(['Fly home.', 'Not yet.']) === 1)
 		return;
 
+	g.sound('propeller');
 	await g.cutscene(() => g.narrate('Back to Prague...'));
 	await g.goTo('airport', 'plane');
 }

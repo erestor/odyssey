@@ -7,6 +7,7 @@ const corner = { x: 276, width: 22 };
 //Ice's block of flats in Jižní Město: the ugliest block in Prague, three storeys, and things poured out of the windows
 export default {
 	name: 'Ice\'s block of flats',
+	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
@@ -89,15 +90,18 @@ async function throwIce(g) {
 		return;
 	}
 
+	g.sound('iceThrow');
 	await g.narrate('Marinel throws an ice cube. It flies up to the third floor, to the second window from the left. Tock.');
 	const choice = await g.choose(['Hide behind the corner.', 'Wave up at the window.', 'Stay where I am.'], { timeout: 3000, shuffle: true });
 	if (choice !== 0) {
+		g.sound('window');
 		await g.narrate('The window opens. A cool face looks out, sees a man with a Macrospore briefcase, and shuts the window.');
 		await g.say('Too slow. Another cube, then.');
 		return;
 	}
 
 	await g.walk(corner.x + 8, 178);
+	g.sound('window');
 	await g.narrate('The window opens. A cool face looks out, sees nobody at all, and disappears.');
 	await g.wait(1500);
 	const ice = g.actor('ice');
@@ -128,6 +132,7 @@ export async function iceReports(g) {
 
 export async function goBackUp(g) {
 	g.actor('ice').visible = false;
+	g.sound('door');
 	await g.narrate('Ice goes back in. The door shuts with taste.');
 }
 

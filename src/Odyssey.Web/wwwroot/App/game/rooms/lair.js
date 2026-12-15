@@ -17,6 +17,7 @@ export const drives = {
 //prologue cutaway: the Pirate's lair, where only his hands are seen labelling the disks
 export default {
 	name: 'A lair in Brno',
+	music: 'lair',
 	map: true, //a cutscene screen without Marinel
 	background: paintBackground,
 	objects: [

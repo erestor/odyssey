@@ -3,6 +3,7 @@ import { dither, gradient, rect } from '../../engine/paint.js';
 //Dolphine's shack: a windowless wall with a small door
 export default {
 	name: 'Dolphine\'s house',
+	music: 'brno',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },

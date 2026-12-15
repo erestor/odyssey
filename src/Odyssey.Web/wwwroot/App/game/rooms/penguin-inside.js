@@ -6,11 +6,12 @@ const patience = 7000;
 //Penguin's house in cross-section: the stairs to the first floor, the door, and Penguin at his computer
 export default {
 	name: 'Penguin\'s house',
+	music: 'indoors',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 182, dir: 'E' }
+		door: { x: 40, y: 182, dir: 'E', sound: 'door' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (!firstVisit)
@@ -105,6 +106,7 @@ async function giveInterview(g) {
 		'No idea. He moves more often than I upgrade.',
 		'Bob might know more. But Bob trusts nobody except pilots.'
 	]);
+	g.sound('stamp');
 	await g.narrate('Penguin stamps a card with a penguin and hands it over.');
 	g.give('recommendation');
 	await g.say('penguin', 'A gamer\'s recommendation. Fill in your name and show it to Bob.');

@@ -7,6 +7,7 @@ const isOut = g => g.flag('goldLeft') && (g.flag('days') || 0) > g.flag('goldDay
 //Uvula's cave under Vyšehrad: skulls, a sign asking for gold, and Uvula, a human head on a spider's body
 export default {
 	name: 'Uvula\'s cave',
+	music: 'cave',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
@@ -27,6 +28,7 @@ export default {
 			return;
 
 		await g.cutscene(async () => {
+			g.sound('purr');
 			await g.narrate('On the pile of gold sits Uvula: a human head on the body of a spider. He is purring.');
 			await g.say('uvula', [
 				'Gold! Gold, gold, gold! It came in the night, like a dream!',
@@ -159,6 +161,7 @@ async function fromTheDark(g) {
 }
 
 async function leaveGold(g) {
+	g.sound('gold');
 	g.take('gold');
 	g.setFlag('goldLeft');
 	g.setFlag('goldDay', g.flag('days') || 0);
@@ -168,12 +171,14 @@ async function leaveGold(g) {
 
 //the diamond goes into a proper chest, and the ice cube tray is worthless to Uvula after that
 async function giveDiamond(g) {
+	g.sound('sparkle');
 	g.take('diamond');
 	g.setFlag('gaveDiamond');
 	await g.say('uvula', [
 		'A diamond! It sparkles! It SPARKLES!',
 		'This needs a proper chest. Velvet. A lock.'
 	]);
+	g.sound('gold');
 	await g.narrate('Uvula moves his treasure, jewel by jewel, from the ice cube tray into a chest.');
 	await g.say('uvula', 'The tray? Worthless now. Take it. And bring me another diamond some time.');
 	g.give('iceTray');

@@ -33,11 +33,12 @@ export const drunk = g => (g.flag('drinks') || 0) >= drinks.length;
 //Peter Lee's bar on Anděl: a barman behind the bar, Peter Lee in front of it, and no other guests
 export default {
 	name: 'Bar',
+	music: 'bar',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 182, dir: 'E' }
+		door: { x: 40, y: 182, dir: 'E', sound: 'door' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (firstVisit)
@@ -116,7 +117,9 @@ export async function serveDrink(g) {
 			await g.say('barman', 'And for you?');
 			await g.say('Nothing. One of us has to stay sober. Put it on my tab.');
 		}
+		g.sound('pour');
 		await g.say('barman', drink.barman);
+		g.sound('gulp');
 		await g.narrate('Peter Lee empties the glass.');
 		await g.say('peterLee', drink.peterLee);
 	});
@@ -125,6 +128,7 @@ export async function serveDrink(g) {
 
 //the cheque signed by Peter Lee pays the whole tab
 export async function payBill(g) {
+	g.sound('paper');
 	g.take('cheque');
 	g.setFlag('billDue', false);
 	g.setFlag('billPaid');

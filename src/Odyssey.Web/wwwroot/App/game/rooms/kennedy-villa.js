@@ -3,12 +3,13 @@ import { dither, ellipse, gradient, polygon, rect } from '../../engine/paint.js'
 //Kennedy's villa: columns, lawn, bushes and a trash can with the empty cola can Cpt. Vlada will need
 export default {
 	name: 'Kennedy\'s villa',
+	music: 'newYork',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
 		taxi: { x: 30, y: 182, dir: 'E' },
-		door: { x: 160, y: 172, dir: 'S' }
+		door: { x: 160, y: 172, dir: 'S', sound: 'door' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (firstVisit)
@@ -46,6 +47,7 @@ export default {
 					return;
 				}
 
+				g.sound('can');
 				g.give('colaCan');
 				g.setFlag('tookCan');
 				await g.say('An empty Coca-Cola can. Even millionaires drink it.');
@@ -92,6 +94,7 @@ async function flyHome(g) {
 	}
 
 	await g.cutscene(async () => {
+		g.sound('car');
 		await g.narrate('Kennedy\'s limousine takes Marinel to the airport, and Kennedy\'s money takes him home. First class.');
 		await g.say('First class. Even the smoke is better here.');
 	});

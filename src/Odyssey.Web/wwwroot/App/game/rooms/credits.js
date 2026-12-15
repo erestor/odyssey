@@ -23,6 +23,7 @@ const gags = [
 		place(g, 'ludwig', 'creditsFuneral', 210, 176, 'W');
 		await g.narrate('Brno. The funeral of Jan Kleinert.');
 		await g.say('ludwig', 'Jan, a new game came in this morning. Nobody has reviewed it yet.');
+		g.sound('creak');
 		await g.narrate('The lid of the coffin creaks.');
 		place(g, 'kleinert', 'creditsFuneral', 150, 172, 'E');
 		await g.say('kleinert', 'Give it here.');
@@ -63,13 +64,13 @@ const gags = [
 
 export default {
 	creditsIrena: scene(irenaRoom),
-	creditsFuneral: { name: 'Cemetery', map: true, background: paintFuneral },
+	creditsFuneral: { name: 'Cemetery', music: 'credits', map: true, background: paintFuneral },
 	creditsDundy: scene(brazilAirfield),
 	creditsDolphine: scene(dolphineDoor),
 	creditsShadow: scene(shadowHall),
 	creditsCell: scene(prisonCell),
 	creditsBoardroom: scene(boardroom),
-	theEnd: { name: 'The end', map: true, background: paintEnd }
+	theEnd: { name: 'The end', music: 'credits', map: true, background: paintEnd }
 };
 
 export async function rollCredits(g) {
@@ -91,7 +92,7 @@ export async function rollCredits(g) {
 
 //a screen of the story again, without the player and without its objects
 function scene(room) {
-	return { name: room.name, map: true, background: room.background, scaling: room.scaling };
+	return { name: room.name, music: 'credits', map: true, background: room.background, scaling: room.scaling };
 }
 
 function place(g, id, room, x, y, dir) {

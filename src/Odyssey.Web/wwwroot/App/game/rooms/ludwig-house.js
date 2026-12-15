@@ -5,6 +5,7 @@ import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 //he talks to nobody until the water pistol is pointed at him
 export default {
 	name: 'Ludwig\'s house',
+	music: 'brno',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
@@ -26,7 +27,10 @@ export default {
 			height: 60,
 			walkTo: { x: 170, y: 172, dir: 'N' },
 			look: g => g.say('A solid door. The publisher of Excalibur lives well.'),
-			interact: g => g.say('Locked. There are doorbells.')
+			interact: async g => {
+				g.sound('locked');
+				await g.say('Locked. There are doorbells.');
+			}
 		},
 		{
 			id: 'doorbells',
@@ -49,6 +53,7 @@ async function ring(g) {
 		return;
 	}
 
+	g.sound('doorbell');
 	await g.say('(ring)');
 	await g.wait(1000);
 	ludwig.visible = true;

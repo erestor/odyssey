@@ -20,6 +20,7 @@ const width = 640,
 
 export default {
 	name: 'History of computers',
+	music: 'invex',
 	width,
 	background: paintBackground,
 	walkArea: [0, hallFloor, width, hallFloor, width, 199, 0, 199],

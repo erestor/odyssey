@@ -43,6 +43,8 @@ export function createApi(game) {
 		choose: (options, settings) => game.choose(options, settings),
 		//a full screen computer to type on; resolves { text, entered } or null when the player leaves it
 		type: options => game.type(options),
+		//starts a sound from the game definition's sounds and goes on at once
+		sound: id => game.sounds.play(id),
 		cutscene: script => game.cutscene(script),
 		//ends the game and goes back to the title menu, after the credits
 		quitToTitle: () => game.quitToTitle(),

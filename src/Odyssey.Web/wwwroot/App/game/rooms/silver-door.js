@@ -3,6 +3,7 @@ import { dither, ellipse, rect } from '../../engine/paint.js';
 //Silver's door, a close-up: he opens only when Ted comes along
 export default {
 	name: 'Silver\'s block of flats',
+	music: 'brno',
 	map: true,
 	background: paintBackground,
 	objects: [
@@ -28,7 +29,10 @@ export default {
 			y: 104,
 			width: 18,
 			height: 10,
-			interact: g => g.say('Locked, of course.')
+			interact: async g => {
+				g.sound('locked');
+				await g.say('Locked, of course.');
+			}
 		},
 		{
 			id: 'bell',
@@ -44,6 +48,7 @@ export default {
 };
 
 async function ring(g) {
+	g.sound('buzzer');
 	await g.say('(ring)');
 	if (!g.flag('tedComing') || g.flag('knowsDolphine')) {
 		await g.say('silver', 'Who is it?');

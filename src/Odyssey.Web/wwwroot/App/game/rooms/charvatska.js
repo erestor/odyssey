@@ -4,6 +4,7 @@ import { paintPavement, rain, sideExit, streetFloor, streetRoom } from '../brno.
 //the house on Charvatská that Shadow names: the wrong house, with an old lady, tea and a grandson who "plays at games"
 export default {
 	name: 'Charvatská',
+	music: 'brno',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
@@ -23,7 +24,10 @@ export default {
 			height: 56,
 			walkTo: { x: 162, y: 168, dir: 'N' },
 			look: g => g.say('The house Shadow named. Lace curtains and geraniums. Very piratical.'),
-			interact: g => g.say('Locked. There\'s a bell.')
+			interact: async g => {
+				g.sound('locked');
+				await g.say('Locked. There\'s a bell.');
+			}
 		},
 		{
 			id: 'bell',
@@ -41,6 +45,7 @@ export default {
 };
 
 async function ring(g) {
+	g.sound('doorbell');
 	const lady = g.actor('oldLady');
 	lady.visible = true;
 	await g.say('oldLady', 'Good afternoon, young man! Computers? No, I don\'t have one of those. Will you have some tea?');

@@ -3,11 +3,12 @@ import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
 //the hall of Kennedy's villa: statues, candlesticks and the fax that brings Kennedy his money
 export default {
 	name: 'Kennedy\'s hall',
+	music: 'newYork',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 182, dir: 'E' }
+		door: { x: 40, y: 182, dir: 'E', sound: 'door' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (!firstVisit)

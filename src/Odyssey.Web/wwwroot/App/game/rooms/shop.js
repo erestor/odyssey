@@ -3,11 +3,12 @@ import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
 //the shop on the Street: groceries, batteries, and carnival masks; the dolphin mask costs Haquel's cash
 export default {
 	name: 'Shop',
+	music: 'indoors',
 	background: paintBackground,
 	walkArea: [10, 150, 310, 150, 316, 199, 4, 199],
 	scaling: { top: 150, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		street: { x: 40, y: 180, dir: 'E' }
+		street: { x: 40, y: 180, dir: 'E', sound: 'shopDoor' }
 	},
 	objects: [
 		{
@@ -64,6 +65,7 @@ export async function buyMask(g) {
 
 	await g.say('The dolphin mask, please.');
 	await g.say('shopAssistant', 'The dolphin? Nobody ever takes the dolphin. Carnival is in February, you know.');
+	g.sound('coins');
 	g.take('cash');
 	g.give('mask');
 	await g.say('Haquel\'s cash, well spent. Probably.');

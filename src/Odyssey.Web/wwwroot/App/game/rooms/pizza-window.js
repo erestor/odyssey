@@ -4,6 +4,7 @@ import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 //the pizza window by I. P. Pavlova, with the mailbox next to it
 export default {
 	name: 'Pizza window',
+	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
@@ -60,12 +61,14 @@ export async function orderPizza(g) {
 	if (choice === 2)
 		await g.say('pizzaSeller', 'Nobody orders the special. It\'s a margherita with an olive.');
 
+	g.sound('coins');
 	await g.narrate('Marinel pays from the wallet.');
 	await g.say('pizzaSeller', 'In a box. Don\'t tilt it.');
 	g.give('pizza');
 }
 
 async function postCard(g) {
+	g.sound('letterbox');
 	g.take('filledCard');
 	g.setFlag('cardPosted');
 	await g.narrate('Marinel posts the card to Spectral Software.');

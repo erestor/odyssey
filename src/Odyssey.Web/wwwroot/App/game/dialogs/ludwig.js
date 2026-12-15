@@ -15,6 +15,7 @@ async function payReview(g) {
 	await g.say('ludwig', 'Two pages. I pay by the page. Here is your fee, and not a crown more.');
 	await g.say('Just enough for a plane ticket. Economy. Very economy.');
 	g.setFlag('reviewReady', false);
+	g.sound('coins');
 	g.give('fee');
 }
 

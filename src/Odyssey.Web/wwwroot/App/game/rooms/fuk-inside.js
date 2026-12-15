@@ -7,11 +7,12 @@ const points = ['fukFilm', 'fukMusic', 'fukViolin', 'fukTracker'],
 //inside Fuk's bunker: computers old and new, robot parts, a violin and a piano
 export default {
 	name: 'Fuk\'s bunker',
+	music: 'indoors',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 182, dir: 'E' }
+		door: { x: 40, y: 182, dir: 'E', sound: 'steelDoor' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (!firstVisit)
@@ -64,6 +65,7 @@ export default {
 			height: 48,
 			look: g => g.say('An upright piano with a robot arm on top. The arm looks unfinished. So does the piano.'),
 			interact: async g => {
+				g.sound('piano');
 				await g.narrate('Plink.');
 				await g.say('fuk', 'Don\'t.');
 			}
@@ -105,6 +107,7 @@ export async function giveFilm(g) {
 export async function giveCassette(g) {
 	g.take('cassette');
 	await g.say('fuk', '"Mixtape 1989". Let\'s see what kind of man your predecessor was.');
+	g.sound('screech');
 	await g.narrate('Fuk plays the cassette. Three bad songs. Then a long, loud screech.');
 	await g.say('fuk', [
 		'That screech... that\'s a Spectrum loading!',
@@ -118,6 +121,7 @@ export async function rebuildReceiver(g) {
 	g.take('deadReceiver');
 	await g.say('fuk', 'What did you do to it? This was a perfectly good receiver. A Tesla. They built them to survive a war.');
 	await g.say('A blackout.');
+	g.sound('repair');
 	await g.narrate('Fuk takes the receiver apart, swears in three languages and fits a part from the pile.');
 	await g.say('fuk', [
 		'There. But that part wants a battery nobody has made for thirty years. No shop sells one.',
@@ -132,6 +136,7 @@ export async function rebuildReceiver(g) {
 
 //the most shameless flattery is the right answer
 export async function playSpectrum(g) {
+	g.sound('spectrum');
 	await g.narrate('Fuk plays a tune on the Spectrum. Three channels of beeps, all of them busy.');
 	const praise = 'That\'s not a Spectrum. That\'s an orchestra in a rubber keyboard.',
 		answers = ['Nice.', 'Very good, for an 8-bit computer.', praise, 'Could you turn it down a bit?'],
@@ -149,6 +154,7 @@ export async function playSpectrum(g) {
 
 //the violin is dreadful, so the praise must not be an outright lie
 export async function playViolin(g) {
+	g.sound('violin');
 	await g.narrate('Fuk plays the violin. Somewhere in Prague, a dog howls along.');
 	const truth = 'I\'ve never heard anything like it.',
 		answers = ['Beautiful. Truly beautiful.', 'Maybe a little out of tune?', truth, 'Is there a cat in it?'],

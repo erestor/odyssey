@@ -3,6 +3,7 @@ import { dither, ellipse, rect } from '../../engine/paint.js';
 //Dolphine's door, a close-up: only his eye shows in the peephole. Bribes go under the door.
 export default {
 	name: 'Dolphine\'s house',
+	music: 'brno',
 	map: true,
 	background: paintBackground,
 	objects: [

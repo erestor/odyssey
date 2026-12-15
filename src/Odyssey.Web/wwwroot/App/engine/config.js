@@ -13,7 +13,9 @@ export const defaultSettings = {
 	//touch screens are phones and tablets, where every pixel of the small screen counts
 	scaleMode: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'fit' : 'integer',
 	aspectCorrection: false,
-	textSpeed: 1
+	textSpeed: 1,
+	music: 0.6,
+	sound: 0.6
 };
 
 export const timing = {

@@ -3,6 +3,7 @@ import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
 //a New York prison cell: bread with a file baked in, and bars that lead to the guard room
 export default {
 	name: 'Prison cell',
+	music: 'tension',
 	background: paintBackground,
 	walkArea: [20, 156, 230, 156, 230, 199, 20, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
@@ -14,6 +15,7 @@ export default {
 			return;
 
 		await g.cutscene(async () => {
+			g.sound('cellDoor');
 			await g.narrate('The door slams. The key turns. The steps fade towards the guard room.');
 			await g.narrate('A guard slides a loaf of bread through the bars. "Dinner."');
 			await g.say('Bread. In New York. They could have made it a bagel, at least.');
@@ -86,6 +88,7 @@ export default {
 };
 
 async function breakBread(g) {
+	g.sound('breakBread');
 	g.setFlag('brokeBread');
 	g.give('file');
 	await g.narrate('Marinel breaks the bread. Something clinks inside.');
@@ -95,6 +98,7 @@ async function breakBread(g) {
 async function fileBars(g) {
 	await g.cutscene(async () => {
 		g.take('file');
+		g.sound('filing');
 		await g.narrate('Marinel files through the bars. It takes most of the night. From the guard room, nothing but snoring.');
 	});
 	await g.goTo('guardRoom', 'cell');

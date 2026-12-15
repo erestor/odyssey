@@ -4,6 +4,7 @@ import { sideExit, streetFloor, streetRoom } from '../brno.js';
 //the basketball court by Invalidovna: five players at streetball and a nerd guarding the ice box of Pepsi
 export default {
 	name: 'Basketball court',
+	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
@@ -59,6 +60,7 @@ async function playBall(g) {
 	}
 
 	await g.cutscene(async () => {
+		g.sound('basketball');
 		await g.narrate('Marinel joins the game. He scores once, by accident, and sweats for both teams.');
 		await g.say('Now I\'ve earned a drink.');
 	});
@@ -85,6 +87,7 @@ export async function takePepsi(g) {
 	}
 
 	await g.cutscene(async () => {
+		g.sound('iceBox');
 		await g.narrate('Marinel gives the nerd a little shove. He sits down in the ice box, among the cans.');
 		await g.say('nerd', 'Hey! That\'s... cold.');
 		await g.say('Sorry. Thirsty.');

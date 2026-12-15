@@ -4,6 +4,7 @@ import { dither, ellipse, polygon, rect } from '../../engine/paint.js';
 //the village and the research station once the vegetable seller tells, the terrorist camp after following the fisherman
 export default {
 	name: 'Jungle',
+	music: 'jungle',
 	map: true,
 	background: paintBackground,
 	objects: [

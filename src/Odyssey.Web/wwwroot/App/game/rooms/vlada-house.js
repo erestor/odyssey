@@ -4,11 +4,12 @@ import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 //Cpt. Vlada's house by Roztyly: a small family house with a garden, and an intercom that gives five seconds
 export default {
 	name: 'Cpt. Vlada\'s house',
+	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		hall: { x: 160, y: 172, dir: 'S' }
+		hall: { x: 160, y: 172, dir: 'S', sound: 'door' }
 	},
 	objects: [
 		sideExit('map', 'Prague', 'left', 'pragueMap'),
@@ -21,7 +22,10 @@ export default {
 			height: 52,
 			walkTo: { x: 160, y: 168, dir: 'N' },
 			look: g => g.say('A door with three locks and no handle on the outside.'),
-			interact: g => g.say('Locked. Three times.')
+			interact: async g => {
+				g.sound('locked');
+				await g.say('Locked. Three times.');
+			}
 		},
 		{
 			id: 'intercom',
@@ -48,6 +52,7 @@ export default {
 
 //Vlada gives five seconds; only the word "free" gets past his own rules, and only with a pizza in sight of the camera
 async function ring(g) {
+	g.sound('buzzer');
 	await g.narrate('Marinel rings.');
 	if (g.flag('vladaFed')) {
 		await g.say('vlada', 'At ease, soldier. The door is open.');
@@ -77,6 +82,7 @@ async function ring(g) {
 	}
 
 	await g.say('vlada', ['Free?', '...Free is within regulations. Enter. Wipe your feet.']);
+	g.sound('threeLocks');
 	await g.narrate('Three locks click.');
 	await g.goTo('vladaHall', 'door');
 }

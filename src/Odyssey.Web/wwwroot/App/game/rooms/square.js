@@ -7,6 +7,7 @@ const hidden = g => g.flag('readNote') && !g.flag('dundyFree');
 
 export default {
 	name: 'Slovanské náměstí',
+	music: 'brno',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
@@ -111,6 +112,7 @@ async function waitOnBench(g) {
 //after the rescue Haquel comes out of the leaves, now willing to help, and gives Shadow's address
 async function comeOut(g) {
 	await g.say('haquel', 'Dundy is home? Then I can come out.');
+	g.sound('rustle');
 	await g.narrate('Haquel climbs out of the leaves and brushes himself off.');
 	await g.say('haquel', 'Shadow of the Beast, Dundy says. He lives in a house by the Street. Here, I wrote down the address.');
 	await g.say('Shadow of the Beast. Next stop.');

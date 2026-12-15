@@ -3,6 +3,7 @@ import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
 //the chief's house: weapons, hides and a fireplace, and a chief who trusts only a man whose fire burns red
 export default {
 	name: 'Chief\'s house',
+	music: 'jungle',
 	background: paintBackground,
 	walkArea: [10, 150, 310, 150, 316, 199, 4, 199],
 	scaling: { top: 150, topScale: 0.9, bottom: 199, bottomScale: 1.05 },

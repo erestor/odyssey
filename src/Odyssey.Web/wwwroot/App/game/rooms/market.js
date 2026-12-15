@@ -4,6 +4,7 @@ import { groundRoom, jungleExit, paintGround, paintJungle } from '../brazil.js';
 //the tropical market: the vegetable seller gives directions for five potatoes; the loose change the gang missed buys the rest, eaten on the spot
 export default {
 	name: 'Market',
+	music: 'jungle',
 	...groundRoom,
 	background: paintBackground,
 	entries: {

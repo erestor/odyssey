@@ -91,11 +91,12 @@ const floor = 150,
 
 export default {
 	name: 'Informatics',
+	music: 'school',
 	background: paintBackground,
 	walkArea: [0, floor, 320, floor, 320, 199, 0, 199],
 	scaling: { top: floor, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 30, y: 182, dir: 'E' }
+		door: { x: 30, y: 182, dir: 'E', sound: 'door' }
 	},
 	//the two talk to each other while Marinel is around, until the GOTO lecture or Kleinert's death
 	chatter: g => g.flag('urbanekLecturing') || g.flag('kleinertDead') ? null : talk,
@@ -228,10 +229,13 @@ export async function showReceipt(g) {
 		await g.say('kleinert', '"Paid in full, ten years in advance." Ludwig wrote this? He would like the moon too, I suppose. Fine.');
 		await g.say('kleinert', 'Listen. A dark force controls us all.');
 		await g.say('kleinert', 'It already took one of us. Ask his friend, ask... Tick...');
+		g.sound('heartbeat');
 		await g.say('kleinert', 'Tick...');
 		await g.wait(800);
+		g.sound('thud');
 		await g.narrate('Kleinert drops dead.');
 		await g.say('urbanek', 'Kleinert? Kleinert! Somebody call an ambulance!');
+		g.sound('siren');
 		await g.narrate('The ambulance men carry Kleinert out of the classroom.');
 		kleinert.visible = false;
 		g.take('receipt');

@@ -3,6 +3,7 @@ import { dither, gradient, rect } from '../../engine/paint.js';
 //Ruská, where Ted Johnson walks around all day
 export default {
 	name: 'Ruská',
+	music: 'brno',
 	background: paintBackground,
 	walkArea: [0, 154, 320, 154, 320, 199, 0, 199],
 	scaling: { top: 154, topScale: 0.95, bottom: 199, bottomScale: 1.05 },

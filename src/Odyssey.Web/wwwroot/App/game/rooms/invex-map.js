@@ -3,6 +3,7 @@ import { dither, polygon, rect } from '../../engine/paint.js';
 //the map of Invex: pavilions Sigma, A and B. Entrance is free for "the press".
 export default {
 	name: 'Invex',
+	music: 'invex',
 	map: true,
 	background: paintBackground,
 	onEnter: async (g, { firstVisit }) => {

@@ -22,11 +22,12 @@ const recipe = ['zinc', 'sulphuricAcid', 'ammoniumChloride', 'carbonRod', 'manga
 
 export default {
 	name: 'Chemistry lab',
+	music: 'school',
 	background: paintBackground,
 	walkArea: [10, 150, 310, 150, 316, 199, 4, 199],
 	scaling: { top: 150, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		house: { x: 40, y: 176, dir: 'E' }
+		house: { x: 40, y: 176, dir: 'E', sound: 'door' }
 	},
 	objects: [
 		{
@@ -112,10 +113,12 @@ async function bakePencils(g) {
 	}
 
 	await g.cutscene(async () => {
+		g.sound('furnace');
 		await g.narrate('Marinel puts three pencils into the kiln and turns it up all the way. Then further.');
 		await g.narrate('A very bad day in a very hot place later...');
 	});
 	g.setFlag('bakedPencils');
+	g.sound('sparkle');
 	g.give('diamond');
 	await g.say('A diamond! A small one. Professor Houšková was right.');
 }
@@ -132,6 +135,7 @@ async function addToDish(g, item) {
 	g.take(item);
 	if (item !== recipe[step]) {
 		g.setFlag('batteryStep', 0);
+		g.sound('fssst');
 		await g.narrate('Fssst. A green cloud, a smell of rotten eggs, and a dish of grey sludge.');
 		await g.say(g.flag('heardCell') ?
 			'Not the order Professor Jarošová gave. From the beginning.' :
@@ -142,11 +146,13 @@ async function addToDish(g, item) {
 	if (item === 'copperWire') {
 		g.setFlag('batteryStep', 0);
 		g.setFlag('madeBattery');
+		g.sound('click');
 		g.give('battery');
 		await g.say('A battery. Thirty years out of date, and brand new.');
 		return;
 	}
 
+	g.sound('glass');
 	g.setFlag('batteryStep', step + 1);
 	await g.say(dishLines[step]);
 }
@@ -189,6 +195,7 @@ async function takeChemical(g, item) {
 		return;
 	}
 
+	g.sound('glass');
 	g.give(item);
 	if (g.flag('heardCell') || g.flag('wonderedOrder')) {
 		await g.say('I take a little.');
@@ -215,6 +222,7 @@ function salt(item, name, x, look, draw) {
 		useItem: {
 			[item]: async g => {
 				g.take(item);
+				g.sound('glass');
 				await g.say('Back on the shelf.');
 			}
 		}
@@ -233,6 +241,7 @@ async function takeSalt(g, item) {
 	}
 
 	const carried = salts.find(other => g.has(other));
+	g.sound('glass');
 	g.give(item);
 	if (carried) {
 		g.take(carried);

@@ -4,6 +4,7 @@ import { evening } from './olda-building.js';
 //Mr. Olda's office door, a close-up: shut before six, ajar after it, when he comes in and forgets it
 export default {
 	name: 'Mr. Olda\'s door',
+	music: 'prague',
 	map: true,
 	background: paintBackground,
 	objects: [
@@ -51,15 +52,19 @@ export default {
 			width: 10,
 			height: 10,
 			look: g => g.say('A bell.'),
-			interact: g => g.say(evening(g) ?
-				'The bell rings inside. Nobody comes. The gunfire goes on.' :
-				'Nobody answers. Somewhere down the corridor, a meeting drones on.')
+			interact: async g => {
+				g.sound('buzzer');
+				await g.say(evening(g) ?
+					'The bell rings inside. Nobody comes. The gunfire goes on.' :
+					'Nobody answers. Somewhere down the corridor, a meeting drones on.');
+			}
 		}
 	]
 };
 
 async function openDoor(g) {
 	if (!evening(g)) {
+		g.sound('locked');
 		await g.say('Locked. Mr. Olda is not in. Not yet, anyway.');
 		return;
 	}

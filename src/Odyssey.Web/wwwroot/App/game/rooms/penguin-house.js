@@ -4,11 +4,12 @@ import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 //Penguin's house at Nové Butovice, shaped like a penguin and surrounded by model planes
 export default {
 	name: 'Penguin\'s house',
+	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		door: { x: 170, y: 172, dir: 'S' }
+		door: { x: 170, y: 172, dir: 'S', sound: 'door' }
 	},
 	objects: [
 		sideExit('map', 'Prague', 'left', 'pragueMap'),
@@ -40,7 +41,10 @@ export default {
 			height: 44,
 			walkTo: { x: 170, y: 172, dir: 'N' },
 			look: g => g.say('A door in the penguin\'s belly.'),
-			interact: g => g.say('Locked. There is a bell.')
+			interact: async g => {
+				g.sound('locked');
+				await g.say('Locked. There is a bell.');
+			}
 		},
 		{
 			id: 'bell',
@@ -57,6 +61,7 @@ export default {
 };
 
 async function ring(g) {
+	g.sound('doorbell');
 	await g.say('(ring)');
 	await g.wait(800);
 	await g.say('penguin', g.flag('penguinDone') ? 'It\'s open! Mind the planes.' : 'It\'s open! If it\'s about planes.');

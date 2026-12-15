@@ -5,11 +5,12 @@ const streetFloor = 156;
 //a New York street outside the prison: a taxi waiting, a payphone, passing cars
 export default {
 	name: 'New York street',
+	music: 'newYork',
 	background: paintBackground,
 	walkArea: [0, streetFloor, 320, streetFloor, 320, 199, 0, 199],
 	scaling: { top: streetFloor, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		prison: { x: 30, y: 180, dir: 'E' }
+		prison: { x: 30, y: 180, dir: 'E', sound: 'steelDoor' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (firstVisit)
@@ -44,6 +45,7 @@ export default {
 			walkTo: { x: 128, y: 166, dir: 'N' },
 			look: g => g.say('A payphone. The Macrospore hotline works from any booth, they said.'),
 			interact: async g => {
+				g.sound('dial');
 				await g.say('Hello, hotline? Home, please.');
 				await g.narrate('A recording: "Your hotline plan does not include international calls. Goodbye."');
 				await g.say('Macrospore. Even our phones are cheap.');
@@ -84,6 +86,7 @@ export async function rideToKennedy(g) {
 
 	await g.cutscene(async () => {
 		await g.say('taxiDriver', 'Mr. Kennedy\'s account? Why didn\'t you say so. Hop in.');
+		g.sound('car');
 		await g.narrate('The cab crosses Manhattan, then a bridge, then a great deal of lawn.');
 	});
 	await g.goTo('kennedyVilla', 'taxi');

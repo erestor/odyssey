@@ -8,11 +8,12 @@ const letIn = g => g.flag('letIn');
 
 export default {
 	name: 'Shadow\'s house',
+	music: 'brno',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
 		street: { x: 30, y: 182, dir: 'E' },
-		shadow: { x: 96, y: 170, dir: 'S' }
+		shadow: { x: 96, y: 170, dir: 'S', sound: 'door' }
 	},
 	onEnter: async g => {
 		const shadow = g.actor('shadow');
@@ -96,10 +97,12 @@ export default {
 
 async function knockPirate(g) {
 	if (!g.flag('knowsPirate')) {
+		g.sound('knock');
 		await g.say('Nobody answers. I don\'t even know who lives here.');
 		return;
 	}
 
+	g.sound('locked');
 	await g.say(g.flag('pirateLocked') ? 'Locked, and he won\'t open. Not to the police, anyway.' : 'Locked. The Pirate is not home.');
 }
 
@@ -135,6 +138,7 @@ export async function wearMask(g) {
 		shadow.visible = false;
 		g.setFlag('letIn');
 		g.setFlag('raining');
+		g.sound('thunder');
 		await g.narrate('It starts to rain.');
 	});
 	await g.goTo('shadowHall', 'door');

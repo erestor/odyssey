@@ -25,6 +25,7 @@ export class Walkthrough {
 		this.choices = [];
 		this.answers = [];
 		this._rooms = new Map();
+		this.sounds = { play: id => this._checkSound(id), playIfQuiet: id => this._checkSound(id) };
 		this.api = createApi(this);
 	}
 
@@ -247,6 +248,12 @@ export class Walkthrough {
 			return { definition: object.definition };
 
 		return null;
+	}
+
+	//a sound that does not exist would only be a warning in the console of the game
+	_checkSound(id) {
+		if (id && !definition.sounds[id])
+			throw new Error(`unknown sound '${id}'`);
 	}
 
 	_checkHas(item) {

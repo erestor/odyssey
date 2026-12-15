@@ -27,11 +27,12 @@ const shelves = [
 //inside Vision: originals and their prices, a place to see what a game costs before the ending names Macrospore's new price
 export default {
 	name: 'Vision',
+	music: 'indoors',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 182, dir: 'E' }
+		door: { x: 40, y: 182, dir: 'E', sound: 'shopDoor' }
 	},
 	objects: [
 		{

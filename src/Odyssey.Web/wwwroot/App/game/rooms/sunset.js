@@ -3,6 +3,7 @@ import { ellipse, gradient, rect } from '../../engine/paint.js';
 //prologue: the plane flies into the sunset and the title appears, then Marinel arrives at the safe house
 export default {
 	name: 'Sunset',
+	music: 'title',
 	map: true, //a cutscene screen without Marinel
 	background: paintBackground,
 	objects: [

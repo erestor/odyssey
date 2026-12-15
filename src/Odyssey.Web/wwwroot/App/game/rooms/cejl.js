@@ -4,6 +4,7 @@ import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 //Cejl, on the way to Ludwig: the gang mugs Marinel the first time, then only eyes him
 export default {
 	name: 'Cejl',
+	music: 'brno',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
@@ -48,6 +49,7 @@ export default {
 export async function gasGang(g) {
 	await g.cutscene(async () => {
 		await g.say('Smile, boys.');
+		g.sound('spray');
 		await g.narrate('Marinel sprays the tear gas. The gang weeps like a matinee audience at the Radost.');
 		g.take('tearGas');
 		await g.say('Excuse me. Just looking for my things.');
@@ -75,6 +77,7 @@ async function mugging(g) {
 	await g.say('gang', 'Evening, boys.');
 	await g.say('sheriff', 'Evening.');
 	await g.say('...oh.');
+	g.sound('punches');
 	await g.narrate('Some time later...');
 	sheriff.visible = false;
 	g.take('wallet');

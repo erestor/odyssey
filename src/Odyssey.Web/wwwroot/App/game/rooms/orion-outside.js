@@ -4,12 +4,13 @@ import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 //two single-storey glass buildings by Náměstí Republiky: Orion Systems and the stock exchange
 export default {
 	name: 'Orion Systems',
+	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		orion: { x: 96, y: 172, dir: 'S' },
-		exchange: { x: 236, y: 172, dir: 'S' }
+		orion: { x: 96, y: 172, dir: 'S', sound: 'door' },
+		exchange: { x: 236, y: 172, dir: 'S', sound: 'door' }
 	},
 	objects: [
 		sideExit('map', 'Prague', 'left', 'pragueMap'),
