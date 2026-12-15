@@ -419,7 +419,7 @@ export default {
 		name: 'Haquel P. Tickwa',
 		talkColor: '#d0ffa0',
 		room: 'square',
-		x: 198,
+		x: 240,
 		y: 170,
 		dir: 'W',
 		visible: false,

@@ -52,8 +52,8 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | Silicon Graphics | `invex-sgi.js` | Frontal | Centred on the supercomputer, whose screen with the heroine is big and faces the camera. The chair, the disk drive and the demonstration stand are placed round it. |
 | Virtual reality | `invex-vr.js` | Along | Down the hopeless queue to the man in the goggles; the disk seller stands in the foreground. |
 | ESCOM | `invex-escom.js` | High | Over the heads of the crowd to the stage of the prize draw. |
-| Slovanské náměstí | `square.js` | High | From a first floor window: the park, the benches and the piles of leaves on the ground, the school at the back. A trolleybus runs through the middle of the park, under its wires. |
-| Grammar school | `school.js` | Low | From the foot of the steps, up the front to the entrance. |
+| Slovanské náměstí | `square.js` | High | Across the lawn to the school under its red roof behind a clipped hedge, with a sandy path round the grass. The trolleybus road runs along the left edge of the park, away from the camera into the street that continues to the left of the school. |
+| Grammar school | `school.js` | Corner | From the pavement to the left of the entrance: the brick porch under its concrete canopy with GYMNAZIUM on the edge, the statue of a woman with a book in front of the near pier, the cream wing on the left and the pink one on the right. |
 | School corridor | `school-corridor.js` | Along | Down the corridor: chemistry and physics on the sides, the locked geography room at the end, informatics near the camera on the right. |
 | Chemistry, Physics | `classroom.js` | Corner | In through the door, which is in the right wall near the front of the room: the blackboard and the teacher are close on the right, the students face them from the left. |
 | Informatics | `informatics.js` | Frontal, turned | Almost frontal, turned only a little, so the row of monitors recedes gently. Kleinert and Urbánek stand at the near end. |
@@ -66,7 +66,7 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | Dolphine's house | `dolphine-house.js` | Side-on | A windowless wall with a small door. It should stay as blank as it is. |
 | Dolphine's door | `dolphine-door.js` | Close-up | |
 | Cejl | `cejl.js` | Along, low | Down a narrow street with the gang waiting in the depth and the Radost theatre on one side. |
-| Ludwig's house | `ludwig-house.js` | Low | From the pavement up the steps, so Ludwig in his bathrobe looks down on Marinel. |
+| Ludwig's house | `ludwig-house.js` | Frontal | Square on from across the street, the steps and the door in the middle. |
 | Haquel's villa | `haquel-villa.js` | Frontal | Through the gate with the card reader in the foreground, the path leading to the door in the depth. |
 | Charvatská | `charvatska.js` | Corner | An ordinary house at three quarters; nothing special, which is right for the wrong house. |
 
@@ -104,7 +104,7 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | Vision, outside | `vision-outside.js` | Frontal | The two shop windows are symmetric round the door. It also sets it apart from Video-Boss. |
 | Vision | `vision.js` | Corner | The three shelves along two walls, the counter and the poster by the door. |
 | Basketball court | `basketball-court.js` | High, corner | The lines of the court show, the hoop at the far end, the nerd and the ice box at the near sideline. |
-| Irena's house | `irena-house.js` | Low | From the gate, up to the window she calls from. |
+| Irena's house | `irena-house.js` | Frontal | Square on from the gate, with the window Irena calls from, the dish and the gnome. |
 | Irena's room | `irena-room.js` | Corner | Posters on one wall, the computer and the answering machine on the other. |
 | Peter Lee's bar, outside | `bar-outside.js` | Corner | The sign hangs out over the pavement, the houses recede behind it. |
 | Peter Lee's bar | `bar.js` | Along | Down the bar: the counter and the shelf of drinks recede on one side, the empty tables on the other. |

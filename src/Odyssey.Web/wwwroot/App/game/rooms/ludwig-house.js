@@ -1,9 +1,9 @@
 import { gradient, rect } from '../../engine/paint.js';
 import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
-import { area, leaning, paintOn } from '../view.js';
+import { area, paintOn, plane } from '../view.js';
 
-//the house is seen from the pavement, up the steps to the door
-const front = leaning(96, 264, streetFloor - 8, 16, 360);
+//the house is seen square on from across the street
+const front = plane(96, streetFloor - 8, 132, 264, streetFloor - 8, 132);
 
 //Ludwig's house past Cejl: he comes down in a bathrobe when Marinel rings, and stays at the door until Marinel leaves.
 //he talks to nobody until the water pistol is pointed at him

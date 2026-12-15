@@ -1,4 +1,5 @@
 import { polygon, rect } from '../engine/paint.js';
+import { getGlyph } from '../engine/font.js';
 
 //Helpers for screens that are not seen flat from the side. A surface (a wall, a house front) is a function that turns a place on it,
 //given by how far along it is (0-1) and how high up it is (0-1), into a point of the screen.
@@ -152,4 +153,15 @@ export function paintCornerRoom(context, width, height, long, short, colors) {
 	paintOn(context, short, 0, 1, 0, 1, colors.side, colors.sideDither, 0.3);
 	paintOn(context, long, 0, 1, 0, 1, colors.wall, colors.wallDither, 0.3);
 	polygon(context, [...feet.flat(), width, height, 0, height], colors.floor, colors.floorDither, 0.3);
+}
+
+//letters of the game's font painted on a wall, for signs; the slope is how far the line drops for each pixel across
+export function lettering(context, text, x, y, color, slope = 0) {
+	for (const ch of text) {
+		const glyph = getGlyph(ch);
+		for (const [column, row] of glyph.pixels)
+			rect(context, x + column, Math.round(y + row + (x + column) * slope), 1, 1, color);
+
+		x += glyph.width + 1;
+	}
 }

@@ -1,4 +1,4 @@
-import { dither, ellipse, gradient, rect, speckle } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect, speckle } from '../../engine/paint.js';
 import { rain, sideExit, streetRoom } from '../brno.js';
 
 //Slovanské náměstí with the park and the grammar school. Haquel hides in a pile of leaves once Marinel has read his note,
@@ -7,6 +7,12 @@ const hidden = g => g.flag('readNote') && !g.flag('dundyFree'),
 	ground = 96, //the park is seen from a first floor window, so most of the screen is its ground
 	road = 104,
 	every = 21000;
+
+//the road of the trolleybus runs through the park along its edge, away from the camera into the street to the left of the school:
+//how far down the screen it is at a distance, and its middle and half its width there
+const roadY = distance => ground + (200 - ground) / distance,
+	middleOf = y => 96 + (y - ground) * 24 / (200 - ground),
+	halfRoad = y => (y - ground) * 44 / (200 - ground);
 
 export default {
 	name: 'Slovanské náměstí',
@@ -17,7 +23,7 @@ export default {
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		school: { x: 276, y: 108, dir: 'S' },
+		school: { x: 196, y: 110, dir: 'S' },
 		rescue: { x: 150, y: 180, dir: 'E' }
 	},
 	onEnter: async (g, { entry }) => {
@@ -27,49 +33,38 @@ export default {
 	},
 	objects: [
 		sideExit('map', 'Brno', 'left'),
-		{
-			//the trolleybus that runs through the middle of the park, now one way and now the other
-			id: 'trolleybus',
-			name: 'Trolleybus',
-			x: 0,
-			y: road - 22,
-			width: 320,
-			height: 36,
-			baseline: road + 13,
-			visible: g => trolleybusX(g.time) !== null,
-			draw: (context, time) => paintTrolleybus(context, trolleybusX(time), Math.floor(time / every) % 2),
-			look: g => g.say('A trolleybus, right through the middle of the park. The pigeons know the timetable.')
-		},
+		trolleybus('trolleybus', false),
+		trolleybus('trolleybusNear', true),
 		{
 			id: 'school',
 			name: 'Grammar school',
-			x: 236,
-			y: 14,
-			width: 84,
-			height: 82,
-			walkTo: { x: 276, y: 106, dir: 'N' },
+			x: 148,
+			y: 30,
+			width: 96,
+			height: 64,
+			walkTo: { x: 196, y: 106, dir: 'N' },
 			look: g => g.say('The grammar school on Slovanské náměstí. Grey, solid and full of children.'),
 			exit: { room: 'school', entry: 'square' }
 		},
 		{
 			id: 'benches',
 			name: 'Benches',
-			x: 40,
+			x: 12,
 			y: 128,
 			width: 60,
 			height: 16,
-			walkTo: { x: 70, y: 152, dir: 'N' },
+			walkTo: { x: 42, y: 152, dir: 'N' },
 			look: g => g.say('Park benches. Pensioners keep them warm in shifts.'),
 			interact: waitOnBench
 		},
 		{
 			id: 'leaves',
 			name: 'Leaves',
-			x: 110,
-			y: 158,
+			x: 14,
+			y: 164,
 			width: 44,
 			height: 16,
-			walkTo: { x: 130, y: 180, dir: 'N' },
+			walkTo: { x: 36, y: 186, dir: 'N' },
 			look: g => g.say('Fallen leaves. October in Brno.'),
 			interact: async g => {
 				if (g.has('leaf')) {
@@ -84,17 +79,17 @@ export default {
 		{
 			id: 'pile',
 			name: 'Pile of leaves',
-			x: 180,
+			x: 222,
 			y: 150,
 			width: 36,
 			height: 20,
 			baseline: 170,
 			visible: hidden,
-			walkTo: { x: 170, y: 180, dir: 'E' },
+			walkTo: { x: 212, y: 180, dir: 'E' },
 			draw: context => {
-				ellipse(context, 198, 162, 18, 10, '#8a5a20', '#a87030', 0.5);
-				rect(context, 192, 158, 3, 2, '#f0f0e0');
-				rect(context, 201, 158, 3, 2, '#f0f0e0');
+				ellipse(context, 240, 162, 18, 10, '#8a5a20', '#a87030', 0.5);
+				rect(context, 234, 158, 3, 2, '#f0f0e0');
+				rect(context, 243, 158, 3, 2, '#f0f0e0');
 			},
 			look: g => g.say('A pile of leaves. With eyes.'),
 			interact: g => g.dialog('haquel')
@@ -136,62 +131,134 @@ async function comeOut(g) {
 	await g.say('Shadow of the Beast. Next stop.');
 }
 
-//where the trolleybus is at the time, or null while none is passing
-function trolleybusX(time) {
-	const distance = time % every * 0.07;
-	if (distance > 400)
-		return null;
+//the trolleybus that runs through the park, now away into the street beside the school and now back from it.
+//It is two objects, so that it passes behind Marinel while it is far and in front of him once it is near.
+function trolleybus(id, near) {
+	const here = g => {
+		const distance = trolleybusDistance(g.time);
+		return distance !== null && roadY(distance) >= 150 === near;
+	};
 
-	return Math.round(Math.floor(time / every) % 2 ? 320 - distance : distance - 80);
+	return {
+		id,
+		name: 'Trolleybus',
+		x: near ? 80 : 74,
+		y: near ? 100 : 76,
+		width: near ? 110 : 60,
+		height: near ? 99 : 74,
+		baseline: near ? 199 : road + 1,
+		visible: here,
+		draw: (context, time) => paintTrolleybus(context, trolleybusDistance(time), Math.floor(time / every) % 2),
+		look: g => g.say('A trolleybus, right through the middle of the park. The pigeons know the timetable.')
+	};
 }
 
-function paintTrolleybus(context, x, backwards) {
-	rect(context, x, road - 14, 76, 22, '#c8c0a0');
-	rect(context, x, road - 2, 76, 6, '#a03028');
-	for (let window = 4; window < 70; window += 12)
-		rect(context, x + window, road - 11, 9, 7, '#3a4a6a');
+//how far away the trolleybus is at the time, or null while none is passing
+function trolleybusDistance(time) {
+	const part = time % every / 9000;
+	if (part > 1)
+		return null;
 
-	rect(context, x + 10, road + 8, 8, 4, '#1a1a1a');
-	rect(context, x + 58, road + 8, 8, 4, '#1a1a1a');
+	return 0.75 + 11 * (Math.floor(time / every) % 2 ? 1 - part : part);
+}
 
-	//the poles up to the wires trail behind it
-	for (let step = 0; step < 14; step++)
-		rect(context, x + 38 + (backwards ? step : -step), road - 15 - step, 2, 1, '#2a2a2a');
+//seen from behind or from the front, with its poles up to the wires
+function paintTrolleybus(context, distance, coming) {
+	const y = Math.round(roadY(distance)),
+		width = Math.round(halfRoad(y) * 1.1),
+		height = Math.round(width * 1.2),
+		middle = middleOf(y),
+		x = Math.round(middle - width / 2),
+		top = y - height;
+
+	rect(context, x, top, width, height, '#c8c0a0');
+	rect(context, x, y - Math.round(height * 0.38), width, Math.round(height * 0.3), '#a03028');
+	rect(context, x + Math.round(width * 0.1), top + Math.round(height * 0.14), Math.round(width * 0.8), Math.round(height * 0.34), '#3a4a6a');
+	rect(context, x + Math.round(width * 0.08), y - Math.round(height * 0.08), Math.round(width * 0.2), Math.round(height * 0.08) + 1, '#1a1a1a');
+	rect(context, x + Math.round(width * 0.72), y - Math.round(height * 0.08), Math.round(width * 0.2), Math.round(height * 0.08) + 1, '#1a1a1a');
+	if (coming) {
+		rect(context, x + Math.round(width * 0.1), y - Math.round(height * 0.3), Math.max(1, Math.round(width * 0.12)), Math.max(1, Math.round(height * 0.08)), '#f0e8a0');
+		rect(context, x + Math.round(width * 0.78), y - Math.round(height * 0.3), Math.max(1, Math.round(width * 0.12)), Math.max(1, Math.round(height * 0.08)), '#f0e8a0');
+	}
+
+	for (const side of [-1, 1])
+		polygon(context, [middle + side * width * 0.15, top, middle + side * width * 0.15 + 1, top, middle + side * width * 0.14 + 1, y - width * 2.9, middle + side * width * 0.14, y - width * 2.9], '#2a2a2a');
 }
 
 function paintBackground(context, width, height) {
 	gradient(context, 0, 0, width, ground, ['#8a9ab8', '#a8b4c8', '#b8c4c8']);
 
-	//the trees at the far side of the park and the school behind them
-	for (let x = 4; x < 230; x += 38) {
-		rect(context, x + 9, 60, 4, 38, '#5a3a20');
-		ellipse(context, x + 11, 52, 17, 20, '#a87030', '#8a5a20', 0.4);
+	//the school at the far side under its red roof, and to the left of it the street the road runs on into, between old houses
+	polygon(context, [0, 44, 80, 74, 80, ground, 0, ground], '#d8c890', '#c8b880', 0.3);
+	polygon(context, [0, 38, 82, 71, 82, 75, 0, 46], '#8a4a3a');
+	for (let x = 6; x < 76; x += 16) {
+		rect(context, x, 56 + Math.round(x * 0.34), 7, 8, '#4a5a7a');
+		rect(context, x, 76 + Math.round(x * 0.1), 7, 8, '#4a5a7a');
 	}
 
-	dither(context, 236, 14, 84, 82, '#c8b890', '#b8a880', 0.3);
-	for (let y = 22; y < 76; y += 18) {
-		for (let x = 244; x < 316; x += 18)
-			rect(context, x, y, 8, 10, '#4a5a7a');
+	rect(context, 84, 86, 24, 10, '#9aa2b0');
+	rect(context, 100, 78, 12, 18, '#b0a898');
+	rect(context, 120, 62, 152, 34, '#d8d0b8');
+	polygon(context, [116, 62, 132, 50, 260, 50, 276, 62], '#a0483a');
+	rect(context, 156, 44, 80, 52, '#e4dcc4');
+	polygon(context, [152, 44, 166, 28, 226, 28, 240, 44], '#a0483a');
+	polygon(context, [182, 30, 196, 18, 210, 30], '#e4dcc4');
+	rect(context, 193, 23, 6, 6, '#4a5a7a');
+	for (let x = 126; x < 268; x += 14) {
+		rect(context, x, 68, 7, 9, '#4a5a7a');
+		if (x < 182 || x > 206)
+			rect(context, x, 82, 7, 9, '#4a5a7a');
+
+		if (x > 158 && x < 230)
+			rect(context, x, 50, 7, 9, '#4a5a7a');
 	}
 
-	rect(context, 268, 74, 18, 22, '#5a3a20');
+	rect(context, 182, 76, 28, 20, '#b8763a');
+	rect(context, 179, 74, 34, 3, '#b4b2aa');
+	rect(context, 190, 80, 12, 16, '#5a3a20');
 
-	//the grass with the fallen leaves, and the road of the trolleybus across the middle with its wires
-	dither(context, 0, ground, width, height - ground, '#7a8a5a', '#6a7a4a', 0.4);
+	//the trees of the park: round ones turning with the autumn, and poplars
+	for (const [x, size] of [[24, 18], [136, 13]]) {
+		rect(context, x - 2, 64, 4, 34, '#5a3a20');
+		ellipse(context, x, 56, size, size + 2, '#a87030', '#6a7a3a', 0.45);
+	}
+
+	for (const x of [290, 306]) {
+		rect(context, x - 1, 80, 3, 16, '#4a3018');
+		ellipse(context, x, 56, 7, 30, '#3a5a2a', '#2e4a22', 0.4);
+	}
+
+	//the clipped hedge along the far side, the lawn with the fallen leaves and the sandy path round it
+	dither(context, 0, 84, 80, 14, '#3a5a2a', '#2e4a22', 0.4);
+	dither(context, 112, 84, 208, 14, '#3a5a2a', '#2e4a22', 0.4);
+	dither(context, 0, ground, width, height - ground, '#6a9a4a', '#5a8a3e', 0.4);
+	polygon(context, [0, 176, 60, 186, 230, 180, 320, 150, 320, height, 0, height], '#c8b088', '#b8a078', 0.3);
 	speckle(context, 0, ground, width, height - ground, '#a87030', 220, 11);
-	rect(context, 0, road - 2, width, 16, '#6a6a6a');
-	rect(context, 0, road + 5, width, 1, '#9a9a9a');
-	rect(context, 0, road - 30, width, 1, '#2a2a2a');
-	rect(context, 0, road - 28, width, 1, '#2a2a2a');
-	for (const x of [40, 200]) {
-		rect(context, x, road - 34, 2, 34, '#3a3a3a');
-		rect(context, x - 6, road - 32, 14, 1, '#3a3a3a');
+
+	//the road with its kerbs, and the poles that carry the wires over it
+	polygon(context, [93, ground - 8, 99, ground - 8, middleOf(height) + 46, height, middleOf(height) - 46, height], '#b0b0a8');
+	polygon(context, [94, ground - 8, 98, ground - 8, middleOf(height) + 42, height, middleOf(height) - 42, height], '#6a6a6a');
+	for (const distance of [2.2, 4, 8]) {
+		const y = Math.round(roadY(distance)),
+			half = halfRoad(y),
+			middle = middleOf(y),
+			thick = Math.max(1, Math.round(half / 14));
+
+		for (const side of [-1, 1])
+			rect(context, Math.round(middle + side * half * 1.2), Math.round(y - half * 3.3), thick, Math.round(half * 3.3), '#4a4a48');
+
+		rect(context, Math.round(middle - half * 1.2), Math.round(y - half * 3.2), Math.round(half * 2.4), 1, '#4a4a48');
 	}
 
-	//the benches, seen from above, and the leaves raked together
-	rect(context, 40, 130, 60, 7, '#8a6a42');
-	rect(context, 40, 137, 60, 3, '#6a4a2a');
-	rect(context, 42, 140, 2, 5, '#3a3a3a');
-	rect(context, 96, 140, 2, 5, '#3a3a3a');
-	ellipse(context, 132, 166, 20, 7, '#a87030', '#8a5a20', 0.5);
+	for (const side of [-1, 1])
+		polygon(context, [96 + side, ground - 2, 97 + side, ground - 2, 159 + side * 17, 0, 158 + side * 17, 0], '#2a2a2a');
+
+	//the benches, the leaves raked together, and a shrub in the near corner
+	rect(context, 12, 130, 60, 7, '#e8e4d8');
+	rect(context, 12, 137, 60, 3, '#c0bcb0');
+	rect(context, 14, 140, 2, 5, '#3a3a3a');
+	rect(context, 68, 140, 2, 5, '#3a3a3a');
+	ellipse(context, 36, 172, 20, 7, '#a87030', '#8a5a20', 0.5);
+	ellipse(context, 300, 198, 30, 12, '#3a6a2a', '#4a7a36', 0.4);
+	ellipse(context, 266, 202, 18, 9, '#4a7a36', '#3a6a2a', 0.4);
 }

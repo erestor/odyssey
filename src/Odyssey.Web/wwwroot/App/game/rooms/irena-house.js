@@ -1,9 +1,9 @@
 import { dither, gradient, polygon, rect } from '../../engine/paint.js';
 import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
-import { area, leaning, paintOn } from '../view.js';
+import { area, paintOn, plane } from '../view.js';
 
-//the house is seen from the gate, up to the window Irena calls from
-const front = leaning(100, 250, streetFloor, 30, 420, 175);
+//the house is seen square on from the gate
+const front = plane(100, streetFloor, 112, 250, streetFloor, 112);
 
 //Irena's family house by Skalka: ring, and she calls down that it's open
 export default {
@@ -68,7 +68,7 @@ function paintBackground(context, width, height) {
 
 	//the house with its roof, windows, dish and gnome
 	paintOn(context, front, 0, 1, 0, 1, '#e0d4b8', '#d0c4a8', 0.25);
-	polygon(context, [...front(-0.06, 1), 175, 0, ...front(1.06, 1)], '#8a3a2a');
+	polygon(context, [...front(-0.06, 1), 175, 6, ...front(1.06, 1)], '#8a3a2a');
 	paintOn(context, front, 0.133, 0.307, 0.62, 0.79, '#4a6a8a');
 	paintOn(context, front, 0.693, 0.867, 0.62, 0.79, '#4a6a8a');
 	paintOn(context, front, 0.713, 0.767, 0.65, 0.77, '#c040a0');
