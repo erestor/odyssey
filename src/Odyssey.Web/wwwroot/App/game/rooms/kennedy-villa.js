@@ -1,4 +1,8 @@
 import { dither, ellipse, gradient, polygon, rect } from '../../engine/paint.js';
+import { leaning, paintOn } from '../view.js';
+
+//the villa is seen square on from the foot of the drive, so its columns rise and lean in
+const front = leaning(74, 246, 156, 36, 1100);
 
 //Kennedy's villa: columns, lawn, bushes and a trash can with the empty cola can Cpt. Vlada will need
 export default {
@@ -106,15 +110,15 @@ function paintBackground(context, width, height) {
 	dither(context, 0, 80, width, 76, '#4a8a3a', '#3a7a2a', 0.3);
 
 	//the villa with its columns, the trees and the bushes
-	rect(context, 80, 50, 160, 106, '#e8e0d0');
-	polygon(context, [70, 52, 160, 20, 250, 52], '#c8c0b0');
-	for (let x = 92; x < 232; x += 24) {
-		if (x < 140 || x > 176)
-			rect(context, x, 60, 8, 96, '#f8f4ec');
-	}
+	paintOn(context, front, 0, 1, 0, 1, '#e8e0d0');
+	polygon(context, [...front(-0.05, 0.98), 160, 4, ...front(1.05, 0.98)], '#c8c0b0');
+	for (let along = 0.17; along < 0.9; along += 0.19)
+		paintOn(context, front, along, along + 0.09, 0.62, 0.82, '#3a5a8a');
 
-	for (let x = 100; x < 230; x += 40)
-		rect(context, x + 6, 66, 12, 18, '#3a5a8a');
+	for (let along = 0.04; along < 0.95; along += 0.145) {
+		if (along < 0.36 || along > 0.6)
+			paintOn(context, front, along, along + 0.05, 0, 0.92, '#f8f4ec');
+	}
 
 	rect(context, 146, 96, 28, 60, '#6a3a1a');
 	rect(context, 159, 96, 2, 60, '#4a2a10');

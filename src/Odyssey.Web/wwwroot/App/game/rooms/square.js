@@ -1,18 +1,23 @@
 import { dither, ellipse, gradient, rect, speckle } from '../../engine/paint.js';
-import { rain, sideExit, streetFloor, streetRoom } from '../brno.js';
+import { rain, sideExit, streetRoom } from '../brno.js';
 
 //Slovanské náměstí with the park and the grammar school. Haquel hides in a pile of leaves once Marinel has read his note,
 //and comes out when Marinel brings Dundy home.
-const hidden = g => g.flag('readNote') && !g.flag('dundyFree');
+const hidden = g => g.flag('readNote') && !g.flag('dundyFree'),
+	ground = 96, //the park is seen from a first floor window, so most of the screen is its ground
+	road = 104,
+	every = 21000;
 
 export default {
 	name: 'Slovanské náměstí',
 	music: 'brno',
 	...streetRoom,
+	walkArea: [0, road, 320, road, 320, 199, 0, 199],
+	scaling: { top: road, topScale: 0.6, bottom: 199, bottomScale: 1.1 },
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		school: { x: 280, y: 178, dir: 'W' },
+		school: { x: 276, y: 108, dir: 'S' },
 		rescue: { x: 150, y: 180, dir: 'E' }
 	},
 	onEnter: async (g, { entry }) => {
@@ -23,13 +28,26 @@ export default {
 	objects: [
 		sideExit('map', 'Brno', 'left'),
 		{
+			//the trolleybus that runs through the middle of the park, now one way and now the other
+			id: 'trolleybus',
+			name: 'Trolleybus',
+			x: 0,
+			y: road - 22,
+			width: 320,
+			height: 36,
+			baseline: road + 13,
+			visible: g => trolleybusX(g.time) !== null,
+			draw: (context, time) => paintTrolleybus(context, trolleybusX(time), Math.floor(time / every) % 2),
+			look: g => g.say('A trolleybus, right through the middle of the park. The pigeons know the timetable.')
+		},
+		{
 			id: 'school',
 			name: 'Grammar school',
 			x: 236,
-			y: 30,
+			y: 14,
 			width: 84,
-			height: 126,
-			walkTo: { x: 290, y: 170, dir: 'N' },
+			height: 82,
+			walkTo: { x: 276, y: 106, dir: 'N' },
 			look: g => g.say('The grammar school on Slovanské náměstí. Grey, solid and full of children.'),
 			exit: { room: 'school', entry: 'square' }
 		},
@@ -37,10 +55,10 @@ export default {
 			id: 'benches',
 			name: 'Benches',
 			x: 40,
-			y: 140,
+			y: 128,
 			width: 60,
 			height: 16,
-			walkTo: { x: 70, y: 166, dir: 'N' },
+			walkTo: { x: 70, y: 152, dir: 'N' },
 			look: g => g.say('Park benches. Pensioners keep them warm in shifts.'),
 			interact: waitOnBench
 		},
@@ -48,10 +66,10 @@ export default {
 			id: 'leaves',
 			name: 'Leaves',
 			x: 110,
-			y: 160,
-			width: 40,
-			height: 12,
-			walkTo: { x: 130, y: 178, dir: 'N' },
+			y: 158,
+			width: 44,
+			height: 16,
+			walkTo: { x: 130, y: 180, dir: 'N' },
 			look: g => g.say('Fallen leaves. October in Brno.'),
 			interact: async g => {
 				if (g.has('leaf')) {
@@ -118,21 +136,62 @@ async function comeOut(g) {
 	await g.say('Shadow of the Beast. Next stop.');
 }
 
+//where the trolleybus is at the time, or null while none is passing
+function trolleybusX(time) {
+	const distance = time % every * 0.07;
+	if (distance > 400)
+		return null;
+
+	return Math.round(Math.floor(time / every) % 2 ? 320 - distance : distance - 80);
+}
+
+function paintTrolleybus(context, x, backwards) {
+	rect(context, x, road - 14, 76, 22, '#c8c0a0');
+	rect(context, x, road - 2, 76, 6, '#a03028');
+	for (let window = 4; window < 70; window += 12)
+		rect(context, x + window, road - 11, 9, 7, '#3a4a6a');
+
+	rect(context, x + 10, road + 8, 8, 4, '#1a1a1a');
+	rect(context, x + 58, road + 8, 8, 4, '#1a1a1a');
+
+	//the poles up to the wires trail behind it
+	for (let step = 0; step < 14; step++)
+		rect(context, x + 38 + (backwards ? step : -step), road - 15 - step, 2, 1, '#2a2a2a');
+}
+
 function paintBackground(context, width, height) {
-	gradient(context, 0, 0, width, streetFloor, ['#8a9ab8', '#a8b4c8', '#b8c4c8']);
-	for (let x = 10; x < 230; x += 50) {
-		rect(context, x + 8, 70, 6, 80, '#5a3a20');
-		ellipse(context, x + 11, 60, 22, 26, '#a87030', '#8a5a20', 0.4);
+	gradient(context, 0, 0, width, ground, ['#8a9ab8', '#a8b4c8', '#b8c4c8']);
+
+	//the trees at the far side of the park and the school behind them
+	for (let x = 4; x < 230; x += 38) {
+		rect(context, x + 9, 60, 4, 38, '#5a3a20');
+		ellipse(context, x + 11, 52, 17, 20, '#a87030', '#8a5a20', 0.4);
 	}
-	dither(context, 236, 30, 84, 126, '#c8b890', '#b8a880', 0.3);
-	for (let y = 44; y < 130; y += 24) {
+
+	dither(context, 236, 14, 84, 82, '#c8b890', '#b8a880', 0.3);
+	for (let y = 22; y < 76; y += 18) {
 		for (let x = 244; x < 316; x += 18)
-			rect(context, x, y, 8, 12, '#4a5a7a');
+			rect(context, x, y, 8, 10, '#4a5a7a');
 	}
-	rect(context, 280, 126, 20, 30, '#5a3a20');
-	rect(context, 40, 140, 60, 4, '#6a4a2a');
-	rect(context, 42, 144, 2, 10, '#3a3a3a');
-	rect(context, 96, 144, 2, 10, '#3a3a3a');
-	dither(context, 0, streetFloor, width, height - streetFloor, '#7a8a5a', '#6a7a4a', 0.4);
-	speckle(context, 0, streetFloor, width, height - streetFloor, '#a87030', 120, 11);
+
+	rect(context, 268, 74, 18, 22, '#5a3a20');
+
+	//the grass with the fallen leaves, and the road of the trolleybus across the middle with its wires
+	dither(context, 0, ground, width, height - ground, '#7a8a5a', '#6a7a4a', 0.4);
+	speckle(context, 0, ground, width, height - ground, '#a87030', 220, 11);
+	rect(context, 0, road - 2, width, 16, '#6a6a6a');
+	rect(context, 0, road + 5, width, 1, '#9a9a9a');
+	rect(context, 0, road - 30, width, 1, '#2a2a2a');
+	rect(context, 0, road - 28, width, 1, '#2a2a2a');
+	for (const x of [40, 200]) {
+		rect(context, x, road - 34, 2, 34, '#3a3a3a');
+		rect(context, x - 6, road - 32, 14, 1, '#3a3a3a');
+	}
+
+	//the benches, seen from above, and the leaves raked together
+	rect(context, 40, 130, 60, 7, '#8a6a42');
+	rect(context, 40, 137, 60, 3, '#6a4a2a');
+	rect(context, 42, 140, 2, 5, '#3a3a3a');
+	rect(context, 96, 140, 2, 5, '#3a3a3a');
+	ellipse(context, 132, 166, 20, 7, '#a87030', '#8a5a20', 0.5);
 }

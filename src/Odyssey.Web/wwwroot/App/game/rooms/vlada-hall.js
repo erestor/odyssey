@@ -1,14 +1,19 @@
-import { dither, gradient, rect } from '../../engine/paint.js';
+import { dither, polygon, rect } from '../../engine/paint.js';
+import { area, paintOn, paintRoom, plane } from '../view.js';
+
+//the hall is seen down the carpet from the door, to the photo on the far wall; the pizza boxes are stacked along the right wall
+const back = [112, 44, 208, 132],
+	right = plane(320, 199, 199, 208, 132, 88);
 
 //Cpt. Vlada's hall: a carpet, a framed army photo and pizza boxes stacked with military precision
 export default {
 	name: 'Cpt. Vlada\'s hall',
 	music: 'indoors',
 	background: paintBackground,
-	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
-	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
+	walkArea: [116, 138, 204, 138, 300, 199, 20, 199],
+	scaling: { top: 138, topScale: 0.7, bottom: 199, bottomScale: 1.1 },
 	entries: {
-		door: { x: 40, y: 182, dir: 'E', sound: 'door' }
+		door: { x: 160, y: 190, dir: 'N', sound: 'door' }
 	},
 	onEnter: async g => {
 		g.actor('vlada').face(g.player);
@@ -19,39 +24,30 @@ export default {
 		{
 			id: 'door',
 			name: 'Door',
-			x: 6,
-			y: 90,
-			width: 28,
-			height: 66,
-			walkTo: { x: 24, y: 176, dir: 'W' },
+			polygon: [0, 190, 320, 190, 320, 199, 0, 199],
+			walkTo: { x: 160, y: 194, dir: 'S' },
 			look: g => g.say('The door out. Three locks on this side too.'),
 			exit: { room: 'vladaHouse', entry: 'hall' }
 		},
 		{
 			id: 'photo',
 			name: 'Army photo',
-			x: 120,
-			y: 50,
-			width: 40,
-			height: 30,
+			x: 138,
+			y: 62,
+			width: 44,
+			height: 32,
 			look: g => g.say('A framed army photo: a young Vlada and his unit, everybody at attention, even the tank.')
 		},
 		{
 			id: 'boxes',
 			name: 'Pizza boxes',
-			x: 250,
-			y: 96,
-			width: 40,
-			height: 60,
+			...area(right, 0.2, 0.7, 0, 0.6),
 			look: g => g.say('Pizza boxes, stacked with military precision. The corners line up. Every one of them was free, I bet.')
 		},
 		{
 			id: 'carpet',
 			name: 'Carpet',
-			x: 90,
-			y: 166,
-			width: 140,
-			height: 20,
+			polygon: [140, 138, 180, 138, 228, 190, 92, 190],
 			look: g => g.say('A carpet with a pattern of straight lines. Even the fringes are in step.')
 		}
 	]
@@ -107,25 +103,25 @@ export async function vladaOnUvula(g) {
 }
 
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, 156, '#a8a890', '#989880', 0.3);
-	gradient(context, 0, 156, width, height - 156, ['#7a6a5a', '#6a5a4a']);
+	dither(context, back[0], back[1], back[2] - back[0], back[3] - back[1], '#a8a890', '#989880', 0.3);
+	paintRoom(context, width, height, back, { ceiling: '#c0c0a8', side: '#9c9c84', sideDither: '#8c8c74', floor: '#7a6a5a', floorDither: '#6a5a4a' });
 
-	//the door, the photo, the stacked boxes, a table and the carpet
-	rect(context, 6, 90, 28, 66, '#3a4a2a');
-	rect(context, 120, 50, 40, 30, '#5a4a2a');
-	rect(context, 124, 54, 32, 22, '#8a8a7a');
-	for (let x = 128; x < 154; x += 6)
-		rect(context, x, 62, 3, 10, '#4a4a3a');
+	//the army photo and a table under it
+	rect(context, 138, 62, 44, 32, '#5a4a2a');
+	rect(context, 142, 66, 36, 24, '#8a8a7a');
+	for (let x = 146; x < 176; x += 6)
+		rect(context, x, 74, 3, 12, '#4a4a3a');
 
-	for (let y = 150; y > 96; y -= 6) {
-		rect(context, 250, y, 40, 5, '#e8e0d0');
-		rect(context, 250, y, 40, 1, '#c02020');
+	rect(context, 136, 116, 48, 3, '#5a3a1a');
+	rect(context, 140, 119, 2, 13, '#4a2a10');
+	rect(context, 178, 119, 2, 13, '#4a2a10');
+
+	//the carpet, and the stacked boxes along the wall
+	polygon(context, [140, 134, 180, 134, 236, 199, 84, 199], '#7a2a2a');
+	polygon(context, [150, 134, 152, 134, 124, 199, 118, 199], '#a04040');
+	polygon(context, [168, 134, 170, 134, 202, 199, 196, 199], '#a04040');
+	for (let box = 0; box < 9; box++) {
+		paintOn(context, right, 0.2, 0.7, box * 0.066, box * 0.066 + 0.055, '#e8e0d0');
+		paintOn(context, right, 0.2, 0.7, box * 0.066 + 0.045, box * 0.066 + 0.055, '#c02020');
 	}
-
-	rect(context, 180, 130, 50, 4, '#5a3a1a');
-	rect(context, 184, 134, 3, 22, '#4a2a10');
-	rect(context, 223, 134, 3, 22, '#4a2a10');
-	rect(context, 90, 166, 140, 20, '#7a2a2a');
-	for (let x = 96; x < 226; x += 10)
-		rect(context, x, 168, 2, 16, '#a04040');
 }

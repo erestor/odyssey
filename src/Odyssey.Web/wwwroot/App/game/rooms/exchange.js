@@ -1,4 +1,4 @@
-import { dither, gradient, rect } from '../../engine/paint.js';
+import { dither, gradient, polygon, rect } from '../../engine/paint.js';
 
 //nights the shares have been held; the market falls for three nights after Marinel invests, then soars while gold turns cheap
 const nightsHeld = g => (g.flag('days') || 0) - g.flag('sharesDay'),
@@ -34,18 +34,20 @@ export default {
 			id: 'board',
 			name: 'Board',
 			x: 60,
-			y: 14,
+			y: 8,
 			width: 200,
 			height: 44,
+			draw: paintBoard,
 			look: g => g.say(boardText(g))
 		},
 		{
 			id: 'traders',
 			name: 'Traders',
 			x: 20,
-			y: 64,
+			y: 62,
 			width: 280,
-			height: 30,
+			height: 40,
+			draw: paintTraders,
 			look: g => g.say('Traders, shouting at the board. The board does not listen either.')
 		},
 		counter('orionShares', 'Orion Systems', 20, g => invest(g, 'Orion Systems. Excellent choice, sir. Games are the future.')),
@@ -169,31 +171,47 @@ function boardText(g) {
 	return ['My shares, down two percent. Gold, up.', 'My shares, down a fifth. Gold, up again.', 'My shares, down by half. Gold has never been dearer.'][nightsHeld(g)];
 }
 
-function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, 156, '#c8c0a8', '#b8b098', 0.3);
-	gradient(context, 0, 156, width, height - 156, ['#8a6a4a', '#7a5a3a', '#6a4a2a']);
+//the prices on the board change all the time, up in green and down in red
+function paintBoard(context, time) {
+	for (let row = 0; row < 5; row++) {
+		const y = 14 + row * 8,
+			turn = Math.floor(time / 1300 + row * 2.3);
 
-	//the board with its rows of prices
-	rect(context, 60, 14, 200, 44, '#1a1a20');
-	for (let y = 20; y < 54; y += 8) {
 		rect(context, 66, y, 90, 3, '#e0c040');
-		rect(context, 170, y, 40, 3, (y - 20) % 16 ? '#e04040' : '#40c040');
+		rect(context, 170, y, 24 + turn * 7 % 16, 3, turn % 3 ? '#e04040' : '#40c040');
 		rect(context, 220, y, 34, 3, '#e0e0e0');
 	}
+}
 
-	//the traders
-	for (let x = 24; x < 300; x += 12) {
-		rect(context, x, 76, 8, 18, x % 24 ? '#3a3a4a' : '#5a4a3a');
-		rect(context, x + 1, 69, 6, 6, '#d8b090');
+//the traders on the floor, seen from above, never stand still
+function paintTraders(context, time) {
+	for (let row = 0; row < 3; row++) {
+		for (let x = 24 + row * 5; x < 296; x += 14) {
+			const shift = Math.floor(time / 420 + x * 0.7 + row) % 3 - 1,
+				y = 70 + row * 10 + (x + row) % 3;
+
+			rect(context, x + shift - 1, y, 9, 6, (x + row) % 4 ? '#3a3a4a' : '#5a4a3a');
+			rect(context, x + shift + 1, y - 3, 5, 4, '#d8b090');
+			if ((x + row * 3) % 5 === 0 && shift > 0)
+				rect(context, x + shift + 8, y - 5, 2, 6, '#d8b090');
+		}
 	}
+}
+
+function paintBackground(context, width, height) {
+	//seen from the gallery: the board on the far wall, the floor with the traders, the counters at the near side
+	dither(context, 0, 0, width, 60, '#c8c0a8', '#b8b098', 0.3);
+	gradient(context, 0, 60, width, height - 60, ['#9a7a5a', '#8a6a4a', '#6a4a2a']);
+	rect(context, 56, 4, 208, 52, '#3a3a40');
+	rect(context, 60, 8, 200, 44, '#1a1a20');
 
 	//the counters, green to invest and red to sell
 	for (let i = 0; i < 6; i++) {
 		const x = i < 3 ? 20 + i * 48 : 28 + i * 48;
-		rect(context, x, 110, 36, 46, '#6a5038');
+		polygon(context, [x + 4, 102, x + 32, 102, x + 36, 112, x, 112], i < 3 ? '#3a7a3a' : '#8a2a2a');
+		rect(context, x, 112, 36, 44, '#6a5038');
 		rect(context, x + 4, 116, 28, 18, '#2a2a30');
 		rect(context, x + 8, 120, 20, 14, '#d8b090');
-		rect(context, x, 102, 36, 8, i < 3 ? '#3a7a3a' : '#8a2a2a');
 		rect(context, x, 134, 36, 3, '#4a3828');
 	}
 }

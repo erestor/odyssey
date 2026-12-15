@@ -1,5 +1,9 @@
 import { dither, gradient, rect } from '../../engine/paint.js';
 import { hotlineBooth } from '../brno.js';
+import { area, plane, paintOn } from '../view.js';
+
+//the house is seen at three quarters from the pavement: its front runs away to the right, where the street goes on past the booth
+const front = plane(16, 156, 152, 250, 146, 98);
 
 //Napoleon's house in Brno: he talks through the door, which is also where Marinel learns talking, the map and the hotline booth
 export default {
@@ -23,10 +27,7 @@ export default {
 		{
 			id: 'door',
 			name: 'Door',
-			x: 170,
-			y: 100,
-			width: 28,
-			height: 56,
+			...area(front, 0.66, 0.78, 0, 0.5),
 			walkTo: { x: 184, y: 172, dir: 'N' },
 			look: g => g.say('A door with the name plate "N. B." Napoleon Bonaparte, I presume.'),
 			interact: async g => {
@@ -37,10 +38,7 @@ export default {
 		{
 			id: 'bell',
 			name: 'Doorbell',
-			x: 202,
-			y: 120,
-			width: 6,
-			height: 8,
+			...area(front, 0.8, 0.83, 0.26, 0.34),
 			walkTo: { x: 222, y: 176, dir: 'W' },
 			look: g => g.say('A doorbell. It still works, judging by the wear.'),
 			interact: ring
@@ -79,15 +77,24 @@ export async function talkToNapoleon(g) {
 }
 
 function paintBackground(context, width, height) {
-	gradient(context, 0, 0, width, 60, ['#8aa0c0', '#b0c0d0']);
-	dither(context, 0, 40, width, 116, '#b8a890', '#a89880', 0.35);
-	for (let x = 30; x < 160; x += 50)
-		rect(context, x, 70, 26, 30, '#4a5a7a');
+	gradient(context, 0, 0, width, 156, ['#8aa0c0', '#b0c0d0', '#c8d0d8']);
 
-	rect(context, 170, 100, 28, 56, '#5a3a20');
-	rect(context, 176, 104, 16, 3, '#c8c0a0');
-	rect(context, 202, 120, 6, 8, '#c8a848');
+	//the far side of the street and the booth
+	dither(context, 236, 70, 84, 76, '#a8a090', '#989080', 0.35);
+	rect(context, 0, 140, width, 16, '#848484');
 	rect(context, 272, 90, 28, 66, '#c02020');
 	rect(context, 276, 96, 20, 30, '#8ab0d0');
+
+	//the front with its windows, the door and the bell
+	paintOn(context, front, 0, 1, 0, 1, '#b8a890', '#a89880', 0.35);
+	paintOn(context, front, 0, 1, 0.94, 1, '#7a5a4a');
+	for (const along of [0.08, 0.28, 0.48]) {
+		paintOn(context, front, along, along + 0.11, 0.56, 0.8, '#4a5a7a');
+		paintOn(context, front, along, along + 0.11, 0.16, 0.4, '#4a5a7a');
+	}
+
+	paintOn(context, front, 0.66, 0.78, 0, 0.5, '#5a3a20');
+	paintOn(context, front, 0.69, 0.75, 0.42, 0.45, '#c8c0a0');
+	paintOn(context, front, 0.8, 0.83, 0.26, 0.34, '#c8a848');
 	gradient(context, 0, 156, width, height - 156, ['#7a7a7a', '#6a6a6a', '#5a5a5a']);
 }

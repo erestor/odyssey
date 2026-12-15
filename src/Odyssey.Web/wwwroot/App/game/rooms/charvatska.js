@@ -1,5 +1,10 @@
-import { dither, gradient, rect } from '../../engine/paint.js';
+import { gradient, rect } from '../../engine/paint.js';
 import { paintPavement, rain, sideExit, streetFloor, streetRoom } from '../brno.js';
+import { area, plane, paintOn } from '../view.js';
+
+//an ordinary house seen at three quarters, its front running away to the right and its gable facing left
+const front = plane(84, streetFloor, 124, 250, 146, 92),
+	gable = plane(84, streetFloor, 124, 44, 148, 100);
 
 //the house on Charvatská that Shadow names: the wrong house, with an old lady, tea and a grandson who "plays at games"
 export default {
@@ -18,10 +23,7 @@ export default {
 		{
 			id: 'door',
 			name: 'Door',
-			x: 150,
-			y: 100,
-			width: 26,
-			height: 56,
+			...area(front, 0.38, 0.54, 0, 0.5),
 			walkTo: { x: 162, y: 168, dir: 'N' },
 			look: g => g.say('The house Shadow named. Lace curtains and geraniums. Very piratical.'),
 			interact: async g => {
@@ -32,10 +34,7 @@ export default {
 		{
 			id: 'bell',
 			name: 'Bell',
-			x: 180,
-			y: 122,
-			width: 6,
-			height: 8,
+			...area(front, 0.57, 0.61, 0.26, 0.34),
 			walkTo: { x: 176, y: 168, dir: 'N' },
 			look: g => g.say('A bell with a crocheted cover.'),
 			interact: ring
@@ -64,13 +63,17 @@ async function ring(g) {
 
 function paintBackground(context, width, height) {
 	gradient(context, 0, 0, width, streetFloor, ['#8a9ab8', '#a8b4c8', '#c0c8c8']);
-	dither(context, 90, 40, 150, streetFloor - 40, '#e0d8c0', '#d0c8b0', 0.3);
-	rect(context, 150, 100, 26, 56, '#6a4a2a');
-	rect(context, 180, 122, 6, 8, '#f0f0f0');
-	for (const x of [104, 204]) {
-		rect(context, x, 60, 22, 24, '#4a5a7a');
-		rect(context, x, 60, 22, 4, '#f0f0f0');
-		rect(context, x, 84, 22, 4, '#c03040');
+	rect(context, 0, 142, width, streetFloor - 142, '#848484');
+	paintOn(context, gable, 0, 1, 0, 1, '#c8c0a8', '#b8b098', 0.3);
+	paintOn(context, front, 0, 1, 0, 1, '#e0d8c0', '#d0c8b0', 0.3);
+	paintOn(context, front, -0.03, 1.03, 0.96, 1.06, '#8a4a3a');
+	paintOn(context, front, 0.38, 0.54, 0, 0.5, '#6a4a2a');
+	paintOn(context, front, 0.57, 0.61, 0.26, 0.34, '#f0f0f0');
+	for (const along of [0.1, 0.72]) {
+		paintOn(context, front, along, along + 0.15, 0.56, 0.8, '#4a5a7a');
+		paintOn(context, front, along, along + 0.15, 0.76, 0.8, '#f0f0f0');
+		paintOn(context, front, along, along + 0.15, 0.52, 0.56, '#c03040');
 	}
+
 	paintPavement(context, width, height);
 }

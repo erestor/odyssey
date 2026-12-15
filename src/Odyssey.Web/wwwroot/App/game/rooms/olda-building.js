@@ -1,7 +1,11 @@
-import { dither, gradient, rect } from '../../engine/paint.js';
+import { gradient, rect } from '../../engine/paint.js';
 import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
+import { area, leaning, paintOn } from '../view.js';
 
 //after six Olda's office door stands ajar; waiting on the bench brings the evening of that day only
+//the high-rise is seen from the bench at its foot, so it narrows towards the sky
+const tower = leaning(50, 270, streetFloor, -30, 500);
+
 export const evening = g => g.flag('eveningDay') === (g.flag('days') || 0);
 
 //Mr. Olda's office building in Dejvice: a very computerised high-rise, with a bench to wait for six o'clock
@@ -19,10 +23,7 @@ export default {
 		{
 			id: 'door',
 			name: 'Glass door',
-			x: 146,
-			y: 112,
-			width: 28,
-			height: 44,
+			...area(tower, 0.436, 0.564, 0, 0.24),
 			walkTo: { x: 160, y: 164, dir: 'N' },
 			look: g => g.say('A glass door that opens by itself. Very computerised. Mr. Olda\'s office is upstairs, says the board.'),
 			exit: { room: 'oldaDoor', sound: 'lift' }
@@ -30,16 +31,16 @@ export default {
 		{
 			id: 'windows',
 			name: 'Windows',
-			x: 60,
-			y: 10,
-			width: 200,
-			height: 96,
+			x: 70,
+			y: 0,
+			width: 180,
+			height: 100,
 			draw: (context, time, g) => {
 				if (!evening(g))
 					return;
 
-				rect(context, 60, 10, 200, 96, 'rgba(0, 0, 32, 0.6)');
-				rect(context, 220, 10, 16, 10, (time / 200 | 0) % 3 ? '#80b0e0' : '#e08080');
+				paintOn(context, tower, 0, 1, 0.3, 1, 'rgba(0, 0, 32, 0.6)');
+				paintOn(context, tower, 0.802, 0.872, 0.885, 0.955, (time / 200 | 0) % 3 ? '#80b0e0' : '#e08080');
 			},
 			look: g => g.say(evening(g) ?
 				'The windows have gone dark, one by one. All but one, on the top floor, flickering.' :
@@ -95,18 +96,18 @@ function paintBackground(context, width, height) {
 		rect(context, 290, y, 12, 8, '#4a4a5a');
 
 	//a glass and steel high-rise with rows of windows and a glowing sign, the glass door at the bottom
-	rect(context, 50, 0, 220, streetFloor, '#7a8a9a');
-	for (let y = 10; y < 106; y += 16) {
-		for (let x = 60; x < 260; x += 20)
-			rect(context, x, y, 16, 10, '#b0d0e8');
+	paintOn(context, tower, 0, 1, 0, 1, '#7a8a9a');
+	for (let row = 0; row < 6; row++) {
+		for (let column = 0; column < 10; column++)
+			paintOn(context, tower, 0.05 + column * 0.094, 0.12 + column * 0.094, 0.36 + row * 0.105, 0.43 + row * 0.105, '#b0d0e8');
 	}
 
-	rect(context, 50, 106, 220, 4, '#5a6a7a');
-	dither(context, 50, 110, 220, streetFloor - 110, '#6a7a8a', '#5a6a7a', 0.2);
-	rect(context, 146, 112, 28, 44, '#a0c8e0');
-	rect(context, 159, 112, 2, 44, '#5a6a7a');
-	rect(context, 120, 114, 20, 8, '#2a3a4a');
-	rect(context, 122, 116, 16, 4, '#40e060');
+	paintOn(context, tower, 0, 1, 0, 0.27, '#6a7a8a', '#5a6a7a', 0.2);
+	paintOn(context, tower, 0, 1, 0.25, 0.27, '#5a6a7a');
+	paintOn(context, tower, 0.436, 0.564, 0, 0.24, '#a0c8e0');
+	paintOn(context, tower, 0.495, 0.505, 0, 0.24, '#5a6a7a');
+	paintOn(context, tower, 0.32, 0.41, 0.18, 0.225, '#2a3a4a');
+	paintOn(context, tower, 0.33, 0.4, 0.19, 0.215, '#40e060');
 
 	paintPavement(context, width, height);
 }

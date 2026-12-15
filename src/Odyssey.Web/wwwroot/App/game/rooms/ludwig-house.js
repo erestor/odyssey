@@ -1,5 +1,9 @@
-import { dither, gradient, rect } from '../../engine/paint.js';
+import { gradient, rect } from '../../engine/paint.js';
 import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
+import { area, leaning, paintOn } from '../view.js';
+
+//the house is seen from the pavement, up the steps to the door
+const front = leaning(96, 264, streetFloor - 8, 16, 360);
 
 //Ludwig's house past Cejl: he comes down in a bathrobe when Marinel rings, and stays at the door until Marinel leaves.
 //he talks to nobody until the water pistol is pointed at him
@@ -21,10 +25,7 @@ export default {
 		{
 			id: 'door',
 			name: 'Door',
-			x: 170,
-			y: 96,
-			width: 30,
-			height: 60,
+			...area(front, 0.44, 0.62, 0, 0.46),
 			walkTo: { x: 170, y: 172, dir: 'N' },
 			look: g => g.say('A solid door. The publisher of Excalibur lives well.'),
 			interact: async g => {
@@ -35,10 +36,7 @@ export default {
 		{
 			id: 'doorbells',
 			name: 'Doorbells',
-			x: 206,
-			y: 116,
-			width: 8,
-			height: 16,
+			...area(front, 0.655, 0.705, 0.18, 0.3),
 			walkTo: { x: 200, y: 172, dir: 'N' },
 			look: g => g.say('Doorbells. "M. Ludwig, publisher."'),
 			interact: ring
@@ -74,13 +72,20 @@ export async function talkToLudwig(g) {
 }
 
 function paintBackground(context, width, height) {
-	gradient(context, 0, 0, width, 60, ['#8a9ab8', '#b0bccc']);
+	gradient(context, 0, 0, width, 60, ['#6a82b0', '#b0bccc']);
 	gradient(context, 0, 60, width, streetFloor - 60, ['#a0a8b0', '#90989c']);
-	dither(context, 110, 30, 140, streetFloor - 30, '#d8c8a8', '#c8b898', 0.3);
-	rect(context, 104, 24, 152, 8, '#7a3a2a');
-	rect(context, 170, 96, 30, 60, '#5a3a20');
-	rect(context, 206, 116, 8, 16, '#c8c8c0');
-	rect(context, 124, 50, 20, 24, '#4a5a7a');
-	rect(context, 216, 50, 20, 24, '#4a5a7a');
+	paintOn(context, front, 0, 1, 0, 1, '#d8c8a8', '#c8b898', 0.3);
+	paintOn(context, front, -0.04, 1.04, 0.95, 1.02, '#7a3a2a');
+	paintOn(context, front, 0.44, 0.62, 0, 0.46, '#5a3a20');
+	paintOn(context, front, 0.655, 0.705, 0.18, 0.3, '#c8c8c0');
+	for (const along of [0.08, 0.72]) {
+		paintOn(context, front, along, along + 0.16, 0.6, 0.82, '#4a5a7a');
+		paintOn(context, front, along, along + 0.16, 0.14, 0.36, '#4a5a7a');
+	}
+
+	//the steps up to the door
+	for (let step = 0; step < 4; step++)
+		rect(context, 164 - step * 5, streetFloor - 8 + step * 2, 42 + step * 10, 2, step % 2 ? '#a8a090' : '#b8b0a0');
+
 	paintPavement(context, width, height);
 }

@@ -1,4 +1,5 @@
 import { dither, rect } from '../../engine/paint.js';
+import { nearExit, paintRoom } from '../view.js';
 
 //the shelves of the rental, by genre; only the cyberpunk one matters
 const shelves = [
@@ -17,21 +18,14 @@ export default {
 	music: 'indoors',
 	background: paintBackground,
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
-	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
+	scaling: { top: 156, topScale: 0.85, bottom: 199, bottomScale: 1.1 },
 	entries: {
-		door: { x: 40, y: 182, dir: 'E', sound: 'shopDoor' }
+		door: { x: 160, y: 188, dir: 'N', sound: 'shopDoor' }
 	},
 	objects: [
 		{
-			id: 'door',
-			name: 'Door',
-			x: 6,
-			y: 96,
-			width: 26,
-			height: 60,
-			walkTo: { x: 24, y: 176, dir: 'W' },
-			look: g => g.say('The way out, to the centre of Brno.'),
-			exit: { room: 'videoBossOutside', entry: 'door' }
+			...nearExit('door', 'Door', { room: 'videoBossOutside', entry: 'door' }),
+			look: g => g.say('The way out, to the centre of Brno.')
 		},
 		...shelves.map(shelf => ({
 			id: shelf.id,
@@ -82,8 +76,9 @@ async function rentFilm(g) {
 }
 
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, 156, '#4a4a5a', '#3a3a4a', 0.3);
-	rect(context, 6, 96, 26, 60, '#2a2a34');
+	//seen from the door: the shelves across the back wall, the counter to the right
+	dither(context, 20, 20, 300, 136, '#4a4a5a', '#3a3a4a', 0.3);
+	paintRoom(context, width, height, [20, 20, 320, 156], { ceiling: '#5a5a6a', side: '#3a3a48', sideDither: '#30303c', floor: '#5a4a4a', floorDither: '#4a3a3a' });
 
 	//the shelves with their genre signs and rows of tapes
 	for (const shelf of shelves) {
@@ -94,6 +89,4 @@ function paintBackground(context, width, height) {
 				rect(context, x, y, 4, 11, (x + y) % 3 ? '#1a1a1a' : shelf.color);
 		}
 	}
-
-	dither(context, 0, 156, width, height - 156, '#5a4a4a', '#4a3a3a', 0.3);
 }

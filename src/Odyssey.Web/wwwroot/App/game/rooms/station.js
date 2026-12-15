@@ -1,5 +1,10 @@
-import { dither, rect } from '../../engine/paint.js';
-import { groundRoom, jungleExit, paintGround, paintJungle } from '../brazil.js';
+import { polygon, rect } from '../../engine/paint.js';
+import { groundFloor, groundRoom, jungleExit, paintClearing, paintGround } from '../brazil.js';
+import { paintOn, plane } from '../view.js';
+
+//the shed is seen at three quarters: its near corner, a wall to either side
+const front = plane(248, groundFloor, 80, 196, 148, 62),
+	side = plane(248, groundFloor, 80, 316, 150, 64);
 
 //the research station: a botanist who talks only about the rare wood, a weapons engineer bored in botany and an absent-minded professor
 //who decides everything after long deliberation, and wrongly. The rare wood buys the bullet launcher.
@@ -64,13 +69,19 @@ export async function giveRareWood(g) {
 }
 
 function paintBackground(context, width, height) {
-	paintJungle(context, width);
+	paintClearing(context, width, 100);
 	paintGround(context, width, height);
-	dither(context, 200, 80, 110, 76, '#c8c8c0', '#b8b8b0', 0.3);
-	rect(context, 196, 76, 118, 6, '#5a5a5a');
-	rect(context, 240, 120, 20, 36, '#3a3a3a');
-	rect(context, 214, 96, 50, 10, '#f0f0e8');
-	rect(context, 40, 134, 60, 4, '#6a4a2a');
+	paintOn(context, front, 0, 1, 0, 1, '#b8b8b0', '#a8a8a0', 0.3);
+	paintOn(context, side, 0, 1, 0, 1, '#c8c8c0', '#b8b8b0', 0.3);
+	polygon(context, [...front(1, 1), ...front(0, 1.06), ...side(1, 1), ...side(1, 1.1), ...front(0, 1.16), ...front(1, 1.1)], '#5a5a5a');
+	paintOn(context, front, 0.3, 0.66, 0, 0.56, '#3a3a3a');
+	paintOn(context, side, 0.16, 0.84, 0.62, 0.8, '#f0f0e8');
+	paintOn(context, side, 0.3, 0.6, 0.2, 0.46, '#4a6a8a');
+
+	//the instruments on their table in the clearing
+	polygon(context, [38, 134, 100, 134, 104, 140, 34, 140], '#6a4a2a');
+	rect(context, 40, 140, 3, 14, '#5a3a1a');
+	rect(context, 96, 140, 3, 14, '#5a3a1a');
 	rect(context, 48, 118, 6, 16, '#3a3a4a');
 	rect(context, 70, 122, 12, 12, '#c0c0c0');
 }

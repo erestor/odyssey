@@ -1,17 +1,40 @@
-import { dither, gradient, rect } from '../../engine/paint.js';
+import { gradient, polygon, rect, seeded } from '../../engine/paint.js';
+
+//the room is seen from above the near end of the table: the glass wall is at the far end and the side walls run towards the camera
+const glassLeft = 80,
+	glassRight = 240,
+	glassBottom = 72,
+	wallBottom = 150,
+	scaling = { top: 98, topScale: 0.6, bottom: 199, bottomScale: 1.15 },
+	table = { top: 98, bottom: 176, farHalf: 22, nearHalf: 60 };
+
+//the heights of the bars of a dashboard, as read from left to right
+const falling = [1, 0.8, 0.65, 0.4, 0.2];
 
 const excuses = ['I\'m in the middle of something else, sir.', 'I\'ve just started on another case. A big one.', 'I\'m as busy as she is, sir. Busier.'];
 
 //prologue: the briefing, with one choice that changes nothing. It is cut by a look at the Pirate's lair.
+//the boss sits at the far head of the table, the others along its sides and Marinel apart from them, nearest the camera
 export default {
 	name: 'Boardroom',
 	music: 'newYork',
 	background: paintBackground,
-	walkArea: [0, 150, 320, 150, 320, 199, 0, 199],
+	walkArea: [glassLeft, glassBottom, glassRight, glassBottom, 320, wallBottom, 320, 199, 0, 199, 0, wallBottom],
+	scaling,
 	entries: {
-		start: { x: 70, y: 180, dir: 'E' },
-		table: { x: 70, y: 180, dir: 'E' }
+		start: { x: 92, y: 172, dir: 'E', sitting: true },
+		table: { x: 92, y: 172, dir: 'E', sitting: true }
 	},
+	objects: [
+		{
+			id: 'screens',
+			x: 0,
+			y: 0,
+			width: 320,
+			height: wallBottom,
+			draw: (context, time) => paintDashboards(context, 320, time)
+		}
+	],
 	onEnter: async g => {
 		if (!g.flag('sawLair')) {
 			await g.cutscene(briefingStart);
@@ -51,7 +74,7 @@ async function briefingEnd(g) {
 	g.give('briefcase');
 	await g.say('And what are the prices?');
 	//the boss and the executive look at each other
-	g.face('E', 'executive');
+	g.face('N', 'executive');
 	await g.wait(1200);
 	g.face('W', 'executive');
 	await g.say('executive', 'Very new.');
@@ -63,20 +86,72 @@ async function briefingEnd(g) {
 
 function paintBackground(context, width, height) {
 	//skyscrapers behind the glass
-	gradient(context, 0, 0, width, 110, ['#5a7ab0', '#8aa8d0', '#c8d0e0']);
-	rect(context, 20, 40, 40, 70, '#6a7080');
-	rect(context, 90, 20, 50, 90, '#5a6070');
-	rect(context, 230, 50, 60, 60, '#6a7080');
-	for (let x = 0; x < width; x += 64)
-		rect(context, x, 0, 4, 110, '#2a2a30');
+	gradient(context, glassLeft, 0, glassRight - glassLeft, glassBottom, ['#5a7ab0', '#8aa8d0', '#c8d0e0']);
+	rect(context, 92, 26, 22, 46, '#6a7080');
+	rect(context, 128, 10, 28, 62, '#5a6070');
+	rect(context, 196, 32, 30, 40, '#6a7080');
+	for (let x = glassLeft; x <= glassRight; x += 32)
+		rect(context, x - 1, 0, 3, glassBottom, '#2a2a30');
 
-	//computers along the wall and the long table
-	dither(context, 0, 110, width, 40, '#4a4040', '#3a3030', 0.4);
-	for (let x = 16; x < width; x += 48) {
-		rect(context, x, 116, 22, 16, '#c8c0b0');
-		rect(context, x + 3, 119, 16, 10, '#204060');
+	polygon(context, [0, 0, glassLeft, 0, glassLeft, glassBottom, 0, wallBottom], '#4a4040', '#3a3030', 0.4);
+	polygon(context, [width, 0, glassRight, 0, glassRight, glassBottom, width, wallBottom], '#443a3a', '#3a3030', 0.4);
+	paintDashboards(context, width, 0);
+	polygon(context, [glassLeft, glassBottom, glassRight, glassBottom, width, wallBottom, width, height, 0, height, 0, wallBottom],
+		'#5a3a2a', '#4a2a1a', 0.3);
+
+	//the chairs and the long table
+	const middle = width / 2;
+	paintChair(context, middle, table.top - 1, 0);
+	for (const y of [112, 124, 136, 148, 172]) {
+		paintChair(context, middle, y, -1);
+		paintChair(context, middle, y, 1);
 	}
-	dither(context, 0, 150, width, height - 150, '#5a3a2a', '#4a2a1a', 0.3);
-	rect(context, 90, 160, 150, 10, '#7a5030');
-	rect(context, 90, 170, 150, 3, '#4a3018');
+
+	polygon(context, [middle - table.farHalf, table.top, middle + table.farHalf, table.top,
+		middle + table.nearHalf, table.bottom, middle - table.nearHalf, table.bottom], '#7a5030', '#6a4428', 0.25);
+
+	rect(context, middle - table.nearHalf, table.bottom, table.nearHalf * 2, 6, '#4a3018');
+	rect(context, middle - 5, table.top + 4, 10, 4, '#e0d8c0');
+	rect(context, middle - 34, 150, 14, 8, '#e0d8c0');
+}
+
+//the screens along the side walls show the market, and it is going down: the bars twitch and a warning light blinks
+function paintDashboards(context, width, time) {
+	const random = seeded(Math.floor(time / 400));
+	for (const mirror of [false, true]) {
+		for (const depth of [0.1, 0.52]) {
+			paintOnWall(context, width, mirror, depth, depth + 0.32, 14, 52, '#c8c0b0');
+			paintOnWall(context, width, mirror, depth + 0.02, depth + 0.3, 17, 49, '#102030');
+			for (let i = 0; i < falling.length; i++) {
+				//on the left wall the near end of a screen is its left, so the bars run the other way to fall from left to right
+				const bar = depth + 0.04 + i * 0.052,
+					value = falling[mirror ? i : falling.length - 1 - i] + (random() - 0.5) * 0.14;
+
+				paintOnWall(context, width, mirror, bar, bar + 0.036, 20, 20 + 22 * value, value > 0.5 ? '#40a060' : '#d03030');
+			}
+
+			if (Math.floor(time / 500) % 2 === 0)
+				paintOnWall(context, width, mirror, depth + 0.13, depth + 0.19, 45, 48, '#ff4040');
+		}
+	}
+}
+
+//a rectangle on a side wall, between two depths (0 at the glass, 1 at the camera) and two heights above the floor
+function paintOnWall(context, width, mirror, far, near, low, high, color) {
+	const point = (depth, above) => {
+		const x = glassLeft * (1 - depth),
+			y = glassBottom + (wallBottom - glassBottom) * depth - above * (0.5 + 0.6 * depth);
+
+		return [mirror ? width - x : x, y];
+	};
+	polygon(context, [...point(far, high), ...point(near, high), ...point(near, low), ...point(far, low)], color);
+}
+
+//a chair at the table edge at y: side -1 is the left of the table, 1 the right and 0 its far head
+function paintChair(context, middle, y, side) {
+	const scale = scaling.topScale + (scaling.bottomScale - scaling.topScale) * (y - scaling.top) / (scaling.bottom - scaling.top),
+		half = table.farHalf + (table.nearHalf - table.farHalf) * (y - table.top) / (table.bottom - table.top),
+		x = middle + side * (half + 8 * scale);
+
+	rect(context, Math.round(x - 6 * scale), Math.round(y - 20 * scale), Math.round(12 * scale), Math.round(20 * scale), '#2a2a30');
 }

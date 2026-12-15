@@ -1,4 +1,4 @@
-import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect } from '../../engine/paint.js';
 import boardroom from './boardroom.js';
 import brazilAirfield from './brazil-airfield.js';
 import dolphineDoor from './dolphine-door.js';
@@ -52,9 +52,9 @@ const gags = [
 		]);
 	}],
 	['creditsBoardroom', async g => {
-		place(g, 'boss', 'creditsBoardroom', 250, 170, 'W');
-		place(g, 'executive', 'creditsBoardroom', 200, 176, 'W');
-		place(g, 'pirate', 'creditsBoardroom', 120, 172, 'E');
+		place(g, 'boss', 'creditsBoardroom', 160, 97, 'S', true);
+		place(g, 'executive', 'creditsBoardroom', 209, 136, 'W', true);
+		place(g, 'pirate', 'creditsBoardroom', 92, 172, 'E', true);
 		await g.narrate('New York, some time later. Macrospore\'s boardroom.');
 		await g.say('boss', 'Gentlemen, our new cracker-in-chief.');
 		await g.say('pirate', 'Do I get the games for free?');
@@ -95,26 +95,36 @@ function scene(room) {
 	return { name: room.name, music: 'credits', map: true, background: room.background, scaling: room.scaling };
 }
 
-function place(g, id, room, x, y, dir) {
+function place(g, id, room, x, y, dir, sitting = false) {
 	const actor = g.actor(id);
-	Object.assign(actor, { room, x, y, visible: true });
+	Object.assign(actor, { room, x, y, visible: true, sitting });
 	actor.face(dir);
 }
 
 function paintFuneral(context, width, height) {
-	gradient(context, 0, 0, width, 120, ['#8a90a0', '#a0a4b0']);
-	dither(context, 0, 120, width, height - 120, '#4a5a3a', '#3a4a2a', 0.3);
+	//seen from above, so the rows of graves run away up the slope behind the open coffin
+	gradient(context, 0, 0, width, 56, ['#8a90a0', '#a0a4b0']);
+	dither(context, 0, 56, width, height - 56, '#4a5a3a', '#3a4a2a', 0.3);
+	for (let row = 0; row < 4; row++) {
+		const y = 66 + row * row * 9 + row * 6,
+			size = 5 + row * 3;
 
-	//gravestones, a wooden cross, and the open coffin
-	for (const x of [30, 80, 250, 290]) {
-		rect(context, x, 100, 16, 24, '#8a8a8a');
-		ellipse(context, x + 8, 100, 8, 6, '#8a8a8a');
+		for (let x = 14 + row * 9; x < width; x += 24 + row * 16) {
+			if (row === 3 && x > 90 && x < 230)
+				continue;
+
+			rect(context, x, y, size, size * 1.5 | 0, '#8a8a8a');
+			ellipse(context, x + size / 2, y, size / 2, size / 3, '#8a8a8a');
+			rect(context, x - 1, y + (size * 1.5 | 0), size + 2, size, '#3a4a2a');
+		}
 	}
 
-	rect(context, 186, 40, 6, 84, '#3a2a1a');
-	rect(context, 170, 56, 40, 3, '#3a2a1a');
-	rect(context, 110, 168, 80, 14, '#4a2a1a');
-	rect(context, 112, 164, 76, 4, '#6a3a20');
+	//a wooden cross, the heap of earth and the open coffin
+	rect(context, 186, 70, 6, 70, '#3a2a1a');
+	rect(context, 172, 84, 34, 3, '#3a2a1a');
+	ellipse(context, 250, 168, 34, 10, '#5a4030', '#4a3424', 0.3);
+	polygon(context, [108, 162, 192, 162, 198, 186, 102, 186], '#4a2a1a');
+	polygon(context, [112, 165, 188, 165, 192, 182, 108, 182], '#6a3a20');
 }
 
 function paintEnd(context, width, height) {

@@ -1,4 +1,4 @@
-import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect } from '../../engine/paint.js';
 import { sideExit, streetFloor, streetRoom } from '../brno.js';
 
 //the basketball court by Invalidovna: five players at streetball and a nerd guarding the ice box of Pepsi
@@ -112,18 +112,25 @@ function paintPlayers(context, time) {
 }
 
 function paintBackground(context, width, height) {
-	gradient(context, 0, 0, width, 70, ['#8aa8c8', '#b8c8d8']);
-	dither(context, 0, 60, width, streetFloor - 60, '#8a6a5a', '#7a5a4a', 0.25);
-
-	//the fence, the hoop on its pole and the lines on the court
+	//seen from above the near sideline, so the lines of the court show, running away to the hoop at the far end
+	gradient(context, 0, 0, width, 76, ['#8aa8c8', '#b8c8d8']);
 	for (let x = 0; x < width; x += 10)
-		rect(context, x, 60, 1, 50, '#5a5a5a');
+		rect(context, x, 44, 1, 32, '#5a5a5a');
 
-	rect(context, 0, 60, width, 2, '#5a5a5a');
-	rect(context, 133, 40, 4, 116, '#4a4a4a');
+	rect(context, 0, 44, width, 2, '#5a5a5a');
+	dither(context, 0, 74, width, streetFloor - 74, '#8a6a5a', '#7a5a4a', 0.25);
+	rect(context, 60, 82, 200, 1, '#e0e0e0');
+	polygon(context, [60, 82, 62, 82, 2, streetFloor, 0, streetFloor], '#e0e0e0');
+	polygon(context, [258, 82, 260, 82, 320, streetFloor, 318, streetFloor], '#e0e0e0');
+	polygon(context, [116, 82, 118, 82, 106, 116, 104, 116], '#e0e0e0');
+	polygon(context, [152, 82, 154, 82, 166, 116, 164, 116], '#e0e0e0');
+	rect(context, 104, 116, 62, 1, '#e0e0e0');
+
+	//the hoop on its pole
+	rect(context, 133, 40, 4, 44, '#4a4a4a');
 	rect(context, 120, 30, 30, 22, '#f0f0f0');
 	rect(context, 128, 50, 14, 2, '#e05020');
 	gradient(context, 0, streetFloor, width, height - streetFloor, ['#7a4a3a', '#6a3a2a']);
 	rect(context, 0, 176, width, 1, '#e0e0e0');
-	rect(context, 160, streetFloor, 1, height - streetFloor, '#e0e0e0');
+	polygon(context, [159, streetFloor, 161, streetFloor, 163, height, 159, height], '#e0e0e0');
 }

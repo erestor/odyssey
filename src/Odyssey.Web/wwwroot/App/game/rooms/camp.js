@@ -1,5 +1,5 @@
 import { dither, ellipse, polygon, rect } from '../../engine/paint.js';
-import { groundRoom, jungleExit, paintGround, paintJungle } from '../brazil.js';
+import { groundRoom, jungleExit, paintClearing, paintGround } from '../brazil.js';
 
 //the terrorist camp: bullets thrown into the bush send the guard to look, and he falls into his own jaguar trap.
 //Dundy sits tied up and unguarded in the lit hut, reading by a lamp, and the bayonet of the launcher cuts him free.
@@ -136,8 +136,12 @@ async function throwBullets(g) {
 }
 
 function paintBackground(context, width, height) {
-	paintJungle(context, width);
+	//seen from the edge of the jungle, whose leaves hang into the view
+	paintClearing(context, width, 84, '#8a7a4a', '#7a6a3a');
 	paintGround(context, width, height, '#8a7a4a', '#7a6a3a');
+	for (const [x, y] of [[0, 0], [40, -6], [290, -4], [320, 10], [-6, 40], [326, 50]])
+		ellipse(context, x, y, 44, 30, '#1a4a1a', '#2a5a2a', 0.4);
+
 	for (const x of [60, 120]) {
 		polygon(context, [x - 4, 110, x + 25, 86, x + 54, 110], '#4a4a2a');
 		dither(context, x, 110, 50, 46, '#6a6a4a', '#5a5a3a', 0.3);

@@ -1,8 +1,12 @@
-import { dither, rect } from '../../engine/paint.js';
+import { dither, polygon, rect } from '../../engine/paint.js';
 
 //the computer classroom, where Kleinert and Professor Urbánek talk about computer science of 1994 for as long as anyone listens.
 //a program full of GOTO draws Urbánek away, and Kleinert can be spoken to
-const floor = 150,
+//
+//The room is seen almost from the front, turned only a little, so the back wall comes gently nearer to the right.
+//A place on it is given by how far along it is from the left (0-1) and how high up the wall (0-1).
+const wall = (along, up = 0) => [320 * along, 140 + 16 * along - up * (150 + 20 * along)],
+	screens = [0.06, 0.19, 0.32, 0.46],
 	talk = [
 		[['urbanek', 'Structured programming, Kleinert. Pascal. Procedures. Order.'],
 			['kleinert', 'Line numbers never hurt anybody. 10 PRINT, 20 GOTO 10. Poetry.'],
@@ -93,8 +97,8 @@ export default {
 	name: 'Informatics',
 	music: 'school',
 	background: paintBackground,
-	walkArea: [0, floor, 320, floor, 320, 199, 0, 199],
-	scaling: { top: floor, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
+	walkArea: [0, 152, 320, 168, 320, 199, 0, 199],
+	scaling: { top: 152, topScale: 0.88, bottom: 199, bottomScale: 1.08 },
 	entries: {
 		door: { x: 30, y: 182, dir: 'E', sound: 'door' }
 	},
@@ -104,8 +108,8 @@ export default {
 		const urbanek = g.actor('urbanek'),
 			lecturing = g.flag('urbanekLecturing');
 
-		urbanek.x = lecturing ? 120 : 236;
-		urbanek.y = lecturing ? 164 : 170;
+		urbanek.x = lecturing ? 146 : 236;
+		urbanek.y = lecturing ? 172 : 170;
 		urbanek.face(lecturing ? 'N' : 'E');
 		g.actor('kleinert').visible = !g.flag('kleinertDead');
 	},
@@ -113,28 +117,28 @@ export default {
 		{
 			id: 'door',
 			name: 'Corridor',
-			polygon: [0, floor, 14, floor, 14, 199, 0, 199],
+			polygon: [0, 140, 14, 141, 14, 199, 0, 199],
 			walkTo: { x: 10, y: 182, dir: 'W' },
 			exit: { room: 'schoolCorridor', entry: 'informatics' }
 		},
 		{
 			id: 'computer',
 			name: 'Computer',
-			x: 100,
-			y: 104,
-			width: 40,
-			height: 30,
-			walkTo: { x: 120, y: 160, dir: 'N' },
+			x: 147,
+			y: 76,
+			width: 39,
+			height: 42,
+			walkTo: { x: 166, y: 172, dir: 'N' },
 			look: g => g.say('A school PC with Turbo Pascal on the screen.'),
 			interact: program
 		},
 		{
 			id: 'monitors',
 			name: 'Monitors',
-			x: 20,
-			y: 104,
-			width: 70,
-			height: 30,
+			x: 19,
+			y: 71,
+			width: 116,
+			height: 50,
 			look: g => g.say('Rows of monitors full of Pascal. Begin, end, begin, end.')
 		},
 		{
@@ -179,24 +183,34 @@ async function program(g) {
 async function gotoLecture(g) {
 	const urbanek = g.actor('urbanek');
 	await g.say('urbanek', 'GOTO?! In my classroom?');
-	await g.walk(140, 164, 'urbanek');
+	await g.walk(190, 176, 'urbanek');
 	urbanek.face(g.player);
 	await g.say('urbanek', 'Sit down, young man. Edsger Dijkstra, 1968. Let me explain to you why this is harmful...');
-	await g.walk(120, 164, 'urbanek');
+	await g.walk(146, 172, 'urbanek');
 	urbanek.face('N');
 	g.setFlag('urbanekLecturing');
 	await g.say('kleinert', 'Hey! We were talking!');
 }
 
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, floor, '#c8d0d8', '#b8c0c8', 0.25);
-	rect(context, 120, 20, 120, 50, '#2a4a3a');
-	for (let x = 20; x < 150; x += 40) {
-		rect(context, x, 104, 30, 22, '#c8c0b0');
-		rect(context, x + 3, 107, 24, 15, '#1a2a8a');
-		rect(context, x - 4, 126, 38, 8, '#8a6a4a');
+	dither(context, 0, 0, width, height, '#c8d0d8', '#b8c0c8', 0.25);
+	polygon(context, [...wall(0), ...wall(1), width, height, 0, height], '#8a8a7a', '#7a7a6a', 0.3);
+	rect(context, 0, 50, 14, 91, '#6a4a2a');
+	paintOn(context, 0.36, 0.76, 0.52, 0.88, '#2a4a3a');
+
+	//the row of computers on their desks
+	for (const along of screens) {
+		paintOn(context, along - 0.01, along, 0, 0.17, '#6a4a2a');
+		paintOn(context, along + 0.12, along + 0.13, 0, 0.17, '#6a4a2a');
+		paintOn(context, along - 0.015, along + 0.135, 0.17, 0.21, '#8a6a4a');
+		paintOn(context, along, along + 0.12, 0.22, 0.44, '#c8c0b0');
+		paintOn(context, along + 0.012, along + 0.108, 0.26, 0.42, '#1a2a8a');
 	}
-	dither(context, 0, floor, width, height - floor, '#8a8a7a', '#7a7a6a', 0.3);
+}
+
+//a rectangle on the back wall, between two distances from its left end and two heights
+function paintOn(context, from, to, low, high, color) {
+	polygon(context, [...wall(from, high), ...wall(to, high), ...wall(to, low), ...wall(from, low)], color);
 }
 
 //Kleinert talks only once Urbánek is busy with the GOTO lecture

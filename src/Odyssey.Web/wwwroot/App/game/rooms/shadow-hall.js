@@ -1,4 +1,10 @@
-import { dither, gradient, rect } from '../../engine/paint.js';
+import { polygon, rect } from '../../engine/paint.js';
+import { area, paintOn, plane } from '../view.js';
+
+//the hall is seen from a corner: the door and the calendar are on the wall running to the left, the desk with the computer
+//on the wall running to the right
+const left = plane(110, 130, 110, 0, 170, 200),
+	right = plane(110, 130, 110, 320, 160, 190);
 
 //Shadow's hall: the calendar, the umbrella he forgets, and the computer with the notepad. The pencil rubbing gives the password,
 //"format c:" brings Shadow back from the rain, and the last Enter makes him moult feathers with the Pirate's address in every one.
@@ -13,10 +19,10 @@ export default {
 	name: 'Shadow\'s hall',
 	music: 'lair',
 	background: paintBackground,
-	walkArea: [10, 150, 310, 150, 316, 199, 4, 199],
-	scaling: { top: 150, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
+	walkArea: [14, 180, 112, 144, 312, 172, 316, 199, 4, 199],
+	scaling: { top: 144, topScale: 0.8, bottom: 199, bottomScale: 1.1 },
 	entries: {
-		door: { x: 40, y: 180, dir: 'E', sound: 'door' }
+		door: { x: 52, y: 178, dir: 'E', sound: 'door' }
 	},
 	onEnter: g => {
 		const shadow = g.actor('shadow');
@@ -32,45 +38,39 @@ export default {
 		{
 			id: 'door',
 			name: 'Door',
-			polygon: [0, 150, 14, 150, 14, 199, 0, 199],
-			walkTo: { x: 8, y: 180, dir: 'W' },
+			...area(left, 0.55, 0.85, 0, 0.6),
+			walkTo: { x: 50, y: 178, dir: 'W' },
 			look: g => g.say('The way out.'),
 			exit: { room: 'houses', entry: 'shadow' }
 		},
 		{
 			id: 'calendar',
 			name: 'Calendar',
-			x: 40,
-			y: 80,
-			width: 20,
-			height: 24,
-			walkTo: { x: 50, y: 160, dir: 'N' },
+			...area(left, 0.2, 0.36, 0.45, 0.65),
+			walkTo: { x: 92, y: 160, dir: 'W' },
 			look: g => g.say('"16:00. Appointment. Dolphine minds the house." Dolphine is doing a lovely job.')
 		},
 		{
 			id: 'umbrella',
 			name: 'Umbrella',
-			x: 80,
+			x: 56,
 			y: 120,
 			width: 8,
 			height: 30,
 			visible: g => !back(g),
 			draw: context => {
-				rect(context, 83, 120, 2, 30, '#2a2a2a');
-				rect(context, 80, 120, 8, 12, '#3a2a6a');
+				rect(context, 59, 120, 2, 30, '#2a2a2a');
+				rect(context, 56, 120, 8, 12, '#3a2a6a');
 			},
-			walkTo: { x: 90, y: 160, dir: 'N' },
+			walkTo: { x: 74, y: 168, dir: 'W' },
 			look: g => g.say('An umbrella. Shadow forgot it. And it is raining.'),
 			interact: g => g.say('I\'ll leave it. Something tells me he\'ll be back for it.')
 		},
 		{
 			id: 'notepad',
 			name: 'Notepad',
-			x: 130,
-			y: 124,
-			width: 14,
-			height: 6,
-			walkTo: { x: 138, y: 160, dir: 'N' },
+			...area(right, 0.14, 0.21, 0.2, 0.25),
+			walkTo: { x: 150, y: 158, dir: 'N' },
 			look: g => g.say(g.flag('rubbedNotepad') ? 'The notepad, shaded with pencil. "PLUMAGE" stands out in white.' : 'A notepad. The top sheet is blank, but something was pressed into it.'),
 			interact: g => g.say('Blank. But the pen left a dent in it.'),
 			useItem: {
@@ -85,11 +85,8 @@ export default {
 		{
 			id: 'computer',
 			name: 'Computer',
-			x: 160,
-			y: 100,
-			width: 40,
-			height: 30,
-			walkTo: { x: 180, y: 160, dir: 'N' },
+			...area(right, 0.24, 0.42, 0.22, 0.46),
+			walkTo: { x: 176, y: 162, dir: 'N' },
 			look: g => g.say(stage(g) === 'done' ? 'An empty disk in a grieving computer.' : 'Shadow\'s computer.'),
 			interact: useComputer
 		},
@@ -280,16 +277,24 @@ async function shadowReturns(g) {
 }
 
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, 150, '#5a6a7a', '#4a5a6a', 0.35);
-	gradient(context, 0, 150, width, height - 150, ['#4a4a5a', '#3a3a4a', '#2a2a3a']);
-	rect(context, 40, 80, 20, 24, '#f0f0e8');
-	rect(context, 40, 80, 20, 4, '#c02020');
-	rect(context, 120, 130, 100, 4, '#5a3a2a');
-	rect(context, 126, 134, 4, 16, '#3a2a1a');
-	rect(context, 210, 134, 4, 16, '#3a2a1a');
-	rect(context, 160, 100, 40, 28, '#c8c0b0');
-	rect(context, 164, 104, 32, 20, '#101010');
-	rect(context, 130, 124, 14, 6, '#f8f8f0');
-	for (let x = 240; x < 300; x += 12)
-		rect(context, x, 40, 6, 20, '#8ac0d0');
+	rect(context, 0, 0, width, height, '#6a7a8a');
+	paintOn(context, left, 0, 1, 0, 1, '#5a6a7a', '#4a5a6a', 0.35);
+	paintOn(context, right, 0, 1, 0, 1, '#526272', '#445464', 0.35);
+	polygon(context, [...left(1), ...left(0), ...right(1), width, height, 0, height], '#3a3a4a', '#2a2a3a', 0.4);
+
+	//the door and the calendar
+	paintOn(context, left, 0.55, 0.85, 0, 0.6, '#3a2a1a');
+	paintOn(context, left, 0.58, 0.61, 0.26, 0.3, '#c8a848');
+	paintOn(context, left, 0.2, 0.36, 0.45, 0.65, '#f0f0e8');
+	paintOn(context, left, 0.2, 0.36, 0.61, 0.65, '#c02020');
+
+	//the desk with the computer and the notepad, and the blinds of the window
+	paintOn(context, right, 0.1, 0.13, 0, 0.18, '#3a2a1a');
+	paintOn(context, right, 0.5, 0.53, 0, 0.18, '#3a2a1a');
+	paintOn(context, right, 0.08, 0.55, 0.18, 0.21, '#5a3a2a');
+	paintOn(context, right, 0.24, 0.42, 0.22, 0.46, '#c8c0b0');
+	paintOn(context, right, 0.26, 0.4, 0.26, 0.43, '#101010');
+	paintOn(context, right, 0.14, 0.21, 0.21, 0.24, '#f8f8f0');
+	for (let slat = 0; slat < 6; slat++)
+		paintOn(context, right, 0.64, 0.92, 0.5 + slat * 0.06, 0.54 + slat * 0.06, '#8ac0d0');
 }

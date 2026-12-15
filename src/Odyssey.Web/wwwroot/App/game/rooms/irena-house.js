@@ -1,5 +1,9 @@
 import { dither, gradient, polygon, rect } from '../../engine/paint.js';
 import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
+import { area, leaning, paintOn } from '../view.js';
+
+//the house is seen from the gate, up to the window Irena calls from
+const front = leaning(100, 250, streetFloor, 30, 420, 175);
 
 //Irena's family house by Skalka: ring, and she calls down that it's open
 export default {
@@ -16,19 +20,16 @@ export default {
 		{
 			id: 'house',
 			name: 'Family house',
-			x: 100,
-			y: 40,
-			width: 150,
-			height: 50,
+			x: 112,
+			y: 24,
+			width: 126,
+			height: 56,
 			look: g => g.say('An ordinary family house. A garden gnome, a satellite dish, and adventure posters in the upstairs window.')
 		},
 		{
 			id: 'door',
 			name: 'Door',
-			x: 164,
-			y: 100,
-			width: 24,
-			height: 56,
+			...area(front, 0.427, 0.587, 0, 0.444),
 			walkTo: { x: 176, y: 172, dir: 'N' },
 			look: g => g.say('The front door.'),
 			interact: async g => {
@@ -44,10 +45,7 @@ export default {
 		{
 			id: 'bell',
 			name: 'Bell',
-			x: 194,
-			y: 120,
-			width: 6,
-			height: 8,
+			...area(front, 0.627, 0.667, 0.222, 0.286),
 			walkTo: { x: 194, y: 172, dir: 'N' },
 			look: g => g.say('A bell. No name on it.'),
 			interact: ring
@@ -69,22 +67,23 @@ function paintBackground(context, width, height) {
 	dither(context, 0, 80, width, streetFloor - 80, '#6a9a4a', '#5a8a3a', 0.3);
 
 	//the house with its roof, windows, dish and gnome
-	polygon(context, [92, 44, 175, 10, 258, 44], '#8a3a2a');
-	dither(context, 100, 44, 150, 112, '#e0d4b8', '#d0c4a8', 0.25);
-	rect(context, 120, 56, 26, 22, '#4a6a8a');
-	rect(context, 204, 56, 26, 22, '#4a6a8a');
-	rect(context, 207, 59, 8, 14, '#c040a0');
-	rect(context, 217, 59, 10, 14, '#40a0c0');
-	rect(context, 120, 104, 26, 22, '#4a6a8a');
-	rect(context, 164, 100, 24, 56, '#6a4a2a');
-	rect(context, 182, 126, 2, 4, '#c8a848');
-	rect(context, 194, 120, 6, 8, '#d8d0c0');
-	rect(context, 196, 123, 2, 2, '#c02020');
-	rect(context, 236, 20, 2, 12, '#6a6a6a');
-	polygon(context, [228, 16, 244, 22, 232, 28], '#d0d0d8');
+	paintOn(context, front, 0, 1, 0, 1, '#e0d4b8', '#d0c4a8', 0.25);
+	polygon(context, [...front(-0.06, 1), 175, 0, ...front(1.06, 1)], '#8a3a2a');
+	paintOn(context, front, 0.133, 0.307, 0.62, 0.79, '#4a6a8a');
+	paintOn(context, front, 0.693, 0.867, 0.62, 0.79, '#4a6a8a');
+	paintOn(context, front, 0.713, 0.767, 0.65, 0.77, '#c040a0');
+	paintOn(context, front, 0.78, 0.847, 0.65, 0.77, '#40a0c0');
+	paintOn(context, front, 0.133, 0.307, 0.24, 0.41, '#4a6a8a');
+	paintOn(context, front, 0.427, 0.587, 0, 0.444, '#6a4a2a');
+	paintOn(context, front, 0.547, 0.56, 0.2, 0.24, '#c8a848');
+	paintOn(context, front, 0.627, 0.667, 0.222, 0.286, '#d8d0c0');
+	paintOn(context, front, 0.64, 0.653, 0.25, 0.265, '#c02020');
+	rect(context, 222, 8, 2, 12, '#6a6a6a');
+	polygon(context, [214, 4, 230, 10, 218, 16], '#d0d0d8');
 	polygon(context, [64, 146, 68, 134, 72, 146], '#c02020');
 	rect(context, 65, 146, 6, 8, '#3060c0');
 	rect(context, 66, 140, 4, 3, '#f0c8a0');
-	rect(context, 0, 150, width, 6, '#8a8a7a');
+	rect(context, 0, 150, 100, 6, '#8a8a7a');
+	rect(context, 250, 150, 70, 6, '#8a8a7a');
 	paintPavement(context, width, height);
 }

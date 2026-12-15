@@ -1,5 +1,10 @@
 import { dither, gradient, polygon, rect } from '../../engine/paint.js';
 import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
+import { area, paintOn, plane } from '../view.js';
+
+//the shack is seen at three quarters: the front with the door and the window, and the gable end to the left
+const front = plane(108, streetFloor, 72, 232, 150, 60),
+	gable = plane(108, streetFloor, 72, 70, 150, 58);
 
 //Bob's wooden shack by Radlická, with smoke from the chimney: the fireplace heats, the power is saved for the computer
 export default {
@@ -24,10 +29,7 @@ export default {
 		{
 			id: 'window',
 			name: 'Window',
-			x: 196,
-			y: 106,
-			width: 28,
-			height: 20,
+			...area(front, 0.71, 0.935, 0.42, 0.69),
 			walkTo: { x: 210, y: 166, dir: 'N' },
 			look: g => g.say('A monitor glows inside, and a fire burns. The computer gets the power, the fireplace does the heating.'),
 			interact: g => g.say('I knock on doors, not windows.')
@@ -35,10 +37,7 @@ export default {
 		{
 			id: 'door',
 			name: 'Door',
-			x: 148,
-			y: 100,
-			width: 24,
-			height: 56,
+			...area(front, 0.323, 0.516, 0, 0.76),
 			walkTo: { x: 160, y: 170, dir: 'N' },
 			look: g => g.say('A plank door. No bell. Bell would use power.'),
 			interact: knock,
@@ -91,16 +90,18 @@ function paintBackground(context, width, height) {
 	dither(context, 0, 80, width, streetFloor - 80, '#5a7a3a', '#4a6a2a', 0.3);
 
 	//the shack of planks with its roof, chimney, window and door, and a woodpile
-	polygon(context, [100, 84, 170, 52, 240, 84], '#5a3a2a');
-	rect(context, 108, 84, 124, 72, '#8a6a48');
-	for (let y = 90; y < 156; y += 8)
-		rect(context, 108, y, 124, 1, '#6a4a30');
+	paintOn(context, gable, 0, 1, 0, 1, '#7a5a3c');
+	polygon(context, [...gable(0, 1), ...gable(1, 1), ...gable(0.5, 1.5)], '#7a5a3c');
+	paintOn(context, front, 0, 1, 0, 1, '#8a6a48');
+	for (let up = 0.1; up < 1; up += 0.11)
+		paintOn(context, front, 0, 1, up, up + 0.015, '#6a4a30');
 
-	rect(context, 204, 60, 10, 22, '#7a5a4a');
-	rect(context, 196, 106, 28, 20, '#ffd890');
-	rect(context, 209, 106, 2, 20, '#5a3a20');
-	rect(context, 148, 100, 24, 56, '#5a3a20');
-	rect(context, 166, 128, 2, 4, '#8a8a8a');
+	polygon(context, [...gable(0.5, 1.52), 213, 50, 237, 92, 104, 86], '#5a3a2a');
+	rect(context, 204, 56, 10, 22, '#7a5a4a');
+	paintOn(context, front, 0.71, 0.935, 0.42, 0.69, '#ffd890');
+	paintOn(context, front, 0.815, 0.83, 0.42, 0.69, '#5a3a20');
+	paintOn(context, front, 0.323, 0.516, 0, 0.76, '#5a3a20');
+	paintOn(context, front, 0.47, 0.485, 0.34, 0.39, '#8a8a8a');
 	for (let row = 0; row < 3; row++) {
 		for (let log = 0; log < 4 - row; log++)
 			rect(context, 252 + row * 5 + log * 10, 148 - row * 8, 9, 8, '#7a5030');

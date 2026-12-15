@@ -61,6 +61,7 @@ export default {
 			y: 110,
 			width: 100,
 			height: 44,
+			draw: paintTravellers,
 			look: g => g.say('Travellers, every one of them with a stamp in the passport and a paid ticket. Smug.')
 		}
 	]
@@ -111,11 +112,23 @@ function paintBackground(context, width, height) {
 	rect(context, 280, 90, 34, 64, '#3a3a4a');
 	rect(context, 284, 94, 26, 56, '#8ab0d8');
 	rect(context, 284, 80, 26, 8, '#2a8a3a');
+}
 
-	//the travellers queuing at the back
-	for (let x = 24; x < 120; x += 14) {
-		rect(context, x, 120, 8, 26, x % 28 ? '#6a5a4a' : '#4a5a7a');
-		rect(context, x + 1, 112, 6, 7, '#d8b090');
+//the travellers queuing at the back shuffle forward a step at a time, the first leaving and another joining
+function paintTravellers(context, time) {
+	const step = Math.floor(time / 180) % 28,
+		moved = Math.min(step, 14),
+		joining = Math.floor(time / 5040);
+
+	for (let place = 0; place < 8; place++) {
+		const x = 10 + place * 14 + moved,
+			who = place - joining;
+
+		if (x < 20 || x > 112)
+			continue;
+
+		rect(context, x, 120, 8, 26, who % 2 ? '#6a5a4a' : '#4a5a7a');
+		rect(context, x + 1, 112 - (moved % 4 === 2 ? 1 : 0), 6, 7, who % 3 ? '#d8b090' : '#8a6040');
 		rect(context, x + 2, 146, 4, 8, '#3a3a3a');
 	}
 }

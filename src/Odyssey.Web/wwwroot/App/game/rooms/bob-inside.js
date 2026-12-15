@@ -1,4 +1,5 @@
 import { dither, rect } from '../../engine/paint.js';
+import { paintRoom } from '../view.js';
 
 //inside Bob's shack: the computer and the fireplace that heats instead of the power
 export default {
@@ -8,7 +9,7 @@ export default {
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 182, dir: 'E', sound: 'door' }
+		door: { x: 160, y: 190, dir: 'N', sound: 'door' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (!firstVisit)
@@ -24,18 +25,15 @@ export default {
 		{
 			id: 'door',
 			name: 'Door',
-			x: 6,
-			y: 96,
-			width: 26,
-			height: 60,
-			walkTo: { x: 24, y: 176, dir: 'W' },
+			polygon: [0, 190, 320, 190, 320, 199, 0, 199],
+			walkTo: { x: 160, y: 194, dir: 'S' },
 			look: g => g.say('The plank door, back to Radlická.'),
 			exit: { room: 'bobShack', entry: 'door' }
 		},
 		{
 			id: 'computer',
 			name: 'Computer',
-			x: 176,
+			x: 69,
 			y: 102,
 			width: 30,
 			height: 26,
@@ -46,7 +44,7 @@ export default {
 		{
 			id: 'fireplace',
 			name: 'Fireplace',
-			x: 240,
+			x: 133,
 			y: 96,
 			width: 54,
 			height: 60,
@@ -82,37 +80,37 @@ export async function giveInvitation(g) {
 }
 
 function paintComputer(context) {
-	rect(context, 176, 102, 30, 22, '#c8c0b0');
-	rect(context, 179, 105, 24, 15, '#5a8ac8');
-	rect(context, 179, 114, 24, 6, '#5a8a3a');
-	rect(context, 188, 108, 6, 2, '#e0e0e0');
-	rect(context, 210, 120, 3, 8, '#2a2a2a');
+	rect(context, 69, 102, 30, 22, '#c8c0b0');
+	rect(context, 72, 105, 24, 15, '#5a8ac8');
+	rect(context, 72, 114, 24, 6, '#5a8a3a');
+	rect(context, 81, 108, 6, 2, '#e0e0e0');
+	rect(context, 103, 120, 3, 8, '#2a2a2a');
 }
 
 function paintFire(context, time) {
-	rect(context, 240, 96, 54, 60, '#6a6a6a');
-	rect(context, 248, 116, 38, 40, '#1a1010');
+	rect(context, 133, 96, 54, 60, '#6a6a6a');
+	rect(context, 141, 116, 38, 40, '#1a1010');
 	for (let i = 0; i < 5; i++) {
 		const height = 8 + Math.floor((time / 90 + i * 7) % 12);
-		rect(context, 252 + i * 7, 152 - height, 5, height, i % 2 ? '#e8a020' : '#d04010');
+		rect(context, 145 + i * 7, 152 - height, 5, height, i % 2 ? '#e8a020' : '#d04010');
 	}
 
-	rect(context, 250, 150, 34, 4, '#5a3a20');
+	rect(context, 143, 150, 34, 4, '#5a3a20');
 }
 
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, 156, '#8a6a48', '#7a5a3a', 0.3);
-	for (let y = 8; y < 156; y += 10)
-		rect(context, 0, y, width, 1, '#6a4a30');
+	//seen from the door: the fireplace in the middle of the back wall, the desk with the computer beside it
+	dither(context, 24, 14, 272, 142, '#8a6a48', '#7a5a3a', 0.3);
+	for (let y = 20; y < 156; y += 10)
+		rect(context, 24, y, 272, 1, '#6a4a30');
 
-	rect(context, 6, 96, 26, 60, '#5a3a20');
+	paintRoom(context, width, height, [24, 14, 296, 156], { ceiling: '#5a3a24', side: '#7a5a3c', sideDither: '#6a4a30', floor: '#6a4a30', floorDither: '#5a3a24' });
 
 	//the desk and a stack of simulator boxes
-	rect(context, 164, 128, 60, 4, '#5a3a20');
-	rect(context, 168, 132, 3, 24, '#4a2a18');
-	rect(context, 216, 132, 3, 24, '#4a2a18');
-	rect(context, 100, 136, 24, 20, '#3060c0');
-	rect(context, 102, 124, 20, 12, '#c03030');
-	rect(context, 104, 114, 16, 10, '#e0c040');
-	dither(context, 0, 156, width, height - 156, '#6a4a30', '#5a3a24', 0.3);
+	rect(context, 57, 128, 60, 4, '#5a3a20');
+	rect(context, 61, 132, 3, 24, '#4a2a18');
+	rect(context, 109, 132, 3, 24, '#4a2a18');
+	rect(context, 230, 136, 24, 20, '#3060c0');
+	rect(context, 232, 124, 20, 12, '#c03030');
+	rect(context, 234, 114, 16, 10, '#e0c040');
 }

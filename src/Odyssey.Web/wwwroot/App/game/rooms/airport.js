@@ -15,7 +15,7 @@ export default {
 	entries: {
 		map: { x: 30, y: 180, dir: 'E' },
 		plane: { x: 250, y: 176, dir: 'W' },
-		booth: { x: 196, y: 172, dir: 'S' }
+		booth: { x: 46, y: 172, dir: 'S' }
 	},
 	onEnter: async (g, { entry }) => {
 		if (entry === 'plane')
@@ -33,6 +33,16 @@ export default {
 			exit: { room: 'pragueMap' }
 		},
 		{
+			//the planes that land and take off in the windows
+			id: 'planes',
+			x: 16,
+			y: 26,
+			width: 0,
+			height: 0,
+			baseline: 1,
+			draw: paintPlanes
+		},
+		{
 			id: 'board',
 			name: 'Departures board',
 			x: 110,
@@ -44,26 +54,26 @@ export default {
 		{
 			id: 'forms',
 			name: 'Order forms',
-			x: 24,
+			x: 98,
 			y: 128,
 			width: 16,
 			height: 10,
-			walkTo: { x: 40, y: 166, dir: 'N' },
+			walkTo: { x: 112, y: 166, dir: 'N' },
 			look: g => g.say('Ticket order forms. For people with money.'),
 			interact: g => inAct2(g) ? fillInForm(g) : g.say('I have nothing to fill in. Nothing to pay with, either.')
 		},
 		{
 			id: 'counter',
 			name: 'Counter',
-			x: 50,
+			x: 124,
 			y: 124,
 			width: 70,
 			height: 28,
 			baseline: 156,
-			walkTo: { x: 86, y: 166, dir: 'N' },
+			walkTo: { x: 160, y: 166, dir: 'N' },
 			draw: context => {
-				rect(context, 50, 124, 70, 28, '#6a5a8a');
-				rect(context, 50, 120, 70, 4, '#4a3a6a');
+				rect(context, 124, 124, 70, 28, '#6a5a8a');
+				rect(context, 124, 120, 70, 4, '#4a3a6a');
 			},
 			look: g => g.say('The ticket counter.'),
 			interact: buyTicket,
@@ -75,16 +85,16 @@ export default {
 		{
 			id: 'nameTag',
 			name: 'Name tag',
-			x: 62,
+			x: 136,
 			y: 128,
 			width: 16,
 			height: 6,
 			baseline: 157,
 			draw: context => {
-				rect(context, 62, 128, 16, 6, '#e8e8e0');
-				rect(context, 64, 130, 12, 1, '#3a3a5a');
+				rect(context, 136, 128, 16, 6, '#e8e8e0');
+				rect(context, 138, 130, 12, 1, '#3a3a5a');
 			},
-			walkTo: { x: 70, y: 166, dir: 'N' },
+			walkTo: { x: 144, y: 166, dir: 'N' },
 			look: async g => {
 				await g.say('"Jana Veselá, tickets. Direct line 2470."');
 				g.setFlag('knowsClerkLine');
@@ -93,24 +103,24 @@ export default {
 		{
 			id: 'ticket',
 			name: 'Ticket to New York',
-			x: 96,
+			x: 170,
 			y: 117,
 			width: 12,
 			height: 4,
 			baseline: 157,
 			visible: g => g.flag('ticketPrinted') && !g.flag('tookNyTicket'),
 			draw: context => {
-				rect(context, 96, 117, 12, 4, '#e8e8f0');
-				rect(context, 96, 117, 3, 4, '#3a5a9a');
+				rect(context, 170, 117, 12, 4, '#e8e8f0');
+				rect(context, 170, 117, 3, 4, '#3a5a9a');
 			},
-			walkTo: { x: 100, y: 166, dir: 'N' },
+			walkTo: { x: 174, y: 166, dir: 'N' },
 			look: g => g.say('My ticket to New York. Made out to me, waiting for me. Only the money is missing.'),
 			interact: takeTicket
 		},
 		{
 			id: 'office',
 			name: 'Back office',
-			x: 124,
+			x: 198,
 			y: 104,
 			width: 16,
 			height: 46,
@@ -119,11 +129,11 @@ export default {
 		{
 			id: 'booth',
 			name: 'Phone booth',
-			x: 180,
+			x: 30,
 			y: 86,
 			width: 28,
 			height: 66,
-			walkTo: { x: 196, y: 166, dir: 'N' },
+			walkTo: { x: 46, y: 166, dir: 'N' },
 			look: g => g.say('A Macrospore hotline booth. Even at the airport.'),
 			interact: phone
 		},
@@ -300,7 +310,7 @@ async function callClerk(g) {
 		await g.narrate('Marinel dials 2470. In the back office, a telephone rings.');
 		g.sound('telephone');
 		await g.say('clerk', 'My direct line? Excuse me.');
-		await g.walk(132, 152, 'clerk');
+		await g.walk(206, 152, 'clerk');
 		clerk.visible = false;
 		await g.narrate('From the back office: "Veselá speaking?"');
 	});
@@ -323,7 +333,7 @@ async function callClerk(g) {
 	await g.cutscene(async () => {
 		await g.narrate(choice === 1 ? 'From the back office: "You could have just waved, sir."' : 'From the back office: "Prank callers. Even on my own line."');
 		clerk.visible = true;
-		await g.walk(86, 152, 'clerk');
+		await g.walk(160, 152, 'clerk');
 		clerk.face('S');
 	});
 }
@@ -373,7 +383,7 @@ async function boardForNewYork(g) {
 		const clerk = g.actor('clerk');
 		g.setFlag('clerkAway', false);
 		clerk.visible = true;
-		clerk.x = 86;
+		clerk.x = 160;
 		clerk.y = 152;
 		clerk.face('S');
 		g.sound('takeOff');
@@ -396,25 +406,45 @@ function gateText(g) {
 	return flightsOver(g) ? 'Gate 2. No more flights to Brazil.' : 'Gate 2, Brazil. The plane looks like it has seen a few stones.';
 }
 
+function paintPlane(context, x, y) {
+	rect(context, x, y, 14, 3, '#f0f0f0');
+	rect(context, x + 5, y + 1, 4, 4, '#d0d0d0');
+	rect(context, x, y - 3, 2, 3, '#f0f0f0');
+}
+
+//one plane takes off in the left window, then another lands in the right one
+function paintPlanes(context, time) {
+	const round = time % 16000 / 16000,
+		landing = (round - 0.5) / 0.4;
+
+	if (round < 0.4)
+		paintPlane(context, Math.round(20 + round * 160), Math.round(60 - round * 65));
+	else if (landing > 0 && landing < 1)
+		paintPlane(context, Math.round(224 + landing * 64), Math.round(32 + landing * 28));
+}
+
 function paintBackground(context, width, height) {
+	//square on to the counter in the middle of the hall, under the departures board
 	dither(context, 0, 0, width, 150, '#c8c8c0', '#b8b8b0', 0.3);
 	rect(context, 0, 0, width, 14, '#8a8a90');
 	gradient(context, 0, 150, width, height - 150, ['#a8a8a0', '#989890', '#888880']);
-
-	//departures board, counter, back office, booth, gate and the windows with the planes
 	rect(context, 110, 20, 100, 34, '#202028');
 	for (let y = 26; y < 50; y += 6)
 		rect(context, 116, y, 88, 2, '#e0c040');
 
-	rect(context, 24, 128, 16, 10, '#f0f0e8');
-	rect(context, 124, 104, 16, 46, '#7a6a5a');
-	rect(context, 136, 126, 2, 2, '#c8a848');
-	rect(context, 180, 86, 28, 66, '#c02020');
-	rect(context, 184, 92, 20, 30, '#8ab0d0');
+	//the windows on the runway to both sides of the board
+	for (const x of [16, 220]) {
+		rect(context, x - 2, 24, 88, 48, '#8a8a90');
+		rect(context, x, 26, 84, 44, '#8ab0d8');
+		rect(context, x, 62, 84, 8, '#7a8a7a');
+	}
+
+	//the order forms, the back office, the phone booth and the gate
+	rect(context, 98, 128, 16, 10, '#f0f0e8');
+	rect(context, 198, 104, 16, 46, '#7a6a5a');
+	rect(context, 210, 126, 2, 2, '#c8a848');
+	rect(context, 30, 86, 28, 66, '#c02020');
+	rect(context, 34, 92, 20, 30, '#8ab0d0');
 	rect(context, 260, 80, 50, 72, '#3a4a6a');
-	rect(context, 266, 70, 38, 8, '#e0c040');
-	rect(context, 220, 30, 30, 40, '#8ab0d8');
-	rect(context, 14, 30, 80, 40, '#8ab0d8');
-	rect(context, 30, 50, 30, 4, '#f0f0f0');
-	rect(context, 42, 46, 4, 12, '#f0f0f0');
+	rect(context, 266, 72, 38, 7, '#e0c040');
 }

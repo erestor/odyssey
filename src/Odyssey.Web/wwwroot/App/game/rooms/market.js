@@ -1,5 +1,13 @@
-import { dither, rect } from '../../engine/paint.js';
-import { groundRoom, jungleExit, paintGround, paintJungle } from '../brazil.js';
+import { dither, polygon, rect, speckle } from '../../engine/paint.js';
+import { groundRoom, jungleExit, paintClearing, paintGround } from '../brazil.js';
+import { passers } from '../view.js';
+
+//the people of the market, who pass in front of the stalls
+const shoppers = [
+	{ speed: 0.02, period: 19000, offset: 2000, dir: 1, coat: '#c87040', hat: '#d8c070', skin: '#b07848' },
+	{ speed: 0.028, period: 27000, offset: 12000, dir: -1, coat: '#4a6ac8', skin: '#b07848' },
+	{ speed: 0.017, period: 37000, offset: 20000, dir: -1, coat: '#e0e0d0', hat: '#d8c070', skin: '#b07848' }
+];
 
 //the tropical market: the vegetable seller gives directions for five potatoes; the loose change the gang missed buys the rest, eaten on the spot
 export default {
@@ -14,6 +22,12 @@ export default {
 	},
 	objects: [
 		jungleExit('airfield', 'Airfield', 'left', 'brazilAirfield', 'market'),
+		{
+			id: 'shoppers',
+			name: 'Shoppers',
+			...passers(shoppers, 155),
+			look: g => g.say('People with baskets. Everybody here buys something, sooner or later.')
+		},
 		jungleExit('huts', 'Street of huts', 'right', 'huts', 'market'),
 		{
 			id: 'path',
@@ -47,12 +61,16 @@ function stall(id, name, x, look, buy) {
 }
 
 function paintBackground(context, width, height) {
-	paintJungle(context, width);
+	//the stalls face us across the market place, the path to the jungle leaves between them
+	paintClearing(context, width, 96);
 	paintGround(context, width, height);
+	polygon(context, [152, 96, 168, 96, 186, 158, 134, 158], '#6a5a3a');
 	for (const [x, color] of [[20, '#e0a020'], [80, '#40a040'], [196, '#4a8ab0'], [250, '#c04040']]) {
-		rect(context, x, 104, 50, 6, color);
-		dither(context, x, 110, 50, 40, '#8a6a3a', '#7a5a2a', 0.3);
-		rect(context, x + 2, 120, 46, 4, '#d0c090');
+		rect(context, x + 2, 100, 2, 50, '#5a4a2a');
+		rect(context, x + 46, 100, 2, 50, '#5a4a2a');
+		polygon(context, [x + 4, 96, x + 46, 96, x + 54, 110, x - 4, 110], color);
+		dither(context, x, 124, 50, 26, '#8a6a3a', '#7a5a2a', 0.3);
+		rect(context, x - 2, 120, 54, 4, '#d0c090');
+		speckle(context, x + 2, 114, 46, 6, color, 40, x);
 	}
-	rect(context, 140, 140, 40, 18, '#6a5a3a');
 }

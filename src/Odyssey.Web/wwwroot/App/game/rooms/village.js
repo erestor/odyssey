@@ -1,5 +1,5 @@
 import { dither, ellipse, polygon, rect } from '../../engine/paint.js';
-import { groundRoom, jungleExit, paintGround, paintJungle } from '../brazil.js';
+import { groundRoom, jungleExit, paintClearing, paintGround } from '../brazil.js';
 import { salts } from './lab.js';
 
 //the village: fresh river fish buys ordinary wood, and a carmine red fire the wood of the rare tree. A wrong salt only colours the fire.
@@ -115,15 +115,22 @@ async function burn(g, salt) {
 	g.give('rareWood');
 }
 
+function paintHut(context, x, y, wide, roof, wall) {
+	const tall = Math.round(wide * 0.9);
+	polygon(context, [x - wide * 0.14, y - tall * 0.5, x + wide / 2, y - tall, x + wide * 1.14, y - tall * 0.5], roof);
+	dither(context, x, y - Math.round(tall * 0.5), wide, Math.round(tall * 0.5), wall, '#8a7448', 0.3);
+	rect(context, x + Math.round(wide * 0.38), y - Math.round(tall * 0.34), Math.round(wide * 0.24), Math.round(tall * 0.34), '#3a2a1a');
+}
+
 function paintBackground(context, width, height) {
-	paintJungle(context, width);
+	//seen from above: the huts stand in a ring round the trodden middle of the village, the chief's hut at the back
+	paintClearing(context, width, 72);
 	paintGround(context, width, height);
-	for (const x of [30, 90]) {
-		polygon(context, [x - 6, 110, x + 22, 84, x + 50, 110], '#7a5a2a');
-		dither(context, x, 110, 44, 46, '#a08a5a', '#8a7448', 0.3);
-		rect(context, x + 16, 128, 12, 28, '#3a2a1a');
-	}
-	polygon(context, [202, 100, 238, 70, 274, 100], '#6a4a1a');
-	dither(context, 210, 100, 56, 56, '#b09a6a', '#9a845a', 0.3);
-	rect(context, 230, 126, 14, 30, '#3a2a1a');
+	ellipse(context, 166, 150, 130, 34, '#b89868', '#a8885a', 0.4);
+	paintHut(context, 96, 98, 30, '#7a5a2a', '#a08a5a');
+	paintHut(context, 146, 92, 28, '#7a5a2a', '#a08a5a');
+	paintHut(context, 30, 104, 30, '#7a5a2a', '#a08a5a');
+	paintHut(context, 210, 156, 56, '#6a4a1a', '#b09a6a');
+	paintHut(context, 30, 156, 44, '#7a5a2a', '#a08a5a');
+	paintHut(context, 90, 156, 44, '#7a5a2a', '#a08a5a');
 }

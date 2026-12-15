@@ -37,15 +37,16 @@ export default {
 };
 
 function paintBackground(context, width, height) {
-	gradient(context, 0, 0, width, 80, ['#8a98a8', '#a8b4c0']);
-	dither(context, 0, 80, width, streetFloor - 80, '#5a7a3a', '#4a6a2a', 0.3);
+	//seen from low in the grass, so the hump and its aerial stand against the sky
+	gradient(context, 0, 0, width, 124, ['#8a98a8', '#a8b4c0', '#c0c8cc']);
+	dither(context, 0, 124, width, streetFloor - 124, '#5a7a3a', '#4a6a2a', 0.3);
 
 	//the hump of concrete, the aerial and the door
-	ellipse(context, 160, 156, 90, 90, '#7a7a72', '#6a6a62', 0.3);
-	dither(context, 70, 150, 180, 6, '#5a7a3a', '#4a6a2a', 0.3);
-	rect(context, 196, 40, 2, 36, '#4a4a4a');
-	rect(context, 188, 44, 18, 2, '#4a4a4a');
-	rect(context, 190, 52, 14, 2, '#4a4a4a');
+	ellipse(context, 160, 156, 112, 104, '#7a7a72', '#6a6a62', 0.3);
+	dither(context, 40, 150, 240, 6, '#5a7a3a', '#4a6a2a', 0.3);
+	rect(context, 196, 14, 2, 46, '#4a4a4a');
+	rect(context, 188, 18, 18, 2, '#4a4a4a');
+	rect(context, 190, 26, 14, 2, '#4a4a4a');
 	rect(context, 146, 104, 28, 52, '#4a4a50');
 	rect(context, 172, 104, 2, 52, '#1a1a1a');
 	rect(context, 150, 128, 4, 4, '#8a8a8a');

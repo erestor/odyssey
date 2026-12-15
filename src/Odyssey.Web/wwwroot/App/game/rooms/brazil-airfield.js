@@ -1,5 +1,5 @@
-import { dither, rect } from '../../engine/paint.js';
-import { groundRoom, jungleExit, paintGround, paintJungle } from '../brazil.js';
+import { dither, polygon, rect } from '../../engine/paint.js';
+import { groundRoom, jungleExit, paintClearing, paintGround } from '../brazil.js';
 
 //the dusty jungle airfield: the plane lands bumping over the stones, and the pilot flies Marinel home for nothing
 export default {
@@ -70,14 +70,23 @@ async function flyHome(g) {
 }
 
 function paintBackground(context, width, height) {
-	paintJungle(context, width);
+	//seen from above: the runway runs from under our feet into the jungle, the plane stands at its edge
+	paintClearing(context, width, 76, '#c8a870', '#b89860');
 	paintGround(context, width, height, '#c8a870', '#b89860');
-	dither(context, 40, 100, 40, 50, '#8a7a5a', '#7a6a4a', 0.3);
-	rect(context, 50, 110, 10, 10, '#304050');
-	rect(context, 160, 120, 110, 18, '#e0e0d8');
-	rect(context, 200, 104, 14, 46, '#c8c8c0');
-	rect(context, 256, 108, 12, 14, '#c8c8c0');
-	rect(context, 168, 124, 80, 4, '#3a5a8a');
+	polygon(context, [0, 199, 0, 150, 236, 76, 290, 76, 170, 199], '#b0a898', '#a09888', 0.3);
+	for (let dash = 0; dash < 6; dash++)
+		rect(context, Math.round(100 + 28 * dash), Math.round(188 - 19 * dash), 10 - dash, 2, '#e8e0d0');
+
+	//the control hut
+	polygon(context, [36, 112, 48, 98, 88, 98, 84, 112], '#5a4a2a');
+	dither(context, 40, 112, 40, 38, '#8a7a5a', '#7a6a4a', 0.3);
+	rect(context, 50, 122, 10, 10, '#304050');
+
+	//the plane
+	polygon(context, [196, 112, 212, 108, 232, 146, 216, 150], '#c8c8c0');
+	polygon(context, [162, 134, 250, 116, 268, 118, 268, 124, 176, 142, 162, 140], '#e0e0d8');
+	polygon(context, [250, 106, 262, 104, 268, 118, 256, 120], '#c8c8c0');
+	polygon(context, [170, 136, 250, 120, 250, 123, 170, 139], '#3a5a8a');
 	for (let x = 34; x < 140; x += 14)
 		rect(context, x, 162 + x % 7, 5, 3, '#7a7a70');
 }

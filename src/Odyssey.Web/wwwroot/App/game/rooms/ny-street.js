@@ -1,4 +1,5 @@
 import { gradient, rect, seeded } from '../../engine/paint.js';
+import { leaning, paintOn } from '../view.js';
 
 const streetFloor = 156;
 
@@ -119,19 +120,23 @@ function paintTaxi(context) {
 function paintBackground(context, width, height) {
 	gradient(context, 0, 0, width, 100, ['#8a9ab8', '#b8c0d0']);
 	const random = seeded(7);
-	for (let x = 80; x < width; x += 16) {
-		const top = 10 + Math.floor(random() * 50);
-		rect(context, x, top, 15, 100 - top, random() < 0.5 ? '#6a5a50' : '#7a6a5a');
-		for (let y = top + 6; y < 92; y += 8)
-			rect(context, x + 3, y, 9, 3, '#3a4050');
+	//seen from the pavement, so the towers lean together and run out of the top of the picture
+	for (let x = 80; x < width; x += 24) {
+		const tower = leaning(x, x + 23, 100, -40 + Math.floor(random() * 60), 600, 200);
+		paintOn(context, tower, 0, 1, 0, 1, random() < 0.5 ? '#6a5a50' : '#7a6a5a');
+		for (let up = 0.08; up < 0.95; up += 0.07)
+			paintOn(context, tower, 0.15, 0.85, up, up + 0.03, '#3a4050');
 	}
 
 	//the prison in the distance, the road and the pavement
-	rect(context, 10, 40, 70, 60, '#8a8a80');
-	rect(context, 10, 30, 70, 10, '#6a6a62');
-	for (let x = 16; x < 76; x += 10)
-		for (let y = 48; y < 92; y += 14)
-			rect(context, x, y, 4, 8, '#2a2a2a');
+	const prison = leaning(10, 80, 100, 26, 600, 200);
+	paintOn(context, prison, 0, 1, 0, 0.86, '#8a8a80');
+	paintOn(context, prison, 0, 1, 0.86, 1, '#6a6a62');
+	for (let along = 0.08; along < 0.95; along += 0.145) {
+		for (let up = 0.12; up < 0.75; up += 0.19)
+			paintOn(context, prison, along, along + 0.06, up, up + 0.11, '#2a2a2a');
+	}
+
 
 	rect(context, 0, 100, width, 24, '#4a4a4e');
 	for (let x = 0; x < width; x += 24)

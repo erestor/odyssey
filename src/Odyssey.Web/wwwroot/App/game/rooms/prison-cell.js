@@ -1,12 +1,18 @@
-import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
+import { ellipse, rect } from '../../engine/paint.js';
+import { flatWall, paintCornerRoom, plane } from '../view.js';
 
 //a New York prison cell: bread with a file baked in, and bars that lead to the guard room
+//the cell is seen from high in its corner, so the floor with the bread and the rat's run along the wall show; the bars are nearest
+const long = plane(0, 156, 170, 236, 126, 130),
+	short = plane(236, 126, 130, 320, 140, 150),
+	wall = flatWall(long, 156, [0.5, 0.8]);
+
 export default {
 	name: 'Prison cell',
 	music: 'tension',
 	background: paintBackground,
-	walkArea: [20, 156, 230, 156, 230, 199, 20, 199],
-	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
+	walkArea: [4, 172, 110, 158, 110, 146, 230, 131, 230, 199, 4, 199],
+	scaling: { top: 131, topScale: 0.75, bottom: 199, bottomScale: 1.1 },
 	entries: {
 		arrest: { x: 200, y: 176, dir: 'W' }
 	},
@@ -33,7 +39,7 @@ export default {
 			visible: g => !g.flag('brokeBread'),
 			draw: context => {
 				ellipse(context, 197, 187, 7, 3, '#c89050');
-				rect(context, 192, 186, 10, 1, '#a87030');
+				wall.paint(context, 192, 186, 10, 1, '#a87030');
 			},
 			walkTo: { x: 178, y: 186, dir: 'E' },
 			look: g => g.say('Prison bread. Heavier than bread should be.'),
@@ -56,30 +62,21 @@ export default {
 		{
 			id: 'window',
 			name: 'Window',
-			x: 100,
-			y: 40,
-			width: 30,
-			height: 24,
+			...wall.area(100, 40, 30, 24),
 			look: g => g.say('A window, barred and too high. Somewhere out there is Kennedy. And a taxi, I hope.'),
 			interact: g => g.say('Too high. And barred. And in New York.')
 		},
 		{
 			id: 'bunk',
 			name: 'Bunk',
-			x: 24,
-			y: 126,
-			width: 70,
-			height: 30,
+			...wall.forward(14).area(24, 126, 70, 30),
 			look: g => g.say('A bunk. I\'m not staying long enough to need it.')
 		},
 		{
 			id: 'rat',
 			name: 'Rat',
-			x: 110,
-			y: 148,
-			width: 70,
-			height: 8,
-			baseline: 151,
+			...wall.area(110, 148, 70, 8),
+			baseline: 100,
 			draw: paintRat,
 			look: g => g.say('A New York rat. Bigger than the Prague ones, and it knows it.'),
 			interact: g => g.say('It looks at me like I\'m the new one here. I am.')
@@ -109,28 +106,25 @@ function paintRat(context, time) {
 	const step = Math.floor(time / 40) % 160,
 		x = 112 + (step < 50 ? step : step < 80 ? 50 : step < 130 ? 130 - step : 0);
 
-	rect(context, 172, 150, 8, 6, '#1a1a1a');
-	ellipse(context, x + 6, 153, 6, 3, '#4a4a4a');
-	rect(context, x + (step < 80 ? 11 : -2), 151, 3, 3, '#5a5a5a');
-	rect(context, x + (step < 80 ? -6 : 12), 153, 6, 1, '#8a6a6a');
+	wall.paint(context, 172, 150, 8, 6, '#1a1a1a');
+	wall.paint(context, x, 151, 12, 5, '#4a4a4a');
+	wall.paint(context, x + (step < 80 ? 11 : -2), 151, 3, 3, '#5a5a5a');
+	wall.paint(context, x + (step < 80 ? -6 : 12), 153, 6, 1, '#8a6a6a');
 }
 
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, 156, '#6a6a70', '#5a5a60', 0.35);
-	gradient(context, 0, 156, width, height - 156, ['#4a4a4e', '#3a3a3e']);
+	paintCornerRoom(context, width, height, long, short, { ceiling: '#3a3a40', wall: '#6a6a70', wallDither: '#5a5a60', side: '#5a5a60', sideDither: '#4a4a50', floor: '#4a4a4e', floorDither: '#3a3a3e' });
 
 	//the window, the bunk and the bars with the guard room behind them
-	rect(context, 100, 40, 30, 24, '#3a4a6a');
+	wall.paint(context, 100, 40, 30, 24, '#3a4a6a');
 	for (let x = 104; x < 130; x += 6)
-		rect(context, x, 40, 2, 24, '#2a2a2a');
+		wall.paint(context, x, 40, 2, 24, '#2a2a2a');
 
-	rect(context, 24, 136, 70, 8, '#7a6a5a');
-	rect(context, 24, 130, 20, 6, '#d8d0c0');
-	rect(context, 26, 144, 3, 12, '#3a3a3a');
-	rect(context, 88, 144, 3, 12, '#3a3a3a');
-	rect(context, 236, 60, 84, 140, '#4a4a42');
+	wall.table(context, 24, 138, 70, 14, '#8a7a6a', '#3a3a3a');
+	wall.forward(4).paint(context, 26, 134, 20, 5, '#d8d0c0');
+	rect(context, 236, 0, 84, height, '#4a4a42');
 	for (let x = 238; x < width; x += 8)
-		rect(context, x, 60, 3, 140, '#2a2a2a');
+		rect(context, x, 0, 3, height, '#2a2a2a');
 
 	rect(context, 236, 60, 84, 4, '#2a2a2a');
 	rect(context, 236, 130, 84, 3, '#2a2a2a');

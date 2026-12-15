@@ -1,4 +1,4 @@
-import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
+import { ellipse, gradient, polygon, rect } from '../../engine/paint.js';
 import { groundRoom, jungleExit, paintGround } from '../brazil.js';
 
 //the river: a terrorist on his day off fishes with a rod and a submachine gun. With the coin "for a beer" he leaves the rod
@@ -30,10 +30,7 @@ export default {
 		{
 			id: 'water',
 			name: 'River',
-			x: 0,
-			y: 100,
-			width: 320,
-			height: 48,
+			polygon: [0, 70, 320, 30, 320, 108, 0, 148],
 			walkTo: { x: 160, y: 164, dir: 'N' },
 			look: g => g.say('A brown river. Things move in it.'),
 			interact: g => g.say('I\'m not going in. Something down there has teeth.'),
@@ -44,10 +41,7 @@ export default {
 		{
 			id: 'bank',
 			name: 'Bank',
-			x: 0,
-			y: 148,
-			width: 320,
-			height: 8,
+			polygon: [0, 148, 320, 108, 320, 118, 0, 156],
 			look: g => g.say('A steep bank. One step too many and I would be fishing from the inside.')
 		},
 		{
@@ -116,11 +110,18 @@ async function fish(g) {
 }
 
 function paintBackground(context, width, height) {
-	gradient(context, 0, 0, width, 100, ['#70a8d8', '#a0c8e0', '#d0e0c0']);
-	for (let x = -10; x < width; x += 30)
-		ellipse(context, x + 15, 86, 22, 26, '#2a6a2a', '#3a8a3a', 0.4);
+	//seen from the high bank: the river crosses the screen at a slant, the path leaves along it to the right
+	gradient(context, 0, 0, width, 70, ['#70a8d8', '#a0c8e0', '#d0e0c0']);
+	polygon(context, [0, 44, 320, 4, 320, 30, 0, 70], '#2a6a2a', '#3a8a3a', 0.4);
+	for (let x = -10; x < width; x += 26)
+		ellipse(context, x + 13, 48 - x / 8, 18, 14, '#2a6a2a', '#3a8a3a', 0.4);
 
-	dither(context, 0, 100, width, 48, '#5a5a3a', '#4a6a5a', 0.4);
-	rect(context, 0, 148, width, 8, '#7a5a3a');
+	polygon(context, [0, 70, 320, 30, 320, 108, 0, 148], '#5a5a3a', '#4a6a5a', 0.4);
+	for (let x = 12; x < width; x += 38)
+		rect(context, x, 112 - Math.round(x / 8) - x % 3 * 9, 14, 1, '#7a9a8a');
+
+	polygon(context, [0, 148, 320, 108, 320, 118, 0, 156], '#7a5a3a');
+	polygon(context, [0, 156, 320, 118, 320, 156], '#a8885a', '#987848', 0.4);
 	paintGround(context, width, height);
+	polygon(context, [230, 176, 320, 168, 320, 184, 230, 186], '#b89868');
 }

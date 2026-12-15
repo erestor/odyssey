@@ -1,4 +1,5 @@
 import { dither, rect } from '../../engine/paint.js';
+import { paintRoom } from '../view.js';
 
 const dontLook = g => g.say('receptionist', 'Please don\'t look at anything. Company policy.');
 
@@ -10,7 +11,7 @@ export default {
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 182, dir: 'E', sound: 'door' }
+		door: { x: 160, y: 192, dir: 'N', sound: 'door' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (firstVisit)
@@ -20,11 +21,8 @@ export default {
 		{
 			id: 'door',
 			name: 'Door',
-			x: 6,
-			y: 96,
-			width: 26,
-			height: 60,
-			walkTo: { x: 24, y: 176, dir: 'W' },
+			polygon: [0, 190, 320, 190, 320, 199, 0, 199],
+			walkTo: { x: 160, y: 194, dir: 'S' },
 			look: g => g.say('The glass door. Back to Náměstí Republiky.'),
 			exit: { room: 'orionOutside', entry: 'orion' }
 		},
@@ -63,8 +61,9 @@ function paintScreens(context, time) {
 }
 
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, 156, '#d8e0e8', '#c8d0d8', 0.25);
-	rect(context, 6, 96, 26, 60, '#a0d0e8');
+	//seen from the door: whatever there is to see is behind the woman who stands in the way
+	dither(context, 24, 20, 296, 136, '#d8e0e8', '#c8d0d8', 0.25);
+	paintRoom(context, width, height, [24, 20, 320, 156], { ceiling: '#e8eef4', side: '#c0c8d0', sideDither: '#b0b8c0', floor: '#9aa0a8', floorDither: '#8a9098' });
 
 	//the desks under the computers and the shelves of game boxes
 	rect(context, 106, 132, 78, 4, '#8a8a9a');
@@ -76,6 +75,4 @@ function paintBackground(context, width, height) {
 		for (let x = 206; x < 302; x += 10)
 			rect(context, x, y, 8, 16, ['#c03030', '#3060c0', '#e0c040', '#30a050'][((x - 206) / 10 + y) % 4]);
 	}
-
-	dither(context, 0, 156, width, height - 156, '#9aa0a8', '#8a9098', 0.3);
 }

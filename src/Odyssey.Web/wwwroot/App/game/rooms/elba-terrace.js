@@ -1,5 +1,5 @@
 import { forgeLetter, watchingSea } from '../elba.js';
-import { gradient, rect } from '../../engine/paint.js';
+import { gradient, polygon, rect } from '../../engine/paint.js';
 
 //the dream of Elba: the terrace where Colonel Campbell watches the door of the study, and now and then the sea
 export default {
@@ -87,12 +87,22 @@ async function readDiary(g) {
 }
 
 function paintBackground(context, width, height) {
+	//out to sea over the balustrade; the wall of the study with its door runs towards us on the left
 	gradient(context, 0, 0, width, 70, ['#5a8ad0', '#8ab0e0', '#c0d8f0']);
 	gradient(context, 0, 70, width, 50, ['#2a5a9a', '#3a6aa8', '#4a7ab0']);
-	rect(context, 0, 120, width, 32, '#c8b898');
+	for (let wave = 0; wave < 14; wave++)
+		rect(context, wave * 47 % 300 + 8, 76 + wave * 3, 10 + wave % 3 * 4, 1, '#6a9ac8');
+
+	rect(context, 0, 116, width, 5, '#e8e0d0');
+	rect(context, 0, 121, width, 31, '#c8b898');
 	for (let x = 16; x < width; x += 20)
-		rect(context, x, 120, 6, 30, '#e8e0d0');
-	rect(context, 0, 90, 14, 62, '#b8a078');
-	rect(context, 130, 156, 40, 4, '#5a3a20');
+		rect(context, x, 121, 6, 29, '#e8e0d0');
+
 	gradient(context, 0, 152, width, height - 152, ['#d8c8a8', '#c8b898', '#b8a888']);
+	for (let x = -120; x < width + 120; x += 48)
+		polygon(context, [160 + (x - 160) * 0.6, 152, 161 + (x - 160) * 0.6, 152, 161 + (x - 160) * 1.5, height, 160 + (x - 160) * 1.5, height], '#b0a080');
+
+	polygon(context, [0, 40, 14, 62, 14, 152, 0, 168], '#b8a078');
+	polygon(context, [2, 96, 12, 98, 12, 152, 2, 162], '#5a3a20');
+	rect(context, 130, 156, 40, 4, '#5a3a20');
 }

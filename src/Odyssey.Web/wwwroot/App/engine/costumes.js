@@ -1,7 +1,8 @@
 import { createCanvas } from './canvas.js';
 import { rect } from './paint.js';
 
-//a costume provides animation frames for an actor: frame(animation, dir, time) where animation is 'idle', 'walk' or 'talk'.
+//a costume provides animation frames for an actor: frame(animation, dir, time) where animation is 'idle', 'walk' or 'talk',
+//or 'sit-idle' and 'sit-talk' for an actor who sits.
 //definition { sheet: 'actors/hero.png', frameWidth, frameHeight, animations } uses a sprite sheet,
 //anything else draws a placeholder figure in the given colors.
 export async function createCostume(definition, assets) {
@@ -63,6 +64,8 @@ const placeholderColors = {
 	mouth: '#802020'
 };
 
+const seatDrop = 8;
+
 //a 16x48 figure drawn in code, so the game is playable before any art exists; an optional beard color grows a beard down the chest
 export class PlaceholderCostume {
 	constructor(colors = {}) {
@@ -73,7 +76,7 @@ export class PlaceholderCostume {
 	}
 
 	frame(animation, dir, time) {
-		const count = animation === 'walk' ? 4 : animation === 'talk' ? 2 : 1,
+		const count = animation === 'walk' ? 4 : animation.endsWith('talk') ? 2 : 1,
 			fps = animation === 'walk' ? 8 : 6,
 			index = Math.floor(time / 1000 * fps) % count,
 			flip = dir === 'W',
@@ -106,10 +109,22 @@ export class PlaceholderCostume {
 			c = this.colors,
 			side = facing === 'E',
 			walking = animation === 'walk',
-			talking = animation === 'talk' && index === 1;
+			sitting = animation.startsWith('sit'),
+			talking = animation.endsWith('talk') && index === 1;
 
-		//legs
-		if (side) {
+		//legs; a sitting figure has its thighs forward and the rest of it lower by the height of the seat
+		if (sitting && side) {
+			rect(context, 6, 37, 9, 4, c.pants);
+			rect(context, 11, 41, 4, 5, c.pants);
+			rect(context, 11, 46, 5, 2, c.shoes);
+		}
+		else if (sitting) {
+			rect(context, 4, 38, 4, 8, c.pants);
+			rect(context, 4, 46, 4, 2, c.shoes);
+			rect(context, 8, 38, 4, 8, c.pants);
+			rect(context, 8, 46, 4, 2, c.shoes);
+		}
+		else if (side) {
 			const stride = walking ? [0, 3, 0, -3][index] : 0;
 			rect(context, 6, 30, 4, 8, c.pants);
 			rect(context, 6 - stride, 38, 4, 8, c.pants);
@@ -129,6 +144,7 @@ export class PlaceholderCostume {
 		}
 
 		//torso and arms
+		context.translate(0, sitting ? seatDrop : 0);
 		if (side) {
 			const swing = walking ? [0, 2, 0, -2][index] : 0;
 			rect(context, 5, 13, 6, 18, c.shirt);

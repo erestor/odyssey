@@ -23,11 +23,11 @@ export default {
 		{
 			id: 'supercomputer',
 			name: 'Supercomputer',
-			x: 140,
-			y: 70,
-			width: 40,
-			height: 80,
-			walkTo: { x: 150, y: 160, dir: 'N' },
+			x: 106,
+			y: 34,
+			width: 108,
+			height: 116,
+			walkTo: { x: 160, y: 158, dir: 'N' },
 			look: g => g.say('A Silicon Graphics supercomputer. It costs more than the house in Prague. And the street.'),
 			interact: browse,
 			useItem: copy
@@ -35,41 +35,41 @@ export default {
 		{
 			id: 'render',
 			name: 'Monitor',
-			x: 186,
-			y: 80,
-			width: 36,
-			height: 30,
+			x: 120,
+			y: 44,
+			width: 80,
+			height: 58,
 			look: g => g.say(g.flag('sawRender') ? 'The render of the heroine. All Brno is talking about her.' : 'Pictures, one after another.')
 		},
 		{
 			id: 'chair',
 			name: 'Chair',
-			x: 110,
-			y: 120,
-			width: 20,
-			height: 30,
-			walkTo: { x: 120, y: 160, dir: 'N' },
+			x: 76,
+			y: 118,
+			width: 22,
+			height: 32,
+			walkTo: { x: 96, y: 160, dir: 'N' },
 			interact: browse
 		},
 		{
 			id: 'drive',
 			name: 'Disk drive',
-			x: 144,
-			y: 104,
-			width: 16,
-			height: 6,
-			walkTo: { x: 150, y: 160, dir: 'N' },
+			x: 136,
+			y: 112,
+			width: 48,
+			height: 8,
+			walkTo: { x: 160, y: 158, dir: 'N' },
 			look: g => g.say('A disk drive, the only part of the machine I can afford.'),
 			useItem: copy
 		},
 		{
 			id: 'magnet',
 			name: 'Demonstration stand',
-			x: 30,
-			y: 104,
+			x: 16,
+			y: 100,
 			width: 40,
-			height: 40,
-			walkTo: { x: 50, y: 160, dir: 'N' },
+			height: 46,
+			walkTo: { x: 40, y: 160, dir: 'N' },
 			look: g => g.say('Some demonstration on the other side. Data storage of the future, or something.')
 		}
 	]
@@ -109,7 +109,7 @@ async function copyRender(g) {
 		g.setFlag('copiedRender');
 		await g.walk(220, 170, 'saleswoman');
 		await g.say('saleswoman', 'Sir? Sir! The forms!');
-		await g.walk(50, 164);
+		await g.walk(40, 164);
 		await g.walk(10, 180);
 		await g.goTo('invexVr', 'sgi');
 	});
@@ -117,13 +117,24 @@ async function copyRender(g) {
 
 function paintBackground(context, width, height) {
 	paintHall(context, width, height, '#b0a8c8');
-	rect(context, 140, 70, 40, 80, '#6a3a8a');
-	rect(context, 144, 104, 16, 3, '#101010');
-	rect(context, 186, 80, 36, 30, '#2a2a2a');
-	rect(context, 189, 83, 30, 24, '#3a4a6a');
-	ellipse(context, 204, 92, 4, 5, '#e0b090');
-	polygon(context, [198, 106, 204, 96, 210, 106], '#a03040');
-	rect(context, 110, 120, 20, 30, '#3a3a3a');
-	rect(context, 30, 104, 40, 40, '#8a8a90');
-	polygon(context, [40, 112, 60, 112, 60, 136, 54, 136, 54, 118, 46, 118, 46, 136, 40, 136], '#c02020');
+
+	//the supercomputer stands in the middle, its big screen with the heroine turned to us
+	rect(context, 106, 34, 108, 116, '#6a3a8a');
+	rect(context, 106, 34, 108, 4, '#8a5aaa');
+	rect(context, 116, 40, 88, 66, '#2a2a2a');
+	rect(context, 120, 44, 80, 58, '#3a4a6a');
+	ellipse(context, 160, 62, 10, 12, '#e0b090');
+	polygon(context, [150, 54, 160, 46, 170, 54, 172, 72, 168, 60, 152, 60, 148, 72], '#6a3a1a');
+	polygon(context, [140, 102, 150, 78, 170, 78, 180, 102], '#a03040');
+	rect(context, 136, 112, 48, 8, '#3a2a4a');
+	rect(context, 140, 115, 40, 2, '#101010');
+	for (let x = 114; x < 208; x += 8)
+		rect(context, x, 130, 4, 12, '#4a2a6a');
+
+	//the chair to sit at it, and the demonstration stand with the big magnet
+	rect(context, 78, 118, 18, 16, '#3a3a3a');
+	rect(context, 76, 134, 22, 4, '#2a2a2a');
+	rect(context, 86, 138, 2, 12, '#1a1a1a');
+	rect(context, 16, 100, 40, 46, '#8a8a90');
+	polygon(context, [26, 108, 46, 108, 46, 136, 40, 136, 40, 114, 32, 114, 32, 136, 26, 136], '#c02020');
 }

@@ -1,4 +1,5 @@
-import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
+import { dither, ellipse, rect } from '../../engine/paint.js';
+import { nearExit, paintRoom } from '../view.js';
 
 //the shop on the Street: groceries, batteries, and carnival masks; the dolphin mask costs Haquel's cash
 export default {
@@ -6,18 +7,12 @@ export default {
 	music: 'indoors',
 	background: paintBackground,
 	walkArea: [10, 150, 310, 150, 316, 199, 4, 199],
-	scaling: { top: 150, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
+	scaling: { top: 150, topScale: 0.85, bottom: 199, bottomScale: 1.1 },
 	entries: {
-		street: { x: 40, y: 180, dir: 'E', sound: 'shopDoor' }
+		street: { x: 160, y: 188, dir: 'N', sound: 'shopDoor' }
 	},
 	objects: [
-		{
-			id: 'door',
-			name: 'Street',
-			polygon: [0, 150, 14, 150, 14, 199, 0, 199],
-			walkTo: { x: 8, y: 180, dir: 'W' },
-			exit: { room: 'street', entry: 'shop' }
-		},
+		nearExit('door', 'Street', { room: 'street', entry: 'shop' }),
 		{
 			id: 'counters',
 			name: 'Counters',
@@ -72,8 +67,9 @@ export async function buyMask(g) {
 }
 
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, 150, '#d8d0b0', '#c8c0a0', 0.3);
-	gradient(context, 0, 150, width, height - 150, ['#8a7a60', '#7a6a50', '#6a5a40']);
+	//seen from the door: the counters across the back, the masks on the wall above them
+	dither(context, 14, 14, 292, 136, '#d8d0b0', '#c8c0a0', 0.3);
+	paintRoom(context, width, height, [14, 14, 306, 150], { ceiling: '#e8e0c8', side: '#c0b898', sideDither: '#b0a888', floor: '#7a6a50', floorDither: '#6a5a40' });
 	rect(context, 30, 110, 120, 40, '#7a5a3a');
 	rect(context, 30, 106, 120, 4, '#5a3a2a');
 	for (let x = 36; x < 146; x += 10)

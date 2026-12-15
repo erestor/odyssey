@@ -43,7 +43,7 @@ export default {
 	background: 'rooms/beach/bg.png',      //image path under wwwroot/Assets, or a painter (context, width, height) => {}
 	walkArea: { outer: [...], holes: [[...], [...]] },   //or just a flat polygon; omitted = the whole room
 	scaling: { top: 148, topScale: 0.8, bottom: 199, bottomScale: 1.05 },   //actors get smaller towards the top
-	entries: { start: { x: 60, y: 176, dir: 'E' } },     //where the player appears; g.goTo(room, entry)
+	entries: { start: { x: 60, y: 176, dir: 'E' } },     //where the player appears; g.goTo(room, entry). sitting: true seats him
 	onEnter: async (g, { firstVisit, entry }) => {},
 	onLeave: async g => {},
 	chatter: g => [[['kleinert', '...'], ['urbanek', '...']], ...],   //talk among the actors while the player is free; null for none
@@ -120,6 +120,7 @@ hermit: {
 	name: 'Old hermit',          //makes the actor interactive; the player has no name
 	talkColor: '#a0e8ff',
 	room: 'beach', x: 238, y: 172, dir: 'W',
+	sitting: true,               //sits instead of standing, until he walks
 	speed: 64,                   //pixels per second at scale 1
 	costume: { colors: { hair: '#e0e0e0', shirt: '#6a7a3a', beard: '#c0c0c0' } },   //placeholder figure; beard is optional
 	look, interact, useItem      //same as objects

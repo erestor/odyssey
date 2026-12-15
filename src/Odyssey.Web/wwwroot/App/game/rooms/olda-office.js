@@ -1,4 +1,4 @@
-import { dither, gradient, rect } from '../../engine/paint.js';
+import { flatWall, paintCornerRoom, plane } from '../view.js';
 import { rollCredits } from './credits.js';
 
 const playing = g => !g.flag('oldaCaught');
@@ -7,15 +7,21 @@ const playing = g => !g.flag('oldaCaught');
 const iddqd = 'Type IDDQD.',
 	advice = ['Shoot the walls.', 'Jump!', 'Look behind you!', 'Mr. Olda? I\'m from Macrospore.', iddqd, 'Never mind.'];
 
+//the office is seen from its near right corner, over Olda's shoulder, so the shooter on his screen shows
+const long = plane(40, 136, 100, 320, 166, 176),
+	short = plane(40, 136, 100, 0, 150, 130),
+	wall = flatWall(long, 156, [-0.5, 0.8]),
+	desk = wall.forward(5);
+
 //Mr. Olda's office, modelled on the interview in Score 6: the computer with the shooter, the floppy disk with the label, the telephone
 export default {
 	name: 'Mr. Olda\'s office',
 	music: 'tension',
 	background: paintBackground,
-	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
-	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
+	walkArea: [0, 164, 40, 148, 320, 178, 320, 199, 0, 199],
+	scaling: { top: 148, topScale: 0.8, bottom: 199, bottomScale: 1.1 },
 	entries: {
-		door: { x: 36, y: 182, dir: 'E', sound: 'door' }
+		door: { x: 62, y: 162, dir: 'S', sound: 'door' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		Object.assign(g.actor('olda'), { room: 'oldaOffice', x: 240, y: 166, visible: true });
@@ -34,21 +40,15 @@ export default {
 		{
 			id: 'door',
 			name: 'Door',
-			x: 6,
-			y: 90,
-			width: 26,
-			height: 66,
-			walkTo: { x: 24, y: 176, dir: 'W' },
+			...wall.area(6, 90, 26, 66),
+			walkTo: { x: 58, y: 158, dir: 'N' },
 			look: g => g.say('The door, the way Mr. Olda left it. Ajar.'),
 			exit: { room: 'oldaDoor', sound: 'door' }
 		},
 		{
 			id: 'computer',
 			name: 'Computer',
-			x: 222,
-			y: 96,
-			width: 44,
-			height: 36,
+			...desk.area(222, 96, 44, 36),
 			draw: paintShooter,
 			look: g => g.say(playing(g) ?
 				'A shooter. Corridors, monsters and a lot of shooting. Mr. Olda is losing.' :
@@ -58,36 +58,27 @@ export default {
 		{
 			id: 'floppy',
 			name: 'Floppy disk',
-			x: 270,
-			y: 132,
-			width: 8,
-			height: 4,
+			...desk.area(270, 132, 8, 4),
 			draw: context => {
-				rect(context, 270, 132, 8, 4, '#3a3a3a');
-				rect(context, 271, 132, 6, 2, '#e0e0d0');
+				desk.paint(context, 270, 132, 8, 4, '#3a3a3a');
+				desk.paint(context, 271, 132, 6, 2, '#e0e0d0');
 			},
-			walkTo: { x: 262, y: 166, dir: 'N' },
+			walkTo: { x: 269, y: 178, dir: 'N' },
 			look: g => g.say('A floppy disk by the keyboard. The label says "Dark Force". The same as on Elba, and in the Pirate\'s lair.'),
 			interact: g => g.say('It\'s Mr. Olda\'s. For now.')
 		},
 		{
 			id: 'telephone',
 			name: 'Telephone',
-			x: 176,
-			y: 126,
-			width: 14,
-			height: 8,
-			walkTo: { x: 184, y: 166, dir: 'N' },
+			...desk.area(176, 126, 14, 8),
+			walkTo: { x: 201, y: 172, dir: 'N' },
 			look: g => g.say('A telephone, unplugged at the wall. Mr. Olda takes no calls after six.'),
 			interact: g => g.say('It\'s not my phone. And it\'s unplugged.')
 		},
 		{
 			id: 'certificate',
 			name: 'Certificate',
-			x: 90,
-			y: 50,
-			width: 30,
-			height: 22,
+			...wall.area(90, 50, 30, 22),
 			look: g => g.say('"Publisher of the Year 1993". Under it, smaller: "Score".')
 		}
 	]
@@ -162,37 +153,34 @@ export async function openBriefcase(g) {
 
 function paintShooter(context, time, g) {
 	if (!playing(g)) {
-		rect(context, 226, 100, 36, 24, '#300000');
-		rect(context, 232, 110, 24, 4, '#e04040');
+		desk.paint(context, 226, 100, 36, 24, '#300000');
+		desk.paint(context, 232, 110, 24, 4, '#e04040');
 		return;
 	}
 
 	const frame = time / 250 | 0;
-	rect(context, 226, 100, 36, 24, '#2a2018');
-	rect(context, 236, 104, 16, 16, '#4a3a2a');
-	rect(context, 238 + frame % 3 * 3, 108, 6, 8, '#60a040');
-	rect(context, 242, 118, 4, 6, '#8a8a8a');
+	desk.paint(context, 226, 100, 36, 24, '#2a2018');
+	desk.paint(context, 236, 104, 16, 16, '#4a3a2a');
+	desk.paint(context, 238 + frame % 3 * 3, 108, 6, 8, '#60a040');
+	desk.paint(context, 242, 118, 4, 6, '#8a8a8a');
 	if (frame % 4 === 0)
-		rect(context, 243, 114, 2, 3, '#f0e040');
+		desk.paint(context, 243, 114, 2, 3, '#f0e040');
 }
 
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, 156, '#6a6a7a', '#5a5a6a', 0.3);
-	gradient(context, 0, 156, width, height - 156, ['#4a4a5a', '#3a3a4a']);
+	paintCornerRoom(context, width, height, long, short, { ceiling: '#4a4a58', wall: '#6a6a7a', wallDither: '#5a5a6a', side: '#5e5e6e', sideDither: '#50505e', floor: '#4a4a5a', floorDither: '#3a3a4a' });
 
 	//the door, a window on the evening city, the certificate, the desk with the telephone and the computer, and the chair
-	rect(context, 6, 90, 26, 66, '#3a3a4a');
-	rect(context, 140, 30, 60, 50, '#1a2a4a');
+	wall.paint(context, 6, 90, 26, 66, '#3a3a4a');
+	wall.paint(context, 140, 30, 60, 50, '#1a2a4a');
 	for (let x = 146; x < 196; x += 12)
-		rect(context, x, 60 + x % 5 * 3, 6, 20 - x % 5 * 3, '#e0d080');
+		wall.paint(context, x, 60 + x % 5 * 3, 6, 20 - x % 5 * 3, '#e0d080');
 
-	rect(context, 90, 50, 30, 22, '#e8e0c8');
-	rect(context, 94, 54, 22, 2, '#8a6a28');
-	rect(context, 160, 134, 130, 4, '#6a4a2a');
-	rect(context, 166, 138, 4, 18, '#4a3020');
-	rect(context, 280, 138, 4, 18, '#4a3020');
-	rect(context, 176, 126, 14, 8, '#2a2a2a');
-	rect(context, 222, 96, 44, 32, '#c8c8c0');
-	rect(context, 226, 100, 36, 24, '#101010');
-	rect(context, 236, 128, 16, 6, '#a8a8a0');
+	wall.paint(context, 90, 50, 30, 22, '#e8e0c8');
+	wall.paint(context, 94, 54, 22, 2, '#8a6a28');
+	wall.table(context, 160, 134, 130, 10, '#6a4a2a', '#4a3020');
+	desk.paint(context, 176, 126, 14, 8, '#2a2a2a');
+	desk.paint(context, 222, 96, 44, 32, '#c8c8c0');
+	desk.paint(context, 226, 100, 36, 24, '#101010');
+	desk.paint(context, 236, 128, 16, 6, '#a8a8a0');
 }

@@ -1,5 +1,10 @@
-import { dither, gradient, rect } from '../../engine/paint.js';
+import { gradient, polygon, rect } from '../../engine/paint.js';
 import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
+import { area, paintOn, plane } from '../view.js';
+
+//the narrow street is seen from low down along its length: the Radost theatre on the left, dark tenements on the right
+const left = plane(0, streetFloor, 230, 136, 120, 46),
+	right = plane(320, streetFloor, 230, 184, 120, 46);
 
 //Cejl, on the way to Ludwig: the gang mugs Marinel the first time, then only eyes him
 export default {
@@ -21,10 +26,7 @@ export default {
 		{
 			id: 'radost',
 			name: 'Radost theatre',
-			x: 60,
-			y: 40,
-			width: 90,
-			height: 110,
+			...area(left, 0.2, 0.72, 0, 0.6),
 			look: g => g.say('The Radost theatre. Puppets for children by day. Tonight the show is me.')
 		},
 		{
@@ -88,13 +90,25 @@ async function mugging(g) {
 
 function paintBackground(context, width, height) {
 	gradient(context, 0, 0, width, streetFloor, ['#3a3a5a', '#5a5a7a', '#7a7a8a']);
-	dither(context, 0, 30, width, streetFloor - 30, '#6a6458', '#5a5448', 0.4);
-	rect(context, 60, 40, 90, 110, '#b8a080');
-	rect(context, 64, 46, 82, 16, '#c03030');
-	rect(context, 92, 110, 26, 40, '#4a2a1a');
-	for (let x = 180; x < 300; x += 30) {
-		rect(context, x, 60, 14, 18, '#2a2a3a');
-		rect(context, x, 100, 14, 18, '#2a2a3a');
+	polygon(context, [...left(1), ...right(1), ...right(0), ...left(0)], '#4a4a4a');
+	paintOn(context, left, 0, 1, 0, 1, '#6a6458', '#5a5448', 0.4);
+	paintOn(context, right, 0, 1, 0, 1, '#5a544c', '#4a443c', 0.4);
+
+	//the theatre with its sign and door
+	paintOn(context, left, 0.2, 0.72, 0, 0.6, '#b8a080');
+	paintOn(context, left, 0.23, 0.69, 0.48, 0.57, '#c03030');
+	paintOn(context, left, 0.4, 0.54, 0, 0.24, '#4a2a1a');
+	for (let along = 0.08; along < 0.9; along += 0.14) {
+		paintOn(context, right, along, along + 0.07, 0.26, 0.36, '#2a2a3a');
+		paintOn(context, right, along, along + 0.07, 0.5, 0.6, '#2a2a3a');
+		paintOn(context, right, along, along + 0.07, 0.74, 0.84, '#2a2a3a');
 	}
+
+	//somebody is always waiting at the far end
+	for (const x of [150, 158, 167]) {
+		rect(context, x, 108, 4, 12, '#1a1a22');
+		rect(context, x + 1, 105, 2, 3, '#1a1a22');
+	}
+
 	paintPavement(context, width, height);
 }

@@ -1,16 +1,17 @@
 import { rect } from '../../engine/paint.js';
 import { placeOfficers } from '../pirate.js';
-import { drives, paintLair } from './lair.js';
+import { drives, paintLair, screens } from './lair.js';
 
-//the Pirate's lair from the prologue, seen from the inside while the officers search it; the confession ends Act 1
+//the Pirate's lair from the prologue, from the same place above the door and now lit, while the officers search it;
+//the confession ends Act 1
 export default {
 	name: 'The Pirate\'s lair',
 	music: 'lair',
 	background: paintBackground,
-	walkArea: [10, 150, 310, 150, 316, 199, 4, 199],
-	scaling: { top: 150, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
+	walkArea: [4, 160, 150, 128, 200, 156, 312, 170, 316, 199, 4, 199],
+	scaling: { top: 128, topScale: 0.8, bottom: 199, bottomScale: 1.1 },
 	entries: {
-		door: { x: 40, y: 180, dir: 'E', sound: 'door' }
+		door: { x: 40, y: 186, dir: 'E', sound: 'door' }
 	},
 	onEnter: async g => {
 		const pirate = g.actor('pirate');
@@ -24,28 +25,29 @@ export default {
 	},
 	objects: [
 		drives,
+		screens,
 		{
 			id: 'boxes',
 			name: 'Disk boxes',
-			x: 30,
-			y: 110,
-			width: 256,
-			height: 24,
-			walkTo: { x: 120, y: 160, dir: 'N' },
+			x: 28,
+			y: 86,
+			width: 126,
+			height: 64,
+			walkTo: { x: 90, y: 160, dir: 'N' },
 			look: g => g.say('Boxes and boxes of disks, all labelled "Dark Force". The same label as on the Emperor\'s desk on Elba.')
 		},
 		{
 			id: 'records',
 			name: 'Customer records',
-			x: 260,
-			y: 140,
+			x: 232,
+			y: 112,
 			width: 20,
-			height: 10,
+			height: 12,
 			draw: context => {
-				rect(context, 260, 142, 20, 8, '#e0d8b0');
-				rect(context, 262, 140, 16, 2, '#c0b890');
+				rect(context, 234, 116, 16, 7, '#e0d8b0');
+				rect(context, 236, 114, 12, 2, '#c0b890');
 			},
-			walkTo: { x: 262, y: 162, dir: 'N' },
+			walkTo: { x: 236, y: 168, dir: 'N' },
 			look: g => g.say('Customer records. Half of Brno, and a whole page for Score. The magazine from Invex. Interesting.')
 		}
 	]
@@ -60,6 +62,4 @@ async function search(g) {
 
 function paintBackground(context, width, height) {
 	paintLair(context, width, height);
-	rect(context, 0, 150, width, height - 150, '#3a2a1a');
-	rect(context, 250, 150, 40, 4, '#5a3a2a');
 }

@@ -149,7 +149,7 @@ export class Walkthrough {
 			entry = room.entry(entryName),
 			firstVisit = !this.state.visited[id];
 
-		this.player.restore({ room: room.isMap ? null : id, x: entry.x, y: entry.y, dir: entry.dir ?? 'S' });
+		this.player.restore({ room: room.isMap ? null : id, x: entry.x, y: entry.y, dir: entry.dir ?? 'S', sitting: entry.sitting });
 		this.state.visited[id] = true;
 		this.state.room = id;
 		this.room = room;

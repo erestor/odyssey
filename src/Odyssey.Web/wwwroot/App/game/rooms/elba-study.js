@@ -1,12 +1,17 @@
-import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
+import { ellipse, polygon, rect } from '../../engine/paint.js';
+import { area, paintOn, plane } from '../view.js';
+
+//the study is seen from a corner: the desk stands in front of the wall with the maps, the door to the terrace is in the other wall
+const left = plane(224, 140, 112, 0, 156, 170),
+	right = plane(224, 140, 112, 320, 154, 150);
 
 //the dream of Elba: the Emperor's study, on the layout of the dropped Francouz's cave
 export default {
 	name: 'Elba',
 	music: 'elba',
 	background: paintBackground,
-	walkArea: [0, 152, 320, 152, 320, 199, 0, 199],
-	scaling: { top: 152, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
+	walkArea: [0, 158, 224, 144, 320, 156, 320, 199, 0, 199],
+	scaling: { top: 144, topScale: 0.85, bottom: 199, bottomScale: 1.1 },
 	entries: {
 		start: { x: 120, y: 180, dir: 'E' },
 		terrace: { x: 300, y: 176, dir: 'W' }
@@ -19,7 +24,7 @@ export default {
 		{
 			id: 'terrace',
 			name: 'Terrace',
-			polygon: [304, 90, 320, 90, 320, 199, 304, 199],
+			...area(right, 0.5, 0.96, 0, 0.72),
 			walkTo: { x: 310, y: 176, dir: 'E' },
 			exit: { room: 'elbaTerrace', entry: 'study' }
 		},
@@ -75,10 +80,7 @@ export default {
 		{
 			id: 'maps',
 			name: 'Maps',
-			x: 150,
-			y: 40,
-			width: 60,
-			height: 40,
+			...area(left, 0.06, 0.34, 0.5, 0.86),
 			walkTo: { x: 180, y: 166, dir: 'N' },
 			look: g => g.say('Maps of France, with a route from Elba to Paris pencilled in. Subtle.')
 		}
@@ -86,12 +88,20 @@ export default {
 };
 
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, 152, '#b8a078', '#a89068', 0.35);
-	rect(context, 150, 40, 60, 40, '#e8d8b0');
-	rect(context, 160, 50, 40, 2, '#5a7ab0');
-	rect(context, 304, 90, 16, 62, '#8ab0d0');
+	rect(context, 0, 0, width, height, '#c8b088');
+	paintOn(context, left, 0, 1, 0, 1, '#b8a078', '#a89068', 0.35);
+	paintOn(context, right, 0, 1, 0, 1, '#ac946c', '#9c845c', 0.35);
+	polygon(context, [...left(1), ...left(0), ...right(1), width, height, 0, height], '#7a5a3a', '#6a4a2a', 0.3);
+
+	//the maps and the door to the terrace, full of the sea
+	paintOn(context, left, 0.06, 0.34, 0.5, 0.86, '#e8d8b0');
+	paintOn(context, left, 0.1, 0.3, 0.66, 0.69, '#5a7ab0');
+	paintOn(context, right, 0.5, 0.96, 0, 0.72, '#8ab0d0');
+	paintOn(context, right, 0.5, 0.96, 0, 0.3, '#3a6aa8');
+
+	//the desk with the paper, the candles and the disk
 	rect(context, 30, 134, 120, 6, '#5a3a20');
-	rect(context, 34, 140, 4, 12, '#5a3a20');
+	rect(context, 34, 140, 4, 14, '#5a3a20');
 	rect(context, 142, 140, 4, 12, '#5a3a20');
 	rect(context, 44, 130, 40, 4, '#f0e8d0');
 	for (let x = 102; x < 122; x += 6) {
@@ -100,5 +110,4 @@ function paintBackground(context, width, height) {
 	}
 	rect(context, 130, 130, 10, 6, '#202020');
 	rect(context, 132, 131, 6, 2, '#c02020');
-	gradient(context, 0, 152, width, height - 152, ['#8a6a4a', '#7a5a3a', '#6a4a2a']);
 }

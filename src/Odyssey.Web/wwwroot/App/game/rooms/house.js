@@ -1,4 +1,4 @@
-import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
+import { ellipse, polygon, rect } from '../../engine/paint.js';
 import { marketNews } from './exchange.js';
 
 //the hotline booths Marinel can call from the house, once he has been to their places; the Brno ones are closed in Act 2
@@ -31,19 +31,26 @@ const games = [
 ];
 
 //Macrospore's safe house in Prague, left by the previous agent. Marinel sleeps, calls the hotline and goes out from here.
+//the room is seen from its near right corner: the left wall and the back wall meet in the far corner, and the door is in the near
+//wall, seen from behind. A place on a wall is given by how far along it is from the far corner (0-1) and how high up the wall (0-1).
+const corner = 160,
+	leftWall = (along, up = 0) => [corner * (1 - along), 100 + 50 * along - up * (86 + 74 * along)],
+	backWall = (along, up = 0) => [corner + 160 * along, 100 + 40 * along - up * (86 + 64 * along)],
+	radio = leftWall(0.56, 0.2);
+
 export default {
 	name: 'Safe house',
 	music: 'indoors',
 	background: paintBackground,
-	walkArea: [10, 150, 310, 150, 316, 199, 4, 199],
-	scaling: { top: 150, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
+	walkArea: [8, 172, corner, 120, 312, 166, 316, 199, 4, 199],
+	scaling: { top: 120, topScale: 0.8, bottom: 199, bottomScale: 1.1 },
 	entries: {
-		arrival: { x: 40, y: 176, dir: 'E' },
-		door: { x: 40, y: 176, dir: 'E', sound: 'door' },
-		booth: { x: 270, y: 170, dir: 'W' },
-		lab: { x: 256, y: 162, dir: 'S', sound: 'door' },
-		bed: { x: 118, y: 172, dir: 'S' },
-		morning: { x: 118, y: 172, dir: 'S' }
+		arrival: { x: 84, y: 188, dir: 'N' },
+		door: { x: 84, y: 188, dir: 'N', sound: 'door' },
+		booth: front(backWall, 0.86, 'S'),
+		lab: { ...front(backWall, 0.66, 'S'), sound: 'door' },
+		bed: front(leftWall, 0.5, 'S'),
+		morning: front(leftWall, 0.5, 'S')
 	},
 	onEnter: async (g, { firstVisit, entry }) => {
 		if (entry === 'morning' && !g.flag('woke'))
@@ -65,60 +72,54 @@ export default {
 		{
 			id: 'door',
 			name: 'Door',
-			x: 14,
-			y: 90,
-			width: 26,
-			height: 62,
-			walkTo: { x: 32, y: 160, dir: 'W' },
+			x: 58,
+			y: 170,
+			width: 54,
+			height: 30,
+			baseline: 900, //in the near wall, so in front of everybody
+			draw: context => {
+				rect(context, 58, 170, 54, 30, '#1a1008');
+				rect(context, 62, 174, 46, 26, '#3a2414');
+				rect(context, 100, 186, 3, 3, '#c8a848');
+			},
+			walkTo: { x: 84, y: 188, dir: 'S' },
 			look: g => g.say('The way out to Prague.'),
 			exit: { room: 'pragueMap', sound: 'door' }
 		},
 		{
 			id: 'bed',
 			name: 'Bed',
-			x: 80,
-			y: 132,
-			width: 70,
-			height: 26,
-			walkTo: { x: 118, y: 166, dir: 'N' },
+			...area(leftWall, 0.28, 0.72, -0.12, 0.16),
+			walkTo: front(leftWall, 0.5, 'W'),
 			look: g => g.say('A bed with a brass bedpost. The previous agent\'s, I suppose.'),
 			interact: sleep
 		},
 		{
 			id: 'pillow',
 			name: 'Pillow',
-			x: 80,
-			y: 131,
-			width: 18,
-			height: 9,
-			walkTo: { x: 100, y: 166, dir: 'N' },
+			...area(leftWall, 0.28, 0.38, 0.1, 0.24),
+			walkTo: front(leftWall, 0.34, 'W'),
 			look: g => g.say(g.flag('rippedPillow') ? 'A pillow, ripped open. Feathers now, only feathers.' : 'A lumpy pillow. It rustles.'),
 			interact: ripPillow
 		},
 		{
 			id: 'computer',
 			name: 'Computer',
-			x: 172,
-			y: 108,
-			width: 30,
-			height: 26,
-			walkTo: { x: 186, y: 160, dir: 'N' },
+			...area(backWall, 0.12, 0.28, 0.28, 0.54),
+			walkTo: front(backWall, 0.2, 'N'),
 			look: g => g.say('A PC with a disk drive. It could run anything Macrospore ever made.'),
 			interact: g => g.flag('act2') ? flyZephyr(g) : writeReview(g)
 		},
 		{
 			id: 'zephyr',
 			name: 'Zephyr 3.0 box',
-			x: 220,
-			y: 86,
-			width: 16,
-			height: 10,
+			...area(backWall, 0.42, 0.5, 0.55, 0.64),
 			visible: g => g.flag('act2'),
 			draw: context => {
-				rect(context, 220, 86, 16, 10, '#5a8ac8');
-				rect(context, 223, 88, 10, 3, '#e0e0e0');
+				paintOn(context, backWall, 0.42, 0.5, 0.55, 0.64, '#5a8ac8');
+				paintOn(context, backWall, 0.435, 0.485, 0.59, 0.62, '#e0e0e0');
 			},
-			walkTo: { x: 228, y: 160, dir: 'N' },
+			walkTo: front(backWall, 0.46, 'N'),
 			look: g => g.say('Zephyr 3.0 by Spectral Software, an original. The previous agent never got past the first mission.'),
 			interact: async g => {
 				if (g.flag('tookCard')) {
@@ -134,11 +135,8 @@ export default {
 		{
 			id: 'wardrobe',
 			name: 'Wardrobe',
-			x: 44,
-			y: 86,
-			width: 26,
-			height: 64,
-			walkTo: { x: 58, y: 162, dir: 'N' },
+			...area(leftWall, 0.78, 0.96, 0, 0.72),
+			walkTo: front(leftWall, 0.87, 'W'),
 			look: g => g.say('A wardrobe. The previous agent\'s clothes, the previous agent\'s smell.'),
 			interact: async g => {
 				if (g.flag('tookJacket')) {
@@ -154,12 +152,9 @@ export default {
 		{
 			id: 'cassettes',
 			name: 'Cassette rack',
-			x: 120,
-			y: 70,
-			width: 20,
-			height: 30,
+			...area(leftWall, 0.3, 0.4, 0.5, 0.78),
 			draw: paintCassettes,
-			walkTo: { x: 130, y: 160, dir: 'N' },
+			walkTo: front(leftWall, 0.4, 'W'),
 			look: g => g.say('A rack of cassettes. The previous agent liked music. Or at least owned some.'),
 			interact: async g => {
 				if (g.flag('tookCassette')) {
@@ -175,25 +170,22 @@ export default {
 		{
 			id: 'invitation',
 			name: 'Invitation',
-			x: 44,
-			y: 150,
+			x: 120,
+			y: 180,
 			width: 10,
 			height: 6,
 			item: 'invitation',
 			visible: g => g.flag('invitationArrived'),
-			draw: context => rect(context, 44, 151, 10, 5, '#f0e8d8'),
-			walkTo: { x: 52, y: 166, dir: 'W' },
+			draw: context => rect(context, 120, 181, 10, 5, '#f0e8d8'),
+			walkTo: { x: 124, y: 190, dir: 'N' },
 			look: g => g.say('A letter, pushed through the letter slot.'),
 			pickUpText: '"To an elite pilot." Spectral Software invites me to tour their headquarters.'
 		},
 		{
 			id: 'fridge',
 			name: 'Fridge',
-			x: 218,
-			y: 96,
-			width: 22,
-			height: 54,
-			walkTo: { x: 228, y: 160, dir: 'N' },
+			...area(backWall, 0.4, 0.53, 0, 0.55),
+			walkTo: front(backWall, 0.46, 'N'),
 			look: g => g.say('A fridge. It hums in Czech.'),
 			interact: openFridge,
 			useItem: {
@@ -204,11 +196,8 @@ export default {
 		{
 			id: 'tap',
 			name: 'Tap',
-			x: 302,
-			y: 102,
-			width: 16,
-			height: 22,
-			walkTo: { x: 298, y: 168, dir: 'E' },
+			...area(leftWall, 0.06, 0.2, 0.28, 0.54),
+			walkTo: front(leftWall, 0.13, 'W'),
 			look: g => g.say('A tap over a little sink. Prague water: it tastes of pipes, but honestly.'),
 			interact: g => g.say('I\'m not thirsty. Not for this.'),
 			useItem: {
@@ -235,60 +224,46 @@ export default {
 		{
 			id: 'lab',
 			name: 'Cellar door',
-			x: 244,
-			y: 92,
-			width: 24,
-			height: 58,
-			walkTo: { x: 256, y: 156, dir: 'N' },
+			...area(backWall, 0.58, 0.74, 0, 0.7),
+			walkTo: front(backWall, 0.66, 'N'),
 			look: g => g.say('The cellar door. The previous agent did chemistry down there. Or something like it.'),
 			exit: { room: 'lab', entry: 'house' }
 		},
 		{
 			id: 'booth',
 			name: 'Phone booth',
-			x: 272,
-			y: 82,
-			width: 28,
-			height: 70,
-			walkTo: { x: 270, y: 166, dir: 'E' },
+			...area(backWall, 0.8, 0.97, 0, 0.8),
+			walkTo: front(backWall, 0.86, 'N'),
 			look: g => g.say('A Macrospore hotline booth, right here in the house. It connects to the booths of the places I know.'),
 			interact: callHotline
 		},
 		{
 			id: 'pencils',
 			name: 'Pencils',
-			x: 168,
-			y: 129,
-			width: 12,
-			height: 4,
+			...area(backWall, 0.06, 0.12, 0.26, 0.31),
 			item: 'pencils',
 			draw: context => {
-				rect(context, 168, 129, 10, 1, '#e0c040');
-				rect(context, 169, 131, 10, 1, '#e0c040');
+				const [x, y] = backWall(0.07, 0.27);
+				rect(context, x - 2, y + 2, 8, 1, '#e0c040');
+				rect(context, x - 3, y + 4, 8, 1, '#e0c040');
 			},
-			walkTo: { x: 176, y: 160, dir: 'N' },
+			walkTo: front(backWall, 0.1, 'N'),
 			look: g => g.say('Four pencils by the computer. The previous agent wrote things down. Then took early retirement.')
 		},
 		{
 			id: 'floppy',
 			name: 'Floppy disk',
-			x: 206,
-			y: 128,
-			width: 6,
-			height: 4,
+			...area(backWall, 0.29, 0.34, 0.26, 0.31),
 			item: 'floppy',
-			draw: context => rect(context, 206, 128, 6, 4, '#3a3a3a'),
-			walkTo: { x: 200, y: 160, dir: 'N' },
+			draw: context => rect(context, backWall(0.3)[0] - 3, backWall(0.3, 0.27)[1] + 2, 6, 4, '#3a3a3a'),
+			walkTo: front(backWall, 0.3, 'N'),
 			look: g => g.say('A floppy disk the previous agent left by the computer.')
 		},
 		{
 			id: 'mouseHole',
 			name: 'Mouse hole',
-			x: 150,
-			y: 142,
-			width: 8,
-			height: 6,
-			walkTo: { x: 156, y: 160, dir: 'N' },
+			...area(leftWall, 0.225, 0.265, 0, 0.08),
+			walkTo: front(leftWall, 0.22, 'W'),
 			look: g => g.say('Thirty years ago, there\'d have been something in here.'),
 			interact: g => g.say('I\'d rather not put my hand in there.')
 		},
@@ -302,8 +277,8 @@ export default {
 			visible: g => g.flag('night'),
 			draw: context => {
 				rect(context, 0, 0, 320, 200, 'rgba(0, 0, 24, 0.7)');
-				rect(context, 100, 124, 14, 8, '#5a4a3a');
-				rect(context, 109, 126, 3, 3, '#40c040');
+				rect(context, radio[0] - 7, radio[1] - 8, 14, 8, '#5a4a3a');
+				rect(context, radio[0] + 2, radio[1] - 6, 3, 3, '#40c040');
 			}
 		}
 	]
@@ -532,41 +507,78 @@ async function callHotline(g) {
 }
 
 function paintCassettes(context, time, g) {
-	rect(context, 120, 70, 20, 30, '#5a3a20');
-	for (let y = 72; y < 98; y += 4)
-		rect(context, 122, y, 16, 3, y === 72 && !g.flag('tookCassette') ? '#e0c040' : '#3a3a3a');
+	paintOn(context, leftWall, 0.3, 0.4, 0.5, 0.78, '#5a3a20');
+	for (let row = 0; row < 6; row++) {
+		const up = 0.74 - row * 0.04;
+		paintOn(context, leftWall, 0.31, 0.39, up - 0.028, up, row === 0 && !g.flag('tookCassette') ? '#e0c040' : '#3a3a3a');
+	}
+}
+
+//the rectangle of the screen that a piece of a wall takes up, for a hotspot
+function area(wall, from, to, low, high) {
+	const xs = [wall(from)[0], wall(to)[0]],
+		ys = [wall(from, low)[1], wall(to, low)[1], wall(from, high)[1], wall(to, high)[1]],
+		x = Math.round(Math.min(...xs)),
+		y = Math.round(Math.min(...ys));
+
+	return { x, y, width: Math.round(Math.max(...xs)) - x, height: Math.round(Math.max(...ys)) - y };
+}
+
+//where Marinel stands on the floor in front of a place on a wall, facing the given way
+function front(wall, along, dir) {
+	const [x, y] = wall(along);
+	return { x: Math.round(x + (wall === leftWall ? 12 : -8)), y: Math.round(y + 28), dir };
+}
+
+//a rectangle on a wall, between two distances from the corner and two heights
+function paintOn(context, wall, from, to, low, high, color) {
+	polygon(context, [...wall(from, high), ...wall(to, high), ...wall(to, low), ...wall(from, low)], color);
+}
+
+//a piece of furniture standing against a wall and coming out of it into the room
+function paintBox(context, wall, from, to, high, out, top, face) {
+	const shift = wall === leftWall ? [out, out * 0.8] : [-out * 0.7, out],
+		moved = (along, up) => [wall(along, up)[0] + shift[0], wall(along, up)[1] + shift[1]];
+
+	polygon(context, [...wall(from, high), ...wall(to, high), ...moved(to, high), ...moved(from, high)], top);
+	polygon(context, [...moved(from, high), ...moved(to, high), ...moved(to, 0), ...moved(from, 0)], face);
 }
 
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, 150, '#a08a6a', '#8a7458', 0.35);
-	rect(context, 0, 146, width, 4, '#5a4030');
-	gradient(context, 0, 150, width, height - 150, ['#6a4a30', '#5a3a24', '#4a2e1c']);
+	rect(context, 0, 0, width, height, '#c8b898');
+	polygon(context, [...leftWall(1), ...leftWall(0), ...leftWall(0, 1), ...leftWall(1, 1)], '#a08a6a', '#8a7458', 0.35);
+	polygon(context, [...backWall(0), ...backWall(1), ...backWall(1, 1), ...backWall(0, 1)], '#947e60', '#806c50', 0.35);
+	polygon(context, [...leftWall(1), ...leftWall(0), ...backWall(1), width, height, 0, height], '#6a4a30', '#5a3a24', 0.4);
+	paintOn(context, leftWall, 0, 1, 0, 0.04, '#5a4030');
+	paintOn(context, backWall, 0, 1, 0, 0.04, '#5a4030');
 
-	//door, wardrobe, window, bed, computer, fridge and the booth
-	rect(context, 14, 90, 26, 60, '#5a3a20');
-	rect(context, 34, 120, 3, 3, '#c8a848');
-	rect(context, 44, 86, 26, 64, '#6a4a2a');
-	rect(context, 56, 88, 2, 60, '#4a3018');
-	rect(context, 52, 116, 2, 4, '#c8a848');
-	rect(context, 60, 116, 2, 4, '#c8a848');
-	rect(context, 60, 40, 40, 34, '#3a5a8a');
-	rect(context, 79, 40, 2, 34, '#5a4030');
-	rect(context, 80, 138, 70, 14, '#8a3030');
-	rect(context, 80, 132, 18, 8, '#e8e0d0');
-	rect(context, 76, 120, 4, 32, '#c8a848');
-	rect(context, 166, 132, 44, 4, '#5a3a20');
-	rect(context, 172, 108, 30, 22, '#c8c0b0');
-	rect(context, 175, 111, 24, 15, '#204060');
-	rect(context, 218, 96, 22, 54, '#e0e0e0');
-	rect(context, 236, 116, 2, 10, '#8a8a8a');
-	rect(context, 244, 92, 24, 58, '#6a4a2a');
-	rect(context, 262, 120, 3, 3, '#c8a848');
-	rect(context, 272, 82, 28, 68, '#c02020');
-	rect(context, 276, 88, 20, 30, '#8ab0d0');
-	rect(context, 282, 122, 8, 10, '#202020');
-	rect(context, 302, 116, 16, 8, '#c8c8c8');
-	rect(context, 304, 118, 12, 3, '#8a8a8a');
-	rect(context, 309, 104, 2, 12, '#a8a8b0');
-	rect(context, 306, 104, 7, 2, '#a8a8b0');
-	ellipse(context, 154, 146, 4, 4, '#1a1008');
+	//on the left wall the sink with the tap, the mouse hole, the bed under the window and the wardrobe
+	paintBox(context, leftWall, 0.06, 0.2, 0.36, 8, '#c8c8c8', '#a8a8a8');
+	rect(context, Math.round(leftWall(0.13)[0]), Math.round(leftWall(0.13, 0.52)[1]), 2, 10, '#a8a8b0');
+	rect(context, Math.round(leftWall(0.13)[0]), Math.round(leftWall(0.13, 0.52)[1]), 7, 2, '#a8a8b0');
+	ellipse(context, Math.round(leftWall(0.245)[0]), Math.round(leftWall(0.245, 0.03)[1]), 3, 3, '#1a1008');
+	paintOn(context, leftWall, 0.46, 0.66, 0.45, 0.82, '#5a4030');
+	paintOn(context, leftWall, 0.47, 0.555, 0.47, 0.8, '#3a5a8a');
+	paintOn(context, leftWall, 0.565, 0.65, 0.47, 0.8, '#3a5a8a');
+	paintOn(context, leftWall, 0.265, 0.28, 0, 0.32, '#c8a848');
+	paintBox(context, leftWall, 0.28, 0.72, 0.14, 14, '#a04040', '#8a3030');
+	paintBox(context, leftWall, 0.29, 0.38, 0.18, 9, '#e8e0d0', '#d0c8b8');
+	paintOn(context, leftWall, 0.78, 0.96, 0, 0.72, '#6a4a2a');
+	paintOn(context, leftWall, 0.868, 0.874, 0.02, 0.7, '#4a3018');
+	paintOn(context, leftWall, 0.85, 0.858, 0.34, 0.38, '#c8a848');
+	paintOn(context, leftWall, 0.884, 0.892, 0.34, 0.38, '#c8a848');
+
+	//on the back wall the desk with the computer, the fridge, the cellar door and the phone booth
+	paintBox(context, backWall, 0.06, 0.34, 0.26, 10, '#6a4a2a', '#5a3a20');
+	paintOn(context, backWall, 0.12, 0.28, 0.28, 0.54, '#c8c0b0');
+	paintOn(context, backWall, 0.14, 0.26, 0.33, 0.51, '#204060');
+	paintOn(context, backWall, 0.4, 0.53, 0, 0.55, '#e0e0e0');
+	paintOn(context, backWall, 0.4, 0.53, 0.36, 0.37, '#a8a8a8');
+	paintOn(context, backWall, 0.505, 0.515, 0.22, 0.32, '#8a8a8a');
+	paintOn(context, backWall, 0.57, 0.75, 0, 0.72, '#4a3018');
+	paintOn(context, backWall, 0.58, 0.74, 0, 0.7, '#6a4a2a');
+	paintOn(context, backWall, 0.71, 0.725, 0.32, 0.36, '#c8a848');
+	paintOn(context, backWall, 0.8, 0.97, 0, 0.8, '#c02020');
+	paintOn(context, backWall, 0.825, 0.945, 0.38, 0.74, '#8ab0d0');
+	paintOn(context, backWall, 0.86, 0.91, 0.2, 0.33, '#202020');
 }

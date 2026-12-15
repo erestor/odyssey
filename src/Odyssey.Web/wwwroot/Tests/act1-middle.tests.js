@@ -130,7 +130,7 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('geography');
 			expect(w.said).toEqual(['Locked. Geography is not on today.']);
 			await w.interact('informatics');
-			expect(w.actors.get('urbanek').x).toBe(120);
+			expect(w.actors.get('urbanek').x).toBe(146);
 			expect(w.actors.get('urbanek').dir).toBe('N');
 			await w.interact('urbanek');
 			expect(w.said).toEqual(['...and every GOTO, young man, is a little lie about where your program is going.']);

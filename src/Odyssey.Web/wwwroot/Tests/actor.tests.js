@@ -21,6 +21,13 @@ describe('Actor', () => {
 		expect(await second).toBeFalse();
 	});
 
+	it('walk makes a sitting actor stand up', () => {
+		const actor = create();
+		actor.restore({ x: 0, y: 100, sitting: true });
+		actor.walk([{ x: 30, y: 100 }]);
+		expect(actor.sitting).toBeFalse();
+	});
+
 	it('walk with an empty path resolves true at once', async () => {
 		expect(await create().walk([])).toBeTrue();
 	});
@@ -52,8 +59,8 @@ describe('Actor', () => {
 
 	it('toJSON round trips through restore with whole pixel positions', () => {
 		const actor = create();
-		actor.restore({ room: 'cave', x: 10.6, y: 20.2, dir: 'W', visible: false });
-		expect(actor.toJSON()).toEqual({ room: 'cave', x: 11, y: 20, dir: 'W', visible: false });
+		actor.restore({ room: 'cave', x: 10.6, y: 20.2, dir: 'W', visible: false, sitting: true });
+		expect(actor.toJSON()).toEqual({ room: 'cave', x: 11, y: 20, dir: 'W', visible: false, sitting: true });
 	});
 
 	it('contains uses the costume size and scale above the feet', () => {

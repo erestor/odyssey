@@ -1,5 +1,10 @@
-import { dither, rect } from '../../engine/paint.js';
-import { groundRoom, jungleExit, paintGround, paintJungle } from '../brazil.js';
+import { polygon, rect } from '../../engine/paint.js';
+import { groundFloor, groundRoom, jungleExit, paintClearing, paintGround } from '../brazil.js';
+import { paintFigure, paintOn, plane } from '../view.js';
+
+//the street is seen along its length: the huts run away on both sides, the overturned truck lies across the near end
+const left = plane(0, groundFloor, 84, 116, 110, 24),
+	right = plane(320, groundFloor, 84, 176, 110, 24);
 
 //the street of huts, with the truck that overturned last week; everybody takes its potatoes for free
 export default {
@@ -45,23 +50,40 @@ export default {
 			y: 110,
 			width: 70,
 			height: 46,
+			draw: paintLocals,
 			look: g => g.say('A crowd of locals, each with a bag of free potatoes.'),
 			interact: g => g.say('They smile, nod and go on carrying potatoes.')
 		}
 	]
 };
 
-function paintBackground(context, width, height) {
-	paintJungle(context, width);
-	paintGround(context, width, height);
-	for (const x of [10, 270]) {
-		dither(context, x, 90, 44, 66, '#a08a5a', '#8a7448', 0.3);
-		rect(context, x - 4, 84, 52, 8, '#6a5a30');
+//the locals carry the potatoes away, bobbing under their bags
+function paintLocals(context, time) {
+	for (let local = 0; local < 6; local++) {
+		const x = 66 + local * 11,
+			step = Math.floor(time / 350 + local * 1.7) % 2;
+
+		paintFigure(context, x, 153 - local % 2 * 3 - step, 28, local % 2 ? '#c87040' : '#4a6ac8');
+		rect(context, x - 4, 121 - local % 2 * 3 - step, 8, 5, '#a08a5a');
 	}
-	rect(context, 150, 120, 110, 30, '#4a6a3a');
-	rect(context, 150, 112, 40, 10, '#3a5a2a');
-	rect(context, 160, 146, 14, 10, '#202020');
-	rect(context, 230, 146, 14, 10, '#202020');
-	for (let x = 64; x < 128; x += 12)
-		rect(context, x, 130 + x % 9, 6, 24, x % 24 ? '#c87040' : '#4a6ac8');
+}
+
+function paintBackground(context, width, height) {
+	paintClearing(context, width, 104);
+	paintGround(context, width, height);
+	polygon(context, [...left(1), ...right(1), ...right(0), ...left(0)], '#b89868');
+	for (const side of [left, right]) {
+		for (const [from, to] of [[0.04, 0.34], [0.42, 0.66], [0.72, 0.9]]) {
+			paintOn(context, side, from, to, 0, 0.7, '#a08a5a', '#8a7448', 0.3);
+			paintOn(context, side, from - 0.02, to + 0.02, 0.7, 1, '#6a5a30');
+			paintOn(context, side, from + (to - from) * 0.4, from + (to - from) * 0.62, 0, 0.46, '#3a2a1a');
+		}
+	}
+
+	//the truck on its side, the wheels in the air
+	rect(context, 150, 124, 110, 30, '#4a6a3a');
+	rect(context, 150, 140, 40, 14, '#3a5a2a');
+	rect(context, 156, 144, 12, 6, '#8ab0c0');
+	rect(context, 196, 116, 16, 9, '#202020');
+	rect(context, 236, 116, 16, 9, '#202020');
 }

@@ -1,4 +1,5 @@
-import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
+import { dither, ellipse, polygon, rect } from '../../engine/paint.js';
+import { paintRoom } from '../view.js';
 
 //the hall of Kennedy's villa: statues, candlesticks and the fax that brings Kennedy his money
 export default {
@@ -8,7 +9,7 @@ export default {
 	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
-		door: { x: 40, y: 182, dir: 'E', sound: 'door' }
+		door: { x: 160, y: 190, dir: 'N', sound: 'door' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (!firstVisit)
@@ -31,11 +32,8 @@ export default {
 		{
 			id: 'door',
 			name: 'Door',
-			x: 6,
-			y: 90,
-			width: 28,
-			height: 66,
-			walkTo: { x: 24, y: 176, dir: 'W' },
+			polygon: [0, 190, 320, 190, 320, 199, 0, 199],
+			walkTo: { x: 160, y: 194, dir: 'S' },
 			look: g => g.say('The door out to the lawn.'),
 			exit: { room: 'kennedyVilla', entry: 'door' }
 		},
@@ -61,7 +59,7 @@ export default {
 		{
 			id: 'fax',
 			name: 'Fax machine',
-			x: 270,
+			x: 252,
 			y: 116,
 			width: 24,
 			height: 14,
@@ -93,14 +91,15 @@ function paintFlames(context, time) {
 }
 
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, 156, '#d8c8a8', '#c8b898', 0.3);
-	rect(context, 0, 0, width, 8, '#8a6a3a');
-	gradient(context, 0, 156, width, height - 156, ['#e8e0d0', '#d0c8b8', '#b8b0a0']);
-	for (let x = 0; x < width; x += 20)
-		rect(context, x, 156, 1, height - 156, '#a8a090');
+	//seen from the door down the middle of the hall: statues, the table and the fax along the back wall, marble all the way to it
+	dither(context, 30, 14, 260, 142, '#d8c8a8', '#c8b898', 0.3);
+	paintRoom(context, width, height, [30, 14, 290, 156], { ceiling: '#8a6a3a', side: '#c8b898', sideDither: '#b8a888', floor: '#e8e0d0', floorDither: '#d0c8b8' });
+	for (let x = 30; x <= 290; x += 26)
+		polygon(context, [x, 156, x + 1, 156, 160 + (x - 160) * 1.9 + 1, height, 160 + (x - 160) * 1.9, height], '#a8a090');
 
-	//the door, the statues, the table with the candlesticks, the fax and a chandelier
-	rect(context, 6, 90, 28, 66, '#6a3a1a');
+	for (const y of [163, 173, 186])
+		rect(context, 0, y, width, 1, '#a8a090');
+
 	for (const x of [64, 110]) {
 		rect(context, x, 140, 30, 16, '#a8a8a0');
 		rect(context, x + 9, 96, 12, 44, '#e8e8e0');
@@ -111,9 +110,11 @@ function paintBackground(context, width, height) {
 	rect(context, 162, 138, 52, 4, '#5a3a1a');
 	rect(context, 166, 142, 3, 14, '#4a2a10');
 	rect(context, 207, 142, 3, 14, '#4a2a10');
-	rect(context, 266, 130, 32, 26, '#e8e8e0');
-	rect(context, 270, 118, 24, 12, '#3a3a3a');
-	rect(context, 274, 114, 16, 4, '#f0f0f0');
-	rect(context, 150, 8, 2, 20, '#c8a848');
-	rect(context, 134, 28, 34, 4, '#c8a848');
+	rect(context, 248, 130, 32, 26, '#e8e8e0');
+	rect(context, 252, 118, 24, 12, '#3a3a3a');
+	rect(context, 256, 114, 16, 4, '#f0f0f0');
+	rect(context, 159, 0, 2, 26, '#c8a848');
+	rect(context, 138, 26, 44, 4, '#c8a848');
+	for (let x = 140; x < 182; x += 10)
+		rect(context, x, 21, 2, 5, '#f0e8c0');
 }

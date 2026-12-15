@@ -1,15 +1,20 @@
-import { dither, rect } from '../../engine/paint.js';
+import { polygon, rect } from '../../engine/paint.js';
+import { area, paintOn, plane } from '../view.js';
 
-//the school corridor: chemistry, physics and the locked geography room at the back, informatics far right
-const floor = 150,
-	door = (id, name, x, look, exit) => ({
+//the school corridor, seen down its length: chemistry on the left and physics on the right, the locked geography room at the end,
+//the stairs and informatics near the camera, and the way out behind it
+const left = plane(130, 110, 60, 0, 180, 200),
+	right = plane(190, 110, 60, 320, 180, 200),
+	end = plane(130, 110, 60, 190, 110, 60),
+	beside = (wall, along, dir) => {
+		const [x, y] = wall(along);
+		return { x: Math.round(x + (wall === left ? 18 : wall === right ? -18 : 0)), y: Math.round(y + 6), dir };
+	},
+	door = (id, name, wall, from, to, look, exit) => ({
 		id,
 		name,
-		x,
-		y: 86,
-		width: 30,
-		height: 64,
-		walkTo: { x: x + 15, y: 160, dir: 'N' },
+		...area(wall, from, to, 0, 0.72),
+		walkTo: beside(wall, (from + to) / 2, wall === left ? 'W' : wall === right ? 'E' : 'N'),
 		look: g => g.say(look),
 		...exit ? { exit } : { interact: tryGeography }
 	});
@@ -18,40 +23,31 @@ export default {
 	name: 'School corridor',
 	music: 'school',
 	background: paintBackground,
-	walkArea: [0, floor, 320, floor, 320, 199, 0, 199],
-	scaling: { top: floor, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
+	walkArea: [134, 114, 186, 114, 312, 184, 316, 199, 4, 199, 8, 184],
+	scaling: { top: 114, topScale: 0.5, bottom: 199, bottomScale: 1.1 },
 	entries: {
-		entrance: { x: 30, y: 182, dir: 'E', sound: 'door' },
-		chemistry: { x: 75, y: 164, dir: 'S', sound: 'door' },
-		physics: { x: 145, y: 164, dir: 'S', sound: 'door' },
-		informatics: { x: 290, y: 170, dir: 'W', sound: 'door' }
+		entrance: { x: 160, y: 188, dir: 'N', sound: 'door' },
+		chemistry: { ...beside(left, 0.36, 'E'), sound: 'door' },
+		physics: { ...beside(right, 0.36, 'W'), sound: 'door' },
+		informatics: { ...beside(right, 0.8, 'W'), sound: 'door' }
 	},
 	objects: [
 		{
 			id: 'way',
 			name: 'Way out',
-			polygon: [0, floor, 14, floor, 14, 199, 0, 199],
-			walkTo: { x: 10, y: 182, dir: 'W' },
+			polygon: [0, 190, 320, 190, 320, 199, 0, 199],
+			walkTo: { x: 160, y: 194, dir: 'S' },
 			exit: { room: 'school', entry: 'corridor' }
 		},
-		door('chemistry', 'Chemistry', 60, 'Chemistry. Something is boiling in there.', { room: 'chemistry', entry: 'door' }),
-		door('physics', 'Physics', 130, 'Physics. The chatter of students who think they know about gravity.', { room: 'physics', entry: 'door' }),
-		door('geography', 'Geography', 200, 'Geography. Professor Gorodecká, says the name plate.'),
-		{
-			id: 'informatics',
-			name: 'Informatics',
-			polygon: [292, 80, 316, 70, 316, 158, 292, 150],
-			walkTo: { x: 300, y: 166, dir: 'E' },
-			look: g => g.say('Informatics. The only room in the school with a future.'),
-			exit: { room: 'informatics', entry: 'door' }
-		},
+		door('chemistry', 'Chemistry', left, 0.26, 0.46, 'Chemistry. Something is boiling in there.', { room: 'chemistry', entry: 'door' }),
+		door('physics', 'Physics', right, 0.26, 0.46, 'Physics. The chatter of students who think they know about gravity.',
+			{ room: 'physics', entry: 'door' }),
+		door('geography', 'Geography', end, 0.3, 0.7, 'Geography. Professor Gorodecká, says the name plate.'),
+		door('informatics', 'Informatics', right, 0.7, 0.9, 'Informatics. The only room in the school with a future.', { room: 'informatics', entry: 'door' }),
 		{
 			id: 'stairs',
 			name: 'Stairs',
-			x: 246,
-			y: 80,
-			width: 36,
-			height: 70,
+			...area(left, 0.62, 0.9, 0, 0.8),
 			look: g => g.say('Stairs up to the staff room. No, thank you.')
 		}
 	]
@@ -63,15 +59,21 @@ async function tryGeography(g) {
 }
 
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, floor, '#d8d0b0', '#c8c0a0', 0.25);
-	rect(context, 0, 110, width, 40, '#7a9a7a');
-	for (const x of [60, 130, 200])
-		rect(context, x, 86, 30, 64, '#6a4a2a');
+	//the ceiling, the walls with their green dado, the end wall and the floor
+	rect(context, 0, 0, width, height, '#e0d8c0');
+	for (const wall of [left, right, end]) {
+		paintOn(context, wall, 0, 1, 0, 1, wall === end ? '#c8c0a0' : '#d8d0b0', '#c8c0a0', 0.25);
+		paintOn(context, wall, 0, 1, 0, 0.3, '#7a9a7a');
+	}
 
-	rect(context, 206, 100, 18, 6, '#e8e0c8');
-	for (let step = 0; step < 7; step++)
-		rect(context, 246 + step * 5, 150 - step * 10, 36 - step * 5, 10, '#a8a090');
+	polygon(context, [...left(0), ...right(0), ...right(1), width, height, 0, height, ...left(1)], '#8a7a6a', '#7a6a5a', 0.3);
 
-	rect(context, 292, 80, 24, 70, '#6a4a2a');
-	dither(context, 0, floor, width, height - floor, '#8a7a6a', '#7a6a5a', 0.3);
+	//the doors, the name plate of geography and the stairs going up on the left
+	for (const [wall, from, to] of [[left, 0.26, 0.46], [right, 0.26, 0.46], [end, 0.3, 0.7], [right, 0.7, 0.9]])
+		paintOn(context, wall, from, to, 0, 0.72, '#6a4a2a');
+
+	paintOn(context, end, 0.4, 0.6, 0.5, 0.58, '#e8e0c8');
+	paintOn(context, left, 0.62, 0.9, 0, 0.8, '#5a5248');
+	for (let step = 0; step < 6; step++)
+		paintOn(context, left, 0.62 + step * 0.04, 0.9, step * 0.1, step * 0.1 + 0.1, step % 2 ? '#a8a090' : '#b8b0a0');
 }

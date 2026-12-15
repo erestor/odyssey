@@ -1,4 +1,8 @@
-import { dither, gradient, rect } from '../../engine/paint.js';
+import { gradient } from '../../engine/paint.js';
+import { area, leaning, paintOn } from '../view.js';
+
+//the block is seen from its entrance, up its face
+const front = leaning(30, 290, 156, -30, 300);
 
 //the block of flats where Silver lives
 export default {
@@ -33,10 +37,7 @@ export default {
 		{
 			id: 'entrance',
 			name: 'Entrance',
-			x: 146,
-			y: 116,
-			width: 28,
-			height: 40,
+			...area(front, 0.445, 0.555, 0, 0.22),
 			walkTo: { x: 160, y: 166, dir: 'N' },
 			look: g => g.say('The entrance of a prefab block. Twelve floors of identical windows.'),
 			exit: { room: 'silverDoor' }
@@ -44,10 +45,7 @@ export default {
 		{
 			id: 'doorbells',
 			name: 'Doorbells',
-			x: 178,
-			y: 124,
-			width: 10,
-			height: 20,
+			...area(front, 0.57, 0.61, 0.07, 0.18),
 			walkTo: { x: 182, y: 166, dir: 'N' },
 			look: g => g.say('Forty doorbells. One of them says "Silver".'),
 			interact: g => g.say('The door downstairs is open anyway. Silver\'s flat is upstairs.')
@@ -56,13 +54,14 @@ export default {
 };
 
 function paintBackground(context, width, height) {
-	gradient(context, 0, 0, width, 156, ['#8a9ab8', '#b0bccc', '#c8ccd0']);
-	dither(context, 40, 0, 240, 156, '#b8b4a8', '#a8a498', 0.3);
-	for (let y = 6; y < 110; y += 14) {
-		for (let x = 52; x < 270; x += 24)
-			rect(context, x, y, 12, 8, '#4a5a7a');
+	gradient(context, 0, 0, width, 156, ['#6a82b0', '#8a9ab8', '#c8ccd0']);
+	paintOn(context, front, 0, 1, 0, 1, '#b8b4a8', '#a8a498', 0.3);
+	for (let floor = 0; floor < 8; floor++) {
+		for (let column = 0; column < 10; column++)
+			paintOn(context, front, 0.04 + column * 0.095, 0.1 + column * 0.095, 0.3 + floor * 0.09, 0.35 + floor * 0.09, '#4a5a7a');
 	}
-	rect(context, 146, 116, 28, 40, '#5a4a3a');
-	rect(context, 178, 124, 10, 20, '#c8c8c0');
+
+	paintOn(context, front, 0.445, 0.555, 0, 0.22, '#5a4a3a');
+	paintOn(context, front, 0.57, 0.61, 0.07, 0.18, '#c8c8c0');
 	gradient(context, 0, 156, width, height - 156, ['#7a7a7a', '#6a6a6a', '#5a5a5a']);
 }

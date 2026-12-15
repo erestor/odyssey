@@ -1,6 +1,9 @@
 import { dither, ellipse, gradient, rect } from '../../engine/paint.js';
 import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
+import { area, paintOn, plane } from '../view.js';
 
+//the tenement is seen along the lane, from high enough to show the pavement and what lies on it
+const front = plane(0, streetFloor, 150, 320, 148, 100);
 const today = g => g.flag('days') || 0;
 
 //Andrew goes out to buy a new game the first time Marinel comes each day, and is out until Marinel comes down from his door
@@ -39,10 +42,7 @@ export default {
 		{
 			id: 'door',
 			name: 'Open door',
-			x: 138,
-			y: 96,
-			width: 26,
-			height: 60,
+			...area(front, 0.431, 0.512, 0, 0.42),
 			walkTo: { x: 150, y: 164, dir: 'N' },
 			look: g => g.say('The front door, wide open. Anybody can walk in, and the dogs do.'),
 			exit: { room: 'andrewDoor' }
@@ -50,10 +50,7 @@ export default {
 		{
 			id: 'bells',
 			name: 'Bells',
-			x: 168,
-			y: 116,
-			width: 8,
-			height: 18,
+			...area(front, 0.525, 0.55, 0.15, 0.28),
 			walkTo: { x: 172, y: 164, dir: 'N' },
 			look: g => g.say('Bells. "Andrew" on the third floor, in a font from a game.'),
 			interact: async g => {
@@ -150,45 +147,50 @@ async function comeHome(g) {
 	});
 }
 
-function paintDogs(context) {
+//the dogs wag their tails and now and then one lifts its head
+function paintDogs(context, time) {
 	for (const x of [224, 246]) {
+		const wag = Math.floor(time / 180 + x) % 2,
+			up = Math.floor(time / 2300 + x) % 3 ? 0 : 2;
+
 		rect(context, x, 164, 12, 6, '#8a6a3a');
-		rect(context, x + 10, 160, 5, 5, '#8a6a3a');
+		rect(context, x + 10, 160 - up, 5, 5, '#8a6a3a');
 		rect(context, x + 1, 170, 2, 4, '#6a4a2a');
 		rect(context, x + 9, 170, 2, 4, '#6a4a2a');
-		rect(context, x - 2, 164, 3, 1, '#6a4a2a');
+		rect(context, x - 2, 163 + wag, 3, 1, '#6a4a2a');
 	}
 }
 
-function paintCat(context) {
+//the cat on the ledge flicks its tail
+function paintCat(context, time) {
+	const flick = Math.floor(time / 600) % 5 === 0 ? 2 : 0;
 	rect(context, 66, 124, 10, 5, '#2a2a2a');
 	rect(context, 72, 120, 5, 5, '#2a2a2a');
 	rect(context, 72, 119, 1, 2, '#2a2a2a');
 	rect(context, 76, 119, 1, 2, '#2a2a2a');
-	rect(context, 64, 126, 3, 1, '#2a2a2a');
+	rect(context, 64, 126 - flick, 3, 1, '#2a2a2a');
 }
 
 function paintBackground(context, width, height) {
-	gradient(context, 0, 0, width, 30, ['#88a0c0', '#a0b0c8']);
+	gradient(context, 0, 0, width, streetFloor, ['#88a0c0', '#a0b0c8', '#c0c8d0']);
 
-	//a baroque tenement, pastel and peeling, the castle on the hill behind it
-	rect(context, 230, 6, 80, 24, '#c8c0a8');
-	rect(context, 250, 0, 10, 10, '#4a6a4a');
-	dither(context, 20, 30, 280, streetFloor - 30, '#e0c8a0', '#c8b088', 0.25);
-	rect(context, 20, 28, 280, 6, '#a08060');
-	for (const y of [44, 84]) {
-		for (let x = 40; x < 290; x += 48) {
-			if (y < 84 || x !== 136)
-				rect(context, x, y, 18, 24, '#3a3a4a');
-		}
+	//the castle on the hill shows over the far end of the baroque tenement, pastel and peeling
+	rect(context, 236, 26, 84, 30, '#c8c0a8');
+	rect(context, 258, 14, 10, 14, '#4a6a4a');
+	paintOn(context, front, 0, 1, 0, 1, '#e0c8a0', '#c8b088', 0.25);
+	paintOn(context, front, 0, 1, 0.96, 1, '#a08060');
+	for (let along = 0.1; along < 0.95; along += 0.15) {
+		paintOn(context, front, along, along + 0.06, 0.6, 0.78, '#3a3a4a');
+		if (along < 0.38 || along > 0.52)
+			paintOn(context, front, along, along + 0.06, 0.3, 0.48, '#3a3a4a');
 	}
 
-	rect(context, 40, 120, 40, 4, '#a08060');
-	rect(context, 138, 96, 26, 60, '#2a2018');
-	rect(context, 134, 92, 34, 4, '#a08060');
-	rect(context, 168, 116, 8, 18, '#8a7a5a');
-	for (let y = 118; y < 132; y += 4)
-		rect(context, 170, y, 4, 2, '#e0e0d0');
+	paintOn(context, front, 0.125, 0.25, 0.185, 0.21, '#a08060');
+	paintOn(context, front, 0.42, 0.523, 0.42, 0.45, '#a08060');
+	paintOn(context, front, 0.431, 0.512, 0, 0.42, '#2a2018');
+	paintOn(context, front, 0.525, 0.55, 0.15, 0.28, '#8a7a5a');
+	for (let up = 0.17; up < 0.27; up += 0.03)
+		paintOn(context, front, 0.531, 0.544, up, up + 0.015, '#e0e0d0');
 
 	paintPavement(context, width, height);
 	dither(context, 0, streetFloor, width, 8, '#6a6a6a', '#5a4a3a', 0.2);

@@ -37,17 +37,19 @@ export class Actor {
 		this.y = data.y ?? 0;
 		this.dir = data.dir ?? 'S';
 		this.visible = data.visible ?? true;
+		this.sitting = data.sitting ?? false;
 		this.talking = false;
 		this.stop();
 	}
 
 	toJSON() {
-		return { room: this.room, x: Math.round(this.x), y: Math.round(this.y), dir: this.dir, visible: this.visible };
+		return { room: this.room, x: Math.round(this.x), y: Math.round(this.y), dir: this.dir, visible: this.visible, sitting: this.sitting };
 	}
 
-	//resolves true on arrival, false when the walk was interrupted
+	//resolves true on arrival, false when the walk was interrupted; a sitting actor stands up to walk
 	walk(path) {
 		this._settle(false);
+		this.sitting = false;
 		this._path = [...path];
 		if (!this._path.length)
 			return Promise.resolve(true);
@@ -116,7 +118,8 @@ export class Actor {
 		if (!this.costume || !this.visible)
 			return;
 
-		const animation = this.walking ? 'walk' : this.talking ? 'talk' : 'idle',
+		const pose = this.walking ? 'walk' : this.talking ? 'talk' : 'idle',
+			animation = this.sitting ? `sit-${pose}` : pose,
 			frame = this.costume.frame(animation, this.dir, this._time),
 			width = Math.round(frame.width * this.scale),
 			height = Math.round(frame.height * this.scale),
