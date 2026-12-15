@@ -152,13 +152,14 @@ export class Walkthrough {
 
 		const room = this._rooms.get(id),
 			entry = room.entry(entryName),
+			from = this.room?.id,
 			firstVisit = !this.state.visited[id];
 
 		this.player.restore({ room: room.isMap ? null : id, x: entry.x, y: entry.y, dir: entry.dir ?? 'S', sitting: entry.sitting });
 		this.state.visited[id] = true;
 		this.state.room = id;
 		this.room = room;
-		await room.definition.onEnter?.(this.api, { firstVisit, entry: entryName });
+		await room.definition.onEnter?.(this.api, { firstVisit, entry: entryName, from });
 	}
 
 	choose(texts, { timeout } = {}) {

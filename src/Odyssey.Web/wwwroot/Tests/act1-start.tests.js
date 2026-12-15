@@ -13,7 +13,6 @@ describe('Act 1 walkthrough', () => {
 		it('the briefing and the flight bring Marinel to the safe house with the letter', async () => {
 			const w = await Walkthrough.start('I\'m as busy as she is, sir. Busier.');
 			expect(w.said).toContain('Splendid. You have been picked to go.');
-			expect(w.said).toContain('Odyssey');
 			expect(w.room.id).toBe('house');
 			expect(w.has('letter')).toBeTrue();
 			expect(w.has('briefcase')).toBeTrue();

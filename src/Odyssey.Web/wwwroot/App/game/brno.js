@@ -41,6 +41,25 @@ export function hotlineBooth(x, y = 90) {
 	};
 }
 
+//the booth itself, 28 by 66: the phone and its handset behind the glass, and a plate with a handset over it
+export function paintBooth(context, x, y = 90) {
+	rect(context, x, y, 28, 66, '#c02020');
+	rect(context, x, y, 2, 66, '#901818');
+	rect(context, x + 4, y + 12, 20, 34, '#8ab0d0');
+	rect(context, x + 10, y + 22, 9, 16, '#2a2a2a');
+	rect(context, x + 12, y + 25, 5, 4, '#c8c8c8');
+	rect(context, x + 6, y + 22, 2, 14, '#101010');
+	rect(context, x + 8, y + 22, 2, 2, '#101010');
+	rect(context, x + 13, y + 12, 1, 34, '#c02020');
+	rect(context, x + 4, y + 28, 20, 1, '#c02020');
+	rect(context, x + 4, y + 3, 20, 7, '#f0e8d8');
+	rect(context, x + 9, y + 5, 10, 1, '#202020');
+	rect(context, x + 9, y + 5, 2, 4, '#202020');
+	rect(context, x + 17, y + 5, 2, 4, '#202020');
+	rect(context, x + 22, y + 34, 2, 4, '#f0d890');
+	rect(context, x, y + 62, 28, 4, '#901818');
+}
+
 //the rain that starts at four o'clock, drawn over everything on the open-air screens until Shadow's disk is wiped
 export const rain = {
 	id: 'rain',

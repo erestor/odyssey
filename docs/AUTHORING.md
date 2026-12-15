@@ -45,7 +45,7 @@ export default {
 	walkArea: { outer: [...], holes: [[...], [...]] },   //or just a flat polygon; omitted = the whole room
 	scaling: { top: 148, topScale: 0.8, bottom: 199, bottomScale: 1.05 },   //actors get smaller towards the top
 	entries: { start: { x: 60, y: 176, dir: 'E' } },     //where the player appears; g.goTo(room, entry). sitting: true seats him
-	onEnter: async (g, { firstVisit, entry }) => {},
+	onEnter: async (g, { firstVisit, entry, from }) => {},   //from is the room the player came from
 	onLeave: async g => {},
 	chatter: g => [[['kleinert', '...'], ['urbanek', '...']], ...],   //talk among the actors while the player is free; null for none
 	objects: [...]
@@ -339,6 +339,7 @@ Change the source text and its catalog key together, otherwise the translation i
 | --- | --- |
 | `await g.say(text)` / `await g.say('hermit', text)` | speech above the actor's head; text may be an array of lines |
 | `await g.narrate(text)` | narration at the top of the screen |
+| `g.translate(text)` | the text in the current language, for what a room paints itself, such as a sign |
 | `await g.walk(x, y, actorId)` | walk along the walk area; actor defaults to the player |
 | `g.face('N' \| 'E' \| 'S' \| 'W' \| actor, actorId)` | turn an actor |
 | `g.pose(name, actorId)` | hold a pose of the actor's costume until the actor walks; `null` ends it, see Actors |

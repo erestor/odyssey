@@ -2,7 +2,7 @@ import { rect } from '../../engine/paint.js';
 import { placeOfficers } from '../pirate.js';
 import { drives, paintLair, screens } from './lair.js';
 
-//the Pirate's lair from the prologue, from the same place above the door and now lit, while the officers search it;
+//the Pirate's lair from the prologue, from the same place and now lit, while the officers search it;
 //the confession ends Act 1
 export default {
 	name: 'The Pirate\'s lair',
@@ -11,7 +11,7 @@ export default {
 	walkArea: [4, 160, 150, 128, 200, 156, 312, 170, 316, 199, 4, 199],
 	scaling: { top: 128, topScale: 0.8, bottom: 199, bottomScale: 1.1 },
 	entries: {
-		door: { x: 40, y: 186, dir: 'E', sound: 'door' }
+		door: { x: 22, y: 166, dir: 'E', sound: 'door' }
 	},
 	onEnter: async g => {
 		const pirate = g.actor('pirate');

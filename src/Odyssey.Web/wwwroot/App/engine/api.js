@@ -32,6 +32,8 @@ export function createApi(game) {
 		//say(text) for the player, say(actorId, text) for anyone else; text may be an array of lines
 		say: (...args) => args.length > 1 ? game.say(args[0], args[1]) : game.say(playerId(), args[0]),
 		narrate: text => game.say(null, text),
+		//a text in the current language, for what a room paints itself, such as a sign
+		translate: text => game.t(text),
 
 		walk: (x, y, actorId) => game.walkActor(actor(actorId), { x, y }),
 		face: (target, actorId) => actor(actorId).face(target),

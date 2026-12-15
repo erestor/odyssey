@@ -1,16 +1,52 @@
-import { dither, polygon, rect } from '../../engine/paint.js';
+import { dither, ellipse, polygon, rect } from '../../engine/paint.js';
+import { paintCase, paintEstates, paintFrame, paintHere, paintLegend, paintLines, paintRoofs, pointAt, track } from '../maps.js';
 
 const inAct1 = g => !g.flag('act2');
+
+//the tram lines: 1 from the exhibition grounds through the centre and along Cejl, 4 from the station up to Slovanské náměstí,
+//9 from the villas in the north-west across the centre to the east
+const lines = [
+	{
+		color: '#c02020',
+		stations: [[42, 160], [70, 142], [100, 130], [134, 122], [160, 126], [186, 114], [210, 98], [240, 90], [272, 84], [300, 80]]
+	},
+	{
+		color: '#3060c0',
+		stations: [[162, 156], [164, 140], [160, 126], [168, 100], [166, 82], [162, 64], [160, 46]]
+	},
+	{
+		color: '#2a9a3a',
+		stations: [[70, 76], [102, 84], [138, 88], [168, 100], [200, 104], [234, 112], [266, 120]]
+	}
+];
+
+//the Svratka in the south-west and the Svitava in the east, and the railway from the station
+const svratka = [[0, 112], [30, 122], [60, 132], [84, 150], [100, 170], [110, 186], [118, 200]],
+	svitava = [[268, 0], [262, 30], [264, 60], [258, 92], [260, 124], [250, 148], [244, 172], [240, 200]],
+	railway = [[0, 186], [60, 196], [120, 184], [162, 176], [210, 166], [262, 150], [320, 140]];
 
 //the map of Brno, by docs/ACT1.md and docs/SCREENS.md: the station, the Street, Invex, the school and Video-Boss are open from the start,
 //Napoleon's house once the letter is read, and the other places once the story names them.
 //Act 2 keeps only the station, Invex, the school and Video-Boss.
-export default {
+const map = {
 	name: 'Brno',
 	music: 'brno',
 	map: true,
 	background: paintBackground,
+	onEnter: (g, { from }) => {
+		if (from)
+			g.setFlag('brnoFrom', from);
+	},
 	objects: [
+		{
+			id: 'life',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 1000,
+			draw: paintLife
+		},
 		{
 			id: 'station',
 			name: 'Train to Prague',
@@ -134,6 +170,8 @@ export default {
 	]
 };
 
+export default map;
+
 //a destination with a picture, a look line and the screen it leads to
 function place({ id, name, x, y, picture = paintHouse, visible, look, exit }) {
 	return {
@@ -214,17 +252,76 @@ function paintStation(context) {
 }
 
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, height, '#b8c098', '#a8b088', 0.4);
+	//the city from above: Lužánky park, the wooded hill of Špilberk, the villas on the slope and the estates at the edges
+	dither(context, 0, 0, width, height, '#c0c4a0', '#b0b890', 0.4);
+	ellipse(context, 186, 58, 16, 8, '#8aa868', '#a0b078', 0.4);
+	ellipse(context, 122, 100, 16, 11, '#7a9a5a', '#8aa868', 0.4);
+	paintEstates(context, [[200, 150, 112, 44, 16], [4, 164, 40, 30, 8], [276, 6, 40, 60, 10], [6, 6, 110, 30, 14], [280, 100, 34, 40, 6]], 5);
+	paintRoofs(context, 36, 44, 70, 34, 16, 6);
 
-	//the Svratka, the Špilberk hill, the cathedral and the inner ring of streets
-	polygon(context, [0, 120, 40, 128, 90, 150, 120, 196, 108, 200, 80, 158, 36, 136, 0, 130], '#6a8ab0', '#5a7aa0', 0.3);
-	polygon(context, [110, 90, 130, 76, 150, 90], '#7a9a5a');
-	rect(context, 180, 80, 3, 14, '#5a5a6a');
-	rect(context, 186, 80, 3, 14, '#5a5a6a');
-	rect(context, 90, 70, 140, 2, '#8a7a5a');
-	rect(context, 90, 136, 140, 2, '#8a7a5a');
-	rect(context, 90, 70, 2, 68, '#8a7a5a');
-	rect(context, 228, 70, 2, 68, '#8a7a5a');
-	rect(context, 0, 0, width, 2, '#5a4030');
-	rect(context, 0, height - 2, width, 2, '#5a4030');
+	//the Svratka and the Svitava with their bridges, and the railway through the station
+	track(context, svratka, '#5a80a8', 6);
+	track(context, svratka, '#7098c0', 2);
+	track(context, svitava, '#5a80a8', 4);
+	track(context, svitava, '#7098c0', 2);
+	for (const [x1, y1, x2, y2] of [[26, 116, 22, 128], [66, 130, 60, 142], [96, 160, 86, 166], [256, 84, 268, 86], [254, 116, 266, 118],
+		[246, 152, 256, 156]])
+		track(context, [[x1, y1], [x2, y2]], '#e0d8c0', 2);
+
+	track(context, railway, '#6a6a6a', 1);
+	for (let sleeper = 0.02; sleeper < 1; sleeper += 0.03) {
+		const [x, y] = pointAt(railway, sleeper);
+		rect(context, Math.round(x), Math.round(y) - 1, 1, 3, '#6a6a6a');
+	}
+
+	track(context, [[150, 178], [130, 200]], '#6a6a6a', 1);
+	track(context, [[170, 176], [176, 200]], '#6a6a6a', 1);
+
+	//the exhibition grounds by the river with their pavilions
+	rect(context, 12, 134, 12, 6, '#d8d8e0');
+	ellipse(context, 60, 150, 6, 4, '#d8d8e0');
+	ellipse(context, 60, 150, 3, 2, '#5a7ab0');
+	rect(context, 16, 150, 10, 5, '#c8c8d0');
+	rect(context, 52, 160, 8, 4, '#d8d8e0');
+
+	//the old town inside its ring of streets: the roofs, the main square and the market
+	ellipse(context, 168, 112, 37, 27, '#8a7a5a');
+	ellipse(context, 168, 112, 35, 25, '#c8a890', '#c0c4a0', 0.4);
+	paintRoofs(context, 142, 94, 50, 36, 46, 9);
+	polygon(context, [168, 94, 178, 97, 171, 108], '#e8e0c8');
+	rect(context, 150, 112, 7, 6, '#e8e0c8');
+
+	//the castle on Špilberk, and the cathedral with its two spires on Petrov
+	rect(context, 114, 94, 16, 6, '#e0d0a8');
+	rect(context, 114, 93, 16, 1, '#a05a3a');
+	rect(context, 118, 96, 8, 2, '#a8a078');
+	rect(context, 120, 89, 2, 4, '#e0d0a8');
+	ellipse(context, 148, 130, 6, 4, '#a8a078');
+	rect(context, 144, 126, 8, 5, '#d8c8a0');
+	rect(context, 145, 117, 2, 9, '#4a4a50');
+	rect(context, 149, 117, 2, 9, '#4a4a50');
+
+	//the glass of the case, and on it the tram lines, the legend with a tram and the frame
+	paintCase(context, width, height);
+	paintLines(context, lines, '149');
+	paintLegend(context, 250, 174, 'BRNO 1994', lines, '149');
+	rect(context, 310, 176, 1, 2, '#3a2a1c');
+	rect(context, 306, 178, 8, 4, '#c02020');
+	rect(context, 307, 179, 2, 1, '#f0e8d0');
+	rect(context, 311, 179, 2, 1, '#f0e8d0');
+	paintFrame(context, width, height);
+}
+
+//what moves on the map: a tram on one line after another, a train leaving the station, and a blinking frame round the place
+//Marinel has come from
+function paintLife(context, time, g) {
+	const tram = pointAt(lines[Math.floor(time / 9000) % lines.length].stations, Math.abs(time % 9000 / 4500 - 1)),
+		train = pointAt(railway, 0.5 - time % 14000 / 14000 * 0.5),
+		from = g.flag('brnoFrom');
+
+	rect(context, Math.round(tram[0]) - 2, Math.round(tram[1]) - 1, 5, 3, '#f0e8d0');
+	rect(context, Math.round(tram[0]) - 2, Math.round(tram[1]), 5, 1, '#c02020');
+	rect(context, Math.round(train[0]) - 3, Math.round(train[1]) - 1, 7, 3, '#2a2a34');
+	rect(context, Math.round(train[0]) - 3, Math.round(train[1]) - 1, 2, 3, '#c02020');
+	paintHere(context, time, map.objects.find(place => from === 'pragueMap' ? place.id === 'station' : from && place.exit?.room === from));
 }

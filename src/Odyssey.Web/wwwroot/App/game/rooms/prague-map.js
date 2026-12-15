@@ -1,5 +1,6 @@
 import { readLetter } from '../items.js';
 import { dither, ellipse, polygon, rect } from '../../engine/paint.js';
+import { paintCase, paintEstates, paintFrame, paintHere, paintLegend, paintLines, paintRoofs, pointAt, track } from '../maps.js';
 
 const inAct2 = g => g.flag('act2'),
 	knowsTopEditors = g => g.flag('fukDone') && g.flag('kennedyDone');
@@ -23,14 +24,35 @@ const lines = [
 	}
 ];
 
+//the Vltava from the south: through the centre, east round Letná, then north and back west round Holešovice, and out to the north
+const river = [[118, 200], [121, 172], [125, 144], [129, 116], [136, 102], [142, 91], [140, 76], [142, 65], [150, 60], [164, 62], [180, 66],
+	[206, 62], [226, 60], [240, 54], [251, 43], [250, 28], [234, 17], [206, 15], [178, 22], [156, 26], [140, 20], [132, 8], [130, 0]];
+
+//the embankment the tram runs along, and the stations where two lines meet
+const embankment = [[149, 92], [143, 108], [137, 124], [133, 146], [129, 170], [126, 196]],
+	interchanges = [[150, 96], [168, 102], [184, 78]];
+
 //the map of Prague: places appear as they become known, by the underground lines in docs/ACT2.md.
 //the public places are there from the start of Act 2, the homes of the Score people once somebody names them.
-export default {
+const map = {
 	name: 'Prague',
 	music: 'prague',
 	map: true,
 	background: paintBackground,
+	onEnter: (g, { from }) => {
+		if (from)
+			g.setFlag('pragueFrom', from);
+	},
 	objects: [
+		{
+			id: 'life',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 1000,
+			draw: paintLife
+		},
 		{
 			id: 'house',
 			name: 'Safe house',
@@ -38,7 +60,7 @@ export default {
 			y: 116,
 			width: 20,
 			height: 16,
-			picture: paintHouse,
+			picture: paintSafeHouse,
 			look: g => g.say('Macrospore\'s safe house, by the Strašnická station.'),
 			exit: { room: 'house', entry: 'door' }
 		},
@@ -206,6 +228,8 @@ export default {
 	]
 };
 
+export default map;
+
 async function takeTrain(g) {
 	await g.cutscene(async () => {
 		g.sound('train');
@@ -238,6 +262,15 @@ function paintHouse(context) {
 	polygon(context, [0, 7, 10, 0, 20, 7], '#a03020');
 	rect(context, 3, 7, 14, 9, '#e8d8b0');
 	rect(context, 8, 10, 4, 6, '#5a3a20');
+}
+
+//the safe house flies a red flag, so that it is found at a glance
+function paintSafeHouse(context) {
+	polygon(context, [0, 9, 10, 3, 20, 9], '#a03020');
+	rect(context, 3, 9, 14, 7, '#e8d8b0');
+	rect(context, 8, 11, 4, 5, '#5a3a20');
+	rect(context, 10, 0, 1, 4, '#3a2a1c');
+	rect(context, 11, 0, 5, 2, '#e02020');
 }
 
 function paintBlock(context) {
@@ -341,36 +374,69 @@ function paintShack(context) {
 }
 
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, height, '#c8b890', '#b8a880', 0.4);
+	//the city from above: the parks of Stromovka, Letná and Petřín, the old roofs of the centre and the estates at the edges
+	dither(context, 0, 0, width, height, '#c8c0a0', '#b8b490', 0.4);
+	ellipse(context, 144, 38, 15, 7, '#8aa868', '#a0b078', 0.4);
+	ellipse(context, 160, 50, 15, 5, '#8aa868', '#a0b078', 0.4);
+	ellipse(context, 112, 108, 10, 12, '#8aa868', '#a0b078', 0.4);
+	ellipse(context, 162, 96, 26, 18, '#c8a890', '#c8c0a0', 0.5);
+	ellipse(context, 128, 90, 9, 12, '#c8a890', '#c8c0a0', 0.5);
+	paintEstates(context, [[188, 150, 124, 44, 26], [4, 142, 60, 30, 12], [276, 70, 40, 70, 12], [56, 10, 70, 30, 12], [270, 4, 46, 26, 6]], 7);
 
-	//the Vltava, and the underground lines with their stations
-	track(context, [[126, 200], [132, 160], [128, 130], [124, 100], [122, 80], [132, 60], [160, 52], [200, 54], [240, 44], [280, 30], [320, 24]],
-		'#6a8ab0', 6);
-	for (const line of lines)
-		track(context, line.stations, line.color, 2);
+	//the Vltava with its islands and bridges
+	track(context, river, '#5a80a8', 7);
+	track(context, river, '#7098c0', 3);
+	ellipse(context, 127, 130, 2, 5, '#8aa868');
+	ellipse(context, 132, 108, 2, 4, '#8aa868');
+	ellipse(context, 194, 64, 7, 2, '#8aa868');
+	for (const [x1, y1, x2, y2] of [[135, 95, 147, 99], [130, 112, 141, 116], [124, 128, 134, 131], [120, 150, 130, 152], [136, 80, 146, 82],
+		[148, 55, 151, 66], [166, 57, 164, 68], [182, 61, 180, 72], [206, 57, 207, 68], [236, 51, 244, 60], [176, 17, 180, 28]])
+		track(context, [[x1, y1], [x2, y2]], '#e0d8c0', 2);
 
-	for (const line of lines) {
-		for (const [x, y] of line.stations) {
-			rect(context, x - 2, y - 2, 4, 4, '#2a2a2a');
-			rect(context, x - 1, y - 1, 2, 2, '#f0f0f0');
-		}
+	//the castle with the cathedral on its hill, the tower on Petřín, the roofs and the twin spires of the Old Town,
+	//and Vyšehrad on its rock
+	ellipse(context, 128, 78, 11, 4, '#a8a078');
+	rect(context, 119, 75, 18, 3, '#e0d0a8');
+	rect(context, 119, 74, 18, 1, '#a05a3a');
+	rect(context, 125, 67, 2, 7, '#5a5a60');
+	rect(context, 128, 65, 2, 9, '#5a5a60');
+	rect(context, 131, 70, 1, 4, '#5a5a60');
+	rect(context, 112, 99, 1, 8, '#4a4a4a');
+	rect(context, 111, 105, 3, 1, '#4a4a4a');
+	paintRoofs(context, 147, 82, 34, 28, 34, 8);
+	rect(context, 157, 84, 1, 6, '#4a4a50');
+	rect(context, 160, 84, 1, 6, '#4a4a50');
+	rect(context, 156, 90, 6, 3, '#d8c8a0');
+	polygon(context, [129, 164, 132, 154, 145, 152, 149, 164], '#8a8a78', '#7a7a6a', 0.4);
+	rect(context, 137, 146, 1, 6, '#4a4a50');
+	rect(context, 140, 146, 1, 6, '#4a4a50');
+	rect(context, 136, 150, 6, 3, '#d8c8a0');
+
+	//the glass of the case, and on it the underground lines, with larger stations where two lines meet, the legend and the frame
+	paintCase(context, width, height);
+	paintLines(context, lines, 'ABC');
+	for (const [x, y] of interchanges) {
+		rect(context, x - 3, y - 3, 6, 6, '#2a2a2a');
+		rect(context, x - 2, y - 2, 4, 4, '#f0f0f0');
 	}
-	rect(context, 0, 0, width, 2, '#5a4030');
-	rect(context, 0, height - 2, width, 2, '#5a4030');
+
+	paintLegend(context, 48, 174, 'PRAHA 1994', lines, 'ABC');
+	paintFrame(context, width, height);
 }
 
-//a thick line through the points, stamped in squares
-function track(context, points, color, size) {
-	for (let i = 1; i < points.length; i++) {
-		const [x1, y1] = points[i - 1],
-			[x2, y2] = points[i],
-			steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
+//what moves on the map: a boat on the river, a tram along the embankment, a train on one line after another,
+//and a blinking frame round the place Marinel has come from
+function paintLife(context, time, g) {
+	const boat = pointAt(river, time / 90000 % 1),
+		tram = pointAt(embankment, Math.abs(time / 12000 % 2 - 1)),
+		train = pointAt(lines[Math.floor(time / 8000) % lines.length].stations, time % 8000 / 8000),
+		from = g.flag('pragueFrom'),
+		here = map.objects.find(place => from === 'brnoMap' ? place.id === 'station' : from && place.exit?.room === from);
 
-		for (let step = 0; step <= steps; step++) {
-			const x = x1 + (x2 - x1) * step / steps,
-				y = y1 + (y2 - y1) * step / steps;
-
-			rect(context, Math.round(x - size / 2), Math.round(y - size / 2), size, size, color);
-		}
-	}
+	rect(context, Math.round(boat[0]) - 2, Math.round(boat[1]) - 1, 4, 2, '#f0f0f0');
+	rect(context, Math.round(boat[0]) - 1, Math.round(boat[1]) - 2, 2, 1, '#c02020');
+	rect(context, Math.round(tram[0]) - 1, Math.round(tram[1]) - 1, 3, 3, '#c02020');
+	rect(context, Math.round(tram[0]), Math.round(tram[1]), 1, 1, '#f0e8d0');
+	rect(context, Math.round(train[0]) - 1, Math.round(train[1]) - 1, 3, 3, '#ffffff');
+	paintHere(context, time, here);
 }

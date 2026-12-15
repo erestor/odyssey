@@ -22,11 +22,11 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | Screen | File | Viewpoint | Camera and reason |
 | --- | --- | --- | --- |
 | Manhattan | `manhattan.js` | Side-on | From across the water, far away. A skyline is a silhouette. |
-| Macrospore headquarters | `headquarters.js` | Low | From the street, looking up the tallest tower to the blinking sign. |
+| Macrospore headquarters | `headquarters.js` | Low | From the street, looking up the tallest tower to the sign. |
 | Boardroom | `boardroom.js` | High, along | Above the short end of the table, looking down its length. The boss sits at the far head, the others along the sides, and Marinel apart from them at the near end, closest to the camera. |
-| Pirate's lair (cutaway) | `lair.js` | High, corner | The same angle as the lair in Brno, from above the door. Here the room is dark and only the Pirate's hands show in the light of the desk, labelling the disks. |
+| Pirate's lair (cutaway) | `lair.js` | High, corner | The same angle as the lair in Brno, from high in the corner by the door, which is at the near end of the left wall. Here the room is dark and only the Pirate's hands show in the light of the desk, labelling the disks. |
 | Jumbo jet | `jumbo.js` | Along | Down the aisle from the back of the cabin to the stewardess, seats and smoke on both sides, the rows of windows along both walls. |
-| Sunset | `sunset.js` | Side-on | The plane crosses a flat sky. |
+| Sunset | `sunset.js` | Along | From behind the plane and above the clouds: it flies away into the sun and grows small, and the title appears in the sky. |
 
 ## Prague house
 
@@ -88,7 +88,7 @@ High and Low are meant mildly. The costumes have only side, front and back views
 
 | Screen | File | Viewpoint | Camera and reason |
 | --- | --- | --- | --- |
-| Study | `elba-study.js` | Corner | The desk with the candles and the paper in front of one wall with the maps, the terrace door in the other. |
+| Study | `elba-study.js` | Corner, close | Close to the desk, so that the paper, the candles and the disk on it can be told apart; the maps on the wall behind it, the terrace door in the other wall. |
 | Terrace | `elba-terrace.js` | Frontal | Out to sea over the balustrade, the ship on the horizon, the study door at the side where Campbell watches it. |
 
 ## Prague
@@ -147,7 +147,7 @@ The notes in `screens.txt` give some screens an animation. Each repainted screen
 | Screen | Animation in the notes | Today | In the new viewpoint |
 | --- | --- | --- | --- |
 | Manhattan | Plane, helicopter, birds | Done | The plane crosses, the helicopter hovers, birds fly past. |
-| Macrospore headquarters | The sign blinks | Done | The sign stays in view at the top of the tower. |
+| Macrospore headquarters | The sign blinks | Dropped | The sign is lit steadily, as decided later. A cloud passes over the glass, the flag moves, cabs go by. |
 | Boardroom | Computers, anything | Done | The dashboards on the side walls twitch and a warning light blinks. |
 | Slovanské náměstí | (added later) A trolleybus | Done | It crosses the park along its road every twenty seconds or so, one way and then the other. |
 | Ruská | (not in the notes) | Done | A tram comes down the tracks out of the distance, waits and is gone. |

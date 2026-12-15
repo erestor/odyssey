@@ -1,4 +1,4 @@
-import { ellipse, polygon, rect } from '../../engine/paint.js';
+import { ellipse, polygon, rect, seeded } from '../../engine/paint.js';
 import { marketNews } from './exchange.js';
 
 //the hotline booths Marinel can call from the house, once he has been to their places; the Brno ones are closed in Act 2
@@ -36,7 +36,8 @@ const games = [
 const corner = 160,
 	leftWall = (along, up = 0) => [corner * (1 - along), 100 + 50 * along - up * (86 + 74 * along)],
 	backWall = (along, up = 0) => [corner + 160 * along, 100 + 40 * along - up * (86 + 64 * along)],
-	radio = leftWall(0.56, 0.2);
+	radio = [48, 118], //on the crate by the bed
+	mug = [169, 79]; //on the desk, with the pencils in it
 
 export default {
 	name: 'Safe house',
@@ -78,9 +79,19 @@ export default {
 			height: 30,
 			baseline: 900, //in the near wall, so in front of everybody
 			draw: context => {
+				//the foot of the near wall, the door in it and the coat stand beside it, all seen from behind
+				rect(context, 0, 197, 320, 3, '#2a1c10');
 				rect(context, 58, 170, 54, 30, '#1a1008');
 				rect(context, 62, 174, 46, 26, '#3a2414');
+				rect(context, 66, 178, 16, 22, '#33200f');
+				rect(context, 88, 178, 16, 22, '#33200f');
 				rect(context, 100, 186, 3, 3, '#c8a848');
+				rect(context, 44, 150, 2, 50, '#3a2414');
+				rect(context, 39, 152, 12, 1, '#3a2414');
+				polygon(context, [38, 155, 51, 155, 54, 197, 35, 197], '#5a5a48');
+				rect(context, 44, 160, 1, 36, '#44443a');
+				rect(context, 39, 147, 12, 3, '#2a2a2a');
+				rect(context, 42, 143, 6, 4, '#2a2a2a');
 			},
 			walkTo: { x: 84, y: 188, dir: 'S' },
 			look: g => g.say('The way out to Prague.'),
@@ -243,9 +254,10 @@ export default {
 			...area(backWall, 0.06, 0.12, 0.26, 0.31),
 			item: 'pencils',
 			draw: context => {
-				const [x, y] = backWall(0.07, 0.27);
-				rect(context, x - 2, y + 2, 8, 1, '#e0c040');
-				rect(context, x - 3, y + 4, 8, 1, '#e0c040');
+				const [x, y] = mug;
+				rect(context, x, y - 5, 1, 5, '#e0c040');
+				rect(context, x + 2, y - 6, 1, 6, '#e0c040');
+				rect(context, x + 4, y - 4, 1, 4, '#d06030');
 			},
 			walkTo: front(backWall, 0.1, 'N'),
 			look: g => g.say('Four pencils by the computer. The previous agent wrote things down. Then took early retirement.')
@@ -268,6 +280,15 @@ export default {
 			interact: g => g.say('I\'d rather not put my hand in there.')
 		},
 		{
+			id: 'life',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 1,
+			draw: paintLife
+		},
+		{
 			id: 'night',
 			x: 0,
 			y: 0,
@@ -277,6 +298,10 @@ export default {
 			visible: g => g.flag('night'),
 			draw: context => {
 				rect(context, 0, 0, 320, 200, 'rgba(0, 0, 24, 0.7)');
+				paintOn(context, leftWall, 0.47, 0.65, 0.47, 0.8, '#0a0a20');
+				for (const [along, up] of [[0.5, 0.52], [0.53, 0.5], [0.6, 0.53], [0.63, 0.5], [0.62, 0.55]])
+					rect(context, Math.round(leftWall(along, up)[0]), Math.round(leftWall(along, up)[1]), 1, 1, '#f0d890');
+
 				rect(context, radio[0] - 7, radio[1] - 8, 14, 8, '#5a4a3a');
 				rect(context, radio[0] + 2, radio[1] - 6, 3, 3, '#40c040');
 			}
@@ -507,11 +532,49 @@ async function callHotline(g) {
 }
 
 function paintCassettes(context, time, g) {
+	const spines = ['#e0c040', '#c04040', '#3a3a3a', '#4080c0', '#d0d0c0', '#40a060'];
 	paintOn(context, leftWall, 0.3, 0.4, 0.5, 0.78, '#5a3a20');
 	for (let row = 0; row < 6; row++) {
 		const up = 0.74 - row * 0.04;
-		paintOn(context, leftWall, 0.31, 0.39, up - 0.028, up, row === 0 && !g.flag('tookCassette') ? '#e0c040' : '#3a3a3a');
+		paintOn(context, leftWall, 0.31, 0.39, up - 0.028, up, row === 0 && g.flag('tookCassette') ? '#2a1a0c' : spines[row]);
 	}
+}
+
+//what moves in the room: the tap drips, the bulb sways on its cord, the cursor blinks, the mouse looks out of its hole
+//now and then and dust drifts in the light of the window
+function paintLife(context, time) {
+	const sway = Math.round(Math.sin(time / 900) * 2),
+		[tapX, tapY] = leftWall(0.13, 0.52),
+		[holeX, holeY] = leftWall(0.245, 0.03),
+		[screenX, screenY] = backWall(0.165, 0.48),
+		drop = time % 1800 / 1800,
+		random = seeded(11);
+
+	polygon(context, [150, 0, 151, 0, 151 + sway, 28, 150 + sway, 28], '#2a2a2a');
+	rect(context, 149 + sway, 28, 3, 2, '#6a5a3a');
+	ellipse(context, 150 + sway, 32, 2, 3, '#fff0a0');
+	if (drop < 0.35)
+		rect(context, Math.round(tapX) + 6, Math.round(tapY + 3 + drop * 24), 1, 2, '#b8d8f0');
+
+	rect(context, Math.round(screenX), Math.round(screenY), 2, 1, '#40e060');
+	if (Math.floor(time / 500) % 2)
+		rect(context, Math.round(screenX) + 4, Math.round(screenY) - 1, 2, 3, '#40e060');
+
+	if (time % 9000 < 1600) {
+		rect(context, Math.round(holeX) + 1, Math.round(holeY) - 1, 4, 3, '#8a8a8a');
+		rect(context, Math.round(holeX) + 2, Math.round(holeY) - 2, 1, 1, '#a89090');
+		rect(context, Math.round(holeX) + 4, Math.round(holeY) - 1, 1, 1, '#101010');
+	}
+
+	context.globalAlpha = 0.5;
+	for (let mote = 0; mote < 10; mote++) {
+		const x = 62 + random() * 70 + Math.sin(time / 2000 + mote) * 3,
+			y = 62 + (random() * 80 + time / 250) % 80;
+
+		rect(context, Math.round(x), Math.round(y), 1, 1, '#f0e8c0');
+	}
+
+	context.globalAlpha = 1;
 }
 
 //the rectangle of the screen that a piece of a wall takes up, for a hotspot
@@ -545,40 +608,189 @@ function paintBox(context, wall, from, to, high, out, top, face) {
 }
 
 function paintBackground(context, width, height) {
-	rect(context, 0, 0, width, height, '#c8b898');
+	//the ceiling with a crack from the corner, the walls in their faded striped wallpaper and the stain where water came through
+	rect(context, 0, 0, width, height, '#d0c4a8');
+	for (let i = 0; i < 12; i++)
+		rect(context, corner + 2 + i * 3, 12 - Math.floor(i * 0.7) - i % 2, 3, 1, '#9a8e76');
+
 	polygon(context, [...leftWall(1), ...leftWall(0), ...leftWall(0, 1), ...leftWall(1, 1)], '#a08a6a', '#8a7458', 0.35);
 	polygon(context, [...backWall(0), ...backWall(1), ...backWall(1, 1), ...backWall(0, 1)], '#947e60', '#806c50', 0.35);
-	polygon(context, [...leftWall(1), ...leftWall(0), ...backWall(1), width, height, 0, height], '#6a4a30', '#5a3a24', 0.4);
-	paintOn(context, leftWall, 0, 1, 0, 0.04, '#5a4030');
-	paintOn(context, backWall, 0, 1, 0, 0.04, '#5a4030');
+	for (let stripe = 1; stripe < 20; stripe++) {
+		const along = stripe * 0.05,
+			up = stripe % 2 ? 0.3 : 0.42;
 
-	//on the left wall the sink with the tap, the mouse hole, the bed under the window and the wardrobe
-	paintBox(context, leftWall, 0.06, 0.2, 0.36, 8, '#c8c8c8', '#a8a8a8');
+		paintOn(context, leftWall, along, along + 0.008, 0.05, 1, '#927c5c');
+		paintOn(context, backWall, along, along + 0.008, 0.05, 1, '#867050');
+		for (const high of [up, up + 0.25, up + 0.5]) {
+			rect(context, Math.round(leftWall(along - 0.025, high)[0]), Math.round(leftWall(along - 0.025, high)[1]), 1, 2, '#b89c72');
+			rect(context, Math.round(backWall(along - 0.025, high)[0]), Math.round(backWall(along - 0.025, high)[1]), 1, 2, '#aa9068');
+		}
+	}
+
+	ellipse(context, 222, 26, 16, 9, '#7c6a4e', '#947e60', 0.5);
+	ellipse(context, 226, 30, 9, 8, '#74624a', '#947e60', 0.5);
+	rect(context, 228, 36, 1, 14, '#7c6a4e');
+
+	//the worn parquet, the threadbare rug, the light of the window on the floor and the mat by the door
+	polygon(context, [...leftWall(1), ...leftWall(0), ...backWall(1), width, height, 0, height], '#7a5636', '#6a4a30', 0.4);
+	for (let board = 0.05; board < 1; board += 0.09) {
+		const [x, y] = leftWall(board),
+			[backX, backY] = backWall(board);
+
+		polygon(context, [x, y, x + 320, y + 80, x + 320, y + 81, x, y + 1], '#5e4028');
+		polygon(context, [backX, backY, backX - 320, backY + 100, backX - 320, backY + 101, backX, backY + 1], '#5e4028');
+	}
+
+	polygon(context, [236, 150, 262, 157, 240, 164, 214, 157], '#8a6644', '#7a5636', 0.5);
+	polygon(context, [20, 176, 40, 181, 24, 186, 4, 181], '#8a6644', '#7a5636', 0.5);
+	paintOn(context, leftWall, 0, 1, 0, 0.05, '#5a4030');
+	paintOn(context, backWall, 0, 1, 0, 0.05, '#5a4030');
+	paintOn(context, leftWall, 0, 1, 0.045, 0.05, '#7a5a40');
+	paintOn(context, backWall, 0, 1, 0.045, 0.05, '#7a5a40');
+	polygon(context, [198, 184, 242, 171, 142, 146, 98, 159], '#6a3030');
+	polygon(context, [194, 181, 232, 170, 146, 149, 108, 160], '#8a4a40', '#7a5636', 0.35);
+	polygon(context, [181, 173, 201, 167, 159, 157, 139, 163], '#6a3030', '#8a4a40', 0.4);
+	context.globalAlpha = 0.16;
+	polygon(context, [64, 152, 100, 141, 140, 153, 104, 166], '#fff0c0');
+	context.globalAlpha = 1;
+	polygon(context, [60, 166, 110, 166, 112, 170, 58, 170], '#6a5a3a', '#5a4a2e', 0.5);
+
+	//on the left wall the sink with its tap under a mirror and a shelf, and the mouse hole
+	paintBox(context, leftWall, 0.06, 0.2, 0.36, 8, '#d8d8d8', '#a8a8a8');
+	ellipse(context, Math.round(leftWall(0.13, 0.36)[0]) + 4, Math.round(leftWall(0.13, 0.36)[1]) + 3, 6, 2, '#8a8a90');
 	rect(context, Math.round(leftWall(0.13)[0]), Math.round(leftWall(0.13, 0.52)[1]), 2, 10, '#a8a8b0');
 	rect(context, Math.round(leftWall(0.13)[0]), Math.round(leftWall(0.13, 0.52)[1]), 7, 2, '#a8a8b0');
+	paintOn(context, leftWall, 0.07, 0.19, 0.555, 0.57, '#6a4a2a');
+	rect(context, Math.round(leftWall(0.1, 0.57)[0]) - 1, Math.round(leftWall(0.1, 0.57)[1]) - 4, 3, 4, '#e0e0e0');
+	rect(context, Math.round(leftWall(0.1, 0.57)[0]), Math.round(leftWall(0.1, 0.57)[1]) - 7, 1, 3, '#40a0c0');
+	paintOn(context, leftWall, 0.08, 0.18, 0.6, 0.84, '#5a4030');
+	paintOn(context, leftWall, 0.09, 0.17, 0.62, 0.82, '#a8c0c8');
+	paintOn(context, leftWall, 0.1, 0.11, 0.66, 0.8, '#d0e0e4');
 	ellipse(context, Math.round(leftWall(0.245)[0]), Math.round(leftWall(0.245, 0.03)[1]), 3, 3, '#1a1008');
-	paintOn(context, leftWall, 0.46, 0.66, 0.45, 0.82, '#5a4030');
-	paintOn(context, leftWall, 0.47, 0.555, 0.47, 0.8, '#3a5a8a');
-	paintOn(context, leftWall, 0.565, 0.65, 0.47, 0.8, '#3a5a8a');
-	paintOn(context, leftWall, 0.265, 0.28, 0, 0.32, '#c8a848');
-	paintBox(context, leftWall, 0.28, 0.72, 0.14, 14, '#a04040', '#8a3030');
-	paintBox(context, leftWall, 0.29, 0.38, 0.18, 9, '#e8e0d0', '#d0c8b8');
-	paintOn(context, leftWall, 0.78, 0.96, 0, 0.72, '#6a4a2a');
-	paintOn(context, leftWall, 0.868, 0.874, 0.02, 0.7, '#4a3018');
-	paintOn(context, leftWall, 0.85, 0.858, 0.34, 0.38, '#c8a848');
-	paintOn(context, leftWall, 0.884, 0.892, 0.34, 0.38, '#c8a848');
 
-	//on the back wall the desk with the computer, the fridge, the cellar door and the phone booth
+	//the window on the roofs of Prague behind net curtains, with a radiator under it
+	paintOn(context, leftWall, 0.46, 0.66, 0.45, 0.82, '#e0d8c8');
+	paintOn(context, leftWall, 0.47, 0.65, 0.47, 0.8, '#9ab8d8');
+	paintOn(context, leftWall, 0.47, 0.65, 0.47, 0.56, '#a05a3a');
+	paintOn(context, leftWall, 0.5, 0.56, 0.56, 0.6, '#8a4a30');
+	paintOn(context, leftWall, 0.6, 0.63, 0.56, 0.64, '#6a6a70');
+	paintOn(context, leftWall, 0.61, 0.62, 0.64, 0.74, '#4a5a4a');
+	for (const along of [0.48, 0.52, 0.57, 0.64])
+		rect(context, Math.round(leftWall(along, 0.52)[0]), Math.round(leftWall(along, 0.52)[1]), 1, 2, '#3a2a20');
+
+	paintOn(context, leftWall, 0.555, 0.565, 0.47, 0.8, '#e0d8c8');
+	paintOn(context, leftWall, 0.47, 0.65, 0.66, 0.672, '#e0d8c8');
+	context.globalAlpha = 0.5;
+	paintOn(context, leftWall, 0.47, 0.505, 0.47, 0.8, '#f8f8f0');
+	paintOn(context, leftWall, 0.615, 0.65, 0.47, 0.8, '#f8f8f0');
+	paintOn(context, leftWall, 0.47, 0.65, 0.75, 0.8, '#f8f8f0');
+	context.globalAlpha = 1;
+	paintOn(context, leftWall, 0.45, 0.67, 0.43, 0.45, '#c8c0b0');
+	paintOn(context, leftWall, 0.48, 0.64, 0.2, 0.4, '#d8d4c8');
+	for (let rib = 0.49; rib < 0.64; rib += 0.02)
+		paintOn(context, leftWall, rib, rib + 0.006, 0.2, 0.4, '#a8a498');
+
+	//the iron bed with its crumpled blanket and the pillow, a crate with an alarm clock beside it
+	paintBed(context, 0.275);
+	paintBox(context, leftWall, 0.28, 0.66, 0.14, 14, '#a04040', '#8a3030');
+	polygon(context, [...leftWall(0.42, 0.14), ...leftWall(0.5, 0.14), leftWall(0.52, 0.14)[0] + 12, leftWall(0.52, 0.14)[1] + 10,
+		leftWall(0.44, 0.14)[0] + 9, leftWall(0.44, 0.14)[1] + 9], '#b85050');
+	polygon(context, [...leftWall(0.56, 0.14), ...leftWall(0.62, 0.14), leftWall(0.6, 0.14)[0] + 13, leftWall(0.6, 0.14)[1] + 10,
+		leftWall(0.57, 0.14)[0] + 6, leftWall(0.57, 0.14)[1] + 7], '#8a3030');
+	paintBox(context, leftWall, 0.29, 0.38, 0.18, 9, '#e8e0d0', '#d0c8b8');
+	paintBed(context, 0.665);
+	paintBox(context, leftWall, 0.68, 0.77, 0.16, 9, '#8a6a40', '#6a4a2a');
+	rect(context, 41, 116, 4, 4, '#c8c8c8');
+	rect(context, 42, 117, 2, 2, '#f0f0e0');
+	rect(context, 41, 115, 1, 1, '#c8a848');
+	rect(context, 44, 115, 1, 1, '#c8a848');
+
+	//the wardrobe with a mirror in one door and the other ajar, a suitcase on top
+	paintOn(context, leftWall, 0.78, 0.96, 0, 0.72, '#6a4a2a');
+	paintOn(context, leftWall, 0.79, 0.865, 0.06, 0.68, '#9ab0b8');
+	paintOn(context, leftWall, 0.8, 0.81, 0.12, 0.62, '#c0d0d4');
+	paintOn(context, leftWall, 0.866, 0.878, 0.02, 0.7, '#2a1808');
+	paintOn(context, leftWall, 0.878, 0.955, 0.03, 0.69, '#7a5a34');
+	paintOn(context, leftWall, 0.884, 0.892, 0.34, 0.38, '#c8a848');
+	paintOn(context, leftWall, 0.81, 0.93, 0.72, 0.81, '#7a3a2a');
+	paintOn(context, leftWall, 0.84, 0.848, 0.72, 0.81, '#4a2218');
+	paintOn(context, leftWall, 0.895, 0.903, 0.72, 0.81, '#4a2218');
+	paintOn(context, leftWall, 0.855, 0.885, 0.81, 0.825, '#4a2218');
+
+	//on the back wall the desk with the computer, its keyboard, the mug and the lamp, and the swivel chair
 	paintBox(context, backWall, 0.06, 0.34, 0.26, 10, '#6a4a2a', '#5a3a20');
-	paintOn(context, backWall, 0.12, 0.28, 0.28, 0.54, '#c8c0b0');
-	paintOn(context, backWall, 0.14, 0.26, 0.33, 0.51, '#204060');
-	paintOn(context, backWall, 0.4, 0.53, 0, 0.55, '#e0e0e0');
-	paintOn(context, backWall, 0.4, 0.53, 0.36, 0.37, '#a8a8a8');
-	paintOn(context, backWall, 0.505, 0.515, 0.22, 0.32, '#8a8a8a');
+	paintOn(context, backWall, 0.12, 0.28, 0.28, 0.35, '#c8c0b0');
+	paintOn(context, backWall, 0.21, 0.265, 0.305, 0.32, '#3a3a3a');
+	paintOn(context, backWall, 0.13, 0.14, 0.3, 0.32, '#40c040');
+	paintOn(context, backWall, 0.14, 0.26, 0.35, 0.55, '#d0c8b8');
+	paintOn(context, backWall, 0.15, 0.25, 0.37, 0.53, '#102030');
+	paintOn(context, backWall, 0.155, 0.17, 0.5, 0.52, '#28405a');
+	rect(context, 180, 84, 16, 3, '#d8d0c0');
+	rect(context, 181, 85, 14, 1, '#a8a090');
+	rect(context, mug[0] - 1, mug[1], 7, 5, '#4a6a8a');
+	rect(context, 207, 90, 5, 1, '#2a2a2a');
+	rect(context, 209, 81, 1, 9, '#2a2a2a');
+	polygon(context, [203, 81, 210, 78, 212, 81, 205, 84], '#3a6a4a');
+	rect(context, 204, 84, 2, 1, '#fff0a0');
+	rect(context, 196, 124, 9, 1, '#2a2a2a');
+	rect(context, 200, 118, 1, 6, '#4a4a4a');
+	ellipse(context, 200, 117, 6, 2, '#3a3a44');
+	rect(context, 196, 105, 9, 10, '#44444e');
+	rect(context, 196, 105, 9, 1, '#5a5a64');
+
+	//the old fridge, a box standing out from the wall, with its chrome handles and magnets on the door
+	paintOn(context, backWall, 0.4, 0.53, 0, 0.55, '#b8b8b0');
+	paintBox(context, backWall, 0.4, 0.53, 0.55, 8, '#f4f4ec', '#e4e4dc');
+	context.save();
+	context.translate(-6, 8);
+	paintOn(context, backWall, 0.4, 0.53, 0.37, 0.38, '#a8a8a0');
+	paintOn(context, backWall, 0.4, 0.53, 0, 0.03, '#8a8a84');
+	paintOn(context, backWall, 0.4, 0.408, 0.03, 0.55, '#f4f4ec');
+	paintOn(context, backWall, 0.5, 0.512, 0.18, 0.34, '#b0b0b8');
+	paintOn(context, backWall, 0.5, 0.512, 0.4, 0.5, '#b0b0b8');
+	paintOn(context, backWall, 0.42, 0.46, 0.5, 0.52, '#c02020');
+	paintOn(context, backWall, 0.42, 0.44, 0.28, 0.31, '#e0c040');
+	paintOn(context, backWall, 0.45, 0.47, 0.22, 0.25, '#40a060');
+	paintOn(context, backWall, 0.43, 0.45, 0.14, 0.17, '#c04040');
+	context.restore();
+
+	//the heavy cellar door with its iron bands and bolt, light coming from under it
 	paintOn(context, backWall, 0.57, 0.75, 0, 0.72, '#4a3018');
 	paintOn(context, backWall, 0.58, 0.74, 0, 0.7, '#6a4a2a');
-	paintOn(context, backWall, 0.71, 0.725, 0.32, 0.36, '#c8a848');
+	for (const plank of [0.62, 0.66, 0.7])
+		paintOn(context, backWall, plank, plank + 0.004, 0, 0.7, '#553a20');
+
+	paintOn(context, backWall, 0.58, 0.74, 0.14, 0.17, '#3a3a40');
+	paintOn(context, backWall, 0.58, 0.74, 0.54, 0.57, '#3a3a40');
+	paintOn(context, backWall, 0.66, 0.735, 0.4, 0.42, '#8a8a90');
+	paintOn(context, backWall, 0.69, 0.7, 0.38, 0.44, '#8a8a90');
+	paintOn(context, backWall, 0.71, 0.725, 0.3, 0.34, '#c8a848');
+	paintOn(context, backWall, 0.58, 0.74, 0, 0.014, '#f0d890');
+
+	//the phone booth: the phone and its handset behind the glass, a plate with a handset over it
 	paintOn(context, backWall, 0.8, 0.97, 0, 0.8, '#c02020');
-	paintOn(context, backWall, 0.825, 0.945, 0.38, 0.74, '#8ab0d0');
-	paintOn(context, backWall, 0.86, 0.91, 0.2, 0.33, '#202020');
+	paintOn(context, backWall, 0.8, 0.812, 0, 0.8, '#901818');
+	paintOn(context, backWall, 0.825, 0.945, 0.3, 0.7, '#8ab0d0');
+	paintOn(context, backWall, 0.86, 0.92, 0.36, 0.56, '#2a2a2a');
+	paintOn(context, backWall, 0.875, 0.905, 0.48, 0.53, '#c8c8c8');
+	paintOn(context, backWall, 0.84, 0.855, 0.38, 0.56, '#101010');
+	paintOn(context, backWall, 0.855, 0.862, 0.36, 0.4, '#101010');
+	paintOn(context, backWall, 0.883, 0.889, 0.3, 0.7, '#c02020');
+	paintOn(context, backWall, 0.825, 0.945, 0.495, 0.505, '#c02020');
+	paintOn(context, backWall, 0.825, 0.945, 0.71, 0.785, '#f0e8d8');
+	paintOn(context, backWall, 0.86, 0.91, 0.755, 0.77, '#202020');
+	paintOn(context, backWall, 0.86, 0.872, 0.725, 0.77, '#202020');
+	paintOn(context, backWall, 0.898, 0.91, 0.725, 0.77, '#202020');
+	paintOn(context, backWall, 0.935, 0.945, 0.3, 0.36, '#f0d890');
+}
+
+//an end of the iron bed: two posts and the rail between them, at the given place along the left wall
+function paintBed(context, along) {
+	const [x, foot] = leftWall(along),
+		top = leftWall(along, 0.32)[1];
+
+	rect(context, Math.round(x) - 1, Math.round(top), 2, Math.round(foot - top), '#3a3a40');
+	rect(context, Math.round(x) + 13, Math.round(top) + 11, 2, Math.round(foot - top), '#3a3a40');
+	polygon(context, [x, top, x + 14, top + 11, x + 14, top + 13, x, top + 2], '#3a3a40');
+	polygon(context, [x, top + 8, x + 14, top + 19, x + 14, top + 20, x, top + 9], '#3a3a40');
 }

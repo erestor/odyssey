@@ -1,15 +1,18 @@
-import { gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { lettering } from '../view.js';
 
 //the room is seen from above the near end of the table: the glass wall is at the far end and the side walls run towards the camera
 const glassLeft = 80,
 	glassRight = 240,
+	glassTop = 10,
 	glassBottom = 72,
 	wallBottom = 150,
 	scaling = { top: 98, topScale: 0.6, bottom: 199, bottomScale: 1.15 },
 	table = { top: 98, bottom: 176, farHalf: 22, nearHalf: 60 };
 
-//the heights of the bars of a dashboard, as read from left to right
-const falling = [1, 0.8, 0.65, 0.4, 0.2];
+//the heights of the bars of one dashboard and of the line of the other, as read from left to right
+const falling = [1, 0.8, 0.65, 0.4, 0.2],
+	sliding = [0.85, 0.95, 0.7, 0.78, 0.5, 0.58, 0.3, 0.12];
 
 const excuses = ['I\'m in the middle of something else, sir.', 'I\'ve just started on another case. A big one.', 'I\'m as busy as she is, sir. Busier.'];
 
@@ -85,22 +88,93 @@ async function briefingEnd(g) {
 }
 
 function paintBackground(context, width, height) {
-	//skyscrapers behind the glass
-	gradient(context, glassLeft, 0, glassRight - glassLeft, glassBottom, ['#5a7ab0', '#8aa8d0', '#c8d0e0']);
-	rect(context, 92, 26, 22, 46, '#6a7080');
-	rect(context, 128, 10, 28, 62, '#5a6070');
-	rect(context, 196, 32, 30, 40, '#6a7080');
-	for (let x = glassLeft; x <= glassRight; x += 32)
-		rect(context, x - 1, 0, 3, glassBottom, '#2a2a30');
+	const middle = width / 2;
 
-	polygon(context, [0, 0, glassLeft, 0, glassLeft, glassBottom, 0, wallBottom], '#4a4040', '#3a3030', 0.4);
-	polygon(context, [width, 0, glassRight, 0, glassRight, glassBottom, width, wallBottom], '#443a3a', '#3a3030', 0.4);
+	//the city behind the glass late in the afternoon, the twin towers among its skyscrapers
+	gradient(context, glassLeft, glassTop, glassRight - glassLeft, glassBottom - glassTop, ['#4a6aa8', '#7a94c4', '#c8c4c8', '#f0c890']);
+	for (const [x, top, wide, color] of [[84, 40, 16, '#6a7088'], [98, 28, 20, '#565c74'], [120, 46, 14, '#6a7088'], [132, 20, 24, '#4a4e64'],
+		[158, 50, 18, '#6a7088'], [176, 36, 14, '#565c74'], [214, 30, 24, '#565c74'], [226, 48, 14, '#6a7088']]) {
+		rect(context, x, top, wide, glassBottom - top, color);
+		for (let y = top + 3; y < glassBottom - 6; y += 5) {
+			for (let column = x + 2; column < x + wide - 2; column += 4)
+				rect(context, column, y, 2, 2, (column * 3 + y * 7) % 11 < 2 ? '#f0d890' : '#8a94ac');
+		}
+	}
+
+	for (const x of [193, 203]) {
+		rect(context, x, 16, 8, glassBottom - 16, '#6a7084');
+		for (let rib = x + 1; rib < x + 8; rib += 2)
+			rect(context, rib, 18, 1, glassBottom - 18, '#7c8296');
+	}
+
+	rect(context, 207, 11, 1, 5, '#4a5064');
+
+	//the glass wall: slim mullions, the ceiling lights in the panes and a low sill
+	for (let x = glassLeft; x <= glassRight; x += 32) {
+		rect(context, x, glassTop, 1, glassBottom - glassTop, '#2a2a30');
+		if (x < glassRight)
+			dither(context, x + 9, glassTop + 4, 12, 2, '#e8ecf4', '#7a94c4', 0.5);
+	}
+
+	rect(context, glassLeft, glassBottom - 5, glassRight - glassLeft, 5, '#3a3030');
+	rect(context, glassLeft, glassBottom - 5, glassRight - glassLeft, 1, '#5a4a44');
+
+	//the ceiling with its recessed lights and the projector
+	polygon(context, [0, 0, width, 0, glassRight, glassTop, glassLeft, glassTop], '#c8c4bc', '#b8b4ac', 0.3);
+	for (const x of [96, 160, 224])
+		rect(context, x - 7, 2, 14, 2, '#fffff0');
+
+	for (const x of [124, 196])
+		rect(context, x - 4, 7, 8, 1, '#fffff0');
+
+	rect(context, middle - 5, 6, 10, 6, '#3a3a40');
+	rect(context, middle - 1, 11, 2, 2, '#a0c0e0');
+
+	//the side walls panelled in dark wood
+	polygon(context, [0, 0, glassLeft, glassTop, glassLeft, glassBottom, 0, wallBottom], '#4a3428', '#3e2a20', 0.4);
+	polygon(context, [width, 0, glassRight, glassTop, glassRight, glassBottom, width, wallBottom], '#443026', '#3a281e', 0.4);
+	for (const mirror of [false, true]) {
+		for (const seam of [0.03, 0.47, 0.86])
+			paintOnWall(context, width, mirror, seam, seam + 0.012, 0, 124, '#2e2018');
+
+		paintOnWall(context, width, mirror, 0, 1, 11, 13, '#5e4434');
+	}
+
+	//the door near the camera and the clock on the left wall, the company's plaque on the right one
+	paintOnWall(context, width, false, 0.88, 1, 0, 96, '#2e2018');
+	paintOnWall(context, width, false, 0.89, 1, 0, 93, '#6a4a30');
+	paintOnWall(context, width, false, 0.9, 0.92, 44, 48, '#d8c070');
+	paintOnWall(context, width, false, 0.435, 0.515, 62, 76, '#2a2a30');
+	paintOnWall(context, width, false, 0.445, 0.505, 64, 74, '#f0f0e8');
+	paintOnWall(context, width, false, 0.472, 0.478, 69, 73, '#2a2a30');
+	paintOnWall(context, width, false, 0.472, 0.495, 68.5, 69.5, '#2a2a30');
+	paintOnWall(context, width, true, 0.43, 0.52, 60, 78, '#c8b070');
+	paintOnWall(context, width, true, 0.44, 0.51, 62, 76, '#f05040');
+	lettering(context, 'M', 280, 56, '#f0f0f0');
 	paintDashboards(context, width, 0);
+
+	//the carpet with its border, and the long shadows of the mullions across it
 	polygon(context, [glassLeft, glassBottom, glassRight, glassBottom, width, wallBottom, width, height, 0, height, 0, wallBottom],
-		'#5a3a2a', '#4a2a1a', 0.3);
+		'#5a2e36', '#4e2630', 0.3);
+
+	polygon(context, [86, 76, 234, 76, 310, 152, 310, height, 10, height, 10, 152], '#9a7a44');
+	polygon(context, [88, 78, 232, 78, 306, 153, 306, height, 14, height, 14, 153], '#5a2e36', '#4e2630', 0.3);
+	for (let x = glassLeft + 32; x < glassRight; x += 32) {
+		const near = middle + (x - middle) * 2.6;
+		polygon(context, [x, glassBottom, x + 1, glassBottom, near + 5, height, near - 1, height], '#3e1c24', '#5a2e36', 0.6);
+	}
+
+	paintSideboard(context, width);
+
+	//the palm in the corner by the glass
+	for (const [x, y] of [[76, 52], [81, 46], [88, 43], [95, 47], [99, 54]])
+		polygon(context, [87, 60, 88, 59, x, y, (x + 87) / 2, (y + 58) / 2 - 3], '#3a7a3a');
+
+	rect(context, 87, 58, 1, 15, '#4a3a20');
+	rect(context, 84, 72, 7, 6, '#7a4a2a');
+	rect(context, 83, 72, 9, 1, '#8a5a36');
 
 	//the chairs and the long table
-	const middle = width / 2;
 	paintChair(context, middle, table.top - 1, 0);
 	for (const y of [112, 124, 136, 148, 172]) {
 		paintChair(context, middle, y, -1);
@@ -110,48 +184,138 @@ function paintBackground(context, width, height) {
 	polygon(context, [middle - table.farHalf, table.top, middle + table.farHalf, table.top,
 		middle + table.nearHalf, table.bottom, middle - table.nearHalf, table.bottom], '#7a5030', '#6a4428', 0.25);
 
+	polygon(context, [middle - 6, table.top + 2, middle + 6, table.top + 2, middle + 22, table.bottom - 2, middle - 22, table.bottom - 2],
+		'#9a7048', '#7a5030', 0.55);
+
 	rect(context, middle - table.nearHalf, table.bottom, table.nearHalf * 2, 6, '#4a3018');
-	rect(context, middle - 5, table.top + 4, 10, 4, '#e0d8c0');
-	rect(context, middle - 34, 150, 14, 8, '#e0d8c0');
+
+	//what lies on it: the boss's laptop, the carafe with glasses, the conference phone, and papers, pens and cups at the seats
+	rect(context, middle - 5, table.top + 1, 10, 5, '#2a2e38');
+	rect(context, middle - 6, table.top + 6, 12, 2, '#4a4e58');
+	rect(context, middle - 2, 108, 3, 6, '#a8c8e0');
+	rect(context, middle - 2, 107, 3, 1, '#e0e8f0');
+	rect(context, middle + 3, 111, 2, 3, '#c8dcec');
+	rect(context, middle - 6, 112, 2, 3, '#c8dcec');
+	polygon(context, [middle - 5, 134, middle + 5, 134, middle + 8, 142, middle - 8, 142], '#2a2a30');
+	rect(context, middle - 1, 137, 2, 2, '#40d060');
+	for (const [y, side] of [[114, -1], [126, -1], [138, 1], [126, 1], [150, 1]]) {
+		const half = table.farHalf + (table.nearHalf - table.farHalf) * (y - table.top) / (table.bottom - table.top),
+			x = middle + side * (half - 12);
+
+		rect(context, Math.round(x - 4), y, 8, 5, '#e0d8c0');
+		rect(context, Math.round(x + side * 6), y + 1, 1, 4, '#2a3a6a');
+		rect(context, Math.round(x - side * 8), y - 2, 3, 3, '#f0f0f0');
+		rect(context, Math.round(x - side * 8) + 1, y - 1, 1, 1, '#4a2a1a');
+	}
+
+	rect(context, middle - 36, 158, 14, 8, '#e0d8c0');
+	rect(context, middle - 20, 159, 1, 6, '#2a3a6a');
 }
 
-//the screens along the side walls show the market, and it is going down: the bars twitch and a warning light blinks
+//the sideboard along the right wall, under the far screen, with the coffee machine on it
+function paintSideboard(context, width) {
+	const out = depth => 10 * (0.5 + 0.6 * depth),
+		back = [wallPoint(width, true, 0.12, 12), wallPoint(width, true, 0.4, 12)],
+		foot = [wallPoint(width, true, 0.12, 0), wallPoint(width, true, 0.4, 0)],
+		front = [back[0][0] - out(0.12), back[1][0] - out(0.4)],
+		machine = wallPoint(width, true, 0.27, 12);
+
+	polygon(context, [front[0], back[0][1] + 1, front[1], back[1][1] + 2, front[1], foot[1][1] + 2, front[0], foot[0][1] + 1], '#5a3a24');
+	polygon(context, [...back[0], ...back[1], front[1], back[1][1] + 2, front[0], back[0][1] + 1], '#8a6040');
+	rect(context, Math.round((front[0] + front[1]) / 2), Math.round(back[0][1] + 4), 1, 9, '#3a2416');
+	rect(context, Math.round(machine[0] - 8), Math.round(machine[1] - 8), 6, 9, '#2a2a30');
+	rect(context, Math.round(machine[0] - 7), Math.round(machine[1] - 6), 1, 1, '#f04030');
+	rect(context, Math.round(machine[0] - 12), Math.round(machine[1] - 1), 2, 2, '#f0f0f0');
+}
+
+//the screens along the side walls show the market, and it is going down. The two walls mirror each other: the far screen
+//of each has bars that twitch, the near one a line that slides, and under both runs a ticker of red numbers.
 function paintDashboards(context, width, time) {
-	const random = seeded(Math.floor(time / 400));
+	const random = seeded(Math.floor(time / 400)),
+		blink = Math.floor(time / 500) % 2 === 0;
+
 	for (const mirror of [false, true]) {
 		for (const depth of [0.1, 0.52]) {
 			paintOnWall(context, width, mirror, depth, depth + 0.32, 14, 52, '#c8c0b0');
 			paintOnWall(context, width, mirror, depth + 0.02, depth + 0.3, 17, 49, '#102030');
-			for (let i = 0; i < falling.length; i++) {
-				//on the left wall the near end of a screen is its left, so the bars run the other way to fall from left to right
-				const bar = depth + 0.04 + i * 0.052,
-					value = falling[mirror ? i : falling.length - 1 - i] + (random() - 0.5) * 0.14;
-
-				paintOnWall(context, width, mirror, bar, bar + 0.036, 20, 20 + 22 * value, value > 0.5 ? '#40a060' : '#d03030');
+			paintOnScreen(context, width, mirror, depth, 0.04, 0.5, 45.5, 47.5, '#8aa8c8');
+			paintOnScreen(context, width, mirror, depth, 0.84, 0.96, 45, 48, blink ? '#ff4040' : '#5a1a1a');
+			paintOnScreen(context, width, mirror, depth, 0.03, 0.97, 23.2, 24, '#4a6a8a');
+			paintOnScreen(context, width, mirror, depth, 0.03, 0.05, 23.2, 44, '#4a6a8a');
+			paintOnScreen(context, width, mirror, depth, 0, 1, 17.5, 21.5, '#200a0a');
+			for (let number = 0; number < 5; number++) {
+				const part = (number * 0.2 + time / 6000) % 1 * 0.92;
+				paintOnScreen(context, width, mirror, depth, part, part + 0.07, 18.6, 20.4, '#f04040');
 			}
 
-			if (Math.floor(time / 500) % 2 === 0)
-				paintOnWall(context, width, mirror, depth + 0.13, depth + 0.19, 45, 48, '#ff4040');
+			if (depth < 0.5) {
+				for (let i = 0; i < falling.length; i++) {
+					const value = falling[i] + (random() - 0.5) * 0.14;
+					paintOnScreen(context, width, mirror, depth, 0.1 + i * 0.17, 0.21 + i * 0.17, 24, 24 + 19 * value,
+						value > 0.5 ? '#40a060' : '#d03030');
+				}
+				continue;
+			}
+
+			paintLine(context, width, mirror, depth, (random() - 0.5) * 0.12, blink);
 		}
 	}
 }
 
-//a rectangle on a side wall, between two depths (0 at the glass, 1 at the camera) and two heights above the floor
-function paintOnWall(context, width, mirror, far, near, low, high, color) {
-	const point = (depth, above) => {
-		const x = glassLeft * (1 - depth),
-			y = glassBottom + (wallBottom - glassBottom) * depth - above * (0.5 + 0.6 * depth);
+//the sliding line of a near screen; its last point twitches and blinks
+function paintLine(context, width, mirror, depth, twitch, blink) {
+	const points = sliding.map((value, i) => wallPoint(width, mirror, across(mirror, depth, 0.08 + i * 0.12),
+		24 + 19 * (value + (i === sliding.length - 1 ? twitch : 0))));
 
-		return [mirror ? width - x : x, y];
-	};
-	polygon(context, [...point(far, high), ...point(near, high), ...point(near, low), ...point(far, low)], color);
+	for (let i = 0; i + 1 < points.length; i++) {
+		const [x, y] = points[i],
+			[nextX, nextY] = points[i + 1];
+
+		polygon(context, [x, y, nextX, nextY, nextX, nextY + 2, x, y + 2], '#f04040');
+	}
+
+	const [x, y] = points[points.length - 1];
+	if (blink)
+		rect(context, Math.round(x) - 1, Math.round(y) - 1, 3, 3, '#ffffff');
 }
 
-//a chair at the table edge at y: side -1 is the left of the table, 1 the right and 0 its far head
+//where a place across a screen, as read from left to right, is along the wall: on the left wall the near end of a screen is its left
+function across(mirror, depth, part) {
+	return mirror ? depth + 0.03 + part * 0.26 : depth + 0.29 - part * 0.26;
+}
+
+//a rectangle on the screen at a depth, between two places across it and two heights above the floor
+function paintOnScreen(context, width, mirror, depth, from, to, low, high, color) {
+	paintOnWall(context, width, mirror, across(mirror, depth, from), across(mirror, depth, to), low, high, color);
+}
+
+//a point on a side wall, at a depth (0 at the glass, 1 at the camera) and a height above the floor
+function wallPoint(width, mirror, depth, above) {
+	const x = glassLeft * (1 - depth),
+		y = glassBottom + (wallBottom - glassBottom) * depth - above * (0.5 + 0.6 * depth);
+
+	return [mirror ? width - x : x, y];
+}
+
+//a rectangle on a side wall, between two depths and two heights above the floor
+function paintOnWall(context, width, mirror, far, near, low, high, color) {
+	polygon(context, [...wallPoint(width, mirror, far, high), ...wallPoint(width, mirror, near, high),
+		...wallPoint(width, mirror, near, low), ...wallPoint(width, mirror, far, low)], color);
+}
+
+//a leather chair with a high back and armrests at the table edge at y: side -1 is the left of the table, 1 the right and 0 its far head
 function paintChair(context, middle, y, side) {
 	const scale = scaling.topScale + (scaling.bottomScale - scaling.topScale) * (y - scaling.top) / (scaling.bottom - scaling.top),
 		half = table.farHalf + (table.nearHalf - table.farHalf) * (y - table.top) / (table.bottom - table.top),
-		x = middle + side * (half + 8 * scale);
+		x = middle + side * (half + 8 * scale),
+		left = Math.round(x - 6 * scale),
+		wide = Math.round(12 * scale),
+		top = Math.round(y - 25 * scale);
 
-	rect(context, Math.round(x - 6 * scale), Math.round(y - 20 * scale), Math.round(12 * scale), Math.round(20 * scale), '#2a2a30');
+	rect(context, left, top + 1, wide, Math.round(24 * scale), '#1e1e24');
+	rect(context, left + 1, top, wide - 2, 1, '#1e1e24');
+	rect(context, left, top + 1, 1, Math.round(24 * scale), '#3e3e48');
+	rect(context, left + 2, top + 3, wide - 4, 1, '#3e3e48');
+	for (const arm of [-1, 1])
+		rect(context, Math.round(x + arm * 7 * scale) - 1, Math.round(y - 11 * scale), Math.max(2, Math.round(2 * scale)), Math.round(4 * scale), '#2e2e36');
 }

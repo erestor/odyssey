@@ -202,6 +202,7 @@ export class Game {
 			const room = await this._getRoom(id),
 				entry = room.entry(entryName),
 				player = this.player,
+				from = this.room?.id,
 				firstVisit = !this.state.visited[id];
 
 			this.sounds.play(entry.sound);
@@ -209,7 +210,7 @@ export class Game {
 			this.state.visited[id] = true;
 			this._showRoom(room);
 			await this._fadeTo(0);
-			await room.definition.onEnter?.(this.api, { firstVisit, entry: entryName });
+			await room.definition.onEnter?.(this.api, { firstVisit, entry: entryName, from });
 		}
 		finally {
 			this.busy--;

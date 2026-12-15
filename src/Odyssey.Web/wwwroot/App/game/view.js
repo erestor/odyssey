@@ -155,13 +155,14 @@ export function paintCornerRoom(context, width, height, long, short, colors) {
 	polygon(context, [...feet.flat(), width, height, 0, height], colors.floor, colors.floorDither, 0.3);
 }
 
-//letters of the game's font painted on a wall, for signs; the slope is how far the line drops for each pixel across
-export function lettering(context, text, x, y, color, slope = 0) {
+//letters of the game's font painted on a wall, for signs; the slope is how far the line drops for each pixel across,
+//the size how many pixels across each dot of a letter is
+export function lettering(context, text, x, y, color, slope = 0, size = 1) {
 	for (const ch of text) {
 		const glyph = getGlyph(ch);
 		for (const [column, row] of glyph.pixels)
-			rect(context, x + column, Math.round(y + row + (x + column) * slope), 1, 1, color);
+			rect(context, x + column * size, Math.round(y + row * size + (x + column) * slope), size, size, color);
 
-		x += glyph.width + 1;
+		x += (glyph.width + 1) * size;
 	}
 }
