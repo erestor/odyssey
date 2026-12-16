@@ -63,3 +63,74 @@ function paintCockade(context, x, left, middle, right) {
 	rect(context, x + 1, -2, 1, 3, middle);
 	rect(context, x + 2, -2, 1, 3, right);
 }
+
+//feathers in a band, and the necklace of teeth below
+export function chiefHat(context, facing) {
+	for (const [x, y, color] of [[3, -2, '#3c8484'], [5, -4, '#c83c28'], [7, -5, '#e0a838'], [9, -4, '#c83c28'], [11, -2, '#3c8484']]) {
+		rect(context, x, y, 2, 4 - y, color);
+		rect(context, x, y, 1, 1, '#f0e4c8');
+	}
+
+	rect(context, 3, 2, 10, 2, '#24180c');
+	rect(context, 4, 2, 8, 1, '#e0a838');
+	if (facing === 'N')
+		return;
+
+	rect(context, 4, 13, 8, 1, '#24180c');
+	for (let x = 4; x < 12; x += 2)
+		rect(context, x, 14, 1, x === 6 || x === 8 ? 3 : 2, '#f0e4c8');
+}
+
+//a fisherman's hat in camouflage, and what else he has brought for a day off: the submachine gun on his back
+export function anglerGear(context, facing) {
+	paintGun(context, facing);
+
+	const [left, wide] = facing === 'E' ? [3, 11] : [2, 12];
+	rect(context, left + 2, -2, wide - 4, 3, '#6c7c40');
+	rect(context, left, 1, wide, 2, '#4c5c2c');
+	rect(context, left + 3, -2, 2, 2, '#4c5c2c');
+	rect(context, left + 6, -1, 2, 2, '#948050');
+	rect(context, left + 1, 1, 3, 1, '#948050');
+	rect(context, left + wide - 4, 0, 1, 2, '#e04c3c');
+}
+
+//the guard's beret, pulled down on one side, and the same gun
+export function guardGear(context, facing) {
+	const east = facing === 'E';
+	paintGun(context, facing);
+	rect(context, 4, -2, east ? 7 : 8, 2, '#7c2c2c');
+	rect(context, east ? 2 : 3, 0, 10, 2, '#7c2c2c');
+	rect(context, 5, -2, 4, 1, '#a44840');
+	rect(context, east ? 2 : 12, 1, 2, 3, '#5c1c20');
+	if (facing !== 'N')
+		rect(context, 9, 0, 2, 2, '#e0c048');
+}
+
+//a submachine gun on the back, with its strap across the chest
+function paintGun(context, facing) {
+	const steel = '#282c30',
+		shine = '#70787c',
+		strap = '#8c7848';
+
+	if (facing === 'E') {
+		rect(context, 2, 11, 3, 13, steel);
+		rect(context, 3, 8, 1, 3, steel);
+		rect(context, 0, 17, 2, 6, steel);
+		rect(context, 2, 24, 2, 4, '#6c4828');
+		rect(context, 4, 12, 1, 8, shine);
+		rect(context, 5, 14, 2, 1, strap);
+		rect(context, 7, 15, 2, 2, strap);
+		rect(context, 9, 17, 2, 2, strap);
+	}
+	else if (facing === 'N') {
+		for (let step = 0; step < 10; step++)
+			rect(context, 2 + step, 26 - step, 3, 2, step < 3 ? '#6c4828' : steel);
+		rect(context, 12, 13, 2, 4, steel);
+		rect(context, 9, 21, 2, 5, steel);
+	}
+	else {
+		rect(context, 12, 9, 2, 4, steel);
+		for (let step = 0; step < 9; step++)
+			rect(context, 11 - step, 13 + step, 2, 1, strap);
+	}
+}

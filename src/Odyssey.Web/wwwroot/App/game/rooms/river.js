@@ -1,9 +1,19 @@
-import { ellipse, gradient, polygon, rect } from '../../engine/paint.js';
-import { groundRoom, jungleExit, paintGround } from '../brazil.js';
+import { createCanvas } from '../../engine/canvas.js';
+import { ellipse, polygon, rect, seeded } from '../../engine/paint.js';
+import { groundRoom, jungleExit, paintEarth, paintForest, paintLeaf, paintPalm, paintSky } from '../brazil.js';
+import { track } from '../maps.js';
+import { smallLettering } from '../view.js';
+import { ink, paintMountains } from './village.js';
 
 //the river: a terrorist on his day off fishes with a rod and a submachine gun. With the coin "for a beer" he leaves the rod
 //and Marinel follows him to the camp. The rod catches a small fish, then a magazine with a piranha attached.
-const gone = g => g.flag('fishermanGone');
+const gone = g => g.flag('fishermanGone'),
+	//the river crosses the screen at a slant: the rows of its far shore and of the edge of the high bank on this side of it
+	shore = x => Math.round(78 - x * 0.08),
+	edge = x => Math.round(152 - x * 0.112 + Math.sin(x * 0.21) * 1.5 + Math.sin(x * 0.07 + 1) * 2),
+	//the row of the water at part of the way from the far shore to the near one
+	onWater = (x, part) => Math.round(shore(x) + (edge(x) - shore(x)) * part),
+	floatAt = [136, 116];
 
 export default {
 	name: 'River',
@@ -17,6 +27,44 @@ export default {
 		g.actor('fisherman').visible = !gone(g);
 	},
 	objects: [
+		{
+			id: 'life',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 1,
+			draw: paintLife
+		},
+		{
+			id: 'leaves',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 200,
+			draw: paintNearLeaves
+		},
+		{
+			id: 'footprints',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 2,
+			visible: gone,
+			draw: paintBootPrints
+		},
+		{
+			id: 'fishing',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 3,
+			visible: g => !gone(g),
+			draw: paintRod
+		},
 		jungleExit('map', 'Jungle', 'left'),
 		{
 			id: 'follow',
@@ -30,7 +78,7 @@ export default {
 		{
 			id: 'water',
 			name: 'River',
-			polygon: [0, 70, 320, 30, 320, 108, 0, 148],
+			polygon: [0, 78, 320, 52, 320, 116, 0, 152],
 			walkTo: { x: 160, y: 164, dir: 'N' },
 			look: g => g.say('A brown river. Things move in it.'),
 			interact: g => g.say('I\'m not going in. Something down there has teeth.'),
@@ -41,20 +89,18 @@ export default {
 		{
 			id: 'bank',
 			name: 'Bank',
-			polygon: [0, 148, 320, 108, 320, 118, 0, 156],
+			polygon: [0, 98, 44, 100, 74, 112, 76, 140, 320, 112, 320, 124, 0, 160],
 			look: g => g.say('A steep bank. One step too many and I would be fishing from the inside.')
 		},
 		{
 			id: 'rod',
 			name: 'Rod',
-			x: 220,
-			y: 150,
-			width: 30,
-			height: 12,
+			polygon: [146, 98, 152, 94, 212, 132, 210, 142, 184, 134],
 			item: 'rod',
+			baseline: 3,
 			visible: gone,
-			draw: context => rect(context, 220, 158, 30, 2, '#8a6a3a'),
-			walkTo: { x: 214, y: 172, dir: 'E' },
+			draw: paintRod,
+			walkTo: { x: 216, y: 164, dir: 'W' },
 			look: g => g.say('The fisherman\'s rod. He won\'t need it. There are no fish here anyway.')
 		}
 	]
@@ -125,19 +171,419 @@ async function fish(g) {
 	g.setFlag('caughtMagazine');
 }
 
+//seen from the high bank: the river comes down from the waterfall and crosses the screen at a slant, the path leaves to the right
 function paintBackground(context, width, height) {
-	//seen from the high bank: the river crosses the screen at a slant, the path leaves along it to the right
-	gradient(context, 0, 0, width, 70, ['#70a8d8', '#a0c8e0', '#d0e0c0']);
-	polygon(context, [0, 44, 320, 4, 320, 30, 0, 70], '#2a6a2a', '#3a8a3a', 0.4);
-	for (let x = -10; x < width; x += 26)
-		ellipse(context, x + 13, 48 - x / 8, 18, 14, '#2a6a2a', '#3a8a3a', 0.4);
+	const random = seeded(43);
+	paintSky(context, width, 78);
+	paintMountains(context);
+	paintFarBank(context, width);
+	paintWaterfall(context);
+	paintEarth(context, width, height, 112, random, []);
+	paintWater(context, random, width);
+	paintSpur(context);
+	paintEdge(context, random, width);
+	paintPath(context, random);
+	paintGear(context);
+	paintWarnings(context);
+}
 
-	polygon(context, [0, 70, 320, 30, 320, 108, 0, 148], '#5a5a3a', '#4a6a5a', 0.4);
-	for (let x = 12; x < width; x += 38)
-		rect(context, x, 112 - Math.round(x / 8) - x % 3 * 9, 14, 1, '#7a9a8a');
+//the forest is painted level and then set down column by column along the slanting shore
+function paintFarBank(context, width) {
+	const forest = createCanvas(width, 80),
+		trees = forest.getContext('2d');
 
-	polygon(context, [0, 148, 320, 108, 320, 118, 0, 156], '#7a5a3a');
-	polygon(context, [0, 156, 320, 118, 320, 156], '#a8885a', '#987848', 0.4);
-	paintGround(context, width, height);
-	polygon(context, [230, 176, 320, 168, 320, 184, 230, 186], '#b89868');
+	paintForest(trees, width, 78, 61);
+	for (let x = 0; x < width; x++)
+		context.drawImage(forest, x, 0, 1, 80, x, shore(x) - 78, 1, 80);
+
+	for (const [x, tall, lean] of [[30, 38, -14], [74, 30, 12], [128, 42, -13], [188, 34, 15], [226, 28, -11]])
+		paintPalm(context, x, shore(x) + 1, tall, lean, '#7c6848', '#2c6c34', '#5ca048');
+}
+
+function paintWaterfall(context) {
+	polygon(context, [238, 60, 244, 34, 254, 24, 268, 19, 284, 18, 296, 24, 304, 40, 312, 56], '#4c5450');
+	polygon(context, [242, 58, 247, 35, 256, 26, 268, 22, 266, 58], '#78847c');
+	polygon(context, [284, 21, 293, 26, 300, 42, 306, 54, 284, 56], '#606c68');
+	for (const [x, y, long] of [[248, 38, 12], [252, 46, 13], [246, 52, 9], [287, 30, 8], [288, 40, 11], [291, 48, 10]]) {
+		rect(context, x, y, long, 1, '#3c4440');
+		rect(context, x + 1, y - 1, long - 3, 1, '#98a49c');
+	}
+
+	rect(context, 268, 18, 16, 39, '#a8ccd8');
+	rect(context, 270, 18, 12, 39, '#d4ecf0');
+	rect(context, 268, 17, 16, 2, '#78a4b4');
+	for (const [x, y, size] of [[246, 29, 7], [256, 21, 7], [294, 20, 7], [303, 32, 8], [264, 18, 4], [287, 16, 4],
+		[238, 44, 9], [243, 54, 6], [311, 46, 9], [309, 54, 6]]) {
+		ellipse(context, x, y, size, Math.round(size * 0.7), '#1c4c30');
+		ellipse(context, x - 1, y - 2, size - 2, Math.round(size * 0.45), '#3c7c3c');
+		rect(context, x - 3, y - 4, 3, 1, '#74a850');
+	}
+}
+
+//brown water, dark and green where the trees stand over it
+function paintWater(context, random, width) {
+	const bands = [[0.1, '#2c3420'], [0.2, '#443c24'], [0.36, '#5c482a'], [0.6, '#74582f'], [0.84, '#846436'], [1, '#70522c']];
+	for (let x = 0; x < width; x++) {
+		const top = shore(x),
+			tall = edge(x) - top;
+
+		for (let y = 0; y < tall; y++) {
+			const part = y / tall + ((x + y) % 2 ? 0.03 : -0.03);
+			rect(context, x, top + y, 1, 1, (bands.find(([to]) => part < to) ?? bands.at(-1))[1]);
+		}
+	}
+
+	//the trees upside down, broken up by the current
+	for (let tree = 0; tree < 46; tree++) {
+		const x = Math.round(random() * width);
+		for (let line = 0; line < 5; line++)
+			rect(context, x + Math.round(random() * 4) - 2, shore(x) + 3 + line * 3, 3 + random() * 6, 1, line % 2 ? '#3c5430' : '#54683c');
+	}
+
+	for (let current = 0; current < 70; current++) {
+		const x = random() * width,
+			part = 0.2 + random() * 0.76,
+			long = 5 + random() * 18 * part;
+
+		track(context, [[x, onWater(x, part)], [x + long, onWater(x + long, part)]], current % 3 ? '#9c7c48' : '#5c4426', 1);
+	}
+
+	//the fall still shows in the water below it
+	for (let line = 0; line < 6; line++)
+		rect(context, 266 + line % 2 * 3, 59 + line * 2, 16 - line * 2, 1, '#c4d4c8a0');
+
+	//the roots of the far bank, and what hangs down to the water
+	for (let x = 2; x < 240; x += 5 + random() * 9) {
+		const y = shore(x);
+		track(context, [[x, y - 5], [x + 3, y - 3], [x + 5, y + 2]], '#8c7c58', 1);
+		track(context, [[x, y - 5], [x - 2, y - 2], [x - 3, y + 2]], '#5c5038', 1);
+		if (random() < 0.4)
+			track(context, [[x + 4, y - 20], [x + 5, y - 8], [x + 4, y]], '#6c9c48', 1);
+	}
+
+	for (const [x, part, size] of [[176, 0.28, 6], [238, 0.7, 10], [106, 0.42, 7], [298, 0.5, 8], [40, 0.2, 5]])
+		paintRock(context, x, onWater(x, part), size);
+}
+
+function paintRock(context, x, y, size) {
+	ellipse(context, x - 1, y + 1, size + 3, Math.round(size * 0.4), '#d8ccac');
+	ellipse(context, x, y - 1, size, Math.round(size * 0.55), '#40403c');
+	ellipse(context, x - 1, y - 2, size - 2, Math.round(size * 0.35), '#78786c');
+	rect(context, x - size + 3, y - Math.round(size * 0.4) - 1, size, 1, '#a4a490');
+	rect(context, x - size - 7, y + 2, 8, 1, '#d8ccac');
+	rect(context, x - size - 12, y + 4, 9, 1, '#a88c5c');
+}
+
+//a spur of the same bank, which shows how high it is: red earth in layers, with roots and stones sticking out of it
+function paintSpur(context) {
+	const layers = ['#b4643c', '#9c4c30', '#c48050', '#8c4028', '#a85838', '#6c3424'];
+	for (let x = 0; x < 76; x++) {
+		const top = 107 + Math.round(x * 0.07),
+			tall = Math.round(36 - x * 0.13 - Math.max(0, x - 66) * 1.6);
+
+		for (let y = 0; y < tall; y++) {
+			const layer = Math.floor((y + Math.sin(x * 0.16) * 1.4 + (x * 7 + y * 3) % 5 * 0.2) / 6);
+			rect(context, x, top + y, 1, 1, layers[Math.max(0, Math.min(5, layer))]);
+		}
+		rect(context, x, top + tall, 1, 2, x % 5 < 3 ? '#d8ccac' : '#4c3018');
+	}
+
+	polygon(context, [66, 111, 76, 112, 75, 130, 68, 136], '#4c201850');
+	polygon(context, [0, 97, 30, 98, 54, 103, 78, 111, 70, 114, 0, 109], '#5c8c3c', '#4c7c34', 0.4);
+	polygon(context, [0, 97, 30, 98, 54, 103, 42, 104, 0, 101], '#84b050');
+	for (const [x, y] of [[8, 109], [21, 110], [33, 111], [47, 112], [60, 113], [70, 113]])
+		track(context, [[x, y], [x + 1, y + 3], [x - 1, y + 6]], '#3c6c30', 1);
+
+	for (const points of [[[14, 112], [17, 119], [13, 126], [16, 131]], [[17, 119], [23, 123], [24, 128]],
+		[[52, 113], [50, 121], [55, 126], [54, 130]], [[50, 121], [44, 125]]]) {
+		track(context, points.map(([x, y]) => [x + 1, y]), '#4c2418', 1);
+		track(context, points, '#d0a878', 1);
+	}
+
+	for (const [x, y, size] of [[32, 122, 4], [40, 133, 3], [63, 124, 3], [5, 132, 4], [25, 137, 2]]) {
+		ellipse(context, x, y + 1, size, size - 1, '#4c2418');
+		ellipse(context, x, y, size, size - 1, '#a09888');
+		rect(context, x - 1, y - 1, 2, 1, '#d0c8b4');
+	}
+}
+
+//the edge on this side, which crumbles away into nothing
+function paintEdge(context, random, width) {
+	for (let x = 0; x < width; x++) {
+		const y = edge(x);
+		rect(context, x, y - 2, 1, 2, '#2c1c10');
+		rect(context, x, y, 1, 1, '#e4bc80');
+		rect(context, x, y + 1, 1, 2, '#d0a468');
+		rect(context, x, y + 3, 1, 2 + x * 7 % 3, '#c0905c');
+	}
+
+	for (const [x, long] of [[126, 16], [158, 13], [232, 18], [262, 12]]) {
+		const y = edge(x) + 4;
+		track(context, [[x, y], [x + long * 0.4, y + 2], [x + long * 0.7, y], [x + long, edge(x + long) + 3]], '#5c3820', 1);
+		track(context, [[x + long * 0.4, y + 2], [x + long * 0.5, y + 6]], '#5c3820', 1);
+	}
+
+	for (const [x, up] of [[122, 5], [154, 4], [249, 6], [253, 3]]) {
+		rect(context, x, edge(x) - up, 3, 3, '#7c5030');
+		rect(context, x, edge(x) - up, 2, 1, '#c0905c');
+	}
+
+	for (let tuft = 0; tuft < 70; tuft++) {
+		const x = Math.round(random() * width),
+			near = tuft % 3 === 0,
+			y = near ? Math.round(190 + random() * 10) : edge(x) + 2,
+			tall = near ? 6 : 4;
+
+		for (const lean of [-2, 0, 2])
+			track(context, [[x, y], [x + lean, y - tall + Math.abs(lean) / 2]], lean ? '#4c7c34' : '#84ac4c', 1);
+	}
+}
+
+//trodden into the jungle between leaves as big as a man
+function paintPath(context, random) {
+	polygon(context, [196, 176, 246, 168, 320, 162, 320, 188, 262, 188, 212, 186], '#d0a46c70');
+	polygon(context, [226, 177, 270, 171, 320, 168, 320, 183, 268, 184], '#dcb47c80');
+	polygon(context, [284, 160, 290, 128, 302, 106, 320, 96, 320, 164, 300, 166], '#183c28');
+	polygon(context, [306, 164, 308, 142, 314, 132, 320, 130, 320, 166], '#0c1c14');
+	for (let leaf = 0; leaf < 16; leaf++) {
+		const up = leaf / 15;
+		paintLeaf(context, 318 - random() * 6, 162 - up * 56, 22 + random() * 10, -2.9 + up * 0.8 + random() * 0.5,
+			leaf % 3 ? ['#24582f', '#3c8440', '#74b054'] : ['#1c4c30', '#2c6c38', '#5c9c48']);
+	}
+
+	//and some that reach out of the green
+	for (const [x, y, long, angle] of [[300, 160, 32, -2.8], [302, 146, 36, -2.5], [306, 130, 36, -2.3], [310, 118, 32, -1.9], [296, 164, 24, -3.1]])
+		paintLeaf(context, x, y, long, angle, ['#2c6434', '#4c9444', '#94c460']);
+}
+
+function paintNearLeaves(context) {
+	for (const [x, y, long, angle] of [[322, 204, 34, -2.5], [324, 198, 26, -2.1], [312, 206, 26, -1.9], [-2, 206, 30, -0.6], [-4, 200, 22, -1.1]])
+		paintLeaf(context, x, y, long, angle, ['#10301c', '#1c4c2c', '#34743c']);
+}
+
+//a day off: a stool, a cool box with a radio on it, worms, and a bucket for the fish
+function paintGear(context) {
+	//the fork that holds the rod
+	track(context, [[188, 139], [188, 128]], '#5c4020', 2);
+	track(context, [[188, 129], [185, 124]], '#80602c', 1);
+	track(context, [[189, 129], [192, 124]], '#80602c', 1);
+
+	ellipse(context, 230, 159, 12, 2, '#5c3c2060');
+	track(context, [[223, 159], [236, 147]], '#80602c', 1);
+	track(context, [[236, 159], [223, 147]], '#5c4020', 1);
+	rect(context, 221, 145, 18, 3, ink);
+	rect(context, 221, 145, 18, 2, '#6c8040');
+	rect(context, 225, 145, 4, 2, '#c8b88c');
+
+	ellipse(context, 264, 157, 15, 2, '#5c3c2060');
+	rect(context, 252, 143, 24, 14, ink);
+	rect(context, 253, 147, 22, 9, '#3c70a0');
+	rect(context, 253, 144, 22, 3, '#f0f0e8');
+	rect(context, 253, 154, 22, 2, '#2c5078');
+	rect(context, 261, 149, 6, 3, '#f0f0e8');
+	rect(context, 256, 134, 15, 9, ink);
+	rect(context, 257, 135, 13, 7, '#a03c34');
+	ellipse(context, 260, 138, 2, 2, '#2c2420');
+	rect(context, 264, 136, 5, 2, '#f0d890');
+	rect(context, 264, 140, 2, 1, '#e8e0d0');
+	rect(context, 267, 140, 2, 1, '#e8e0d0');
+	track(context, [[269, 133], [275, 122]], '#c8ccd0', 1);
+
+	ellipse(context, 168, 164, 9, 2, '#5c3c2060');
+	polygon(context, [160, 151, 176, 151, 174, 164, 162, 164], ink);
+	polygon(context, [161, 152, 175, 152, 173, 163, 163, 163], '#98a4a8');
+	polygon(context, [169, 152, 175, 152, 173, 163, 168, 163], '#6c787c');
+	ellipse(context, 168, 152, 8, 2, '#c8d0d0');
+	ellipse(context, 168, 152, 6, 1, '#1c2020');
+	track(context, [[160, 152], [163, 156], [168, 158], [173, 156], [176, 152]], '#d8dcd8', 1);
+
+	rect(context, 182, 160, 8, 7, ink);
+	rect(context, 183, 161, 6, 5, '#b4bcbc');
+	rect(context, 183, 163, 6, 1, '#c83c28');
+	track(context, [[184, 160], [183, 157], [186, 158]], '#e08c7c', 1);
+	track(context, [[188, 160], [190, 158]], '#c86c5c', 1);
+}
+
+//for those who can read, for those who cannot, and for those who do not believe it
+function paintWarnings(context) {
+	ellipse(context, 102, 163, 9, 2, '#5c3c2060');
+	rect(context, 100, 136, 4, 27, '#5c4020');
+	rect(context, 100, 136, 2, 27, '#8c6c3c');
+	polygon(context, [83, 112, 121, 110, 122, 137, 84, 138], ink);
+	polygon(context, [84, 113, 120, 111, 121, 136, 85, 137], '#e0c048');
+	smallLettering(context, 'PERIGO', 91, 115, ink);
+	ellipse(context, 101, 128, 9, 6, '#b03428');
+	polygon(context, [109, 128, 116, 122, 115, 128, 116, 134], '#b03428');
+	polygon(context, [98, 123, 104, 119, 107, 123], '#b03428');
+	polygon(context, [91, 128, 98, 127, 98, 132, 93, 133], ink);
+	for (const x of [93, 95, 97]) {
+		rect(context, x, 128, 1, 2, '#ffffff');
+		rect(context, x - 1, 131, 1, 1, '#ffffff');
+	}
+
+	rect(context, 96, 123, 3, 3, '#ffffff');
+	rect(context, 96, 124, 1, 1, ink);
+
+	//half a paddle
+	track(context, [[126, 190], [156, 183]], '#5c4020', 3);
+	track(context, [[126, 189], [156, 182]], '#b08850', 1);
+	polygon(context, [154, 179, 168, 173, 171, 176, 169, 179, 173, 180, 170, 184, 158, 187], ink);
+	polygon(context, [156, 180, 167, 175, 169, 176, 166, 179, 170, 181, 168, 183, 159, 185], '#c49858');
+	rect(context, 158, 181, 7, 1, '#e0bc80');
+
+	//all that is left of the last fish
+	track(context, [[52, 187], [72, 184]], '#f0ecdc', 1);
+	for (const [x, long] of [[57, 3], [60, 4], [63, 4], [66, 3]]) {
+		const y = 187 - Math.round((x - 52) * 0.15);
+		track(context, [[x, y - long], [x + 1, y], [x, y + long]], '#e0d8c0', 1);
+	}
+	ellipse(context, 50, 187, 4, 3, '#f0ecdc');
+	rect(context, 48, 186, 2, 2, ink);
+	track(context, [[76, 180], [72, 184], [77, 188]], '#f0ecdc', 1);
+}
+
+//the prints of army boots, in a straight line for a beer
+function paintBootPrints(context) {
+	for (let step = 0; step < 12; step++) {
+		const x = 216 + step * 8,
+			y = 170 + Math.round(step * 0.5) + step % 2 * 4;
+
+		rect(context, x, y, 4, 2, '#7c5430');
+		rect(context, x + 5, y, 2, 2, '#7c5430');
+	}
+}
+
+//the rod lies in its fork, with or without him, and nothing bites
+function paintRod(context, time) {
+	const [x, y] = floatAt,
+		bob = Math.round(Math.sin(time / 700)),
+		ring = time / 260 % 9;
+
+	for (const size of [ring, (ring + 4.5) % 9]) {
+		const near = y + 3 + size / 4;
+		track(context, [[x - 2 - size * 1.4, y + 2], [x - size * 0.7, near], [x + size * 0.7, near], [x + 2 + size * 1.4, y + 2]],
+			size > 6 ? '#947444' : '#c8b07c', 1);
+	}
+
+	track(context, [[150, 97], [147, 106], [x, y - 3 + bob]], '#e8e4d470', 1);
+	rect(context, x - 1, y - 2 + bob, 3, 2, '#e03c2c');
+	rect(context, x - 1, y + bob, 3, 2, '#f4f0e4');
+	track(context, [[209, 139], [188, 126], [166, 109]], '#3c2814', 2);
+	track(context, [[209, 138], [188, 125], [166, 108], [150, 97]], '#c49048', 1);
+	ellipse(context, 200, 136, 3, 3, ink);
+	rect(context, 199, 135, 2, 2, '#a8b0b4');
+}
+
+function paintLife(context, time, g) {
+	paintFallingWater(context, time);
+
+	//a log on its way down the river, and one that only looks like a log
+	const drift = 340 - time / 160 % 380,
+		logY = onWater(drift, 0.34);
+
+	track(context, [[drift - 9, logY + 2], [drift + 9, logY]], '#3c2814', 4);
+	track(context, [[drift - 9, logY + 1], [drift + 9, logY - 1]], '#80603c', 1);
+	rect(context, Math.round(drift) + 2, logY - 4, 1, 3, '#5c4020');
+	paintCaiman(context, time);
+
+	for (const [centre, part, half, speed] of [[104, 0.66, 20, 2300], [128, 0.8, 13, -1700], [60, 0.4, 16, 2900]]) {
+		const angle = time / speed,
+			x = Math.round(centre + Math.cos(angle) * half),
+			y = onWater(centre, part) + Math.round(Math.sin(angle) * half * 0.22),
+			ahead = Math.sin(angle) * speed > 0 ? -1 : 1;
+
+		polygon(context, [x - ahead * 3, y, x - ahead * 2, y - 5, x + ahead * 3, y], '#7c3428');
+		rect(context, x - 4, y, 9, 1, '#d8ccac');
+		rect(context, x - ahead * 8 - 2, y + 1, 5, 1, '#a88c5c');
+	}
+
+	//the only fish that shows itself does so behind his back
+	if (gone(g) || g.actor('fisherman').dir === 'W')
+		paintJump(context, time % 6400 / 1100);
+
+	paintHeron(context, time);
+	for (const [index, color] of ['#3cb4d8', '#e05c3c'].entries()) {
+		const stop = Math.floor(time / 1600 + index * 0.5),
+			way = Math.min(1, (time / 1600 + index * 0.5) % 1 * 3),
+			at = number => index || number % 3 ? [146 + number * 37 % 50, 84 + number * 23 % 22] : [150, 96],
+			[[fromX, fromY], [toX, toY]] = [at(stop), at(stop + 1)],
+			x = Math.round(fromX + (toX - fromX) * way),
+			y = Math.round(fromY + (toY - fromY) * way);
+
+		rect(context, x, y, 5, 1, color);
+		rect(context, x + 1, y - 1 - Math.floor(time / 70) % 2, 1, 1, '#f0fcfc');
+		rect(context, x + 2, y - 1 - Math.floor(time / 70) % 2, 1, 1, '#f0fcfc');
+	}
+}
+
+function paintFallingWater(context, time) {
+	for (let drop = 0; drop < 14; drop++) {
+		const y = (time / 26 + drop * 17) % 39;
+		rect(context, 269 + drop * 5 % 14, 18 + Math.round(y), 1, Math.min(6, 39 - Math.round(y)), drop % 3 ? '#ffffff' : '#88b4c4');
+	}
+
+	for (const [x, size, speed] of [[268, 9, 1300], [278, 11, 1700], [288, 8, 1100]])
+		ellipse(context, x, 56 - Math.round(Math.sin(time / speed) * 2), size, 4, '#f0f8f858');
+}
+
+function paintCaiman(context, time) {
+	const x = 190,
+		y = onWater(x, 0.5) + Math.round(Math.sin(time / 1300) * 0.6);
+
+	ellipse(context, x, y + 1, 18, 2, '#40301c');
+	rect(context, x - 14, y - 2, 27, 3, '#4c4828');
+	for (let scale = 0; scale < 6; scale++)
+		rect(context, x - 4 + scale * 3, y - 3, 2, 1, '#6c6838');
+	rect(context, x - 19, y - 1, 7, 2, '#4c4828');
+	rect(context, x - 18, y - 2, 1, 1, '#6c6838');
+	rect(context, x - 11, y - 4, 4, 2, '#4c4828');
+	if (time % 4700 > 1500 && time % 4700 % 1700 > 180)
+		rect(context, x - 10, y - 4, 2, 2, '#f0d040');
+
+	rect(context, x - 23, y + 2, 12, 1, '#a88c5c');
+}
+
+//part 0 to 1 is the jump, up to 2 the rings it leaves
+function paintJump(context, part) {
+	const x = 258 + Math.round(Math.min(part, 1) * 20),
+		y = onWater(268, 0.62);
+
+	if (part < 1) {
+		const up = Math.round(Math.sin(part * Math.PI) * 17),
+			tilt = Math.round((0.5 - part) * 6);
+
+		track(context, [[x - 4, y - up + tilt], [x, y - up - 1], [x + 4, y - up - tilt]], '#8c9ca4', 4);
+		track(context, [[x - 4, y - up + tilt - 1], [x + 3, y - up - tilt - 2]], '#e4ecec', 1);
+		rect(context, x + 3, y - up - tilt - 1, 1, 1, ink);
+		track(context, [[x - 5, y - up + tilt], [x - 8, y - up + tilt + 3]], '#b04c3c', 2);
+	}
+	else if (part < 2) {
+		const wide = Math.round((part - 1) * 11) + 3;
+		rect(context, x - wide, y + 1, wide * 2, 1, '#d8ccac');
+		rect(context, x - wide + 3, y - 1, wide * 2 - 6, 1, '#a88c5c');
+	}
+}
+
+//on its rock, with one leg up; now and then it looks into the water
+function paintHeron(context, time) {
+	const x = 240,
+		y = onWater(238, 0.7) - 6,
+		fishing = time % 8300 > 6900;
+
+	rect(context, x, y - 9, 1, 9, '#c8a040');
+	track(context, [[x + 3, y - 9], [x + 4, y - 6], [x + 1, y - 5]], '#c8a040', 1);
+	polygon(context, [x - 4, y - 14, x + 2, y - 17, x + 9, y - 11, x + 4, y - 8, x - 2, y - 9], '#7c94ac');
+	polygon(context, [x + 1, y - 14, x + 11, y - 9, x + 4, y - 9], '#4c6078');
+	if (fishing) {
+		track(context, [[x - 3, y - 13], [x - 8, y - 14], [x - 10, y - 8]], '#e8ecec', 2);
+		rect(context, x - 12, y - 8, 4, 3, '#e8ecec');
+		track(context, [[x - 11, y - 5], [x - 12, y - 1]], '#e8b040', 1);
+		return;
+	}
+
+	track(context, [[x - 3, y - 13], [x - 5, y - 18], [x - 2, y - 22]], '#e8ecec', 2);
+	rect(context, x - 5, y - 25, 5, 3, '#e8ecec');
+	rect(context, x - 3, y - 26, 6, 1, ink);
+	rect(context, x - 4, y - 24, 1, 1, ink);
+	rect(context, x - 10, y - 24, 5, 1, '#e8b040');
 }

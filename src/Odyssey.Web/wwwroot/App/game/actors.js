@@ -7,7 +7,7 @@ import { cutFree, takeApart, talkToDundy } from './rooms/camp.js';
 import { gasGang } from './rooms/cejl.js';
 import { giveCassette, giveFilm, rebuildReceiver } from './rooms/fuk-inside.js';
 import * as poses from './poses.js';
-import { emperorHat, officerHat } from './hats.js';
+import { anglerGear, chiefHat, emperorHat, guardGear, officerHat } from './hats.js';
 import { arrest } from './rooms/ny-airport.js';
 import { takePepsi } from './rooms/basketball-court.js';
 import { serve } from './rooms/vlada-hall.js';
@@ -524,7 +524,7 @@ export default {
 		y: 172,
 		dir: 'E',
 		costume: {
-			colors: { shirt: '#c06030', shirtShade: '#a04820', pants: '#6a4a2a', hair: '#1a1a1a' }
+			colors: { shirt: '#c06030', shirtShade: '#a04820', pants: '#6a4a2a', skin: '#a46840', skinShade: '#7c4c2c', hair: '#1a1a1a' }
 		},
 		look: g => g.say('The villagers. They look at me as if I were the wrong colour.'),
 		interact: async g => {
@@ -546,11 +546,12 @@ export default {
 		name: 'Chief',
 		talkColor: '#ffb080',
 		room: 'chiefHouse',
-		x: 160,
-		y: 160,
+		x: 196,
+		y: 163,
 		dir: 'S',
 		costume: {
-			colors: { shirt: '#e0a020', shirtShade: '#c08010', pants: '#6a4a2a', hair: '#e0e0e0' }
+			colors: { shirt: '#e0a020', shirtShade: '#c08010', pants: '#6a4a2a', skin: '#a46840', skinShade: '#7c4c2c', hair: '#e0e0e0' },
+			hat: chiefHat
 		},
 		look: g => g.say('The chief. He has seen a lot of strangers, and trusted few.'),
 		interact: async g => {
@@ -563,9 +564,11 @@ export default {
 		name: 'Botanist',
 		talkColor: '#a0ffa0',
 		room: 'station',
-		x: 140,
-		y: 172,
-		dir: 'E',
+		x: 154,
+		y: 168,
+		dir: 'W',
+		work: 'lens',
+		walkTo: { x: 126, y: 174, dir: 'E' },
 		costume: scientist('#4a8a4a'),
 		look: g => g.say('The botanist. He has a leaf in every pocket.'),
 		interact: g => g.say('botanist', 'The rare wood! The villagers have it. Its grain, its rings! I can talk of nothing else, and I don\'t.'),
@@ -578,9 +581,11 @@ export default {
 		name: 'Weapons engineer',
 		talkColor: '#ffa0a0',
 		room: 'station',
-		x: 184,
-		y: 174,
-		dir: 'S',
+		x: 186,
+		y: 166,
+		dir: 'W',
+		work: 'hammer',
+		walkTo: { x: 212, y: 172, dir: 'W' },
 		costume: scientist('#8a4a4a'),
 		look: g => g.say('The weapons engineer. Bored. Nobody needs weapons in botany.'),
 		interact: g => g.say('engineer', g.flag('weaponDeal') ? 'Bring the right wood and I build you a weapon. Please.' : 'I design weapons. Here. In botany. Do you know how often botany needs a weapon?'),
@@ -593,9 +598,11 @@ export default {
 		name: 'Professor',
 		talkColor: '#e0e0ff',
 		room: 'station',
-		x: 228,
-		y: 170,
-		dir: 'W',
+		x: 290,
+		y: 168,
+		dir: 'E',
+		work: 'chalk',
+		walkTo: { x: 262, y: 174, dir: 'E' },
 		costume: scientist('#4a4a8a'),
 		look: g => g.say('The professor. He decides everything after long deliberation, and wrongly.'),
 		interact: async g => {
@@ -612,11 +619,15 @@ export default {
 		name: 'Fisherman',
 		talkColor: '#c0e0c0',
 		room: 'river',
-		x: 200,
-		y: 172,
-		dir: 'N',
+		x: 214,
+		y: 162,
+		dir: 'W',
+		work: 'fishing',
+		walkTo: { x: 244, y: 176, dir: 'W' },
 		costume: {
-			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#4a5a2a', hair: '#1a1a1a' }
+			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#4a5a2a', hair: '#1a1a1a' },
+			poses,
+			hat: anglerGear
 		},
 		look: g => g.say('A fisherman with a rod and a submachine gun. A terrorist on his day off, I\'d say.'),
 		interact: g => g.dialog('fisherman'),
@@ -628,11 +639,14 @@ export default {
 		name: 'Guard',
 		talkColor: '#e0c0a0',
 		room: 'camp',
-		x: 196,
-		y: 174,
+		x: 290,
+		y: 172,
 		dir: 'W',
+		work: 'patrol',
 		costume: {
-			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#4a5a2a', hair: '#2a1a0a' }
+			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#4a5a2a', hair: '#2a1a0a' },
+			poses,
+			hat: guardGear
 		},
 		look: g => g.say('The guard. Awake, unfortunately.'),
 		interact: g => g.say('guard', 'Move along. This is a private camp.')
@@ -642,10 +656,14 @@ export default {
 		talkColor: '#ffe0c0',
 		room: 'camp',
 		x: 250,
-		y: 158,
+		y: 156,
 		dir: 'S',
+		sitting: true,
+		work: 'reading',
+		walkTo: { x: 226, y: 166, dir: 'E' },
 		costume: {
-			colors: { shirt: '#e0d0a0', shirtShade: '#c0b080', pants: '#8a7a5a', hair: '#c0a060' }
+			colors: { shirt: '#e0d0a0', shirtShade: '#c0b080', pants: '#8a7a5a', hair: '#c0a060' },
+			poses
 		},
 		look: g => g.say('Dundy, tied up and reading by a lamp. He doesn\'t look in a hurry.'),
 		interact: talkToDundy,
@@ -1219,6 +1237,7 @@ function officer(shirt, hair, definition) {
 
 function scientist(shirt) {
 	return {
-		colors: { shirt: '#f0f0f0', shirtShade: '#c8c8c8', pants: shirt, hair: '#8a8a8a' }
+		colors: { shirt: '#f0f0f0', shirtShade: '#c8c8c8', pants: shirt, hair: '#8a8a8a' },
+		poses
 	};
 }

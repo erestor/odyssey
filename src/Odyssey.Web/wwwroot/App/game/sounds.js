@@ -593,6 +593,15 @@ export default {
 			{ noise: 'bandpass', pitch: [3500, 2200], q: 0.8, at: 0.5, length: 0.14, attack: 0.04, gain: 1, times: 8, every: 0.11, vary: 0.4 }
 		]
 	},
+	//a spring lets go and the bullet leaves the tube with a pop
+	launcher: {
+		gain: 0.5,
+		layers: [
+			{ noise: 'bandpass', pitch: 1800, q: 2, length: 0.04, gain: 1 },
+			{ wave: 'sine', pitch: [520, 160], length: 0.09, gain: 1 },
+			{ wave: 'triangle', pitch: [240, 330], at: 0.04, length: 0.16, gain: 0.35 }
+		]
+	},
 	pitFall: {
 		gain: 0.36,
 		reverb: 0.4,

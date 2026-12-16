@@ -253,8 +253,9 @@ river, terrorist camp.
     and the villagers fetch wood from the rare tree.
 11. Give it to the scientists and get a bullet launcher. It throws bullets rather than firing them, which the weapons engineer finds safer
     for a botanical station. A knife is built into it like a bayonet.
-12. Load it with the magazine and throw the bullets into the bush at the terrorist camp. The guard goes to look and falls into a pit,
-    the terrorists' own trap for jaguars, which he forgot.
+12. Load it with the magazine and throw the bullets into the bush at the back of the terrorist camp. Marinel does it from behind big leaves,
+    where the guard cannot see him. The guard walks all the way there to look and falls into a pit in front of the bush, the terrorists' own
+    trap for jaguars, which he forgot.
 13. Terrorists sleep in two huts. Dundy sits tied up and unguarded in the third, the lit one, reading by a lamp.
 14. Take the launcher apart to get the bayonet, and cut him free. On the flight home Dundy talks without stopping, and among a hundred
     travel anecdotes he names Shadow of the Beast. The return to Brno is automatic.

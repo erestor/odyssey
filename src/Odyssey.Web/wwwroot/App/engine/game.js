@@ -519,7 +519,8 @@ export class Game {
 	async _interact(target, verb, point) {
 		const player = this.player,
 			definition = target.definition,
-			item = this.heldItem;
+			item = this.heldItem,
+			partner = verb === 'look' ? null : target.actor;
 
 		if (verb === 'useItem')
 			this.heldItem = null;
@@ -533,7 +534,9 @@ export class Game {
 
 			player.face(definition.walkTo?.dir ?? target.point);
 		}
+		partner?.attend(player);
 		await this.run(this._script(target, verb, item), definition);
+		partner?.attend(null);
 	}
 
 	_script(target, verb, item) {

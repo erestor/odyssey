@@ -1,6 +1,7 @@
 import { distance, rectContains } from './geometry.js';
 
-const directions = ['N', 'E', 'S', 'W'];
+const directions = ['N', 'E', 'S', 'W'],
+	workReach = 16; //how far an actor leans or reaches out sideways at work
 
 //a character in the world; position is the point between the feet, in room coordinates
 export class Actor {
@@ -10,6 +11,7 @@ export class Actor {
 		this.name = definition.name ?? null;
 		this.talkColor = definition.talkColor ?? '#fff';
 		this.speed = definition.speed ?? 64;
+		this.work = definition.work ?? null; //the pose of what the actor is busy with while nobody talks to him
 		this.costume = null;
 		this.scale = 1;
 		this.talking = false;
@@ -21,6 +23,11 @@ export class Actor {
 
 	get walking() {
 		return this._path.length > 0;
+	}
+
+	//whether the actor is where his work is
+	get atWork() {
+		return !!this.work && this.room === (this.definition.room ?? null);
 	}
 
 	get interactive() {
@@ -40,6 +47,7 @@ export class Actor {
 		this.sitting = data.sitting ?? false;
 		this.pose = null; //a pose of the costume held while standing or sitting, not saved; walking and stopping ends it
 		this.talking = false;
+		this.attending = false;
 		this.stop();
 	}
 
@@ -81,6 +89,15 @@ export class Actor {
 			this.dir = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'W' : 'E') : (dy < 0 ? 'N' : 'S');
 	}
 
+	//an actor with work to do turns from it to whoever talks to him, and goes back to it with null
+	attend(target) {
+		if (!this.atWork)
+			return;
+
+		this.attending = !!target;
+		this.face(target ?? this.definition.dir ?? 'S');
+	}
+
 	update(dt) {
 		this._time += dt;
 		let step = this.speed * this.scale * dt / 1000;
@@ -114,7 +131,13 @@ export class Actor {
 	}
 
 	contains(x, y) {
-		return rectContains(this.bounds(), x, y);
+		const area = this.bounds();
+		if (this.atWork && !this.attending && (this.dir === 'E' || this.dir === 'W')) {
+			const reach = workReach * this.scale;
+			area.width += reach;
+			area.x -= this.dir === 'W' ? reach : 0;
+		}
+		return rectContains(area, x, y);
 	}
 
 	draw(context) {
@@ -122,7 +145,9 @@ export class Actor {
 			return;
 
 		const action = this.walking ? 'walk' : this.talking ? 'talk' : 'idle',
-			posed = this.pose ? `${this.pose}-${action}` : action,
+			working = action === 'idle' && this.atWork && !this.attending,
+			pose = this.pose ?? (working ? this.work : null),
+			posed = pose ? `${pose}-${action}` : action,
 			animation = this.sitting ? `sit-${posed}` : posed,
 			frame = this.costume.frame(animation, this.dir, this._time),
 			width = Math.round(frame.width * this.scale),

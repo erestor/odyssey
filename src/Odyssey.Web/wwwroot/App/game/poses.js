@@ -1,6 +1,6 @@
-import { rect } from '../engine/paint.js';
+import { ellipse, rect } from '../engine/paint.js';
 
-//poses of Marinel's placeholder figure, held with g.pose: the arms, and whatever they hold, painted over a 16x48 figure,
+//poses of the placeholder figure, held with g.pose or as the work of an actor: the arms, and whatever they hold, painted over a 16x48 figure,
 //which has its head in the rows 0-11 and its shoulders in the row 13
 const left = (context, colors) => {
 		rect(context, 1, 14, 2, 12, colors.shirt);
@@ -21,6 +21,24 @@ const left = (context, colors) => {
 		rect(context, 5, 6, 6, 2, skin);
 		rect(context, 5, 7, 2, 1, colors.eyes);
 		rect(context, 9, 7, 2, 1, colors.eyes);
+	},
+	//from the side, the back a hook and the neck stretched out
+	stoop = (context, colors, talking) => {
+		//the back, a hump between the hips and the shoulders, and the neck pushed forward
+		rect(context, 5, 26, 6, 5, colors.shirt);
+		rect(context, 3, 22, 8, 4, colors.shirt);
+		rect(context, 2, 18, 10, 4, colors.shirt);
+		rect(context, 3, 16, 10, 2, colors.shirt);
+		rect(context, 5, 15, 8, 1, colors.shirt);
+		rect(context, 12, 14, 3, 3, colors.skinShade);
+
+		//the head hangs in front of the chest
+		rect(context, 14, 9, 7, 9, colors.skin);
+		rect(context, 13, 7, 8, 3, colors.hair);
+		rect(context, 13, 10, 3, 5, colors.hair);
+		rect(context, 19, 14, 1, 1, colors.eyes);
+		rect(context, 21, 14, 1, 2, colors.skin);
+		rect(context, 19, 16, 2, 1, talking ? colors.mouth : colors.skinShade);
 	};
 
 //a hand in the trouser pocket
@@ -40,21 +58,7 @@ export const phone = {
 	frames: 4,
 	fps: 3,
 	paint: (context, index, colors, talking) => {
-		//the back, a hump between the hips and the shoulders, and the neck pushed forward
-		rect(context, 5, 26, 6, 5, colors.shirt);
-		rect(context, 3, 22, 8, 4, colors.shirt);
-		rect(context, 2, 18, 10, 4, colors.shirt);
-		rect(context, 3, 16, 10, 2, colors.shirt);
-		rect(context, 5, 15, 8, 1, colors.shirt);
-		rect(context, 12, 14, 3, 3, colors.skinShade);
-
-		//the head hangs in front of the chest
-		rect(context, 14, 9, 7, 9, colors.skin);
-		rect(context, 13, 7, 8, 3, colors.hair);
-		rect(context, 13, 10, 3, 5, colors.hair);
-		rect(context, 19, 14, 1, 1, colors.eyes);
-		rect(context, 21, 14, 1, 2, colors.skin);
-		rect(context, 19, 16, 2, 1, talking ? colors.mouth : colors.skinShade);
+		stoop(context, colors, talking);
 
 		//the phone, edge on, with a thin line of its screen
 		rect(context, 8, 19, 3, 7, colors.shirtShade);
@@ -219,5 +223,231 @@ export const gameBoy = {
 		rect(context, 3, 21 + index % 2, 2, 3, colors.skin);
 		rect(context, 11, 22 - index % 2, 2, 3, colors.skin);
 		look(context, colors, 0, 2);
+	}
+};
+
+//the botanist, bent over his wood with a magnifying glass that wanders along the rings; a leaf looks out of his pocket
+export const lens = {
+	side: true,
+	body: true,
+	frames: 8,
+	fps: 2,
+	paint: (context, index, colors) => {
+		const x = 21 + [0, 0, 1, 2, 3, 3, 2, 1][index],
+			y = 25 + [0, 0, 1, 1, 0, -1, -1, 0][index];
+
+		stoop(context, colors);
+		rect(context, 11, 14, 4, 5, colors.skinShade);
+		rect(context, 6, 23, 2, 3, '#4c9440');
+		rect(context, 5, 22, 2, 2, '#74b050');
+		rect(context, 5, 26, 4, 3, colors.shirtShade);
+
+		rect(context, 8, 19, 3, 6, colors.shirtShade);
+		rect(context, 10, 24, x - 14, 2, colors.shirtShade);
+		rect(context, x - 5, 24, 3, 3, colors.skin);
+		ellipse(context, x + 1, y, 4, 4, '#202020');
+		ellipse(context, x + 1, y, 3, 3, '#b8dce0');
+		rect(context, x, y - 2, 1, 3, '#f0fcfc');
+	}
+};
+
+//the engineer, beating a piece of hot iron into something nobody has ordered, and now and then looking at what it has become
+export const hammer = {
+	side: true,
+	frames: 12,
+	fps: 5,
+	paint: (context, index, colors) => {
+		const down = [1, 4, 7].includes(index),
+			resting = index > 8;
+
+		//the iron in the other hand
+		rect(context, 9, 18, 7, 2, colors.shirt);
+		rect(context, 15, 18, 3, 2, colors.skin);
+		rect(context, 18, 18, 8, 1, '#5c6870');
+		rect(context, 24, 18, 4, 1, '#f09040');
+
+		if (down) {
+			rect(context, 7, 14, 10, 3, colors.shirtShade);
+			rect(context, 17, 14, 3, 3, colors.skin);
+			rect(context, 20, 15, 5, 1, '#a05c34');
+			rect(context, 23, 12, 4, 6, '#202020');
+			rect(context, 24, 13, 2, 4, '#b4bcc0');
+			rect(context, 22, 12, 1, 1, '#f8e080');
+			rect(context, 29, 13, 1, 1, '#f8e080');
+			rect(context, 30, 17, 1, 1, '#f0a040');
+			rect(context, 28, 11, 1, 1, '#f0a040');
+		}
+		else if (resting) {
+			rect(context, 7, 14, 3, 11, colors.shirtShade);
+			rect(context, 7, 25, 3, 3, colors.skin);
+			rect(context, 8, 28, 1, 6, '#a05c34');
+			rect(context, 6, 33, 5, 3, '#202020');
+			rect(context, 7, 34, 3, 1, '#b4bcc0');
+		}
+		else {
+			rect(context, 7, 14, 7, 3, colors.shirtShade);
+			rect(context, 12, 8, 3, 7, colors.shirtShade);
+			rect(context, 13, 5, 3, 3, colors.skin);
+			rect(context, 14, 0, 1, 5, '#e0a060');
+			rect(context, 11, -3, 7, 4, '#202020');
+			rect(context, 12, -2, 5, 2, '#b4bcc0');
+		}
+	}
+};
+
+//the professor, who writes a decision on the blackboard and then has doubts about it
+export const chalk = {
+	side: true,
+	frames: 16,
+	fps: 4,
+	paint: (context, index, colors) => {
+		if (index < 10) {
+			const x = 21 + index % 5,
+				y = 6 + index % 2;
+
+			rect(context, 8, 14, 6, 3, colors.shirtShade);
+			rect(context, 13, 10, 4, 5, colors.shirtShade);
+			rect(context, 16, y + 1, x - 17, 3, colors.shirtShade);
+			rect(context, x - 1, y, 3, 3, colors.skin);
+			rect(context, x + 2, y, 2, 1, '#f4f4ec');
+		}
+		else {
+			rect(context, 7, 15, 3, 7, colors.shirtShade);
+			rect(context, 9, 19, 5, 3, colors.shirtShade);
+			rect(context, 13, 13, 2, 7, colors.shirtShade);
+			rect(context, 11, 11, 4, 3, colors.skin);
+		}
+	}
+};
+
+//the fisherman, who holds a rod that lies in its fork, lifts it full of hope and scratches his head
+export const fishing = {
+	side: true,
+	frames: 20,
+	fps: 2,
+	paint: (context, index, colors) => {
+		const hope = index === 11 || index === 13 ? 1 : 0;
+		rect(context, 8, 15, 4, 6, colors.shirtShade);
+		rect(context, 11, 20 - hope, 6, 3, colors.shirtShade);
+		rect(context, 17, 20 - hope, 3, 3, colors.skin);
+		if (index > 15) {
+			rect(context, 4, 12, 3, 4, colors.shirtShade);
+			rect(context, 1, 6, 3, 7, colors.shirtShade);
+			rect(context, 2 + index % 2, 2, 3, 4, colors.skin);
+		}
+	}
+};
+
+//the guard, who looks left and right, yawns, nearly nods off and is woken up by a mosquito
+export const patrol = {
+	frames: 32,
+	fps: 2,
+	paint: (context, index, colors) => {
+		left(context, colors);
+		if (index >= 12 && index < 17) {
+			//a yawn behind his hand
+			closeEyes(context, colors);
+			rect(context, 6, 9, 4, 3, colors.mouth);
+			rect(context, 13, 14, 2, 6, colors.shirt);
+			rect(context, 10, 13, 4, 3, colors.shirtShade);
+			rect(context, 9, 10, 3, 3, colors.skin);
+			return;
+		}
+
+		if (index >= 29) {
+			//too late
+			rect(context, 13, 11, 3, 5, colors.shirt);
+			rect(context, 11, 7, 4, 4, colors.skin);
+			look(context, colors, 1, 0);
+			return;
+		}
+
+		right(context, colors);
+		if (index >= 17 && index < 23)
+			closeEyes(context, colors);
+		else if (index >= 23) {
+			look(context, colors, index % 2 ? 1 : 0, -1);
+			rect(context, 14 + [3, 1, 4, 2, 0, -1][index - 23], [2, 6, 4, 8, 5, 7][index - 23], 1, 1, '#f4f4e0');
+		}
+		else
+			look(context, colors, index % 12 < 6 ? -1 : 1, 0);
+	}
+};
+
+//the ground has just gone from under his feet: both arms up and flapping
+export const falling = {
+	frames: 2,
+	fps: 9,
+	paint: (context, index, colors) => {
+		for (const [x, lean] of [[1, -1], [13, 1]]) {
+			const out = index ? lean * 2 : 0;
+			rect(context, x, 10, 2, 6, colors.shirt);
+			rect(context, x + out, 4, 2, 6, colors.shirt);
+			rect(context, x + out, 1, 2, 3, colors.skin);
+		}
+		rect(context, 5, 5, 2, 3, '#f4f0e4');
+		rect(context, 9, 5, 2, 3, '#f4f0e4');
+		rect(context, 6, 6, 1, 1, colors.eyes);
+		rect(context, 9, 6, 1, 1, colors.eyes);
+		rect(context, 7, 9, 2, 3, colors.mouth);
+	}
+};
+
+//the bullet launcher on the shoulder, and the moment it kicks
+export const aiming = {
+	side: true,
+	paint: (context, index, colors) => paintLauncher(context, colors, 0)
+};
+
+export const launching = {
+	side: true,
+	paint: (context, index, colors) => paintLauncher(context, colors, 3)
+};
+
+//its tube points up over the cheek and forward, and slides back by the kick
+function paintLauncher(context, colors, kick) {
+	for (let step = 0; step < 27; step++) {
+		const x = step - 2 - kick,
+			y = 12 - Math.floor(step * 0.36) + (kick ? 1 : 0);
+
+		rect(context, x, y, 1, 4, '#38422c');
+		rect(context, x, y, 1, 3, '#6a7a5a');
+		rect(context, x, y, 1, 1, '#9aac80');
+	}
+	rect(context, 23 - kick, 2 + (kick ? 1 : 0), 2, 5, '#38422c');
+
+	//the bayonet under the muzzle, the grip and both hands
+	rect(context, 23 - kick, 7, 5, 1, '#c8c8d0');
+	rect(context, 12 - kick, 12, 2, 4, '#5a4a3a');
+	rect(context, 7, 15, 4, 4, colors.shirtShade);
+	rect(context, 10 - kick, 13, 3, 3, colors.skin);
+	rect(context, 10, 16, 6, 3, colors.shirt);
+	rect(context, 15 - kick, 11, 3, 6, colors.shirt);
+	rect(context, 16 - kick, 9, 3, 3, colors.skin);
+}
+
+//Dundy, whose hands are tied over his book: he reads a page down, and turning it takes him three tries
+export const reading = {
+	frames: 24,
+	fps: 2,
+	paint: (context, index, colors) => {
+		const turning = index >= 18 ? [2, 0, 3, 0, 4, 6][index - 18] : 0;
+		rect(context, 1, 14, 2, 10, colors.shirt);
+		rect(context, 13, 14, 2, 10, colors.shirt);
+		rect(context, 2, 23, 3, 2, colors.shirtShade);
+		rect(context, 11, 23, 3, 2, colors.shirtShade);
+		rect(context, 2, 23, 12, 8, '#8c3430');
+		rect(context, 3, 22, 10, 8, '#f4ecd0');
+		rect(context, 8, 22, 1, 8, '#b8a884');
+		for (const line of [24, 26, 28]) {
+			rect(context, 4, line, 3, 1, '#a09880');
+			rect(context, 10, line, 2, 1, '#a09880');
+		}
+
+		if (turning)
+			rect(context, 13 - turning * 1.5, 22 - turning, 2, 8, '#fffcec');
+		rect(context, 5, 28, 2, 3, colors.skin);
+		rect(context, 10, turning ? 26 : 28, 2, 3, colors.skin);
+		look(context, colors, turning ? 1 : index % 6 < 3 ? -1 : 0, 1);
 	}
 };

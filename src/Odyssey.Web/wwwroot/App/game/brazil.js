@@ -159,6 +159,16 @@ export function paintPalm(context, x, foot, tall, lean, bark, leaf, light) {
 	}
 }
 
+//a leaf as long as an arm, from its stem at x and y; it bends down towards the tip
+export function paintLeaf(context, x, y, long, angle, [dark, middle, light]) {
+	const at = (along, out) => [x + Math.cos(angle) * along * long - Math.sin(angle) * out * long,
+		y + Math.sin(angle) * along * long + Math.cos(angle) * out * long + along * along * long * 0.3];
+
+	polygon(context, [...at(0, 0), ...at(0.35, 0.22), ...at(0.7, 0.18), ...at(1, 0), ...at(0.7, -0.18), ...at(0.35, -0.22)], dark);
+	polygon(context, [...at(0.05, 0), ...at(0.4, 0.17), ...at(0.7, 0.13), ...at(0.94, 0)], middle);
+	track(context, [at(0, 0), at(0.5, 0), at(0.97, 0)], light, 1);
+}
+
 //trodden earth from the row at far down, with puddles given as x, y and the two radii
 export function paintEarth(context, width, height, far, random, puddles) {
 	dither(context, 0, far, width, height - far, '#b88c58', '#a87c4c', 0.35);

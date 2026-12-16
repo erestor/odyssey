@@ -80,9 +80,9 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | Street of huts | `huts.js` | Along | The huts recede on both sides; the overturned truck lies across the foreground. |
 | River | `river.js` | High | From the high bank: the river crosses diagonally, the fisherman sits below, the path leaves behind him. |
 | Village | `village.js` | High | The huts in a ring round the campfire, the chief's hut at the back. |
-| Chief's house | `chief-house.js` | Frontal | The fireplace in the middle with the chief in front of it, weapons and hides on the side walls. |
+| Chief's house | `chief-house.js` | Frontal | The round hut from its door: the fireplace in the middle with the chief and his throne beside it, weapons and hides on the wall at the sides. |
 | Research station | `station.js` | Corner | The shed at three quarters, the instruments on tables in the clearing. |
-| Terrorist camp | `camp.js` | High | From the edge of the jungle: the bush in the foreground, the pit in the middle, the huts and the lit one behind. |
+| Terrorist camp | `camp.js` | High | From the edge of the jungle: big leaves to hide behind in the foreground, the huts and the lit one behind, the pit and the bush at the back between them. |
 
 ## Elba
 

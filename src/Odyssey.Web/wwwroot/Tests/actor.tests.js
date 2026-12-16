@@ -38,6 +38,57 @@ describe('Actor', () => {
 		expect(actor.pose).toBeNull();
 	});
 
+	it('attend turns an actor with work to the target and back', () => {
+		const actor = new Actor('engineer', { x: 50, y: 100, dir: 'W', work: 'hammer' });
+		actor.attend({ x: 90, y: 100 });
+		expect(actor.attending).toBeTrue();
+		expect(actor.dir).toBe('E');
+		actor.attend(null);
+		expect(actor.attending).toBeFalse();
+		expect(actor.dir).toBe('W');
+	});
+
+	it('attend leaves an actor without work as he is', () => {
+		const actor = create();
+		actor.attend({ x: -50, y: 100 });
+		expect(actor.attending).toBeFalse();
+		expect(actor.dir).toBe('S');
+	});
+
+	it('draw shows the work only while nobody talks to the actor', () => {
+		const actor = new Actor('engineer', { x: 50, y: 100, dir: 'W', work: 'hammer' }), shown = [];
+		actor.costume = {
+			frame: animation => {
+				shown.push(animation);
+				return { width: 16, height: 48, anchorX: 8, anchorY: 48 };
+			}
+		};
+		const context = { save: () => {}, restore: () => {}, drawImage: () => {} };
+		actor.draw(context);
+		actor.attend({ x: 90, y: 100 });
+		actor.draw(context);
+		actor.attend(null);
+		actor.talking = true;
+		actor.draw(context);
+		expect(shown).toEqual(['hammer-idle', 'idle', 'talk']);
+	});
+
+	it('attend does nothing away from the place of work', () => {
+		const actor = new Actor('dundy', { room: 'camp', x: 50, y: 100, work: 'reading' });
+		actor.restore({ room: 'airfield', x: 50, y: 100, dir: 'S' });
+		expect(actor.atWork).toBeFalse();
+		actor.attend({ x: 90, y: 100 });
+		expect(actor.dir).toBe('S');
+	});
+
+	it('contains reaches out to what the actor works on', () => {
+		const actor = new Actor('engineer', { x: 50, y: 100, dir: 'W', work: 'hammer' });
+		expect(actor.contains(30, 80)).toBeTrue();
+		expect(actor.contains(70, 80)).toBeFalse();
+		actor.attend({ x: 90, y: 100 });
+		expect(actor.contains(30, 80)).toBeFalse();
+	});
+
 	it('walk with an empty path resolves true at once', async () => {
 		expect(await create().walk([])).toBeTrue();
 	});
