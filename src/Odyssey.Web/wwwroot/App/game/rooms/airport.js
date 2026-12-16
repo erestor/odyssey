@@ -1,16 +1,24 @@
-import { dither, gradient, rect } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { paintBooth } from '../brno.js';
+import { track } from '../maps.js';
+import { passers, smallLettering } from '../view.js';
 import { salts } from './lab.js';
 
 //the Prague airport hall: in Act 1 the gate to Brazil, opened by Haquel's ticket or one bought with a review fee, until Dundy is free.
 //in Act 2 the gate to New York, for the one trip to Kennedy on a ticket Marinel never pays for
 const flightsOver = g => g.flag('dundyFree'),
-	inAct2 = g => g.flag('act2');
+	inAct2 = g => g.flag('act2'),
+	//the windows on the runway, and the rows of the board around the one flight that matters
+	leftWindow = { x: 16, y: 22, width: 84, height: 54 },
+	rightWindow = { x: 220, y: 22, width: 84, height: 46 },
+	flights = [['1610', 'MNICHOV', '1'], null, ['1645', 'LONDYN', '4'], ['1720', 'KOSICE', '3']],
+	letters = 'ABCDEFGHIKLMNOPRSTUVWYZ';
 
 export default {
 	name: 'Prague airport',
 	music: 'prague',
 	background: paintBackground,
-	walkArea: [0, 150, 320, 150, 320, 199, 0, 199],
+	walkArea: [0, 150, 256, 150, 256, 163, 320, 163, 320, 199, 0, 199], //the floor without the desk at the gate
 	scaling: { top: 150, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
 	entries: {
 		map: { x: 30, y: 180, dir: 'E' },
@@ -27,7 +35,7 @@ export default {
 		{
 			id: 'doors',
 			name: 'Doors out',
-			polygon: [0, 150, 14, 150, 14, 199, 0, 199],
+			polygon: [0, 62, 13, 76, 13, 199, 0, 199],
 			walkTo: { x: 8, y: 180, dir: 'W' },
 			look: g => g.say('The doors out, to the bus and Prague.'),
 			exit: { room: 'pragueMap' }
@@ -40,7 +48,39 @@ export default {
 			width: 0,
 			height: 0,
 			baseline: 1,
-			draw: paintPlanes
+			draw: paintWindows
+		},
+		{
+			id: 'life',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 2,
+			draw: paintLife
+		},
+		{
+			id: 'travellers',
+			...passers([
+				{ speed: 0.034, period: 31000, offset: 4000, dir: 1, coat: '#7c5c3c', bag: '#34548c' },
+				{ speed: 0.045, period: 43000, offset: 22000, dir: -1, coat: '#a83c50', hair: '#d8b060', bag: '#284838' }
+			], 158)
+		},
+		{
+			id: 'hurried',
+			...passers([
+				{ speed: 0.06, period: 52000, offset: 30000, dir: -1, coat: '#48505c', hat: '#2c3038', bag: '#8c5830' }
+			], 198)
+		},
+		{
+			//in front of the gate
+			id: 'desk',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 161,
+			draw: paintDesk
 		},
 		{
 			id: 'board',
@@ -49,6 +89,8 @@ export default {
 			y: 20,
 			width: 100,
 			height: 34,
+			baseline: 1,
+			draw: paintBoard,
 			look: g => g.say(boardText(g))
 		},
 		{
@@ -71,10 +113,7 @@ export default {
 			height: 28,
 			baseline: 156,
 			walkTo: { x: 160, y: 166, dir: 'N' },
-			draw: context => {
-				rect(context, 124, 124, 70, 28, '#6a5a8a');
-				rect(context, 124, 120, 70, 4, '#4a3a6a');
-			},
+			draw: paintCounter,
 			look: g => g.say('The ticket counter.'),
 			interact: buyTicket,
 			useItem: {
@@ -91,8 +130,10 @@ export default {
 			height: 6,
 			baseline: 157,
 			draw: context => {
-				rect(context, 136, 128, 16, 6, '#e8e8e0');
-				rect(context, 138, 130, 12, 1, '#3a3a5a');
+				rect(context, 135, 128, 18, 7, '#b89040');
+				rect(context, 136, 129, 16, 5, '#f4f0e0');
+				rect(context, 138, 130, 8, 1, '#3a3a5a');
+				rect(context, 138, 132, 12, 1, '#8c8ca0');
 			},
 			walkTo: { x: 144, y: 166, dir: 'N' },
 			look: async g => {
@@ -124,6 +165,8 @@ export default {
 			y: 104,
 			width: 16,
 			height: 46,
+			baseline: 3,
+			draw: paintOffice,
 			look: g => g.say(g.flag('clerkAway') ? 'The back office. Somebody in there is counting.' : 'The door to the back office. Staff only.')
 		},
 		{
@@ -406,45 +449,430 @@ function gateText(g) {
 	return flightsOver(g) ? 'Gate 2. No more flights to Brazil.' : 'Gate 2, Brazil. The plane looks like it has seen a few stones.';
 }
 
-function paintPlane(context, x, y) {
-	rect(context, x, y, 14, 3, '#f0f0f0');
-	rect(context, x + 5, y + 1, 4, 4, '#d0d0d0');
-	rect(context, x, y - 3, 2, 3, '#f0f0f0');
+function inWindow(context, { x, y, width, height }, paint) {
+	context.save();
+	context.beginPath();
+	context.rect(x, y, width, height);
+	context.clip();
+	paint();
+	context.restore();
 }
 
-//one plane takes off in the left window, then another lands in the right one
-function paintPlanes(context, time) {
+//an airliner flying to the right, climbing or sinking by the tilt
+function paintPlane(context, x, y, tilt) {
+	polygon(context, [x, y - tilt, x + 22, y + tilt, x + 26, y + tilt + 2, x + 22, y + tilt + 4, x + 2, y - tilt + 3], '#f4f4f0');
+	polygon(context, [x, y - tilt, x - 2, y - tilt - 7, x + 2, y - tilt - 7, x + 6, y - tilt + 1], '#c83038');
+	polygon(context, [x + 10, y + 2, x + 15, y + 2, x + 9, y + 8, x + 6, y + 8], '#a8b0b8');
+	track(context, [[x + 2, y - tilt + 2], [x + 22, y + tilt + 2]], '#3858a0', 1);
+}
+
+//the runway: one plane takes off in the left window, then another lands in the right one, behind what is parked there
+function paintWindows(context, time, g) {
 	const round = time % 16000 / 16000,
 		landing = (round - 0.5) / 0.4;
 
-	if (round < 0.4)
-		paintPlane(context, Math.round(20 + round * 160), Math.round(60 - round * 65));
-	else if (landing > 0 && landing < 1)
-		paintPlane(context, Math.round(224 + landing * 64), Math.round(32 + landing * 28));
+	inWindow(context, leftWindow, () => {
+		paintField(context, leftWindow);
+		if (round < 0.4)
+			paintPlane(context, Math.round(6 + round * 250), Math.round(52 - Math.max(0, round - 0.1) * 120), round > 0.1 ? -2 : 0);
+		paintTower(context, time);
+	});
+	inWindow(context, rightWindow, () => {
+		paintField(context, rightWindow);
+		if (landing > 0 && landing < 1)
+			paintPlane(context, Math.round(200 + landing * 110), Math.round(26 + Math.min(1, landing * 1.2) * 20), landing < 0.8 ? 1 : 0);
+		if (inAct2(g) && !g.flag('flewToNewYork'))
+			paintJumbo(context);
+		else if (!inAct2(g) && !flightsOver(g))
+			paintOldPlane(context);
+	});
+
+	for (const { x, y, height } of [leftWindow, rightWindow]) {
+		polygon(context, [x + 8, y, x + 22, y, x + 6, y + height, x, y + height, x, y + 24], '#ffffff28');
+		for (const bar of [27, 55])
+			rect(context, x + bar, y, 2, height, '#8c8c90');
+	}
+}
+
+function paintField(context, { x, y, width, height }) {
+	gradient(context, x, y, width, 34, ['#78a8d8', '#a8c8e4', '#dce4e0']);
+	ellipse(context, x + 56, y + 8, 18, 3, '#ffffffa0');
+	ellipse(context, x + 20, y + 15, 14, 2, '#ffffff80');
+	polygon(context, [x, y + 31, x + 30, y + 28, x + 60, y + 31, x + width, y + 29, x + width, y + 36, x, y + 36], '#6c8468');
+	rect(context, x, y + 34, width, height - 34, '#88a068');
+	rect(context, x, y + 37, width, height - 37, '#989894');
+	for (let dash = x + 3; dash < x + width; dash += 9)
+		rect(context, dash, y + 39, 5, 1, '#e8e8e0');
+}
+
+//the control tower with its radar, a parked plane, a fuel truck, and a tractor with luggage
+function paintTower(context, time) {
+	rect(context, 76, 40, 7, 20, '#c8c4b8');
+	rect(context, 81, 40, 2, 20, '#a09c90');
+	polygon(context, [71, 32, 88, 32, 85, 41, 74, 41], '#48687c');
+	rect(context, 70, 31, 19, 2, '#e8e4d8');
+	const turn = Math.round(Math.sin(time / 500) * 5);
+	rect(context, 79, 27, 1, 4, '#606468');
+	rect(context, 79 - Math.abs(turn), 26, Math.abs(turn) * 2 + 1, 2, '#c83030');
+	rect(context, 84, 51, 16, 9, '#b8b4a8');
+	for (let x = 86; x < 100; x += 4)
+		rect(context, x, 53, 2, 3, '#5c7080');
+
+	polygon(context, [20, 60, 52, 60, 57, 63, 52, 66, 23, 66], '#f0f0ec');
+	polygon(context, [20, 61, 16, 49, 22, 49, 29, 60], '#2c5c9c');
+	rect(context, 24, 63, 30, 1, '#2c5c9c');
+	polygon(context, [34, 64, 42, 64, 32, 71, 28, 71], '#b0b4b8');
+	rect(context, 36, 67, 2, 3, '#404040');
+	rect(context, 50, 66, 2, 3, '#404040');
+
+	rect(context, 62, 63, 15, 6, '#d8b830');
+	rect(context, 77, 64, 5, 5, '#c84030');
+	rect(context, 79, 65, 2, 2, '#b8d8e8');
+	for (const x of [64, 72, 78])
+		rect(context, x, 69, 2, 2, '#202020');
+
+	const cart = Math.round(124 - time / 90 % 150);
+	rect(context, cart, 71, 6, 3, '#e07828');
+	rect(context, cart + 3, 69, 1, 2, '#303030');
+	for (const [behind, color] of [[8, '#7c4c30'], [16, '#34548c'], [24, '#8c3840']]) {
+		rect(context, cart + behind, 73, 6, 1, '#505050');
+		rect(context, cart + behind + 1, 70, 4, 3, color);
+	}
+}
+
+//the plane to Brazil: two propellers, a patch, and a dent for every stone
+function paintOldPlane(context) {
+	ellipse(context, 264, 65, 34, 2, '#00000030');
+	polygon(context, [232, 48, 226, 34, 234, 34, 244, 47], '#c8c8c0');
+	polygon(context, [230, 48, 240, 46, 286, 46, 296, 52, 292, 57, 280, 59, 246, 58], '#e0e0d8');
+	polygon(context, [240, 54, 292, 54, 291, 57, 280, 59, 246, 58], '#b8b8b0');
+	rect(context, 236, 51, 56, 2, '#3a5a8a');
+	polygon(context, [285, 47, 290, 47, 295, 51, 286, 51], '#405868');
+	for (let x = 246; x < 282; x += 6)
+		rect(context, x, 48, 3, 2, '#405868');
+	polygon(context, [258, 54, 274, 54, 262, 62, 244, 62], '#989890');
+	rect(context, 266, 55, 14, 4, '#d4d4cc');
+	rect(context, 266, 58, 14, 1, '#808078');
+	rect(context, 280, 49, 2, 15, '#403428');
+	rect(context, 282, 56, 1, 2, '#c83030');
+	rect(context, 249, 58, 1, 5, '#404040');
+	for (const x of [264, 284]) {
+		rect(context, x, 58, 1, 5, '#404040');
+		rect(context, x - 1, 62, 3, 3, '#202020');
+	}
+
+	rect(context, 254, 55, 5, 3, '#a88c68');
+	for (const [x, y] of [[242, 55], [249, 56], [267, 47], [280, 55], [288, 54], [271, 57]]) {
+		rect(context, x, y, 2, 1, '#88887c');
+		rect(context, x, y + 1, 2, 1, '#f4f4ec');
+	}
+}
+
+//too big for the window
+function paintJumbo(context) {
+	rect(context, 212, 62, 92, 2, '#00000030');
+	polygon(context, [212, 40, 252, 39, 258, 33, 284, 33, 294, 41, 301, 47, 300, 53, 290, 57, 212, 57], '#f4f4f0');
+	polygon(context, [212, 51, 300, 51, 290, 57, 212, 57], '#c4c8cc');
+	rect(context, 212, 47, 88, 2, '#2848a0');
+	rect(context, 212, 49, 89, 1, '#c83038');
+	polygon(context, [284, 35, 288, 36, 293, 40, 285, 40], '#304858');
+	for (let x = 260; x < 283; x += 4)
+		rect(context, x, 36, 2, 2, '#405868');
+	for (let x = 213; x < 294; x += 4)
+		rect(context, x, 43, 2, 2, '#405868');
+	for (const x of [250, 282])
+		rect(context, x, 42, 4, 8, '#a0a4a8');
+	polygon(context, [222, 53, 256, 53, 236, 61, 212, 61], '#a0a8b0');
+	for (const x of [226, 246]) {
+		rect(context, x, 57, 12, 6, '#d8dce0');
+		rect(context, x + 11, 57, 2, 6, '#383c40');
+	}
+
+	for (const x of [264, 286]) {
+		rect(context, x + 1, 57, 1, 5, '#404040');
+		rect(context, x, 61, 4, 4, '#202020');
+	}
+}
+
+//the rows of flaps; every few seconds one of them turns over
+function paintBoard(context, time, g) {
+	const turning = time % 6500 < 600 ? Math.floor(time / 6500) * 3 % 4 : -1,
+		over = inAct2(g) ? g.flag('flewToNewYork') : flightsOver(g);
+
+	for (const [row, flight] of flights.entries()) {
+		const y = 30 + row * 6,
+			[hour, city, gate] = flight ?? ['1630', inAct2(g) ? 'NEW YORK' : 'BRAZIL', '2'],
+			color = flight ? '#d8b838' : '#fff0a0';
+
+		rect(context, 113, y - 1, 94, 5, '#14141a');
+		for (let flap = 114; flap < 205; flap += 4)
+			rect(context, flap, y - 1, 3, 6, '#2c2c36');
+		if (row === turning) {
+			for (let flap = 0; flap < 23; flap++)
+				smallLettering(context, letters[(Math.floor(time / 60) + flap * 7) % letters.length], 114 + flap * 4, y, '#8c8040');
+			continue;
+		}
+
+		smallLettering(context, hour, 114, y, color);
+		for (const [index, word] of city.split(' ').entries())
+			smallLettering(context, word, 138 + index * 16, y, color);
+		smallLettering(context, gate, 198, y, color);
+		if (!flight && over)
+			rect(context, 113, y + 2, 93, 1, '#ff4030');
+	}
+
+	//the clock under the board
+	ellipse(context, 160, 66, 9, 9, '#404048');
+	ellipse(context, 160, 66, 8, 8, '#f8f4e8');
+	for (const [x, y] of [[160, 59], [160, 72], [153, 66], [166, 66]])
+		rect(context, x, y, 1, 1, '#404048');
+	const minutes = time / 60000 * Math.PI * 2 / 60;
+	track(context, [[160, 66], [160 + Math.sin(2.1) * 4, 66 - Math.cos(2.1) * 4]], '#202020', 1);
+	track(context, [[160, 66], [160 + Math.sin(minutes) * 6, 66 - Math.cos(minutes) * 6]], '#202020', 1);
+	const second = Math.floor(time / 1000) * Math.PI / 30;
+	track(context, [[160, 66], [160 + Math.sin(second) * 6, 66 - Math.cos(second) * 6]], '#d03028', 1);
+}
+
+//the counter with the typewriter and the telephone; the middle stays free for the ticket
+function paintCounter(context) {
+	rect(context, 124, 124, 70, 28, '#6a5a8a');
+	for (let x = 124; x < 194; x += 14)
+		rect(context, x, 124, 1, 26, '#54467a');
+	rect(context, 124, 138, 70, 2, '#d8b858');
+	rect(context, 124, 149, 70, 3, '#2c2440');
+	rect(context, 122, 120, 74, 3, '#b08cc0');
+	rect(context, 122, 120, 74, 1, '#dcc4e4');
+	rect(context, 122, 123, 74, 2, '#4a3a6a');
+	rect(context, 157, 128, 32, 7, '#f0ecdc');
+	smallLettering(context, 'TICKETS', 159, 129, '#4a3a6a');
+
+	rect(context, 130, 104, 10, 9, '#fcfcf4');
+	rect(context, 132, 106, 6, 1, '#a0a0a0');
+	rect(context, 132, 108, 5, 1, '#a0a0a0');
+	rect(context, 127, 111, 16, 2, '#303438');
+	polygon(context, [128, 113, 142, 113, 144, 120, 126, 120], '#587868');
+	rect(context, 130, 115, 10, 1, '#80a090');
+
+	polygon(context, [185, 115, 192, 115, 194, 120, 183, 120], '#c03830');
+	rect(context, 183, 113, 11, 2, '#d85850');
+	rect(context, 183, 113, 2, 3, '#d85850');
+	rect(context, 192, 113, 2, 3, '#d85850');
+	ellipse(context, 188, 118, 2, 2, '#f0ece0');
+}
+
+//frosted glass in the door; the one who counts behind it walks up and down
+function paintOffice(context, time, g) {
+	rect(context, 196, 102, 20, 48, '#5c4434');
+	rect(context, 198, 104, 16, 46, '#8c6c4c');
+	rect(context, 200, 107, 12, 19, g.flag('clerkAway') ? '#f0e4b8' : '#b0c0c0');
+	if (g.flag('clerkAway')) {
+		const x = 206 + Math.round(Math.sin(time / 1100) * 3),
+			nod = Math.floor(time / 500) % 2;
+
+		rect(context, x - 2, 110 + nod, 4, 5, '#8c8468');
+		rect(context, Math.max(200, x - 4), 115 + nod, Math.min(212, x + 4) - Math.max(200, x - 4), 11 - nod, '#8c8468');
+	}
+
+	for (let y = 108; y < 126; y += 3)
+		rect(context, 200, y, 12, 1, '#ffffff30');
+	rect(context, 200, 130, 12, 16, '#7c5c40');
+	rect(context, 201, 131, 11, 15, '#947452');
+	rect(context, 211, 127, 2, 3, '#e0c060');
+	rect(context, 186, 92, 41, 8, '#b83028');
+	smallLettering(context, 'STAFF', 188, 94, '#fff4e0');
+	smallLettering(context, 'ONLY', 211, 94, '#fff4e0');
+}
+
+//ropes, and the desk the tickets are torn at
+function paintDesk(context) {
+	for (const x of [260, 276]) {
+		rect(context, x, 138, 2, 22, '#d0b058');
+		ellipse(context, x + 1, 137, 2, 2, '#f0dc90');
+		rect(context, x - 2, 159, 6, 2, '#a08440');
+	}
+
+	track(context, [[262, 141], [265, 146], [269, 148], [273, 146], [276, 141]], '#a82838', 2);
+
+	rect(context, 299, 137, 21, 24, '#3c4c74');
+	rect(context, 299, 137, 1, 24, '#6078a0');
+	rect(context, 297, 134, 23, 3, '#c8ccd4');
+	rect(context, 299, 158, 21, 3, '#20283c');
+	ellipse(context, 310, 147, 6, 6, '#f0c830');
+	smallLettering(context, '2', 309, 145, '#202838');
+	polygon(context, [302, 131, 310, 131, 311, 134, 301, 134], '#f8f8f0');
+	rect(context, 314, 127, 4, 7, '#48545c');
+}
+
+//bags on the belt, the light of the detector, and the man who missed his flight and will miss the next one
+function paintLife(context, time) {
+	inWindow(context, { x: 217, y: 118, width: 29, height: 18 }, () => {
+		for (const [index, [wide, tall, color]] of [[10, 8, '#8c5430'], [8, 11, '#3c6c5c'], [12, 7, '#5c5c88']].entries()) {
+			const x = Math.round(206 + (time / 160 + index * 26) % 78);
+			rect(context, x, 135 - tall, wide, tall, color);
+			rect(context, x, 135 - tall, wide, 1, '#ffffff50');
+			rect(context, x + wide / 2 - 2, 133 - tall, 4, 1, '#202020');
+			rect(context, x + wide - 3, 138 - tall, 2, 3, '#f4f0e0');
+		}
+	});
+	for (let strip = 0; strip < 4; strip++)
+		rect(context, 245 + strip * 3, 121, 2, 14 + Math.floor(time / 300 + strip) % 2, '#303438');
+
+	rect(context, 283, 89, 4, 2, time % 1800 < 900 ? '#50f070' : '#208038');
+
+	const breath = Math.round(Math.sin(time / 900) * 0.8 + 0.5);
+	rect(context, 70, 133 - breath, 15, 6 + breath, '#5c7448');
+	rect(context, 74, 133 - breath, 1, 6 + breath, '#445834');
+	rect(context, 72, 135 - breath, 10, 2, '#e0b090');
+	rect(context, 84, 134, 11, 4, '#48485c');
+	rect(context, 93, 131, 3, 7, '#2c2018');
+	rect(context, 64, 133, 6, 5, '#e0b090');
+	rect(context, 62, 131, 8, 3, '#8c6c48');
+	rect(context, 66, 129, 6, 3, '#a88458');
+	for (let sleep = 0; sleep < 2; sleep++) {
+		const rise = (time / 2600 + sleep / 2) % 1;
+		if (rise < 0.85)
+			smallLettering(context, 'Z', Math.round(62 + rise * 5 + Math.sin(rise * 9) * 2), Math.round(126 - rise * 18), '#584c44');
+	}
 }
 
 function paintBackground(context, width, height) {
 	//square on to the counter in the middle of the hall, under the departures board
-	dither(context, 0, 0, width, 150, '#c8c8c0', '#b8b8b0', 0.3);
-	rect(context, 0, 0, width, 14, '#8a8a90');
-	gradient(context, 0, 150, width, height - 150, ['#a8a8a0', '#989890', '#888880']);
-	rect(context, 110, 20, 100, 34, '#202028');
-	for (let y = 26; y < 50; y += 6)
-		rect(context, 116, y, 88, 2, '#e0c040');
+	paintHall(context, width);
+	paintFloor(context, width, height);
 
-	//the windows on the runway to both sides of the board
-	for (const x of [16, 220]) {
-		rect(context, x - 2, 24, 88, 48, '#8a8a90');
-		rect(context, x, 26, 84, 44, '#8ab0d8');
-		rect(context, x, 62, 84, 8, '#7a8a7a');
+	for (const window of [leftWindow, rightWindow]) {
+		rect(context, window.x - 3, window.y - 3, window.width + 6, window.height + 6, '#6c6c74');
+		rect(context, window.x - 3, window.y - 3, window.width + 6, 1, '#a8a8b0');
+		rect(context, window.x - 4, window.y + window.height + 3, window.width + 8, 2, '#ece4d0');
 	}
 
-	//the order forms, the back office, the phone booth and the gate
-	rect(context, 98, 128, 16, 10, '#f0f0e8');
-	rect(context, 198, 104, 16, 46, '#7a6a5a');
-	rect(context, 210, 126, 2, 2, '#c8a848');
-	rect(context, 30, 86, 28, 66, '#c02020');
-	rect(context, 34, 92, 20, 30, '#8ab0d0');
-	rect(context, 260, 80, 50, 72, '#3a4a6a');
-	rect(context, 266, 72, 38, 7, '#e0c040');
+	rect(context, 108, 18, 104, 38, '#50505c');
+	rect(context, 110, 20, 100, 34, '#202028');
+	rect(context, 108, 18, 104, 1, '#8c8c98');
+	smallLettering(context, 'ODLETY', 114, 22, '#f8f8f0');
+	smallLettering(context, 'DEPARTURES', 166, 22, '#a8a8b8');
+
+	paintDoors(context);
+	paintBooth(context, 30);
+	paintWaiting(context);
+	paintGate(context);
+}
+
+//travertine over a base of dark marble, under a slatted ceiling with round lamps
+function paintHall(context, width) {
+	const random = seeded(6);
+	rect(context, 0, 14, width, 136, '#a89c80');
+	for (let row = 0; row < 9; row++) {
+		for (let x = -row % 2 * 12; x < width; x += 24) {
+			const y = 14 + row * 14;
+			rect(context, x, y, 23, 13, ['#d4c8a8', '#ccc09e', '#dcd0b4', '#c8ba98'][Math.floor(random() * 4)]);
+			for (let vein = 0; vein < 3; vein++)
+				rect(context, x + random() * 15, y + 2 + random() * 10, 4 + random() * 5, 1, '#bcae8a');
+		}
+	}
+
+	dither(context, 0, 138, width, 12, '#5c4840', '#6c564c', 0.25);
+	rect(context, 0, 137, width, 1, '#ece0c4');
+	rect(context, 0, 149, width, 1, '#3c2c28');
+
+	rect(context, 0, 0, width, 15, '#54381f');
+	for (let y = 0; y < 14; y += 3)
+		rect(context, 0, y, width, 2, y % 2 ? '#946c40' : '#a07848');
+	rect(context, 0, 14, width, 1, '#3c2814');
+	for (let x = 20; x < width; x += 40) {
+		ellipse(context, x, 8, 9, 3, '#6c4c2c');
+		ellipse(context, x, 8, 7, 2, '#fffce0');
+	}
+}
+
+//polished terrazzo, in which everything stands once more upside down
+function paintFloor(context, width, height) {
+	const random = seeded(16);
+	gradient(context, 0, 150, width, height - 150, ['#bcb4a4', '#b0a898', '#a0988a']);
+	for (let chip = 0; chip < 500; chip++)
+		rect(context, random() * width, 150 + random() * 50, 1, 1, ['#d8d0c0', '#8c8478', '#a08470'][chip % 3]);
+	for (const y of [151, 158, 168, 182])
+		rect(context, 0, y, width, 1, '#8c8478');
+	for (let x = -80; x < 400; x += 32)
+		track(context, [[160 + (x - 160) * 0.9, 151], [160 + (x - 160) * 1.3, 200]], '#8c8478', 1);
+
+	for (const [x, wide, color, tall] of [[16, 84, '#e8f4ff', 34], [220, 84, '#e8f4ff', 34], [30, 28, '#c02020', 24], [124, 70, '#6a5a8a', 14],
+		[198, 16, '#7c5c40', 20], [262, 46, '#28385c', 26]]) {
+		for (let band = 0; band < 4; band++)
+			rect(context, x, 150 + band * tall / 4, wide, tall / 4, color + ['48', '34', '20', '10'][band]);
+	}
+}
+
+//glass doors in the left wall, with the bus stop behind them
+function paintDoors(context) {
+	polygon(context, [0, 44, 14, 60, 14, 150, 0, 166], '#b8ac8c');
+	polygon(context, [0, 60, 12, 73, 12, 151, 0, 166], '#50545c');
+	polygon(context, [0, 64, 10, 75, 10, 151, 0, 163], '#a8c8d8');
+	polygon(context, [0, 108, 10, 109, 10, 136, 0, 141], '#c83028');
+	polygon(context, [0, 113, 10, 113, 10, 121, 0, 122], '#d8ecf4');
+	polygon(context, [0, 127, 10, 125, 10, 127, 0, 130], '#f0e8d0');
+	polygon(context, [0, 141, 10, 136, 10, 151, 0, 163], '#88888c');
+	track(context, [[5, 69], [5, 158]], '#50545c', 1);
+	rect(context, 3, 112, 1, 10, '#e8e8e8');
+	rect(context, 7, 112, 1, 9, '#e8e8e8');
+	rect(context, 0, 48, 14, 8, '#2858a0');
+	smallLettering(context, 'BUS', 1, 50, '#ffffff');
+}
+
+//the bench, the stand with the forms, and the belt with the scales
+function paintWaiting(context) {
+	rect(context, 62, 138, 35, 3, '#b87840');
+	rect(context, 62, 138, 35, 1, '#dca064');
+	for (const x of [65, 92])
+		rect(context, x, 141, 2, 11, '#484c54');
+	rect(context, 72, 143, 14, 9, '#7c3c34');
+	rect(context, 72, 143, 14, 1, '#a86050');
+	rect(context, 77, 142, 4, 1, '#202020');
+
+	rect(context, 105, 138, 2, 14, '#686c74');
+	rect(context, 101, 151, 10, 2, '#484c54');
+	rect(context, 97, 127, 18, 12, '#686c74');
+	for (const x of [99, 107]) {
+		rect(context, x, 126, 6, 10, '#f8f8f0');
+		rect(context, x + 1, 128, 4, 1, '#3858a0');
+		rect(context, x + 1, 130, 4, 1, '#a8a8a0');
+		rect(context, x + 1, 132, 3, 1, '#a8a8a0');
+	}
+
+	rect(context, 97, 136, 18, 3, '#8c9098');
+	track(context, [[114, 130], [116, 133], [115, 137]], '#303030', 1);
+
+	rect(context, 243, 118, 15, 18, '#484c54');
+	rect(context, 245, 120, 12, 16, '#14161a');
+	rect(context, 217, 135, 41, 3, '#303438');
+	rect(context, 217, 138, 41, 12, '#a8acb0');
+	rect(context, 217, 138, 41, 1, '#d8dce0');
+	for (let x = 220; x < 258; x += 6)
+		rect(context, x, 136, 3, 1, '#606468');
+	rect(context, 230, 142, 14, 5, '#202428');
+	smallLettering(context, '23', 234, 142, '#50f070');
+}
+
+//a lit sign over the passage, the detector in it and the bright end of the jetty
+function paintGate(context) {
+	rect(context, 258, 80, 54, 70, '#707480');
+	rect(context, 260, 82, 50, 68, '#34446c');
+	polygon(context, [260, 82, 310, 82, 298, 96, 272, 96], '#485c88');
+	polygon(context, [260, 150, 272, 128, 298, 128, 310, 150], '#8c3844');
+	rect(context, 272, 96, 26, 32, '#5c709c');
+	rect(context, 277, 101, 16, 27, '#dcecf4');
+	rect(context, 284, 101, 1, 27, '#5c709c');
+
+	rect(context, 266, 87, 38, 6, '#d8dce0');
+	rect(context, 266, 92, 5, 58, '#c0c4cc');
+	rect(context, 299, 92, 5, 58, '#c0c4cc');
+	rect(context, 270, 93, 1, 57, '#888c98');
+	rect(context, 303, 92, 1, 58, '#888c98');
+
+	rect(context, 264, 70, 42, 10, '#303038');
+	rect(context, 265, 71, 40, 8, '#f4cc38');
+	smallLettering(context, 'GATE', 269, 73, '#202028');
+	smallLettering(context, '2', 289, 73, '#202028');
+	track(context, [[296, 75], [301, 75]], '#202028', 1);
+	track(context, [[299, 73], [301, 75], [299, 77]], '#202028', 1);
 }

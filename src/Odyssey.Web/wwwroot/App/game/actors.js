@@ -490,8 +490,9 @@ export default {
 		talkColor: '#c0ff80',
 		room: 'market',
 		x: 105,
-		y: 164,
+		y: 148,
 		dir: 'S',
+		walkTo: { x: 105, y: 166, dir: 'N' },
 		costume: {
 			colors: { shirt: '#e0e0c0', shirtShade: '#c0c0a0', pants: '#5a3a2a', hair: '#1a1a1a' }
 		},

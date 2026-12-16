@@ -29,7 +29,7 @@ const gags = [
 		await g.say('kleinert', 'Give it here.');
 	}],
 	['creditsDundy', async g => {
-		place(g, 'dundy', 'creditsDundy', 150, 176, 'S');
+		place(g, 'dundy', 'creditsDundy', 228, 156, 'S');
 		await g.narrate('Brazil. Dundy, travel writer, on the steps of the plane.');
 		await g.say('dundy', 'Chapter one: Brazil. Come for the jungle. Stay, because the terrorists won\'t let you leave.');
 	}],

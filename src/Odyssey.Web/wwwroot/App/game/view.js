@@ -68,7 +68,8 @@ export function paintFigure(context, x, y, tall, colour) {
 }
 
 //the area and the drawing of people who cross the screen now and then with their feet at the given height. Each walker has
-//a speed in pixels per millisecond, the period of one round, the offset it starts at, a dir (1 or -1), a coat and maybe a hat.
+//a speed in pixels per millisecond, the period of one round, the offset it starts at, a dir (1 or -1), a coat and maybe a hat
+//and a bag, the colour of a suitcase pulled behind, or a basket, the colour of what is in it.
 export function passers(walkers, feet) {
 	return {
 		x: 0,
@@ -117,6 +118,23 @@ function paintPasser(context, x, feet, walker, step) {
 	part(1, 48, 4, 7, walker.hair ?? '#4a3424');
 	part(2, 49, 6, 2, walker.hair ?? '#4a3424');
 	part(6, 45, 1, 2, '#202020');
+	if (walker.bag) {
+		part(-12, 20, 10, 18, walker.bag);
+		part(-12, 20, 10, 1, '#ffffff40');
+		part(-12, 13, 10, 1, '#00000040');
+		part(-11, 2, 2, 2, '#18141a');
+		part(-5, 2, 2, 2, '#18141a');
+		part(-3, 25, 5, 1, '#404448');
+	}
+
+	if (walker.basket) {
+		part(2 + step, 18, 8, 5, '#a87c44');
+		part(2 + step, 18, 8, 1, '#d0a464');
+		part(3 + step, 20, 6, 3, walker.basket);
+		part(2 + step, 23, 1, 4, '#80582c');
+		part(9 + step, 23, 1, 4, '#80582c');
+	}
+
 	if (walker.hat) {
 		part(1, 51, 8, 4, walker.hat);
 		part(0, 48, 11, 1, walker.hat);
@@ -217,6 +235,14 @@ export function paintBricks(context, top, rows, colors, size = 1) {
 const smallLetters = {
 	0: ['###', '#.#', '#.#', '#.#', '###'],
 	1: ['.#.', '##.', '.#.', '.#.', '###'],
+	2: ['###', '..#', '###', '#..', '###'],
+	3: ['###', '..#', '.##', '..#', '###'],
+	4: ['#.#', '#.#', '###', '..#', '..#'],
+	5: ['###', '#..', '###', '..#', '###'],
+	6: ['###', '#..', '###', '#.#', '###'],
+	7: ['###', '..#', '..#', '.#.', '.#.'],
+	8: ['###', '#.#', '###', '#.#', '###'],
+	9: ['###', '#.#', '###', '..#', '###'],
 	A: ['.#.', '#.#', '###', '#.#', '#.#'],
 	B: ['##.', '#.#', '##.', '#.#', '##.'],
 	C: ['###', '#..', '#..', '#..', '###'],
@@ -231,11 +257,13 @@ const smallLetters = {
 	M: ['#.#', '###', '###', '#.#', '#.#'],
 	N: ['##.', '#.#', '#.#', '#.#', '#.#'],
 	O: ['###', '#.#', '#.#', '#.#', '###'],
+	P: ['###', '#.#', '###', '#..', '#..'],
 	R: ['##.', '#.#', '##.', '#.#', '#.#'],
 	S: ['###', '#..', '###', '..#', '###'],
 	T: ['###', '.#.', '.#.', '.#.', '.#.'],
 	U: ['#.#', '#.#', '#.#', '#.#', '###'],
 	V: ['#.#', '#.#', '#.#', '#.#', '.#.'],
+	W: ['#.#', '#.#', '###', '###', '#.#'],
 	Y: ['#.#', '#.#', '.#.', '.#.', '.#.'],
 	Z: ['###', '..#', '.#.', '#..', '###']
 };
