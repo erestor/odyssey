@@ -1,4 +1,4 @@
-import { polygon, rect } from '../engine/paint.js';
+import { polygon, rect, seeded } from '../engine/paint.js';
 import { getGlyph } from '../engine/font.js';
 
 //Helpers for screens that are not seen flat from the side. A surface (a wall, a house front) is a function that turns a place on it,
@@ -97,13 +97,30 @@ function walkerX(walker, time) {
 	return Math.round(walker.dir > 0 ? distance - 20 : crossing - 20 - distance);
 }
 
+//somebody in a coat from the side, 50 tall, walking where his dir says
 function paintPasser(context, x, feet, walker, step) {
-	rect(context, x + 1 + step, feet - 16, 3, 16, '#2a2a34');
-	rect(context, x + 5 - step, feet - 16, 3, 16, '#2a2a34');
-	rect(context, x, feet - 38, 9, 24, walker.coat);
-	rect(context, x + 2, feet - 48, 6, 10, walker.skin ?? '#e0b090');
-	if (walker.hat)
-		rect(context, x + 1, feet - 50, 8, 3, walker.hat);
+	const skin = walker.skin ?? '#e0b090',
+		part = (left, top, width, height, color) =>
+			rect(context, walker.dir > 0 ? x + left : x + 9 - left - width, feet - top, width, height, color);
+
+	part(1 - step, 16, 3, 14, '#22222c');
+	part(5 + step, 16, 3, 14, '#2e2e3a');
+	part(1 - step, 2, 5, 2, '#18141a');
+	part(5 + step, 2, 5, 2, '#18141a');
+	part(0, 38, 9, 25, walker.coat);
+	part(0, 38, 2, 25, '#00000028');
+	part(3, 36, 3, 13, '#00000030');
+	part(3 + step, 24, 3, 3, skin);
+	part(6, 39, 2, 2, '#d8d0c0');
+	part(2, 48, 6, 10, skin);
+	part(8, 44, 1, 2, skin);
+	part(1, 48, 4, 7, walker.hair ?? '#4a3424');
+	part(2, 49, 6, 2, walker.hair ?? '#4a3424');
+	part(6, 45, 1, 2, '#202020');
+	if (walker.hat) {
+		part(1, 51, 8, 4, walker.hat);
+		part(0, 48, 11, 1, walker.hat);
+	}
 }
 
 //a wall whose things were laid out flat, 320 wide with the floor at the given height, seen at an angle instead:
@@ -155,6 +172,19 @@ export function paintCornerRoom(context, width, height, long, short, colors) {
 	polygon(context, [...feet.flat(), width, height, 0, height], colors.floor, colors.floorDither, 0.3);
 }
 
+//a floor of linoleum squares between the given heights of the screen, which run away from the camera towards the middle
+export function paintLinoleum(context, rows, middle) {
+	const across = (column, y) => [middle + column * (y - 30) * 0.21, y];
+	rect(context, 0, rows[0], 320, 200 - rows[0], '#848874');
+	for (let row = 0; row < rows.length - 1; row++) {
+		for (let column = -11; column < 10; column++) {
+			const odd = (row + column) % 2;
+			polygon(context, [...across(column, rows[row]), ...across(column + 1, rows[row]), ...across(column + 1, rows[row + 1]),
+				...across(column, rows[row + 1])], odd ? '#8c907c' : '#7e826e', odd ? '#848874' : '#767a66', 0.25);
+		}
+	}
+}
+
 //letters of the game's font painted on a wall, for signs; the slope is how far the line drops for each pixel across,
 //the size how many pixels across each dot of a letter is
 export function lettering(context, text, x, y, color, slope = 0, size = 1) {
@@ -164,5 +194,59 @@ export function lettering(context, text, x, y, color, slope = 0, size = 1) {
 			rect(context, x + column * size, Math.round(y + row * size + (x + column) * slope), size, size, color);
 
 		x += (glyph.width + 1) * size;
+	}
+}
+
+//rows of bricks, each from one x to another, where the plaster has fallen off; a brick is 7x3 pixels, or so many times bigger
+export function paintBricks(context, top, rows, colors, size = 1) {
+	const random = seeded(top + rows[0][0]);
+	for (const [row, [from, to]] of rows.entries()) {
+		const y = top + row * 4 * size;
+		rect(context, from, y, to - from, 4 * size, '#a89a84');
+		for (let x = from - row % 2 * 4 * size; x < to; x += 8 * size) {
+			const left = Math.max(from, x),
+				right = Math.min(to, x + 7 * size);
+
+			if (right > left)
+				rect(context, left, y, right - left, 3 * size, colors[Math.floor(random() * colors.length)]);
+		}
+	}
+}
+
+//capital letters and digits of 3x5 pixels for plates too small for the font of the game, each given by its rows
+const smallLetters = {
+	0: ['###', '#.#', '#.#', '#.#', '###'],
+	1: ['.#.', '##.', '.#.', '.#.', '###'],
+	A: ['.#.', '#.#', '###', '#.#', '#.#'],
+	B: ['##.', '#.#', '##.', '#.#', '##.'],
+	C: ['###', '#..', '#..', '#..', '###'],
+	D: ['##.', '#.#', '#.#', '#.#', '##.'],
+	E: ['###', '#..', '##.', '#..', '###'],
+	F: ['###', '#..', '##.', '#..', '#..'],
+	G: ['###', '#..', '#.#', '#.#', '###'],
+	H: ['#.#', '#.#', '###', '#.#', '#.#'],
+	I: ['###', '.#.', '.#.', '.#.', '###'],
+	K: ['#.#', '#.#', '##.', '#.#', '#.#'],
+	L: ['#..', '#..', '#..', '#..', '###'],
+	M: ['#.#', '###', '###', '#.#', '#.#'],
+	N: ['##.', '#.#', '#.#', '#.#', '#.#'],
+	O: ['###', '#.#', '#.#', '#.#', '###'],
+	R: ['##.', '#.#', '##.', '#.#', '#.#'],
+	S: ['###', '#..', '###', '..#', '###'],
+	T: ['###', '.#.', '.#.', '.#.', '.#.'],
+	U: ['#.#', '#.#', '#.#', '#.#', '###'],
+	V: ['#.#', '#.#', '#.#', '#.#', '.#.'],
+	Y: ['#.#', '#.#', '.#.', '.#.', '.#.'],
+	Z: ['###', '..#', '.#.', '#..', '###']
+};
+
+export function smallLettering(context, text, x, y, color) {
+	for (const [index, letter] of [...text].entries()) {
+		for (const [row, dots] of smallLetters[letter].entries()) {
+			for (let column = 0; column < 3; column++) {
+				if (dots[column] === '#')
+					rect(context, x + index * 4 + column, y + row, 1, 1, color);
+			}
+		}
 	}
 }

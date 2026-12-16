@@ -116,7 +116,8 @@ Built on the layout of the dropped Francouz's cave.
 
 ### Ruská
 - **People:** Ted Johnson, after the dream.
-- **Scenery:** tram, house fronts.
+- **Scenery:** a narrow one-way street of terraced houses and apartment houses, running away from the round corner of Slovanské náměstí; road sign, house fronts.
+- **Rule:** people walk on the pavements and the two zebra crossings. Stepping onto the road gets a warning the first time and a bus the second.
 - **Exits:** Brno map.
 
 ### Silver's block of flats

@@ -9,7 +9,7 @@ export async function createCostume(definition, assets) {
 	if (definition?.sheet)
 		return new SheetCostume(await assets.image(definition.sheet), definition);
 
-	return new PlaceholderCostume(definition?.colors, definition?.poses);
+	return new PlaceholderCostume(definition?.colors, definition?.poses, definition?.hat);
 }
 
 //sprite sheet laid out in a grid of equally sized frames, numbered left to right and top to bottom.
@@ -65,17 +65,20 @@ const placeholderColors = {
 };
 
 const seatDrop = 8,
-	poseMargin = 16; //room on both sides of a figure in a pose, for what it reaches out with
+	poseMargin = 16, //room on both sides of a figure in a pose, for what it reaches out with
+	hatRoom = 5; //room above the head of a figure with a hat
 
 //a 16x48 figure drawn in code, so the game is playable before any art exists; an optional beard color grows a beard down the chest.
 //poses are { name: { frames, fps, side, body, paint: (context, index, colors, talking) => {} } }: the figure is drawn without arms and paint adds
-//them. It faces the camera, or stands sideways with side, and paint draws the whole of it above the legs with body
+//them. It faces the camera, or stands sideways with side, and paint draws the whole of it above the legs with body.
+//hat(context, facing) paints a hat on the head, which starts at the row 0; facing is 'S', 'N' or 'E'
 export class PlaceholderCostume {
-	constructor(colors = {}, poses = {}) {
+	constructor(colors = {}, poses = {}, hat = null) {
 		this.colors = { ...placeholderColors, ...colors };
 		this.poses = poses;
+		this.hat = hat;
 		this.width = 16;
-		this.height = 48;
+		this.height = hat ? 48 + hatRoom : 48;
 		this._frames = new Map();
 	}
 
@@ -119,7 +122,7 @@ export class PlaceholderCostume {
 			sitting = animation.startsWith('sit'),
 			talking = animation.endsWith('talk') && index === 1;
 
-		context.translate(margin, 0);
+		context.translate(margin, this.height - 48);
 
 		//legs; a sitting figure has its thighs forward and the rest of it lower by the height of the seat
 		if (sitting && side) {
@@ -208,6 +211,7 @@ export class PlaceholderCostume {
 			}
 			rect(context, 7, 10, 2, 1, talking ? c.mouth : c.beard ?? c.skinShade);
 		}
+		this.hat?.(context, facing);
 		pose?.paint(context, poseIndex, c, talking);
 		return canvas;
 	}

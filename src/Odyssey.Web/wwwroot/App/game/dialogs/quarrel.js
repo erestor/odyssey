@@ -59,7 +59,7 @@ export default {
 						const ted = g.actor('ted');
 						await g.walk(24, 176, 'ted');
 						ted.room = 'ruska';
-						ted.x = 140;
+						ted.x = 108;
 						ted.y = 176;
 					}
 				},

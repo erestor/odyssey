@@ -749,6 +749,17 @@ export default {
 		]
 	},
 
+	//the two notes of a bus horn, and the bus roaring past
+	busHorn: {
+		gain: 0.35,
+		layers: [
+			{ wave: 'sawtooth', pitch: 311, length: 0.9, gain: 0.6, hold: true, lowpass: 1800 },
+			{ wave: 'sawtooth', pitch: 392, length: 0.9, gain: 0.6, hold: true, lowpass: 1800 },
+			{ noise: 'lowpass', pitch: [300, 900, 250], length: 2.2, attack: 0.5, gain: 2.4 },
+			{ wave: 'sawtooth', pitch: [70, 82, 58], length: 2.2, attack: 0.4, gain: 0.8, lowpass: 400 }
+		]
+	},
+
 	//people and places
 	pour: {
 		gain: 0.5,

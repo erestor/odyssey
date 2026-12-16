@@ -7,6 +7,7 @@ import { cutFree, takeApart, talkToDundy } from './rooms/camp.js';
 import { gasGang } from './rooms/cejl.js';
 import { giveCassette, giveFilm, rebuildReceiver } from './rooms/fuk-inside.js';
 import * as poses from './poses.js';
+import { emperorHat, officerHat } from './hats.js';
 import { arrest } from './rooms/ny-airport.js';
 import { takePepsi } from './rooms/basketball-court.js';
 import { serve } from './rooms/vlada-hall.js';
@@ -126,7 +127,8 @@ export default {
 		y: 160,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#2a3a7a', shirtShade: '#1a2a5a', pants: '#e8e8e0', hair: '#2a1a10' }
+			colors: { shirt: '#2a3a7a', shirtShade: '#1a2a5a', pants: '#e8e8e0', hair: '#2a1a10' },
+			hat: emperorHat
 		},
 		look: g => g.say('The Emperor himself. Shorter than the other one.'),
 		interact: async g => {
@@ -148,7 +150,8 @@ export default {
 		y: 168,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#b02020', shirtShade: '#801818', pants: '#e8e8e0', hair: '#c08040' }
+			colors: { shirt: '#b02020', shirtShade: '#801818', pants: '#e8e8e0', hair: '#c08040' },
+			hat: officerHat
 		},
 		look: g => watchingSea(g) ?
 			g.say('Colonel Campbell, looking at the sea through his spyglass.') :
@@ -169,7 +172,7 @@ export default {
 		name: 'Ted Johnson',
 		talkColor: '#a0e0ff',
 		room: 'ruska',
-		x: 140,
+		x: 108,
 		y: 176,
 		dir: 'W',
 		costume: {
@@ -267,7 +270,7 @@ export default {
 		y: 168,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#6a3a8a', shirtShade: '#4a2a6a', pants: '#2a2a3a', hair: '#e0c070' }
+			colors: { shirt: '#202026', shirtShade: '#101014', pants: '#16161a', hair: '#e0c070' }
 		},
 		look: g => g.say('A saleswoman. She has never sold one of these, by the look of her.'),
 		interact: async g => {
@@ -334,7 +337,7 @@ export default {
 		talkColor: '#ffd0a0',
 		room: 'ludwigHouse',
 		x: 185,
-		y: 168,
+		y: 150,
 		dir: 'S',
 		visible: false,
 		costume: {
@@ -395,8 +398,8 @@ export default {
 		name: 'Professor Jarošová',
 		talkColor: '#ffc0a0',
 		room: 'chemistry',
-		x: 244,
-		y: 142,
+		x: 258,
+		y: 146,
 		dir: 'W',
 		costume: {
 			colors: { shirt: '#f0f0f0', shirtShade: '#c8c8c8', pants: '#5a3a5a', hair: '#8a4a2a' }
@@ -408,8 +411,8 @@ export default {
 		name: 'Professor Houšková',
 		talkColor: '#c0ffe0',
 		room: 'physics',
-		x: 244,
-		y: 142,
+		x: 258,
+		y: 146,
 		dir: 'W',
 		costume: {
 			colors: { shirt: '#3a6a8a', shirtShade: '#2a5a7a', pants: '#3a3a4a', hair: '#e0c070' }

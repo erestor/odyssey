@@ -111,8 +111,8 @@ const map = {
 		place({
 			id: 'ruska',
 			name: 'Ruská',
-			x: 270,
-			y: 100,
+			x: 176,
+			y: 36,
 			picture: paintStreet,
 			visible: g => inAct1(g) && g.flag('dreamDone'),
 			look: 'Ruská, where Ted Johnson walks around all day.',

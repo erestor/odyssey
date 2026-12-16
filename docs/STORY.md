@@ -104,9 +104,9 @@ Its last level cannot be won, because the game is not finished.
 - Radio hosts **"The Richard John Night Show"**, a wink at a real broadcaster with a changed name.
 - A short **dream trip to Elba** in Napoleon's time replaces Francouz's cave.
 
-- **Dying:** the hero can die or lose in exactly three places, as in the Sierra games that Ted and Silver quarrel about, just enough that the
-  player is never quite sure. Each is announced beforehand, and "Try again" returns to the last save. The places are Silver's shelf and the
-  fisherman in Act 1, and the New York customs in Act 2. See "Losing the game" in [AUTHORING.md](AUTHORING.md).
+- **Dying:** the hero can die or lose in exactly four places, as in the Sierra games that Ted and Silver quarrel about, just enough that the
+  player is never quite sure. Each is announced beforehand, and "Try again" returns to the last save. The places are the road on Ruská,
+  Silver's shelf and the fisherman in Act 1, and the New York customs in Act 2. See "Losing the game" in [AUTHORING.md](AUTHORING.md).
 
 ## Open questions
 

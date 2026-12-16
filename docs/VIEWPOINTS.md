@@ -53,19 +53,19 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | Virtual reality | `invex-vr.js` | Along | Down the hopeless queue to the man in the goggles; the disk seller stands in the foreground. |
 | ESCOM | `invex-escom.js` | High | Over the heads of the crowd to the stage of the prize draw. |
 | Slovanské náměstí | `square.js` | High | Across the lawn to the school under its red roof behind a clipped hedge, with a sandy path round the grass. The trolleybus road runs along the left edge of the park, away from the camera into the street that continues to the left of the school. |
-| Grammar school | `school.js` | Corner | From the pavement to the left of the entrance: the brick porch under its concrete canopy with GYMNAZIUM on the edge, the statue of a woman with a book in front of the near pier, the cream wing on the left and the pink one on the right. |
+| Grammar school | `school.js` | Corner | From the pavement to the left of the entrance: the brick porch under its concrete canopy with GYMNAZIUM on the edge, the statue of a woman who carries the near corner of the canopy on her head, the steps up to the doors deep inside, the cream wing on the left and the pink one on the right. |
 | School corridor | `school-corridor.js` | Along | Down the corridor: chemistry and physics on the sides, the locked geography room at the end, informatics near the camera on the right. |
 | Chemistry, Physics | `classroom.js` | Corner | In through the door, which is in the right wall near the front of the room: the blackboard and the teacher are close on the right, the students face them from the left. |
-| Informatics | `informatics.js` | Frontal, turned | Almost frontal, turned only a little, so the row of monitors recedes gently. Kleinert and Urbánek stand at the near end. |
+| Informatics | `informatics.js` | Frontal, turned | From the back of the class, turned only a little: the blackboard ahead, four desks with a computer on each, their screens towards the camera, and the teacher's desk on the right under the portrait of president Havel. Kleinert and Urbánek stand in front of it. |
 | Video-Boss, outside | `video-boss-outside.js` | Corner | The shop front with the sign and posters at three quarters. |
 | Video-Boss | `video-boss.js` | Frontal | The shelves by genre across the back wall, the counter to one side. |
-| Ruská | `ruska.js` | Along | Down the tram tracks, the tram coming out of the distance, Ted walking up and down the pavement. |
+| Ruská | `ruska.js` | Along | From Slovanské náměstí down the narrow one-way street, laid out as in Brno: the round corner of the park on the left and the road along it leaving to the left at a right angle, the nearer corner with an apartment house on the right, Ted on the wide pavement by the park. |
 | Silver's block of flats | `silver-block.js` | Low | From the entrance, up the face of the block. |
 | Silver's door | `silver-door.js` | Close-up | |
 | Silver's flat | `silver-flat.js` | Corner | The Sierra shelf and the shelves of games on one wall, the sofa, TV and computer along the other. |
 | Dolphine's house | `dolphine-house.js` | Side-on | A windowless wall with a small door. It should stay as blank as it is. |
 | Dolphine's door | `dolphine-door.js` | Close-up | |
-| Cejl | `cejl.js` | Along, low | Down a narrow street with the gang waiting in the depth and the Radost theatre on one side. |
+| Cejl | `cejl.js` | Corner, wide | Across a wide street with a tram line to the old Radost theatre, which stands on its own; the front is on the left, the hall of iron and glass runs away to the right. The gang waits under the lamp on our pavement. |
 | Ludwig's house | `ludwig-house.js` | Frontal | Square on from across the street, the steps and the door in the middle. |
 | Haquel's villa | `haquel-villa.js` | Frontal | Through the gate with the card reader in the foreground, the path leading to the door in the depth. |
 | Charvatská | `charvatska.js` | Corner | An ordinary house at three quarters; nothing special, which is right for the wrong house. |
@@ -150,7 +150,7 @@ The notes in `screens.txt` give some screens an animation. Each repainted screen
 | Macrospore headquarters | The sign blinks | Dropped | The sign is lit steadily, as decided later. A cloud passes over the glass, the flag moves, cabs go by. |
 | Boardroom | Computers, anything | Done | The dashboards on the side walls twitch and a warning light blinks. |
 | Slovanské náměstí | (added later) A trolleybus | Done | It crosses the park along its road every twenty seconds or so, one way and then the other. |
-| Ruská | (not in the notes) | Done | A tram comes down the tracks out of the distance, waits and is gone. |
+| Ruská | (not in the notes) | Done | Cars passing down the one-way street, smoke over the roofs, somebody walking down the street, a smoking neighbour, a cat, pigeons, leaves on the wind. |
 | Jumbo jet | Something in the windows, the stewardesses move | Done | A plane taxis past the windows, then clouds go by; the stewardess walks down the aisle. |
 | Pirate's lair (both) | Drives blink, plus screens | Done | The drives blink on the left wall, lines come and go on the screens on the right. |
 | Chemistry lab | Something boils | Done | The flame flickers under the dish and the flask beside it bubbles, on the table below the camera. |

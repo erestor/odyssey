@@ -1,4 +1,5 @@
 import { Game } from '../App/engine/game.js';
+import { WalkArea } from '../App/engine/pathfinding.js';
 import { GameState } from '../App/engine/state.js';
 import definition from '../App/game/index.js';
 import { Walkthrough } from './walkthrough.js';
@@ -69,6 +70,25 @@ describe('The fatal mistakes', () => {
 		await w.interact('sierraShelf');
 		expect(w.said).not.toContain('You see? One wrong click and you\'re dead! Sierra!');
 		expect(w.over).not.toBeNull();
+	});
+
+	it('a bus on Ruská warns whoever steps off the kerb, and the second step ends under it', async () => {
+		const w = await Walkthrough.at('elba');
+		await w.goTo('ruska', 'map');
+		await w.interact('road');
+		expect(w.said).toContain('One more step and I\'m dead. I\'d better use the zebra crossing.');
+		expect(w.over).toBeNull();
+
+		await w.interact('road');
+		expect(w.said).toContain('In a LucasArts game the bus would have missed.');
+		expectDeath(w, 'Marinel Smith crossed the road ten metres from a zebra crossing. The bus was on time, for once.');
+	});
+
+	it('the pavements of Ruská are joined only by the zebra crossings', () => {
+		const area = WalkArea.fromDefinition(definition.rooms.ruska.walkArea);
+		expect(area.contains({ x: 210, y: 170 })).toBeFalse();
+		expect(area.findPath({ x: 30, y: 186 }, { x: 240, y: 142 }).at(-1)).toEqual({ x: 240, y: 142 });
+		expect(area.findPath({ x: 30, y: 186 }, { x: 130, y: 126 }).at(-1)).toEqual({ x: 130, y: 126 });
 	});
 
 	it('the fisherman warns about questions, and shoots whoever asks about his work', async () => {

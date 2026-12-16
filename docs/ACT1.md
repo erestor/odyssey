@@ -104,7 +104,7 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 
 ### 2. Ted Johnson and Silver
 
-- **Where:** Ted wanders the inner ring of Brno streets (Ruská). Silver lives in a block of flats.
+- **Where:** Ted wanders Ruská, a side street of Slovanské náměstí. Silver lives in a block of flats.
 - **Steps:** the quarrel is the great flame war of the time, LucasArts against Sierra.
   1. Ted is bored and suspicious, and will not talk about *Excalibur*: "Napoleon? Never heard of him." Tell him that Silver has great new
      games, and he perks up: "From whom?"
@@ -360,7 +360,7 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 - The computer history exhibition at Invex, from the 1970s to just after the time of the story. It has no effect on the game, and stays
   open in Act 2.
   - **Layout:** one long hall in Pavilion Sigma with glass cases in chronological order, and a bored guide at the entrance who recites dates.
-    Each case gives Marinel a quip, and a few can be used.
+    Each case gives Marinel a quip, and a few can be used. Looking at a plaque reads it aloud.
   - **Milestones:**
     - 1971, Intel 4004: "A whole computer on one chip. The chip is smaller than the label."
     - 1972, *Pong*: a playable cabinet. Marinel loses to the machine whatever he does.

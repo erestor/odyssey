@@ -1,11 +1,15 @@
-import { dither, gradient, rect } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, speckle } from '../../engine/paint.js';
+import { track } from '../maps.js';
+import { paintBricks } from '../view.js';
+
+const railY = 104; //the track on the embankment behind the house
 
 //Dolphine's shack: a windowless wall with a small door
 export default {
 	name: 'Dolphine\'s house',
 	music: 'brno',
 	background: paintBackground,
-	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
+	walkArea: [0, 160, 248, 160, 258, 168, 276, 178, 320, 180, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
@@ -16,6 +20,24 @@ export default {
 			await g.say('The big shot lives here? Not a single window.');
 	},
 	objects: [
+		{
+			id: 'life',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 2,
+			draw: paintLife
+		},
+		{
+			id: 'hen',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 176,
+			draw: paintHen
+		},
 		{
 			id: 'map',
 			name: 'Brno',
@@ -38,10 +60,391 @@ export default {
 };
 
 function paintBackground(context, width, height) {
-	gradient(context, 0, 0, width, 156, ['#8a9ab8', '#b0bccc', '#c8ccd0']);
-	dither(context, 60, 60, 200, 96, '#8a7a60', '#7a6a50', 0.4);
-	rect(context, 54, 54, 212, 8, '#5a4a3a');
-	rect(context, 156, 118, 24, 38, '#4a3a2a');
-	rect(context, 166, 128, 4, 3, '#1a1a1a');
-	gradient(context, 0, 156, width, height - 156, ['#7a6a5a', '#6a5a4a', '#5a4a3a']);
+	paintDistance(context, width);
+	paintYard(context, width, height);
+	paintFence(context, [19, 24, 29, 35, 40, 46, 52]);
+	paintFence(context, [264, 270, 275, 281, 286, 292, 297, 303, 308, 314, 319]);
+	paintWall(context);
+	paintRoof(context);
+	paintDoor(context);
+	paintNettles(context);
+	paintBarrel(context);
+	paintScrap(context);
+}
+
+//a grey sky with the chimneys of a factory, bare trees and the railway embankment
+function paintDistance(context, width) {
+	gradient(context, 0, 0, width, 110, ['#8a909a', '#a4a8ac', '#bcbcb8']);
+	for (const [x, y, half] of [[50, 18, 60], [190, 10, 70], [290, 30, 50], [120, 32, 44]])
+		ellipse(context, x, y, half, 4, '#9a9ea4', '#a4a8ac', 0.5);
+
+	for (const [x, top, wide] of [[22, 26, 5], [130, 6, 6], [146, 16, 5], [303, 48, 5]]) {
+		rect(context, x, top, wide, railY - top, '#8c8484');
+		rect(context, x, top, 1, railY - top, '#9c9494');
+		rect(context, x, top + 3, wide, 2, '#a07470');
+		rect(context, x, top + 8, wide, 2, '#a07470');
+		for (const [index, size] of [3, 5, 7, 8].entries())
+			ellipse(context, x + 6 + index * 10, top - 2 - index * 2, size + 2, size / 2 + 1, '#989a9c', '#a8aaac', 0.5);
+	}
+
+	//the saw-toothed roofs of the halls
+	for (let x = -4; x < width; x += 18)
+		polygon(context, [x, railY, x, 90, x + 18, 96, x + 18, railY], '#848488');
+
+	const random = seeded(16);
+	for (const [x, tall] of [[8, 34], [42, 42], [57, 30], [270, 40], [314, 36]])
+		paintTree(context, random, x, railY + 2, -Math.PI / 2, tall / 2.4, 3);
+
+	polygon(context, [0, railY, width, railY, width, 156, 0, 156], '#6c6c4e', '#5c5c42', 0.4);
+	speckle(context, 0, railY + 4, width, 48, '#84805a', 200, 2);
+	rect(context, 0, railY - 1, width, 2, '#4e4a48');
+	rect(context, 0, railY + 1, width, 3, '#7c766e');
+	for (let x = 0; x < width; x += 4)
+		rect(context, x, railY + 1, 2, 1, '#4a4038');
+}
+
+//a bare branch that parts into two thinner ones
+function paintTree(context, random, x, y, angle, length, forks) {
+	const toX = x + Math.cos(angle) * length,
+		toY = y + Math.sin(angle) * length;
+
+	track(context, [[x, y], [toX, toY]], '#5a5450', forks > 2 ? 2 : 1);
+	if (!forks)
+		return;
+
+	for (const side of [-1, 1])
+		paintTree(context, random, toX, toY, angle + side * (0.3 + random() * 0.4), length * (0.6 + random() * 0.2), forks - 1);
+}
+
+//trodden mud with puddles, and planks laid from the gap in the fence to the door
+function paintYard(context, width, height) {
+	gradient(context, 0, 154, width, height - 154, ['#7a6a52', '#6a5a46', '#5a4a3a']);
+	speckle(context, 0, 156, width, 43, '#86765c', 240, 3);
+	speckle(context, 0, 156, width, 43, '#463a2e', 200, 8);
+	for (let tuft = 0, random = seeded(5); tuft < 34; tuft++)
+		rect(context, Math.floor(random() * width), 158 + Math.floor(random() * 40), 3, 1, '#6a7444');
+
+	for (const [x, y, wide, tall] of [[106, 190, 30, 5], [226, 184, 22, 4], [66, 168, 15, 2], [292, 192, 24, 4]]) {
+		ellipse(context, x, y, wide + 2, tall + 1, '#443a30');
+		ellipse(context, x, y, wide, tall, '#8a9098', '#a0a4a8', 0.35);
+		rect(context, x - wide / 2, y - 1, wide / 2, 1, '#c0c4c4');
+	}
+
+	for (const [x, y, wide, drop] of [[20, 174, 46, 3], [62, 179, 44, -3], [102, 175, 40, -4], [138, 168, 34, -1]]) {
+		polygon(context, [x, y + 2, x + wide, y + drop + 2, x + wide - 3, y + drop + 8, x - 4, y + 8], '#3a3026');
+		polygon(context, [x, y, x + wide, y + drop, x + wide - 3, y + drop + 6, x - 4, y + 6], '#9a8260', '#8a7252', 0.3);
+		track(context, [[x + 2, y + 3], [x + wide - 6, y + drop + 3]], '#75603f', 1);
+		rect(context, x + 2, y + 2, 1, 1, '#2e2a26');
+		rect(context, x + wide - 5, y + drop + 3, 1, 1, '#2e2a26');
+	}
+}
+
+//boards of all heights nailed to two rails, some of them leaning
+function paintFence(context, boards) {
+	const random = seeded(boards[0]),
+		left = boards[0],
+		wide = boards.at(-1) - left;
+
+	rect(context, left, 128, wide, 2, '#5a4c3c');
+	rect(context, left, 146, wide, 2, '#5a4c3c');
+	for (const x of boards) {
+		const top = 118 + Math.floor(random() * 9),
+			lean = Math.round(random() * 5 - 2.5);
+
+		polygon(context, [x + lean, top + 2, x + lean + 2, top, x + lean + 4, top + 2, x + 4, 157, x, 157], random() < 0.5 ? '#8a7a64' : '#78695a');
+		track(context, [[x + lean + 4, top + 2], [x + 4, 157]], '#4e4236', 1);
+	}
+}
+
+//the wall without a window: crumbling plaster, the damp that climbs it from the ground, and the outline of a window bricked up long ago
+function paintWall(context) {
+	const red = ['#8e5440', '#7e4836', '#9a6048'];
+
+	dither(context, 60, 60, 200, 98, '#a0906e', '#948462', 0.4);
+	speckle(context, 60, 62, 200, 90, '#b0a080', 160, 6);
+	speckle(context, 60, 62, 200, 90, '#84744f', 160, 7);
+	const random = seeded(11),
+		edge = Array.from({ length: 21 }, (_, index) => [60 + index * 10, 136 + Math.round(random() * 12)]);
+
+	polygon(context, [...edge.map(([x, y]) => [x, y - 5]).flat(), 260, 158, 60, 158], '#8c7c5c', '#948462', 0.4);
+	polygon(context, [...edge.flat(), 260, 158, 60, 158], '#6e6448', '#7c6e50', 0.4);
+	for (const [x, top, tall] of [[83, 64, 22], [143, 64, 34], [196, 66, 18], [231, 64, 40]])
+		dither(context, x, top, 3, tall, '#8a7a58', '#948462', 0.4);
+
+	paintBricks(context, 64, [[60, 82], [60, 78], [60, 79], [60, 70], [60, 66]], red);
+	paintBricks(context, 126, [[60, 66], [60, 72], [60, 75], [60, 84], [60, 81], [60, 92], [60, 88]], red);
+	paintBricks(context, 102, [[254, 260], [247, 260], [243, 260], [246, 260], [250, 260]], red);
+	paintBricks(context, 138, [[248, 260], [240, 260], [236, 260], [226, 260]], red);
+
+	//the window that was, with its lintel and its sill, bricked up with whatever was at hand
+	rect(context, 99, 83, 32, 4, '#7c6c4c');
+	rect(context, 98, 115, 34, 3, '#b4a88c');
+	rect(context, 98, 118, 34, 1, '#6a5c40');
+	paintBricks(context, 87, Array.from({ length: 7 }, () => [101, 129]), ['#8a6a54', '#a07a5c', '#907868', '#7a5c4a']);
+	rect(context, 100, 87, 1, 28, '#6a5c40');
+	rect(context, 129, 87, 1, 28, '#c0b294');
+
+	track(context, [[131, 84], [139, 77], [142, 68], [149, 62]], '#62543a', 1);
+	track(context, [[188, 110], [196, 104], [199, 94], [208, 90]], '#62543a', 1);
+	track(context, [[199, 94], [196, 86]], '#62543a', 1);
+
+	//the box where all the telephone lines of the district seem to end
+	rect(context, 244, 72, 12, 15, '#5a5e62');
+	rect(context, 245, 73, 10, 13, '#c8ccd0');
+	rect(context, 247, 75, 6, 1, '#7a8288');
+	rect(context, 253, 80, 1, 2, '#30d050');
+}
+
+//a roof of two halves, tar paper and corrugated iron, with everything that keeps it from flying away, and what a big shot needs on it
+function paintRoof(context) {
+	polygon(context, [58, 47, 158, 49, 162, 62, 50, 63], '#3e3c3e', '#484648', 0.35);
+	polygon(context, [84, 50, 108, 49, 106, 57, 82, 58], '#55524f');
+	polygon(context, [122, 53, 142, 52, 146, 60, 120, 60], '#302e30');
+	track(context, [[56, 55], [160, 56]], '#2a282a', 1);
+	polygon(context, [156, 47, 262, 45, 271, 62, 158, 63], '#8c8a86');
+	for (let x = 0; x < 21; x++) {
+		track(context, [[157 + x * 5, 47 - x * 0.1], [159 + x * 5.5, 62]], '#6c6a68', 1);
+		track(context, [[159 + x * 5, 47 - x * 0.1], [161 + x * 5.5, 62]], '#a8a6a0', 1);
+	}
+
+	dither(context, 178, 53, 16, 8, '#9a5c38', '#8c8a86', 0.5);
+	dither(context, 236, 48, 20, 9, '#9a5c38', '#8c8a86', 0.5);
+	for (const [x, y] of [[70, 47], [126, 48], [182, 46], [247, 45]]) {
+		ellipse(context, x, y, 9, 4, '#1c1c20');
+		ellipse(context, x, y - 1, 8, 3, '#34343a');
+		ellipse(context, x, y - 1, 4, 1, '#121214');
+	}
+
+	for (const [x, y] of [[96, 45], [151, 46], [166, 45], [230, 43]]) {
+		rect(context, x, y, 9, 4, '#8e5440');
+		rect(context, x, y, 9, 1, '#a87058');
+	}
+
+	//the gutter sags towards the barrel
+	polygon(context, [50, 62, 276, 65, 276, 68, 50, 65], '#5c6266');
+	track(context, [[50, 62], [275, 65]], '#8a9094', 1);
+	for (const x of [72, 128, 190, 244])
+		rect(context, x, 61, 1, 6, '#3a3e42');
+
+	//a crooked stovepipe with its hat
+	polygon(context, [211, 50, 211, 38, 208, 30, 215, 28, 218, 37, 218, 50], '#4a4644');
+	track(context, [[212, 50], [212, 38], [209, 30]], '#6e6a66', 1);
+	rect(context, 210, 37, 9, 2, '#2e2a2a');
+	rect(context, 206, 23, 11, 2, '#3a3634');
+	rect(context, 208, 25, 1, 4, '#3a3634');
+	rect(context, 214, 25, 1, 4, '#3a3634');
+
+	//the only new thing far and wide
+	rect(context, 109, 33, 3, 16, '#8a9298');
+	rect(context, 106, 47, 9, 2, '#6a7278');
+	rect(context, 108, 24, 8, 8, '#5a6268');
+	ellipse(context, 107, 27, 10, 15, '#707a82');
+	ellipse(context, 105, 27, 9, 15, '#f8fafc');
+	ellipse(context, 105, 27, 8, 13, '#b4bec6', '#c8d0d8', 0.4);
+	ellipse(context, 107, 31, 5, 8, '#dce2e8', '#c8d0d8', 0.4);
+	track(context, [[105, 41], [89, 29]], '#3a4046', 2);
+	track(context, [[104, 14], [89, 28]], '#4a5258', 1);
+	rect(context, 85, 26, 6, 5, '#2a3036');
+	rect(context, 90, 27, 2, 3, '#e8ecf0');
+}
+
+//a low door of planks, with a step worn hollow
+function paintDoor(context) {
+	rect(context, 153, 115, 30, 43, '#3a2e22');
+	rect(context, 154, 115, 28, 2, '#6a563e');
+	rect(context, 156, 118, 24, 38, '#5c452e');
+	for (const [x, color] of [[156, '#664e34'], [162, '#58422c'], [168, '#6a5238'], [174, '#5e4830']]) {
+		rect(context, x, 118, 5, 38, color);
+		rect(context, x + 5, 118, 1, 38, '#2e2218');
+	}
+
+	for (const y of [121, 149]) {
+		rect(context, 157, y, 22, 3, '#4a3624');
+		for (const x of [159, 165, 171, 176])
+			rect(context, x, y + 1, 1, 1, '#a0a0a0');
+	}
+
+	paintSlide(context, '#8a9094');
+
+	//the hasp with a padlock bigger than it needs, hanging open while he is at home, and the handle
+	rect(context, 150, 138, 11, 3, '#8a9094');
+	rect(context, 151, 138, 1, 1, '#3a3e42');
+	rect(context, 153, 139, 1, 4, '#b8c0c4');
+	rect(context, 154, 139, 4, 1, '#b8c0c4');
+	rect(context, 157, 139, 1, 7, '#b8c0c4');
+	rect(context, 151, 145, 7, 6, '#c8a848');
+	rect(context, 151, 145, 7, 1, '#e8d080');
+	rect(context, 154, 147, 1, 2, '#2a2418');
+	rect(context, 175, 137, 2, 6, '#8a9094');
+
+	polygon(context, [150, 156, 186, 156, 188, 162, 148, 162], '#8e8a80', '#7e7a70', 0.35);
+	rect(context, 148, 161, 40, 2, '#56524a');
+	ellipse(context, 168, 157, 10, 1, '#74706a');
+}
+
+//the peephole with its slide closed, or whatever is seen when it is open
+function paintSlide(context, color) {
+	rect(context, 162, 126, 13, 7, '#2a2e32');
+	rect(context, 163, 127, 11, 5, color);
+}
+
+//stinging nettles along the wall and the fence
+function paintNettles(context) {
+	const random = seeded(21);
+	for (const [from, to] of [[30, 98], [108, 146], [192, 252]]) {
+		for (let x = from; x < to; x += 3 + Math.floor(random() * 3)) {
+			const tall = 7 + Math.floor(random() * 12);
+			rect(context, x, 160 - tall, 1, tall, '#3c5228');
+			for (let y = 160 - tall; y < 158; y += 3) {
+				rect(context, x - 2, y + 1, 2, 1, '#54703a');
+				rect(context, x + 1, y, 2, 1, '#6a8846');
+			}
+		}
+	}
+}
+
+//the rusty barrel under the end of the gutter
+function paintBarrel(context) {
+	rect(context, 262, 129, 22, 33, '#3e5a6c');
+	rect(context, 264, 129, 4, 33, '#587a8e');
+	rect(context, 280, 129, 4, 33, '#2c4252');
+	dither(context, 262, 146, 22, 14, '#8a5230', '#3e5a6c', 0.5);
+	for (const y of [137, 148])
+		rect(context, 261, y, 24, 2, '#2c4252');
+
+	ellipse(context, 273, 129, 12, 3, '#587a8e');
+	ellipse(context, 273, 129, 10, 2, '#22303a');
+	ellipse(context, 273, 162, 11, 2, '#2c3a40');
+}
+
+//a bathtub with a monitor in it, a wheel and pipes
+function paintScrap(context) {
+	for (const [from, to, color] of [[[300, 158], [308, 128], '#7a6a5e'], [[306, 158], [318, 134], '#8a5230'], [[312, 160], [314, 130], '#6a7074']])
+		track(context, [from, to], color, 2);
+
+	//a monitor with a smashed screen
+	polygon(context, [290, 136, 310, 133, 313, 150, 293, 154], '#c8bc9c');
+	polygon(context, [310, 133, 317, 137, 319, 151, 313, 150], '#968a6c');
+	polygon(context, [293, 139, 308, 136, 310, 148, 295, 151], '#1c2420');
+	for (const [x, y] of [[296, 141], [307, 140], [298, 148], [306, 147], [302, 138]])
+		track(context, [[302, 144], [x, y]], '#8aa094', 1);
+
+	polygon(context, [282, 153, 320, 151, 320, 172, 292, 172, 285, 166], '#d8d8d0', '#c4c4bc', 0.3);
+	rect(context, 280, 151, 40, 3, '#f0f0e8');
+	dither(context, 296, 157, 5, 14, '#a86a3c', '#d8d8d0', 0.6);
+	rect(context, 288, 160, 3, 2, '#3a3a3a');
+	rect(context, 292, 172, 4, 4, '#8a8a84');
+	rect(context, 312, 172, 4, 4, '#8a8a84');
+
+	ellipse(context, 303, 173, 8, 7, '#2a2a2e');
+	ellipse(context, 303, 173, 5, 4, '#8a5230');
+	ellipse(context, 303, 173, 2, 1, '#2a2a2e');
+}
+
+//what moves here: a train on the embankment, smoke, drops from the gutter, and Dolphine who checks who is there.
+//The pole with the telephone lines stands in front of the train, so it is drawn here too
+function paintLife(context, time) {
+	paintTrain(context, time % 34000);
+	paintLines(context);
+	for (let puff = 0; puff < 6; puff++) {
+		const part = (time / 5200 + puff / 6) % 1;
+		context.globalAlpha = 0.6 * (1 - part);
+		ellipse(context, 211 + part * 34 + Math.sin(part * 9 + puff) * 2, 20 - part * 26, 2 + part * 7, 2 + part * 4, '#6e6c6c');
+	}
+
+	context.globalAlpha = 1;
+	const drop = time % 1500;
+	if (drop < 420)
+		rect(context, 273, 68 + Math.round(60 * (drop / 420) ** 2), 1, 2, '#c8d4dc');
+	else if (drop < 800)
+		ellipse(context, 273, 129, Math.round((drop - 420) / 50) + 1, 1, '#6a808c');
+
+	//the slide opens, a pair of eyes looks left and right, and it shuts again
+	const check = time % 14000 - 10500;
+	if (check > 0 && check < 2800) {
+		paintSlide(context, '#e0b860');
+		const look = Math.floor(check / 700) % 2;
+		rect(context, 164, 128, 9, 3, '#d0a080');
+		for (const x of [165, 170]) {
+			rect(context, x, 129, 2, 1, '#f4f0e8');
+			rect(context, x + look, 129, 1, 1, '#181818');
+		}
+	}
+}
+
+//a goods train that passes behind the house: an engine and its wagons, seen only on both sides of it
+function paintTrain(context, part) {
+	const front = part * 0.085 - 20;
+	if (front > 600)
+		return;
+
+	context.save();
+	context.beginPath();
+	context.rect(0, 0, 60, 156);
+	context.rect(260, 0, 60, 156);
+	context.clip();
+	for (const [index, color] of ['#8a4038', '#5e564c', '#5e564c', '#4e5c50', '#6a5a4a', '#5e564c', '#4e5c50'].entries()) {
+		const x = Math.round(front - 36 - index * 38);
+		rect(context, x, railY - 15, 35, 12, color);
+		rect(context, x, railY - 15, 35, 1, '#9a948a');
+		if (index === 0) {
+			rect(context, x + 27, railY - 13, 6, 4, '#2a3038');
+			rect(context, x + 4, railY - 13, 6, 4, '#2a3038');
+			rect(context, x, railY - 7, 35, 2, '#d8c890');
+		}
+		else {
+			for (let rib = 5; rib < 35; rib += 6)
+				rect(context, x + rib, railY - 14, 1, 11, '#3e3a36');
+		}
+
+		rect(context, x - 3, railY - 4, 38, 1, '#26262a');
+		for (const wheel of [4, 9, 25, 30])
+			rect(context, x + wheel, railY - 3, 3, 2, '#1c1c20');
+	}
+
+	context.restore();
+}
+
+//the pole and a bundle of lines far too thick for a shack
+function paintLines(context) {
+	rect(context, 288, 44, 3, 92, '#5a4a3a');
+	rect(context, 288, 44, 1, 92, '#78644e');
+	rect(context, 281, 50, 17, 2, '#4a3c2e');
+	for (const x of [282, 286, 292, 296])
+		rect(context, x, 47, 1, 3, '#d8dcd8');
+
+	for (let line = 0; line < 4; line++) {
+		track(context, [[288, 50 + line], [276, 62 + line * 2], [264, 70 + line * 2], [255, 75 + line * 2]], '#1e1e22', 1);
+		track(context, [[290, 50 + line], [305, 54 + line * 2], [320, 53 + line * 2]], '#1e1e22', 1);
+	}
+
+	rect(context, 274, 62, 3, 10, '#c8ccd0');
+}
+
+//a hen that walks to and fro in the mud and pecks at whatever she finds
+function paintHen(context, time) {
+	const round = time % 16000,
+		out = round < 8000,
+		part = Math.min(1, round % 8000 / 5200),
+		walking = part < 1,
+		x = Math.round(194 + 40 * (out ? part : 1 - part)),
+		dir = out ? 1 : -1,
+		peck = !walking && Math.floor(time / 260) % 3 === 1,
+		step = walking ? Math.floor(time / 160) % 2 : 0,
+		dot = (from, y, wide, tall, color) => rect(context, dir > 0 ? x + from : x - from - wide, y, wide, tall, color);
+
+	dot(-2 + step, 173, 1, 4, '#d89030');
+	dot(1 - step, 173, 1, 4, '#d89030');
+	dot(-5, 167, 10, 5, '#e8e0d0');
+	dot(-4, 172, 8, 1, '#c0b8a8');
+	dot(-7, 164, 3, 5, '#e8e0d0');
+	dot(-3, 168, 5, 2, '#c8c0b0');
+	const head = peck ? 171 : 162 + step;
+	if (!peck)
+		dot(3, head + 2, 3, 4, '#e8e0d0');
+
+	dot(4, head, 3, 3, '#e8e0d0');
+	dot(4, head - 1, 2, 1, '#d02828');
+	dot(7, head + 1, 2, 1, '#e8a030');
+	dot(6, head + 1, 1, 1, '#181818');
 }

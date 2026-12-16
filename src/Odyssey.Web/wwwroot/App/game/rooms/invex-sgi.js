@@ -1,33 +1,49 @@
-import { ellipse, polygon, rect } from '../../engine/paint.js';
-import { hallRoom, paintHall, sideExit } from '../invex.js';
+import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { hallFloor, hallRoom, paintVisitor, sideExit, visitorLooks } from '../invex.js';
+import { track } from '../maps.js';
 
-//pavilion A: the Silicon Graphics stand with the showcase render of a heroine, the most beautiful woman at Invex
+//pavilion A: the Silicon Graphics stand with the showcase render of a heroine, the most beautiful woman at Invex.
+//the supercomputer stands free on a round platform in the middle of the hall, and people walk behind it
 const copy = {
-	floppy: async g => {
-		await g.say('Not enough room. Somebody kept a lot of holiday reports.');
-		await g.say('I won\'t delete them. They might be evidence.');
+		floppy: async g => {
+			await g.say('Not enough room. Somebody kept a lot of holiday reports.');
+			await g.say('I won\'t delete them. They might be evidence.');
+		},
+		floppies: copyRender
 	},
-	floppies: copyRender
-};
+	horizon = 118, //where the floor meets the glass at the back
+	monitor = { x: 120, y: 44, width: 80, height: 58 },
+	pictures = [paintMolecule, paintDinosaur, paintTeapot];
 
 export default {
 	name: 'Silicon Graphics',
 	music: 'invex',
 	...hallRoom,
+	//the platform is in the way
+	walkArea: [0, hallFloor, 70, hallFloor, 78, 166, 242, 166, 250, hallFloor, 320, hallFloor, 320, 199, 0, 199],
 	background: paintBackground,
 	entries: {
 		vr: { x: 30, y: 180, dir: 'E' }
 	},
 	objects: [
+		{
+			id: 'life',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 2,
+			draw: paintLife
+		},
 		sideExit('vr', 'Virtual reality', 'left', 'invexVr', 'sgi'),
 		{
 			id: 'supercomputer',
 			name: 'Supercomputer',
-			x: 106,
-			y: 34,
-			width: 108,
-			height: 116,
-			walkTo: { x: 160, y: 158, dir: 'N' },
+			x: 108,
+			y: 22,
+			width: 104,
+			height: 130,
+			walkTo: { x: 160, y: 170, dir: 'N' },
 			look: g => g.say('A Silicon Graphics supercomputer. It costs more than the house in Prague. And the street.'),
 			interact: browse,
 			useItem: copy
@@ -35,40 +51,37 @@ export default {
 		{
 			id: 'render',
 			name: 'Monitor',
-			x: 120,
-			y: 44,
-			width: 80,
-			height: 58,
+			...monitor,
 			look: g => g.say(g.flag('sawRender') ? 'The render of the heroine. All Brno is talking about her.' : 'Pictures, one after another.')
 		},
 		{
 			id: 'chair',
 			name: 'Chair',
-			x: 76,
+			x: 104,
 			y: 118,
-			width: 22,
-			height: 32,
-			walkTo: { x: 96, y: 160, dir: 'N' },
+			width: 28,
+			height: 44,
+			walkTo: { x: 100, y: 170, dir: 'N' },
 			interact: browse
 		},
 		{
 			id: 'drive',
 			name: 'Disk drive',
-			x: 136,
-			y: 112,
-			width: 48,
-			height: 8,
-			walkTo: { x: 160, y: 158, dir: 'N' },
+			x: 140,
+			y: 107,
+			width: 42,
+			height: 9,
+			walkTo: { x: 160, y: 170, dir: 'N' },
 			look: g => g.say('A disk drive, the only part of the machine I can afford.'),
 			useItem: copy
 		},
 		{
 			id: 'magnet',
 			name: 'Demonstration stand',
-			x: 16,
-			y: 100,
-			width: 40,
-			height: 46,
+			x: 10,
+			y: 92,
+			width: 50,
+			height: 55,
 			walkTo: { x: 40, y: 160, dir: 'N' },
 			look: g => g.say('Some demonstration on the other side. Data storage of the future, or something.')
 		}
@@ -116,25 +129,397 @@ async function copyRender(g) {
 }
 
 function paintBackground(context, width, height) {
-	paintHall(context, width, height, '#b0a8c8');
+	paintGlassWall(context, width);
+	paintFloor(context, width, height);
+	paintMachine(context);
+	paintHeroine(context);
+	paintDesk(context);
+	paintChair(context);
+	paintDemonstration(context);
+	paintCounter(context);
+}
 
-	//the supercomputer stands in the middle, its big screen with the heroine turned to us
-	rect(context, 106, 34, 108, 116, '#6a3a8a');
-	rect(context, 106, 34, 108, 4, '#8a5aaa');
-	rect(context, 116, 40, 88, 66, '#2a2a2a');
-	rect(context, 120, 44, 80, 58, '#3a4a6a');
-	ellipse(context, 160, 62, 10, 12, '#e0b090');
-	polygon(context, [150, 54, 160, 46, 170, 54, 172, 72, 168, 60, 152, 60, 148, 72], '#6a3a1a');
-	polygon(context, [140, 102, 150, 78, 170, 78, 180, 102], '#a03040');
-	rect(context, 136, 112, 48, 8, '#3a2a4a');
-	rect(context, 140, 115, 40, 2, '#101010');
-	for (let x = 114; x < 208; x += 8)
-		rect(context, x, 130, 4, 12, '#4a2a6a');
+//the long side of the pavilion: the arches rise behind the glass roof and come over our heads, the trees of the fairgrounds outside
+function paintGlassWall(context, width) {
+	const random = seeded(17);
+	gradient(context, 0, 0, width, horizon, ['#86aece', '#a4c4da', '#c8dce4']);
+	for (let x = -4; x < width; x += 9)
+		ellipse(context, x, 112 + random() * 5, 8, 8 + random() * 5, ['#a88a50', '#8a9a58', '#b07848', '#7a8e50'][Math.floor(random() * 4)]);
 
-	//the chair to sit at it, and the demonstration stand with the big magnet
-	rect(context, 78, 118, 18, 16, '#3a3a3a');
-	rect(context, 76, 134, 22, 4, '#2a2a2a');
-	rect(context, 86, 138, 2, 12, '#1a1a1a');
-	rect(context, 16, 100, 40, 46, '#8a8a90');
-	polygon(context, [26, 108, 46, 108, 46, 136, 40, 136, 40, 114, 32, 114, 32, 136, 26, 136], '#c02020');
+	context.globalAlpha = 0.35;
+	rect(context, 0, 90, width, horizon - 90, '#c8dce4');
+	context.globalAlpha = 1;
+	for (const [y, color] of [[16, '#7894a8'], [42, '#7894a8'], [66, '#8aa4b4'], [90, '#8aa4b4']])
+		rect(context, 0, y, width, 1, color);
+
+	for (let index = -13; index <= 13; index++) {
+		const from = index * 17,
+			points = [[160 + from, horizon], [160 + from * 1.04, 80], [160 + from * 1.18, 40], [160 + from * 1.5, 0]];
+
+		if (index % 3) {
+			track(context, points, '#7894a8', 1);
+			continue;
+		}
+
+		track(context, points.map(([x, y]) => [x + (from < 0 ? 3 : -3), y]), '#a8a498', 5);
+		track(context, points, '#f0ece0', 5);
+	}
+
+	rect(context, 0, horizon - 4, width, 4, '#b8b4a8');
+	rect(context, 0, horizon - 4, width, 1, '#e0dcd0');
+}
+
+//a purple carpet and the round platform
+function paintFloor(context, width, height) {
+	dither(context, 0, horizon, width, height - horizon, '#8a8478', '#7a7468', 0.35);
+	for (let y = horizon + 5; y < height; y += 4 + (y - horizon) / 6)
+		rect(context, 0, Math.round(y), width, 1, '#7c766a');
+
+	polygon(context, [56, 130, 264, 130, 312, height, 8, height], '#5a4478', '#503c6c', 0.4);
+	track(context, [[8, height], [56, 130], [264, 130], [312, height]], '#8a6ab0', 1);
+	ellipse(context, 160, 154, 84, 13, '#241632');
+	ellipse(context, 160, 149, 84, 13, '#5c4478');
+	ellipse(context, 160, 149, 81, 11, '#7a609a');
+	ellipse(context, 160, 149, 78, 10, '#6a5088');
+}
+
+//the purple cabinet with round sides
+function paintMachine(context) {
+	//thick cables run from it to the edge of the platform
+	for (const [from, to, color] of [[200, 232, '#1a1a20'], [203, 239, '#3a3a48'], [120, 88, '#1a1a20']])
+		track(context, [[from, 138], [(from + to) / 2, 151], [to, 147], [to + (to > 160 ? 14 : -12), 138]], color, 3);
+
+	ellipse(context, 160, 151, 54, 5, '#4a3466');
+	polygon(context, [118, 152, 111, 124, 108, 84, 111, 40, 121, 24, 199, 24, 209, 40, 212, 84, 209, 124, 202, 152], '#5a2e80');
+	polygon(context, [122, 152, 116, 124, 114, 84, 117, 40, 124, 26, 196, 26, 203, 40, 206, 84, 204, 124, 198, 152], '#7440a0');
+	polygon(context, [118, 152, 111, 124, 108, 84, 111, 40, 121, 24, 124, 26, 116, 40, 113, 84, 115, 124, 121, 152], '#9a68c4');
+	polygon(context, [121, 24, 199, 24, 196, 27, 124, 27], '#b488dc');
+
+	//the panel of lights, left to paintLife, and the slots for cooling
+	rect(context, 124, 29, 72, 9, '#1c1228');
+	rect(context, 124, 38, 72, 1, '#9a68c4');
+	for (let y = 120; y < 148; y += 4) {
+		rect(context, 122, y, 76, 2, '#3a1c58');
+		rect(context, 122, y + 2, 76, 1, '#8a54b8');
+	}
+
+	rect(context, monitor.x - 4, monitor.y - 4, monitor.width + 8, monitor.height + 8, '#26262e');
+	rect(context, monitor.x - 4, monitor.y - 4, monitor.width + 8, 1, '#5a5a68');
+	rect(context, monitor.x - 1, monitor.y - 1, monitor.width + 2, monitor.height + 2, '#08080c');
+
+	//the floppy drive
+	rect(context, 140, 107, 42, 9, '#c8c4d0');
+	rect(context, 140, 107, 42, 1, '#f0ecf8');
+	rect(context, 140, 115, 42, 1, '#807c8a');
+	rect(context, 144, 110, 28, 2, '#101014');
+	rect(context, 154, 112, 8, 1, '#a09caa');
+	rect(context, 174, 112, 5, 2, '#98949f');
+}
+
+//paints the ellipse of a solid with light from the upper left, from the darkest of the colours to the lightest, as a render of 1994 would
+function paintSolid(context, x, y, radiusX, radiusY, colors, within = null) {
+	for (let row = -Math.floor(radiusY); row <= radiusY; row++) {
+		for (let column = -Math.floor(radiusX); column <= radiusX; column++) {
+			const across = column / radiusX,
+				down = row / radiusY,
+				rest = 1 - across * across - down * down;
+
+			if (rest < 0 || within && !within(x + column, y + row))
+				continue;
+
+			const light = Math.max(0, -across * 0.45 - down * 0.5 + Math.sqrt(rest) * 0.74),
+				grain = ((column + row) & 1) * 0.5,
+				tone = Math.min(colors.length - 1, Math.floor(light * (colors.length - 0.6) + grain));
+
+			rect(context, x + column, y + row, 1, 1, colors[tone]);
+		}
+	}
+}
+
+//the render everybody talks about: a heroine before a sunset over the sea
+function paintHeroine(context) {
+	const { x, y, width, height } = monitor,
+		middle = x + 40,
+		skin = ['#8a4a38', '#b87050', '#d89470', '#ecb490', '#f8d0b0', '#ffe8d4'],
+		onScreen = (column, row) => column >= x && column < x + width && row >= y && row < y + height;
+
+	gradient(context, x, y, width, 38, ['#2c2058', '#7a3068', '#d85840', '#f8a848']);
+	ellipse(context, x + 64, y + 32, 8, 8, '#fff0a0');
+	gradient(context, x, y + 37, width, height - 37, ['#a04858', '#3c2858', '#1c1840']);
+	for (let line = 0; line < 9; line++)
+		rect(context, x + 59 - line % 3 * 2, y + 38 + line * 2, 10 + line % 3 * 4, 1, '#f8c060');
+
+	//the hair falls behind the shoulders, and shines in a ring
+	const hair = ['#2a100c', '#4a1c10', '#703018', '#984820', '#c87838', '#f8c880'];
+	paintSolid(context, middle, y + 23, 18, 20, hair);
+	paintSolid(context, middle - 14, y + 40, 8, 19, hair, onScreen);
+	paintSolid(context, middle + 14, y + 40, 8, 19, hair, onScreen);
+
+	paintSolid(context, middle, y + 62, 27, 17, skin, onScreen);
+	paintSolid(context, middle, y + 66, 28, 17, ['#400814', '#701020', '#a01c2c', '#c42838', '#e04850', '#f47870'],
+		(column, row) => onScreen(column, row) && row > y + 54 - Math.abs(column - middle) * 0.5);
+	rect(context, middle - 4, y + 36, 9, 11, skin[2]);
+	rect(context, middle - 4, y + 36, 9, 4, skin[0]);
+	rect(context, middle + 2, y + 40, 3, 7, skin[1]);
+	paintSolid(context, middle, y + 25, 11, 14, skin);
+
+	//the parted hair over the forehead
+	paintSolid(context, middle, y + 23, 18, 20, hair,
+		(column, row) => row < y + 17 + Math.abs(column - middle + 3) * 0.5 - 5 || Math.abs(column - middle) > 10 - (row - y - 25) * 0.08);
+
+	for (const side of [-5, 5]) {
+		const eye = middle + side;
+		rect(context, eye - 3, y + 20, 6, 1, '#5a2818');
+		rect(context, eye - 2, y + 23, 5, 1, '#2a100c');
+		rect(context, eye - 2, y + 24, 5, 2, '#ffffff');
+		rect(context, eye - 1, y + 24, 3, 2, '#2c8a6c');
+		rect(context, eye, y + 24, 1, 2, '#08201c');
+		rect(context, eye - 1, y + 24, 1, 1, '#ffffff');
+	}
+
+	rect(context, middle + 1, y + 26, 1, 4, skin[1]);
+	rect(context, middle - 1, y + 30, 3, 1, skin[1]);
+	rect(context, middle - 3, y + 33, 7, 1, '#b02838');
+	rect(context, middle - 2, y + 34, 5, 1, '#e04858');
+	rect(context, middle - 1, y + 34, 2, 1, '#ffa8a8');
+	for (const side of [-11, 11])
+		rect(context, middle + side, y + 30, 1, 2, '#f8e890');
+}
+
+//the desk before the machine: a keyboard, a mouse and room for an elbow
+function paintDesk(context) {
+	polygon(context, [128, 125, 192, 125, 198, 133, 122, 133], '#c8c0d4', '#bcb4c8', 0.3);
+	rect(context, 122, 133, 76, 3, '#8a8298');
+	rect(context, 126, 136, 3, 18, '#5a5468');
+	rect(context, 191, 136, 3, 18, '#5a5468');
+	polygon(context, [141, 127, 172, 127, 174, 131, 139, 131], '#e8e4ec');
+	for (let row = 0; row < 2; row++) {
+		for (let key = 142; key < 171; key += 3)
+			rect(context, key - row, 128 + row * 2, 2, 1, '#8a8698');
+	}
+
+	rect(context, 179, 128, 10, 4, '#4a3466');
+	rect(context, 182, 128, 4, 3, '#f0ecf4');
+	track(context, [[184, 128], [182, 125]], '#8a8698', 1);
+}
+
+//an office chair on wheels, seen from behind as it faces the screen
+function paintChair(context) {
+	rect(context, 116, 146, 3, 11, '#4a4a54');
+	track(context, [[107, 160], [117, 156], [128, 160]], '#2a2a32', 2);
+	track(context, [[117, 156], [117, 162]], '#2a2a32', 2);
+	for (const [x, y] of [[106, 161], [117, 163], [128, 161]])
+		ellipse(context, x, y, 2, 1, '#101014');
+
+	ellipse(context, 118, 144, 13, 4, '#1c2434');
+	ellipse(context, 118, 142, 13, 4, '#34425c');
+	rect(context, 116, 136, 3, 7, '#2a2a32');
+	polygon(context, [107, 121, 109, 119, 126, 119, 128, 121, 127, 137, 125, 139, 110, 139, 108, 137], '#2c3850');
+	polygon(context, [109, 121, 125, 121, 125, 136, 110, 136], '#3e4e6c', '#34425c', 0.3);
+	for (const x of [104, 129]) {
+		rect(context, x, 134, 3, 2, '#1a1a20');
+		rect(context, x + 1, 136, 1, 6, '#4a4a54');
+	}
+}
+
+//data storage of the future, or something: a steel drum on a base, wired to a box with a dial. Only the paper clips know what it is
+function paintDemonstration(context) {
+	polygon(context, [12, 124, 18, 117, 60, 117, 56, 124], '#d8d8de');
+	rect(context, 12, 124, 44, 22, '#50607a');
+	rect(context, 12, 124, 44, 1, '#f0f0f4');
+	polygon(context, [56, 124, 60, 117, 60, 138, 56, 146], '#38465c');
+	rect(context, 16, 130, 36, 11, '#e8e8ec');
+	for (const [x, high] of [[20, 4], [26, 6], [32, 5], [38, 8], [44, 7]])
+		rect(context, x, 139 - high, 4, high, '#3080c0');
+
+	rect(context, 21, 117, 20, 3, '#3a3e48');
+	rect(context, 23, 106, 16, 11, '#8a909c');
+	rect(context, 23, 106, 3, 11, '#a8aeb8');
+	rect(context, 35, 106, 4, 11, '#6a707c');
+	ellipse(context, 31, 106, 8, 2, '#b8bec8');
+	ellipse(context, 31, 106, 4, 1, '#70767f');
+	for (const y of [110, 113])
+		rect(context, 23, y, 16, 1, '#8a6a4c');
+
+	track(context, [[39, 115], [43, 120], [47, 118]], '#202028', 1);
+	rect(context, 46, 111, 9, 9, '#d0ccc0');
+	rect(context, 46, 111, 9, 1, '#ece8dc');
+	rect(context, 48, 113, 5, 3, '#f8f8f0');
+	track(context, [[50, 115], [52, 113]], '#c02020', 1);
+	rect(context, 48, 118, 1, 1, '#c02020');
+
+	//two paper clips hold on to the drum, against all gravity
+	for (const [x, y] of [[22, 111], [36, 108]]) {
+		rect(context, x, y, 1, 3, '#f8f8ff');
+		rect(context, x + 1, y + 1, 1, 3, '#50565f');
+	}
+}
+
+//the counter of the saleswoman: brochures, order forms nobody has touched, and flowers; ropes keep everybody off the machine
+function paintCounter(context) {
+	polygon(context, [264, 123, 270, 116, 314, 116, 310, 123], '#e0d8ec');
+	rect(context, 264, 123, 46, 24, '#6a3a8a');
+	rect(context, 264, 123, 46, 1, '#f4f0fa');
+	polygon(context, [310, 123, 314, 116, 314, 139, 310, 147], '#482660');
+	rect(context, 264, 144, 46, 3, '#3a1c50');
+	ellipse(context, 287, 134, 7, 7, '#8a5ab0');
+	ellipse(context, 287, 134, 4, 4, '#c8a0e8');
+
+	for (const [x, color] of [[268, '#e06080'], [274, '#50a0d0'], [280, '#e0b040']]) {
+		rect(context, x, 112, 5, 8, color);
+		rect(context, x + 1, 113, 3, 3, '#f8f8f0');
+	}
+
+	for (let sheet = 0; sheet < 9; sheet++)
+		rect(context, 288, 120 - sheet, 10, 1, sheet % 2 ? '#ffffff' : '#d0ccd8');
+	track(context, [[289, 111], [296, 113]], '#2040a0', 1);
+
+	polygon(context, [302, 110, 309, 110, 308, 120, 303, 120], '#70b0c8');
+	for (const [x, y, color] of [[301, 102, '#e04060'], [306, 99, '#f0d040'], [310, 103, '#e070b0'], [305, 105, '#f0f0f0']]) {
+		track(context, [[305, 111], [x, y]], '#3a7a3a', 1);
+		ellipse(context, x, y, 2, 2, color);
+		rect(context, x, y, 1, 1, '#fff8c0');
+	}
+
+	for (const posts of [[[80, 152], [98, 161]], [[206, 163], [240, 152]]]) {
+		const [[left, leftFoot], [right, rightFoot]] = posts;
+		track(context, [[left, leftFoot - 15], [(left + right) / 2, (leftFoot + rightFoot) / 2 - 10], [right, rightFoot - 15]], '#c83058', 2);
+		for (const [x, y] of posts) {
+			rect(context, x - 1, y - 17, 2, 17, '#d8d8e4');
+			rect(context, x - 2, y - 18, 4, 2, '#ffffff');
+			rect(context, x - 3, y, 6, 1, '#8a8a98');
+		}
+	}
+}
+
+//what moves here: visitors behind the machine, its lights, the pictures until the heroine stays, and the paper clips
+function paintLife(context, time, g) {
+	paintVisitors(context, time);
+	const random = seeded(Math.floor(time / 180));
+	for (let light = 0; light < 34; light++) {
+		const on = random() > 0.45;
+		rect(context, 126 + light % 17 * 4, 31 + Math.floor(light / 17) * 4, 2, 2, on ? ['#40f080', '#f0c040', '#50c0ff'][light % 3] : '#3a2a50');
+	}
+
+	//the drive looks for a disk now and then
+	rect(context, 176, 109, 2, 1, time % 7000 > 6300 && Math.floor(time / 90) % 2 ? '#40ff60' : '#2a5a34');
+	if (g.flag('sawRender'))
+		paintBlink(context, time);
+	else
+		pictures[Math.floor(time / 3500) % pictures.length](context, monitor, time);
+
+	//a line of light slides down the glass
+	context.globalAlpha = 0.08;
+	rect(context, monitor.x, monitor.y + Math.floor(time / 60) % (monitor.height - 4), monitor.width, 4, '#ffffff');
+	context.globalAlpha = 1;
+
+	for (const [index, x] of [15, 18].entries()) {
+		const pull = (time + index * 900) % 2700 < 260 ? Math.floor(time / 50) % 2 + 1 : 0;
+		rect(context, x + pull, 120, 3, 1, '#f8f8ff');
+		rect(context, x + pull, 121, 2, 1, '#7a828e');
+	}
+}
+
+function paintBlink(context, time) {
+	if (time % 4300 > 160)
+		return;
+
+	for (const side of [-5, 5]) {
+		rect(context, monitor.x + 38 + side, monitor.y + 23, 5, 3, '#ecb490');
+		rect(context, monitor.x + 38 + side, monitor.y + 25, 5, 1, '#2a100c');
+	}
+}
+
+//some walk by behind the platform, two stop to stare at the screen and move on
+function paintVisitors(context, time) {
+	context.save();
+	context.beginPath();
+	context.rect(61, 80, 47, 57);
+	context.rect(213, 80, 50, 57);
+	context.clip();
+	for (let index = 0; index < 4; index++) {
+		const dir = index % 2 ? 1 : -1,
+			way = (time * (0.013 + index * 0.002) + index * 97) % 380 - 30;
+
+		paintVisitor(context, Math.round(dir > 0 ? way : 320 - way), 126 + index % 2, 25, visitorLooks[index + 1], Math.floor(time / 200 + index) % 2, dir);
+	}
+
+	for (const [index, [edge, stop, dir]] of [[52, 92, 1], [272, 230, -1]].entries()) {
+		const now = (time + index * 9000 + 5000) % 19000,
+			near = Math.min(1, now / 2400, Math.max(0, (19000 - now) / 2400)),
+			walks = near < 1;
+
+		paintVisitor(context, Math.round(edge + (stop - edge) * near), 136, 34, visitorLooks[index ? 5 : 6], walks ? Math.floor(time / 200) % 2 : 0,
+			now > 9500 && walks ? -dir : dir);
+	}
+
+	context.restore();
+}
+
+//the floor of every render of its time
+function paintChequers(context, { x, y, width, height }) {
+	gradient(context, x, y, width, 34, ['#080818', '#202048']);
+	for (let row = 34; row < height; row++) {
+		const depth = 60 / (row - 30);
+		for (let column = 0; column < width; column += 2) {
+			const odd = Math.floor((column - 40) * depth / 22 + 100) + Math.floor(depth * 2.4) & 1;
+			rect(context, x + column, y + row, 2, 1, odd ? '#c8c8d8' : '#3a3a68');
+		}
+	}
+}
+
+function paintMolecule(context, { x, y, width, height }, time) {
+	gradient(context, x, y, width, height, ['#04040c', '#101838']);
+	const atoms = [];
+	for (let atom = 0; atom < 6; atom++) {
+		const angle = atom * Math.PI / 3 + time / 1400;
+		atoms.push([x + 40 + Math.round(Math.cos(angle) * 22), y + 29 + Math.round(Math.sin(angle) * 10 + Math.cos(angle) * 8), Math.sin(angle)]);
+	}
+
+	track(context, [...atoms, atoms[0]].map(([left, top]) => [left, top]), '#8a90a8', 2);
+	for (const [left, top, near] of atoms.sort((a, b) => a[2] - b[2])) {
+		const size = 5 + Math.round(near * 1.5);
+		paintSolid(context, left, top, size, size, near > 0 ? ['#500808', '#a01818', '#e04038', '#ffb0a0'] : ['#081850', '#2040a0', '#4080e0', '#b0d8ff']);
+	}
+}
+
+function paintDinosaur(context, picture, time) {
+	const { x, y } = picture,
+		step = Math.floor(time / 350) % 2,
+		jaw = Math.floor(time / 700) % 2 * 2;
+
+	paintChequers(context, picture);
+	ellipse(context, x + 38, y + 52, 22, 2, '#18183a');
+
+	//the tail, the legs, the body and the head with its teeth
+	polygon(context, [x + 4, y + 24, x + 24, y + 22, x + 30, y + 34, x + 18, y + 32], '#3c6a34');
+	polygon(context, [x + 4, y + 24, x + 24, y + 22, x + 26, y + 26, x + 14, y + 27], '#78a858');
+	polygon(context, [x + 34, y + 32, x + 42, y + 34, x + 40 + step * 3, y + 44, x + 46 + step * 2, y + 51, x + 36 + step * 2, y + 51, x + 34, y + 42],
+		'#28502a');
+	polygon(context, [x + 20, y + 24, x + 36, y + 18, x + 48, y + 20, x + 46, y + 34, x + 32, y + 39, x + 22, y + 34], '#568c44');
+	polygon(context, [x + 20, y + 24, x + 36, y + 18, x + 48, y + 20, x + 36, y + 25], '#8cc068');
+	polygon(context, [x + 22, y + 32, x + 33, y + 33, x + 30 - step * 2, y + 43, x + 35 - step * 2, y + 52, x + 23 - step * 2, y + 52, x + 25, y + 43],
+		'#4a7c3c');
+	polygon(context, [x + 42, y + 22, x + 50, y + 8, x + 58, y + 10, x + 50, y + 26], '#568c44');
+	polygon(context, [x + 49, y + 7, x + 58, y + 4, x + 72, y + 9, x + 73, y + 14, x + 54, y + 15], '#78a858');
+	polygon(context, [x + 52, y + 15, x + 56, y + 16, x + 71, y + 17 + jaw, x + 70, y + 20 + jaw, x + 55, y + 19], '#3c6a34');
+	for (let tooth = 58; tooth < 72; tooth += 3)
+		rect(context, x + tooth, y + 14, 1, 2, '#ffffff');
+
+	rect(context, x + 58, y + 7, 2, 2, '#f8e040');
+	track(context, [[x + 47, y + 27], [x + 53, y + 29], [x + 54, y + 32]], '#4a7c3c', 2);
+}
+
+function paintTeapot(context, picture) {
+	const { x, y } = picture,
+		colors = ['#302010', '#6a4818', '#a87828', '#d8b048', '#f8e090', '#ffffff'];
+
+	paintChequers(context, picture);
+	ellipse(context, x + 40, y + 49, 24, 3, '#18183a');
+	track(context, [[x + 22, y + 24], [x + 12, y + 24], [x + 11, y + 32], [x + 22, y + 40]], '#a87828', 3);
+	track(context, [[x + 56, y + 38], [x + 64, y + 33], [x + 69, y + 22]], '#a87828', 4);
+	track(context, [[x + 55, y + 35], [x + 63, y + 31], [x + 68, y + 21]], '#f8e090', 1);
+	paintSolid(context, x + 40, y + 34, 20, 15, colors);
+	paintSolid(context, x + 40, y + 20, 11, 4, colors);
+	paintSolid(context, x + 40, y + 15, 3, 3, colors);
 }

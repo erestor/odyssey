@@ -60,7 +60,8 @@ export function paintBooth(context, x, y = 90) {
 	rect(context, x, y + 62, 28, 4, '#901818');
 }
 
-//the rain that starts at four o'clock, drawn over everything on the open-air screens until Shadow's disk is wiped
+//the rain that starts at four o'clock, drawn over everything on the open-air screens until Shadow's disk is wiped.
+//It takes the colours away from all that is under it.
 export const rain = {
 	id: 'rain',
 	x: 0,
@@ -70,6 +71,7 @@ export const rain = {
 	baseline: 1000,
 	visible: g => g.flag('raining'),
 	draw: (context, time) => {
+		rect(context, 0, 0, 320, 200, '#38405870');
 		for (let i = 0; i < 90; i++)
 			rect(context, Math.floor(i * 37 + time / 30) % 320, Math.floor(i * 53 + time / 6) % 200, 1, 4, '#a0b0d0');
 	}

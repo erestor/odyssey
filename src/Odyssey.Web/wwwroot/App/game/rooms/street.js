@@ -1,7 +1,8 @@
-import { gradient, rect } from '../../engine/paint.js';
-import { hotlineBooth, paintPavement, rain, sideExit, streetFloor, streetRoom } from '../brno.js';
+import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { hotlineBooth, paintBooth, rain, sideExit, streetFloor, streetRoom } from '../brno.js';
 import { buyPaper, lookUpPirate, pawnshop, phone } from '../pirate.js';
-import { area, paintOn, passers, plane } from '../view.js';
+import { track } from '../maps.js';
+import { area, lettering, paintOn, passers, plane } from '../view.js';
 
 //the passers-by who cross the back of the pavement now and then: speed in pixels per millisecond, the time of one round and when it starts
 const walkers = [
@@ -10,7 +11,14 @@ const walkers = [
 		{ speed: 0.04, period: 31000, offset: 15000, dir: 1, coat: '#7a3a4a', hat: '#c8c0b0' }
 	],
 	//the row of shop fronts is seen at a shallow angle, running away to the right towards the corner with Shadow's house
-	front = plane(-10, streetFloor, 140, 330, 148, 96);
+	front = plane(-10, streetFloor, 140, 330, 148, 96),
+	houses = [
+		{ from: -10, to: 88, top: 1, wall: '#d8bc84', shade: '#ccae74', trim: '#f0e4c4', windows: 5, gable: true },
+		{ from: 88, to: 158, top: 0.93, wall: '#98a88c', shade: '#8c9c80', trim: '#dce0cc', windows: 3 },
+		{ from: 158, to: 224, top: 1.06, wall: '#c89484', shade: '#bc8878', trim: '#ecd8c8', windows: 3 },
+		{ from: 224, to: 262, top: 0.96, wall: '#a0a4b4', shade: '#9498a8', trim: '#e0e0e8', windows: 2 }
+	],
+	along = x => (x + 10) / 340;
 
 //the shopping street in Brno: the shop, the pawnshop window, the newsstand, a phone booth and the phone directory.
 //Shadow's and the Pirate's houses are round the corner, once Marinel has Shadow's address.
@@ -27,9 +35,28 @@ export default {
 	},
 	objects: [
 		{
+			id: 'life',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 1,
+			draw: paintLife
+		},
+		{
+			id: 'front',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 3,
+			draw: paintFront
+		},
+		{
 			id: 'passersBy',
 			name: 'Passers-by',
 			...passers(walkers, 154),
+			baseline: 2,
 			look: g => g.say('Brno, going about its business.'),
 			interact: g => g.say('They\'re in a hurry. Everybody in Brno is, except Ted.')
 		},
@@ -106,24 +133,440 @@ async function lookUp(g) {
 }
 
 function paintBackground(context, width, height) {
-	gradient(context, 0, 0, width, streetFloor, ['#8a9ab8', '#a8b4c8', '#c0c8d0']);
-	rect(context, 0, 146, width, streetFloor - 146, '#848484');
-	paintOn(context, front, 0, 1, 0, 1, '#b8a890', '#a89880', 0.35);
-	for (let along = 0.05; along < 0.95; along += 0.1)
-		paintOn(context, front, along, along + 0.05, 0.66, 0.86, '#4a5a7a');
+	gradient(context, 0, 0, width, 130, ['#7c94bc', '#a4b8d0', '#d0d8dc']);
+	for (const [x, y, wide] of [[150, 12, 46], [236, 22, 60], [180, 30, 30]]) {
+		ellipse(context, x, y, wide / 2, 4, '#c8d2de');
+		ellipse(context, x + 6, y - 3, wide / 4, 4, '#dce2e8');
+	}
 
-	//the shop with its awning and the pawnshop window
-	paintOn(context, front, 0.12, 0.265, 0, 0.5, '#5a3a20');
-	paintOn(context, front, 0.11, 0.275, 0.5, 0.58, '#3a6a3a');
-	paintOn(context, front, 0.32, 0.47, 0.16, 0.47, '#3a4a5a');
-	paintOn(context, front, 0.332, 0.458, 0.19, 0.44, '#6a7a8a');
+	paintCorner(context, width);
+	houses.forEach(house => paintHouse(context, house));
+	paintShop(context);
+	paintPawnshop(context);
+	paintPosters(context);
+	paintPaving(context, width, height);
+}
 
-	//the newsstand, the phone directory and the booth stand on the pavement
-	rect(context, 166, 100, 40, 56, '#a04030');
-	rect(context, 170, 106, 32, 20, '#e0d8c0');
-	rect(context, 240, 130, 4, 26, '#3a3a3a');
-	rect(context, 236, 120, 14, 12, '#d0b040');
-	rect(context, 272, 90, 28, 66, '#c02020');
-	rect(context, 276, 96, 20, 30, '#8ab0d0');
-	paintPavement(context, width, height);
+//a piece of the row of houses between two x of the screen
+function paintFrontage(context, from, to, low, high, color, ditherColor, amount) {
+	paintOn(context, front, along(from), along(to), low, high, color, ditherColor, amount);
+}
+
+//letters on the row of houses, which follow its lines
+function paintSign(context, text, x, up, color) {
+	const slope = (44 * up - 8) / 340;
+	lettering(context, text, x, front(along(x), up)[1] - x * slope, color, slope);
+}
+
+//round the corner: the cathedral on its hill over the roofs, and the houses of the next street
+function paintCorner(context, width) {
+	polygon(context, [250, 108, 276, 94, width, 98, width, 130, 250, 130], '#8c9c94', '#80908c', 0.4);
+	rect(context, 274, 82, 34, 18, '#7c8898');
+	polygon(context, [272, 84, 280, 72, 310, 72, 314, 84], '#6c7488');
+	for (const x of [273, 285]) {
+		rect(context, x, 58, 8, 40, '#74808f');
+		rect(context, x + 5, 58, 3, 40, '#66708a');
+		polygon(context, [x - 1, 59, x + 4, 24, x + 9, 59], '#5c6880');
+		rect(context, x + 3, 22, 2, 4, '#5c6880');
+		rect(context, x + 3, 64, 2, 6, '#4c566c');
+		rect(context, x + 3, 78, 2, 5, '#4c566c');
+	}
+
+	for (const [from, to, top, color, roof] of [[256, 296, 100, '#bcae98', '#8c6054'], [296, width, 94, '#c8b88c', '#94584a']]) {
+		rect(context, from, top, to - from, 150 - top, color);
+		polygon(context, [from - 1, top, from + 4, top - 8, to - 2, top - 8, to + 1, top], roof);
+		for (let y = top + 6; y < 140; y += 14) {
+			for (let x = from + 5; x < to - 4; x += 9) {
+				rect(context, x - 1, y - 1, 6, 9, '#e0d8c4');
+				rect(context, x, y, 4, 7, '#54627c');
+			}
+		}
+	}
+
+	rect(context, 256, 142, width - 256, 8, '#8c8c90');
+}
+
+//a house of the row: its plaster, two floors of windows with ledges, a cornice and a strip of its roof
+function paintHouse(context, { from, to, top, wall, shade, trim, windows, gable }) {
+	paintFrontage(context, from + 1, to - 1, top, top + 0.08, '#8c4c3c', '#7c4034', 0.4);
+	paintFrontage(context, from, to, 0, top, wall, shade, 0.3);
+	paintFrontage(context, to - 2, to, 0, top, shade);
+	paintFrontage(context, from, to, 0, 0.09, '#7c7468');
+	paintFrontage(context, from, to, top - 0.02, top + 0.015, trim);
+	paintFrontage(context, from, to, top - 0.045, top - 0.02, shade);
+	paintFrontage(context, from, to, 0.6, 0.615, trim);
+	paintFrontage(context, from, to, 0.59, 0.6, '#00000030');
+	for (let x = from + 3; x < to - 3; x += 6)
+		paintFrontage(context, x, x + 3, top - 0.045, top - 0.02, trim);
+
+	const gap = (to - from) / windows;
+	for (let window = 0; window < windows; window++) {
+		const x = from + gap * (window + 0.5) - 5,
+			step = (top - 0.65) / 2;
+
+		for (const [floor, low] of [0.65, 0.65 + step].entries()) {
+			const high = low + step * 0.68,
+				curtain = (window + floor + from) % 3;
+
+			paintFrontage(context, x - 2, x + 12, low - 0.015, high + 0.015, trim);
+			paintFrontage(context, x, x + 10, low, high, '#3c4a64');
+			paintFrontage(context, x, x + 4, high - 0.05, high, '#8ca0bc');
+			if (curtain)
+				paintFrontage(context, curtain > 1 ? x : x + 7, curtain > 1 ? x + 3 : x + 10, low, high, '#d8d4cc');
+			paintFrontage(context, x + 4.5, x + 5.5, low, high, trim);
+			paintFrontage(context, x, x + 10, low + step * 0.42, low + step * 0.45, trim);
+			paintFrontage(context, x - 3, x + 13, low - 0.03, low - 0.015, trim);
+			if (!floor)
+				paintFrontage(context, x - 2, x + 12, high + 0.02, high + 0.035, trim);
+		}
+	}
+
+	//a round gable over the middle of the first house
+	if (gable) {
+		const [x, y] = front(along(40), top);
+		polygon(context, [x - 16, y + 1, x - 12, y - 9, x - 5, y - 11, x, y - 17, x + 5, y - 11, x + 12, y - 8, x + 16, y + 4], trim);
+		polygon(context, [x - 13, y, x - 10, y - 7, x - 4, y - 9, x, y - 14, x + 4, y - 9, x + 10, y - 6, x + 13, y + 2], wall);
+		ellipse(context, x, y - 4, 3, 3, '#3c4a64');
+	}
+}
+
+//groceries: the door at the left, the window beside it, a striped awning and crates of fruit
+function paintShop(context) {
+	paintFrontage(context, 27, 84, 0, 0.51, '#2c5438');
+	paintFrontage(context, 27, 84, 0.5, 0.59, '#1e4a30');
+	paintFrontage(context, 27, 84, 0.585, 0.595, '#e8d070');
+	paintSign(context, 'POTRAVINY', 30, 0.575, '#f8f0d0');
+
+	//the door stands open a little
+	paintFrontage(context, 31, 49, 0, 0.43, '#1a1c20');
+	paintFrontage(context, 34, 49, 0.02, 0.42, '#3c6c4c');
+	paintFrontage(context, 36, 47, 0.14, 0.39, '#e0c888');
+	paintFrontage(context, 36, 47, 0.25, 0.26, '#3c6c4c');
+	paintFrontage(context, 37, 46, 0.28, 0.33, '#c03030');
+	paintFrontage(context, 35, 36, 0.17, 0.22, '#e8d070');
+
+	//shelves of groceries, batteries, and the masks of the carnival
+	paintFrontage(context, 52, 82, 0.11, 0.43, '#e8d8a8', '#dccc98', 0.3);
+	const random = seeded(8);
+	for (const up of [0.12, 0.21]) {
+		for (let x = 53; x < 80; x += 4) {
+			const tall = 0.04 + random() * 0.03;
+			paintFrontage(context, x, x + 3, up, up + tall, ['#c04030', '#3060a0', '#e8a030', '#f0f0f0', '#408050'][Math.floor(random() * 5)]);
+		}
+
+		paintFrontage(context, 52, 82, up - 0.01, up, '#8c6c40');
+	}
+
+	//a clown, a cat and a devil
+	const [clown, cat, devil] = [57, 67, 77].map(x => front(along(x), 0.35).map(Math.round));
+	ellipse(context, clown[0], clown[1], 3, 4, '#f8e8d8');
+	for (const side of [-4, 2])
+		rect(context, clown[0] + side, clown[1] - 4, 3, 4, '#e87828');
+	rect(context, clown[0], clown[1], 2, 2, '#e02020');
+	rect(context, clown[0] - 1, clown[1] + 3, 4, 1, '#c02020');
+	ellipse(context, cat[0], cat[1], 4, 4, '#e8a838');
+	polygon(context, [cat[0] - 4, cat[1], cat[0] - 4, cat[1] - 6, cat[0], cat[1] - 3], '#e8a838');
+	polygon(context, [cat[0] + 5, cat[1], cat[0] + 5, cat[1] - 6, cat[0] + 1, cat[1] - 3], '#e8a838');
+	rect(context, cat[0], cat[1] + 1, 1, 1, '#d05060');
+	ellipse(context, devil[0], devil[1], 3, 4, '#c82828');
+	rect(context, devil[0] - 4, devil[1] - 6, 1, 4, '#f0e0b0');
+	rect(context, devil[0] + 3, devil[1] - 6, 1, 4, '#f0e0b0');
+	polygon(context, [devil[0] - 1, devil[1] + 3, devil[0] + 2, devil[1] + 3, devil[0], devil[1] + 7], '#301818');
+	for (const [x, y] of [clown, cat, devil]) {
+		rect(context, x - 2, y - 2, 1, 2, '#201810');
+		rect(context, x + 2, y - 2, 1, 2, '#201810');
+	}
+
+	polygon(context, [...front(along(53), 0.43), ...front(along(60), 0.43), ...front(along(54), 0.2), ...front(along(53), 0.2)], '#ffffff30');
+
+	//the awning comes out over the pavement
+	for (let stripe = 0; stripe < 10; stripe++) {
+		const from = 27 + stripe * 5.7,
+			color = stripe % 2 ? '#f0ead8' : '#b83830',
+			[x0, y0] = front(along(from), 0.5),
+			[x1, y1] = front(along(from + 5.7), 0.5);
+
+		polygon(context, [x0, y0, x1, y1, x1 - 4, y1 + 9, x0 - 4, y0 + 9], color);
+		rect(context, x0 - 4, y0 + 9, 6, 3, stripe % 2 ? '#d0c8b4' : '#982c28');
+	}
+
+	for (const [x, color, light] of [[53, '#c83028', '#f06850'], [64, '#e89828', '#f8c060'], [75, '#58902c', '#90c058']]) {
+		polygon(context, [x, 146, x + 10, 146, x + 10, 154, x, 154], '#a07844');
+		rect(context, x, 150, 10, 1, '#6c4c28');
+		for (let fruit = 0; fruit < 8; fruit++) {
+			rect(context, x + 1 + fruit % 4 * 2, 143 + Math.floor(fruit / 4) * 2, 2, 2, color);
+			rect(context, x + 1 + fruit % 4 * 2, 143 + Math.floor(fruit / 4) * 2, 1, 1, light);
+		}
+	}
+}
+
+//the pawnshop; what stands on its shelf and who stands behind it is left to paintLife
+function paintPawnshop(context) {
+	paintFrontage(context, 91, 156, 0, 0.53, '#4a3c38');
+	paintFrontage(context, 91, 156, 0.49, 0.585, '#28201e');
+	paintFrontage(context, 91, 156, 0.58, 0.59, '#c89c3c');
+	paintSign(context, 'ZASTAVÁRNA', 93, 0.57, '#f0c858');
+	paintFrontage(context, 97, 152, 0.14, 0.48, '#c0a068');
+	paintFrontage(context, 99, 150, 0.16, 0.465, '#54402c', '#4a3826', 0.3);
+	paintFrontage(context, 94, 154, 0.11, 0.14, '#8c7c68');
+	paintFrontage(context, 94, 154, 0, 0.02, '#6c6058');
+}
+
+//bills on the wall by the bench: the year, a concert, a circus, and one torn off
+function paintPosters(context) {
+	paintFrontage(context, 208, 222, 0.28, 0.5, '#e8e0c0');
+	paintFrontage(context, 209, 221, 0.4, 0.49, '#c03838');
+	paintFrontage(context, 210, 220, 0.3, 0.38, '#284878');
+	lettering(context, '94', 210, front(along(210), 0.485)[1], '#ffffff');
+	paintFrontage(context, 226, 235, 0.36, 0.52, '#f0c040');
+	const [x, y] = front(along(230), 0.45).map(Math.round);
+	ellipse(context, x, y, 2, 3, '#f0e0d0');
+	rect(context, x, y, 1, 1, '#e02020');
+	rect(context, x - 2, y - 3, 5, 1, '#3060c0');
+	paintFrontage(context, 237, 246, 0.4, 0.54, '#d8d4cc');
+	polygon(context, [...front(along(241), 0.4), ...front(along(246), 0.4), ...front(along(246), 0.49)], '#9498a8');
+
+	//the plate with the name of the street, on the last corner
+	paintFrontage(context, 248, 260, 0.52, 0.575, '#b02828');
+	paintFrontage(context, 249, 259, 0.54, 0.555, '#f0e8e0');
+}
+
+//small paving stones in two colours, with a pattern of bigger squares, the kerb and the road
+function paintPaving(context, width, height) {
+	const random = seeded(17);
+	polygon(context, [0, 155, 262, 149, width, 149, width, 190, 0, 190], '#8c8a88');
+	for (let y = 150, row = 0; y < 190; row++) {
+		const size = 3 + (y - 150) / 16,
+			offset = row % 2 * size / 2;
+
+		for (let x = -size + offset; x < width; x += size) {
+			if (y < 156 - x * 0.024)
+				continue;
+
+			const distance = (x - 160) / (1 + (y - 150) / 60),
+				light = Math.abs(distance % 30) + Math.abs((y - 168) * 0.8) < 15,
+				tone = random();
+
+			rect(context, x, y, size - 0.6, size - 1.4, light ? tone > 0.5 ? '#b0aca4' : '#a4a098' : tone > 0.5 ? '#787880' : '#6e6e76');
+		}
+
+		y += Math.round(size) - 1;
+	}
+
+	rect(context, 0, 190, width, 3, '#b4b0a8');
+	rect(context, 0, 193, width, 2, '#5c5a5c');
+	dither(context, 0, 195, width, height - 195, '#4c4c50', '#444448', 0.4);
+}
+
+//what stands on the pavement before the houses, with people passing behind it
+function paintFront(context, time, g) {
+	paintKiosk(context, time);
+	paintBench(context);
+	paintDirectory(context);
+
+	//a bin, and the lamp at the corner
+	rect(context, 254, 141, 9, 14, '#3c5848');
+	rect(context, 253, 140, 11, 2, '#587864');
+	rect(context, 260, 142, 3, 13, '#2c4436');
+	rect(context, 256, 138, 4, 2, '#d8d0b8');
+	paintBooth(context, 272);
+	rect(context, 308, 62, 3, 94, '#34403c');
+	rect(context, 306, 148, 7, 8, '#28322e');
+	track(context, [[309, 63], [305, 57], [297, 57]], '#34403c', 2);
+	polygon(context, [290, 56, 300, 55, 300, 60, 290, 60], '#28322e');
+	rect(context, 291, 60, 8, 2, '#f0ecd0');
+
+	if (g.flag('raining'))
+		paintPuddles(context, time);
+}
+
+//the newsagent with a paper of his own behind the counter, and magazines all over his kiosk
+function paintKiosk(context, time) {
+	rect(context, 166, 104, 40, 52, '#a84030');
+	rect(context, 202, 104, 4, 52, '#843024');
+	polygon(context, [162, 104, 166, 97, 206, 97, 210, 104], '#c85040');
+	rect(context, 162, 103, 48, 2, '#70281e');
+	rect(context, 167, 88, 38, 10, '#f0e8d0');
+	rect(context, 167, 88, 38, 1, '#a84030');
+	lettering(context, 'NOVINY', 169, 89, '#a03020');
+
+	rect(context, 170, 107, 32, 22, '#2c2420');
+	const turning = time % 5200 > 4800;
+	rect(context, 182, 109, 8, 10, '#e0b090');
+	rect(context, 181, 108, 10, 3, '#b0b0b0');
+	rect(context, 183, 113, 2, 2, '#303030');
+	rect(context, 187, 113, 2, 2, '#303030');
+	rect(context, 185, 113, 2, 1, '#303030');
+	rect(context, 183, 117, 6, 1, '#b0b0b0');
+	rect(context, 179, 119, 14, 10, '#4c6048');
+	polygon(context, [178, 119, 186, 121, 186, 129, 178, 127], '#f0ecdc');
+	polygon(context, turning ? [186, 121, 188, 116, 188, 125, 186, 129] : [186, 121, 194, 119, 194, 127, 186, 129], turning ? '#ffffff' : '#dcd8c8');
+	for (let line = 0; line < 3; line++)
+		rect(context, 180, 122 + line * 2, 4, 1, '#8c8880');
+
+	//magazines hang at both sides and lie under the counter: the yellow ones are Score, the purple ones Excalibur with its sword
+	rect(context, 168, 129, 36, 2, '#d8a070');
+	const covers = ['#f0c828', '#6c2c70', '#3878b0', '#f0c828', '#c83848', '#6c2c70', '#48905c', '#f0f0f0', '#6c2c70', '#f0c828'];
+	for (const [index, color] of covers.entries()) {
+		const x = 168 + index % 5 * 7,
+			y = 133 + Math.floor(index / 5) * 11;
+
+		rect(context, x, y, 6, 9, color);
+		rect(context, x, y + 8, 6, 1, '#00000040');
+		rect(context, x + 1, y + 1, 4, 1, color === '#f0f0f0' ? '#303030' : '#ffffff');
+		if (color === '#6c2c70') {
+			rect(context, x + 3, y + 3, 1, 5, '#e0e0f0');
+			rect(context, x + 2, y + 4, 3, 1, '#f0d060');
+		}
+		else
+			rect(context, x + 2, y + 4, 2, 3, '#402c20');
+	}
+
+	for (const y of [108, 118]) {
+		rect(context, 171, y, 6, 9, covers[y % 4 + 4]);
+		rect(context, 172, y + 1, 4, 1, '#ffffff');
+		rect(context, 195, y, 6, 9, covers[y % 4]);
+		rect(context, 196, y + 1, 4, 1, '#ffffff');
+	}
+
+	//the dailies on a rack outside
+	rect(context, 155, 134, 1, 22, '#404448');
+	rect(context, 164, 134, 1, 22, '#404448');
+	for (const y of [134, 141, 148]) {
+		polygon(context, [156, y, 164, y, 163, y + 6, 155, y + 6], '#e8e4d8');
+		rect(context, 157, y + 1, 6, 1, '#303030');
+		rect(context, 156, y + 3, 3, 2, '#9c9890');
+		rect(context, 160, y + 3, 3, 1, '#9c9890');
+	}
+}
+
+function paintBench(context) {
+	for (const x of [212, 229]) {
+		rect(context, x, 138, 1, 17, '#2c3030');
+		rect(context, x + 3, 147, 1, 9, '#2c3030');
+	}
+
+	for (const y of [137, 141])
+		rect(context, 210, y, 23, 3, '#9c6c3c');
+	polygon(context, [210, 146, 232, 146, 235, 149, 213, 149], '#b07c48');
+	rect(context, 213, 149, 22, 1, '#6c4824');
+}
+
+//a thick book chained to its stand, with its pages torn and sticking out
+function paintDirectory(context) {
+	rect(context, 242, 137, 3, 17, '#3c4044');
+	rect(context, 238, 154, 11, 2, '#2c3034');
+	polygon(context, [234, 134, 252, 134, 254, 138, 232, 138], '#5c6468');
+	polygon(context, [236, 124, 250, 124, 252, 134, 234, 134], '#e0b838');
+	rect(context, 236, 131, 15, 1, '#f8f0d8');
+	rect(context, 235, 133, 17, 1, '#b0a88c');
+	polygon(context, [239, 126, 247, 126, 248, 129, 238, 129], '#3c3420');
+	polygon(context, [247, 124, 249, 119, 252, 122, 250, 126], '#f8f4e4');
+	polygon(context, [238, 124, 237, 121, 241, 120, 242, 124], '#e8e4d0');
+	track(context, [[252, 133], [255, 140], [251, 147], [245, 145]], '#b8bcc0', 1);
+}
+
+function paintPuddles(context, time) {
+	for (const [x, y, wide] of [[70, 176, 22], [150, 166, 16], [232, 182, 26], [196, 173, 10]]) {
+		ellipse(context, x, y, wide, 3, '#5c6880');
+		ellipse(context, x - 2, y - 1, wide - 5, 1, '#94a4bc');
+		const ring = time / 70 % 10;
+		ellipse(context, x + Math.floor(time / 700) * 7 % wide - wide / 2, y, ring / 2, 1, '#b8c8dc');
+	}
+}
+
+//what moves here: the pawnbroker polishing, his sign in the wind, and pigeons
+function paintLife(context, time, g) {
+	paintPawnbroker(context, time, g);
+
+	const [x, y] = front(along(92), 0.7).map(Math.round),
+		sway = Math.sin(time / 1100) * 1.6;
+
+	rect(context, x - 11, y, 14, 2, '#282420');
+	for (const [dx, dy] of [[-8, 5], [0, 5], [-4, 11]]) {
+		const ball = Math.round(x + dx + sway * dy / 6);
+		rect(context, ball, y + 1, 1, dy, '#282420');
+		ellipse(context, ball, y + dy + 1, 4, 4, '#5c3c10');
+		ellipse(context, ball, y + dy + 1, 3, 3, '#f0b830');
+		rect(context, ball - 2, y + dy - 1, 2, 2, '#fff4b0');
+	}
+
+	for (const [index, [home, floor]] of [[122, 163], [134, 166], [146, 162], [262, 166]].entries()) {
+		const walk = Math.round(Math.sin(time / 2300 + index * 2) * 7),
+			dir = Math.cos(time / 2300 + index * 2) > 0 ? 1 : -1,
+			peck = (time / 260 + index * 5) % 9 < 3 ? 2 : 0;
+
+		paintPigeon(context, home + walk, floor, dir, peck, index % 2 ? '#9098a4' : '#78808e');
+	}
+}
+
+function paintPigeon(context, x, y, dir, peck, color) {
+	const part = (left, top, wide, high, tone) => rect(context, dir > 0 ? x + left : x - left - wide, y + top, wide, high, tone);
+	part(-3, -4, 6, 3, color);
+	part(-5, -4, 2, 1, '#50545e');
+	part(-2, -3, 3, 1, '#50545e');
+	part(2, -6 + peck, 2, 3, '#487868');
+	part(4, -5 + peck, 1, 1, '#e0b070');
+	part(-1, -1, 1, 1, '#d06848');
+	part(1, -1, 1, 1, '#d06848');
+}
+
+//the shelf holds what Marinel has not taken yet, and his pistol while it is pledged
+function paintPawnbroker(context, time, g) {
+	const at = (x, up) => front(along(x), up).map(Math.round),
+		[x, y] = at(126, 0.33),
+		rub = Math.round(Math.sin(time / 180) * (time % 6000 < 4200 ? 2 : 0));
+
+	rect(context, x - 4, y - 9, 8, 10, '#d8a888');
+	rect(context, x - 4, y - 10, 8, 2, '#c09070');
+	rect(context, x - 5, y - 7, 1, 4, '#e0e0e0');
+	rect(context, x + 4, y - 7, 1, 4, '#e0e0e0');
+	rect(context, x - 3, y - 6, 2, 2, '#f0f0c0');
+	rect(context, x + 1, y - 6, 2, 2, '#f0f0c0');
+	rect(context, x - 2, y - 5, 1, 1, '#202020');
+	rect(context, x + 2, y - 5, 1, 1, '#202020');
+	rect(context, x - 3, y - 2, 6, 1, '#807060');
+	rect(context, x - 8, y + 1, 16, 13, '#38445c');
+	rect(context, x - 1, y + 1, 2, 9, '#e8e0d0');
+	ellipse(context, x, y + 9, 3, 4, '#e8c048');
+	rect(context, x - 1, y + 13, 3, 2, '#c09030');
+	rect(context, x - 7, y + 9, 4, 3, '#d8a888');
+	rect(context, x + 2 + rub, y + 7, 5, 4, '#f0f0e8');
+
+	//the shelf with a clock, a guitar and the goods
+	paintFrontage(context, 99, 150, 0.16, 0.2, '#8c6438');
+	paintFrontage(context, 99, 150, 0.195, 0.21, '#b08850');
+	const [clockX, clockY] = at(146, 0.21);
+	rect(context, clockX - 4, clockY - 9, 8, 9, '#7c4824');
+	ellipse(context, clockX, clockY - 5, 3, 3, '#f0ead0');
+	rect(context, clockX, clockY - 7, 1, 3, '#202020');
+	const [guitarX, guitarY] = at(138, 0.38);
+	ellipse(context, guitarX, guitarY + 8, 3, 4, '#c07830');
+	rect(context, guitarX, guitarY - 8, 1, 14, '#5c3820');
+	ellipse(context, guitarX, guitarY + 7, 1, 1, '#301c10');
+
+	const [gasX, gasY] = at(104, 0.21);
+	if (!g.flag('pawned')) {
+		rect(context, gasX - 2, gasY - 10, 5, 10, '#d8d8e0');
+		rect(context, gasX - 2, gasY - 7, 5, 4, '#d03030');
+		rect(context, gasX - 1, gasY - 12, 3, 2, '#303030');
+	}
+	else if (!g.flag('redeemed')) {
+		rect(context, gasX - 3, gasY - 5, 9, 3, '#48c048');
+		rect(context, gasX + 6, gasY - 5, 2, 3, '#f08030');
+		rect(context, gasX - 2, gasY - 2, 3, 2, '#389838');
+	}
+
+	const [badgeX, badgeY] = at(113, 0.21);
+	if (!g.flag('redeemed')) {
+		rect(context, badgeX - 3, badgeY - 8, 7, 8, '#282c44');
+		polygon(context, [badgeX, badgeY - 8, badgeX + 4, badgeY - 5, badgeX + 2, badgeY - 1, badgeX - 1, badgeY - 1, badgeX - 3, badgeY - 5], '#f0d050');
+		rect(context, badgeX, badgeY - 5, 1, 2, '#3858a0');
+	}
+
+	//the bars are in front of everything
+	for (let bar = 103; bar < 150; bar += 7)
+		paintFrontage(context, bar, bar + 1, 0.16, 0.465, '#1c1c20');
+	paintFrontage(context, 99, 150, 0.31, 0.318, '#1c1c20');
+	paintFrontage(context, 99, 150, 0.45, 0.465, '#1c1c20');
 }

@@ -1,15 +1,23 @@
-import { gradient } from '../../engine/paint.js';
-import { area, leaning, paintOn } from '../view.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, speckle } from '../../engine/paint.js';
+import { track } from '../maps.js';
+import { area, paintOn, smallLettering } from '../view.js';
 
-//the block is seen from its entrance, up its face
-const front = leaning(30, 290, 156, -30, 300);
+//the block is seen from its entrance, up its face: a place on it is given by how far along it is (0-1) and by the floor, the ground floor
+//from 0 to 1 and the twelve above it up to 13, each lower than the one under it, while the sides lean together
+const floors = 12,
+	front = (along, up = 0) => {
+		const y = up < 1 ? 156 - 56 * up : 100 - 12.5 * (1 - 0.88 ** (up - 1)) / 0.12;
+		return [160 + (along * 260 - 130) * (y + 220) / 376, y];
+	},
+	loggias = [0.2, 0.7], //where the two columns of loggias start
+	plain = 9; //the kind of a window with nothing in it
 
 //the block of flats where Silver lives
 export default {
 	name: 'Silver\'s block of flats',
 	music: 'brno',
 	background: paintBackground,
-	walkArea: [0, 156, 320, 156, 320, 199, 0, 199],
+	walkArea: [0, 174, 124, 174, 130, 162, 212, 162, 220, 174, 320, 174, 320, 199, 0, 199],
 	scaling: { top: 156, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
@@ -28,16 +36,25 @@ export default {
 	},
 	objects: [
 		{
+			id: 'life',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 2,
+			draw: paintLife
+		},
+		{
 			id: 'map',
 			name: 'Brno',
-			polygon: [0, 156, 14, 156, 14, 199, 0, 199],
+			polygon: [0, 172, 14, 172, 14, 199, 0, 199],
 			walkTo: { x: 10, y: 182, dir: 'W' },
 			exit: { room: 'brnoMap' }
 		},
 		{
 			id: 'entrance',
 			name: 'Entrance',
-			...area(front, 0.445, 0.555, 0, 0.22),
+			...area(front, 0.43, 0.57, 0.08, 0.9),
 			walkTo: { x: 160, y: 166, dir: 'N' },
 			look: g => g.say('The entrance of a prefab block. Twelve floors of identical windows.'),
 			exit: { room: 'silverDoor' }
@@ -45,8 +62,11 @@ export default {
 		{
 			id: 'doorbells',
 			name: 'Doorbells',
-			...area(front, 0.57, 0.61, 0.07, 0.18),
-			walkTo: { x: 182, y: 166, dir: 'N' },
+			x: 204,
+			y: 114,
+			width: 27,
+			height: 30,
+			walkTo: { x: 206, y: 168, dir: 'N' },
 			look: g => g.say('Forty doorbells. One of them says "Silver".'),
 			interact: g => g.say('The door downstairs is open anyway. Silver\'s flat is upstairs.')
 		}
@@ -54,14 +74,385 @@ export default {
 };
 
 function paintBackground(context, width, height) {
+	const random = seeded(6);
+
 	gradient(context, 0, 0, width, 156, ['#6a82b0', '#8a9ab8', '#c8ccd0']);
-	paintOn(context, front, 0, 1, 0, 1, '#b8b4a8', '#a8a498', 0.3);
-	for (let floor = 0; floor < 8; floor++) {
-		for (let column = 0; column < 10; column++)
-			paintOn(context, front, 0.04 + column * 0.095, 0.1 + column * 0.095, 0.3 + floor * 0.09, 0.35 + floor * 0.09, '#4a5a7a');
+	for (const [x, y, half] of [[40, 26, 34], [286, 18, 40], [300, 34, 22]])
+		ellipse(context, x, y, half, 4, '#a4b0c4', '#8a9ab8', 0.5);
+
+	//the same block again and again into the haze
+	paintNeighbour(context, 50, 84, 44, '#a8b0bc', '#98a2b0', 4);
+	paintNeighbour(context, -8, 58, 46, '#a4a8ac', '#8490a0', 5);
+	paintNeighbour(context, 246, 78, 40, '#a8b0bc', '#98a2b0', 4);
+	paintNeighbour(context, 278, 46, 50, '#a0a4a6', '#7e8a9a', 5);
+
+	paintRoof(context);
+	paintPanels(context, random);
+
+	//only every other window, in a shuffled order, shows what its tenants have done with it; the rest is plain glass
+	const windows = Array.from({ length: floors * 8 }, (_, index) => ({ stands: index % 2 === 0, order: random() }))
+		.sort((a, b) => a.order - b.order);
+
+	for (let floor = 1; floor <= floors; floor++) {
+		for (const along of [0, 0.1, 0.3, 0.6, 0.8, 0.9])
+			paintWindow(context, along + 0.02, along + 0.08, floor, windows.pop().stands ? Math.floor(random() * 9) : plain);
+
+		//the narrow kitchens on both sides of the staircase, whose windows lie between the floors
+		for (const along of [0.405, 0.555])
+			paintWindow(context, along, along + 0.04, floor, windows.pop().stands ? Math.floor(random() * 6) : plain);
+
+		paintOn(context, front, 0.475, 0.525, floor - 0.1, floor + 0.35, '#3e4a60');
+		paintOn(context, front, 0.475, 0.498, floor + 0.05, floor + 0.35, '#56647e');
+		for (const along of loggias)
+			paintLoggia(context, along, floor, Math.floor(random() * 6));
 	}
 
-	paintOn(context, front, 0.445, 0.555, 0, 0.22, '#5a4a3a');
-	paintOn(context, front, 0.57, 0.61, 0.07, 0.18, '#c8c8c0');
-	gradient(context, 0, 156, width, height - 156, ['#7a7a7a', '#6a6a6a', '#5a5a5a']);
+	paintGroundFloor(context);
+	paintGround(context, width, height);
+	paintEntrance(context);
+	paintDoorbells(context);
+	paintYard(context);
+}
+
+//another block in the distance: flat rows of windows
+function paintNeighbour(context, left, top, wide, wall, glass, step) {
+	rect(context, left, top, wide, 156 - top, wall);
+	rect(context, left, top, wide, 1, glass);
+	for (let y = top + 4; y < 146; y += step + 2) {
+		for (let x = left + 3; x < left + wide - 3; x += step + 2)
+			rect(context, x, y, step, step - 2, glass);
+	}
+}
+
+//the edge of the roof with the housing of the lift and two TV aerials
+function paintRoof(context) {
+	const top = Math.round(front(0, floors + 1)[1]);
+
+	rect(context, 146, top - 10, 30, 11, '#8e8a80');
+	rect(context, 144, top - 11, 34, 2, '#6e6a62');
+	rect(context, 150, top - 7, 6, 4, '#4a5060');
+	for (const [x, tall] of [[104, 13], [203, 10]]) {
+		rect(context, x, top - tall, 1, tall, '#34363e');
+		rect(context, x - 3, top - tall + 1, 7, 1, '#34363e');
+		rect(context, x - 2, top - tall + 3, 5, 1, '#34363e');
+	}
+}
+
+//the concrete panels with the sealed joints between them, the stains of rain and rust, and one panel newer than the rest
+function paintPanels(context, random) {
+	paintOn(context, front, 0, 1, 0, floors + 1, '#b8b4a8', '#a8a498', 0.3);
+	for (const [along, floor, color] of [[0.8, 4, '#c8c4b8'], [0.1, 7, '#aca698'], [0.3, 2, '#bcb6a4'], [0.9, 9, '#c4c0b4'], [0, 1, '#b0aa9c']])
+		paintOn(context, front, along, along + 0.1, floor, floor + 1, color, '#b0aca0', 0.25);
+
+	for (let stain = 0; stain < 46; stain++) {
+		const along = 0.02 + random() * 0.95,
+			floor = 1 + Math.floor(random() * floors);
+
+		paintOn(context, front, along, along + 0.008 + random() * 0.012, floor - random() * 0.8, floor + 0.28, '#9c988c', '#a8a498', 0.4);
+	}
+
+	for (const along of loggias) {
+		for (const floor of [2, 5, 6])
+			paintOn(context, front, along + 0.012, along + 0.022, floor - 0.75, floor, '#a07a58', '#a8a498', 0.5);
+	}
+
+	for (let floor = 1; floor <= floors; floor++)
+		track(context, [front(0, floor), front(1, floor)], '#848074', 1);
+
+	for (let joint = 0; joint <= 10; joint++)
+		track(context, [front(joint / 10, 1), front(joint / 10, floors + 1)], '#8c887c', 1);
+
+	//sealant smeared over the worst of the joints
+	track(context, [front(0.8, 3), front(0.8, 5.6)], '#4e4c48', 1);
+	track(context, [front(0.1, 5), front(0.2, 5)], '#4e4c48', 1);
+	track(context, [front(0.6, 1), front(0.6, 2.4)], '#4e4c48', 1);
+	paintOn(context, front, -0.005, 1.005, floors + 0.9, floors + 1.15, '#7a766c');
+}
+
+//a window and what its tenants have done with it; kind tells which of the ways
+function paintWindow(context, from, to, floor, kind) {
+	const low = floor + 0.28,
+		high = floor + 0.84,
+		wide = to - from,
+		paint = (a, b, c, d, color) =>
+			paintOn(context, front, from + wide * a, from + wide * b, low + (high - low) * c, low + (high - low) * d, color);
+
+	paint(-0.08, 1.08, -0.12, 1.08, '#d8d6cc');
+	paint(0, 1, 0, 1, kind === 3 ? '#f0d890' : '#44546e');
+	if (kind < 4) {
+		const curtain = ['#d8d8d4', '#b87a5a', '#8a9a6a', '#e8c070'][kind];
+		paint(0, 0.25, 0, 1, curtain);
+		paint(0.75, 1, 0, 1, curtain);
+	}
+	else if (kind === 4)
+		paint(0, 1, 0.4, 1, '#c8c8b8');
+	else if (kind === 5)
+		paint(0, 1, 0.7, 1, '#e0ded6');
+	else if (kind === 6) {
+		//plants on the sill
+		paint(0.1, 0.35, 0, 0.5, '#4a7a3a');
+		paint(0.6, 0.8, 0, 0.35, '#5a8a40');
+	}
+	else if (kind === 7)
+		paint(0.5, 1, 0, 1, '#ccd2d8');	//foil against the sun
+	else if (kind === 8) {
+		//a child's room with stickers on the glass
+		paint(0.12, 0.28, 0.5, 0.8, '#e05040');
+		paint(0.62, 0.76, 0.25, 0.55, '#f0d040');
+		paint(0.8, 0.94, 0.6, 0.85, '#50a0d0');
+	}
+
+	paint(0.46, 0.54, 0, 1, '#d8d6cc');
+}
+
+//a loggia with its coloured parapet and what is kept in it: skis, a bicycle or boxes, or glass its owners put in
+function paintLoggia(context, along, floor, kind) {
+	const paint = (from, to, low, high, color) => paintOn(context, front, along + from * 0.1, along + to * 0.1, floor + low, floor + high, color),
+		[x, foot] = front(along + 0.05, floor + 0.38).map(Math.round);
+
+	paint(0.06, 0.94, 0.06, 0.94, '#4e4c4a');
+	paint(0.14, 0.86, 0.1, 0.88, '#7c786e');
+	paint(0.5, 0.78, 0.1, 0.8, '#3a465a');
+	if (kind === 1) {
+		track(context, [front(along + 0.024, floor + 0.4), front(along + 0.03, floor + 0.88)], '#d04030', 1);
+		track(context, [front(along + 0.032, floor + 0.4), front(along + 0.036, floor + 0.88)], '#d04030', 1);
+	}
+	else if (kind === 2 && floor < 6) {
+		rect(context, x - 5, foot - 2, 2, 2, '#1e1e1e');
+		rect(context, x + 1, foot - 2, 2, 2, '#1e1e1e');
+		rect(context, x - 4, foot - 3, 6, 1, '#3070b0');
+	}
+	else if (kind === 3) {
+		paint(0.16, 0.4, 0.3, 0.6, '#a88850');
+		paint(0.2, 0.36, 0.6, 0.76, '#b89860');
+	}
+
+	paint(0.06, 0.94, 0.04, 0.42, ['#94745e', '#75828c', '#968a68'][floor % 3]);
+	paint(0.06, 0.94, 0.38, 0.44, '#d0ccc0');
+	if (kind > 3) {
+		paint(0.06, 0.94, 0.44, 0.92, '#7e90a4');
+		for (const bar of [0.06, 0.34, 0.62, 0.9])
+			paint(bar, bar + 0.05, 0.44, 0.92, '#e0ded6');
+	}
+}
+
+//the ground floor without flats: a washed plinth, the small windows of the cellars and the pram room behind their bars
+function paintGroundFloor(context) {
+	paintOn(context, front, 0, 1, 0, 1, '#9c988e', '#8e8a80', 0.4);
+	paintOn(context, front, 0, 1, 0, 0.14, '#6e6a64', '#625e58', 0.4);
+	for (let joint = 1; joint < 10; joint++)
+		track(context, [front(joint / 10, 0), front(joint / 10, 1)], '#7c786e', 1);
+
+	for (const along of [0.03, 0.13, 0.23, 0.33, 0.83, 0.93]) {
+		paintOn(context, front, along - 0.004, along + 0.054, 0.56, 0.84, '#c4c0b4');
+		paintOn(context, front, along, along + 0.05, 0.6, 0.8, '#39455a');
+		for (let bar = 0.008; bar < 0.05; bar += 0.012)
+			paintOn(context, front, along + bar, along + bar + 0.004, 0.6, 0.8, '#1e2026');
+	}
+
+	//a pane knocked out and boarded up, and a notice nobody reads
+	paintOn(context, front, 0.23, 0.28, 0.6, 0.8, '#8a6a40');
+	paintOn(context, front, 0.383, 0.412, 0.3, 0.5, '#e8e4d0');
+	for (const line of [0.34, 0.39, 0.44])
+		paintOn(context, front, 0.387, 0.408, line, line + 0.02, '#8a8a80');
+}
+
+//the lawns trodden bare at the corners, and the concrete slabs with grass in the joints that lead to the steps
+function paintGround(context, width, height) {
+	dither(context, 0, 154, width, height - 154, '#6a7a44', '#5c6c3a', 0.45);
+	speckle(context, 0, 156, width, 18, '#8a8a50', 160, 3);
+	speckle(context, 0, 156, width, 18, '#b07a38', 90, 5);
+	polygon(context, [84, 174, 104, 162, 132, 162, 128, 174], '#8a7a58', '#6a7a44', 0.35);
+	polygon(context, [216, 174, 214, 164, 226, 164, 250, 174], '#8a7a58', '#6a7a44', 0.35);
+
+	polygon(context, [122, 156, 210, 156, 222, 174, 320, 174, 320, height, 0, height, 0, 174, 110, 174], '#9a968a', '#8e8a7e', 0.35);
+	const joints = [162, 168, 174, 181, 189, 198];
+	for (const [row, y] of joints.entries()) {
+		const left = y < 174 ? 122 - (y - 156) * 0.67 : 0,
+			right = y < 174 ? 210 + (y - 156) * 0.67 : width;
+
+		rect(context, Math.round(left), y, Math.round(right - left), 1, '#77736a');
+		const next = joints[row + 1] ?? height;
+		for (let slab = -14; slab <= 14; slab++) {
+			const near = 160 + (slab + row % 2 / 2) * (y - 130) * 0.6;
+			if (near > left + 2 && near < right - 2)
+				rect(context, Math.round(near), y, 1, next - y, '#77736a');
+		}
+	}
+
+	const random = seeded(12);
+	for (let tuft = 0; tuft < 60; tuft++) {
+		const y = joints[2 + Math.floor(random() * 4)];
+		rect(context, Math.floor(random() * width), y - 1, 2, 2, tuft % 3 ? '#5e7238' : '#7c8c48');
+	}
+}
+
+//the entrance: two steps with a railing, the glazed metal door with a cracked pane, and the concrete canopy with a lamp and the number
+function paintEntrance(context) {
+	const paint = (from, to, low, high, color, ditherColor, amount) =>
+		paintOn(context, front, from, to, low, high, color, ditherColor, amount);
+
+	paint(0.415, 0.585, 0.08, 0.94, '#7a766c');
+	paint(0.43, 0.57, 0.08, 0.9, '#5a6a5e');
+	for (const from of [0.437, 0.503]) {
+		paint(from, from + 0.06, 0.12, 0.72, '#46566e');
+		paint(from, from + 0.06, 0.12, 0.3, '#4c5a50');
+		paint(from + 0.006, from + 0.02, 0.34, 0.7, '#6a7c96');
+	}
+
+	paint(0.437, 0.563, 0.76, 0.88, '#46566e');
+	paint(0.498, 0.502, 0.08, 0.74, '#36423a');
+	paint(0.488, 0.494, 0.38, 0.5, '#c8ccd0');
+	paint(0.506, 0.512, 0.38, 0.5, '#c8ccd0');
+
+	//the crack runs out from where a ball hit the right pane, held together with tape
+	const [x, y] = front(0.54, 0.56).map(Math.round);
+	for (const [dx, dy] of [[-7, -5], [5, -7], [4, 6], [-5, 8], [-8, 2]])
+		track(context, [[x, y], [x + dx, y + dy]], '#c4d0dc', 1);
+
+	track(context, [[x - 7, y + 4], [x + 5, y - 4]], '#a08a58', 2);
+
+	//the canopy seen from below, with streaks under its edge
+	polygon(context, [108, 98, 212, 98, 202, 107, 118, 107], '#6c6860', '#5e5a54', 0.4);
+	rect(context, 108, 92, 104, 6, '#a8a498');
+	rect(context, 108, 92, 104, 1, '#c4c0b4');
+	for (const streak of [114, 131, 170, 188, 205])
+		rect(context, streak, 93, 2, 5, '#8c8478');
+
+	rect(context, 154, 102, 12, 3, '#f0e8c0');
+	rect(context, 154, 105, 12, 1, '#c8c0a0');
+	rect(context, 152, 90, 15, 9, '#b02828');
+	rect(context, 153, 91, 13, 7, '#f0f0e8');
+	for (const [digit, rows] of [['##', '.#', '##', '#.', '##'], ['##', '.#', '.#', '.#', '.#']].entries()) {
+		for (const [row, dots] of rows.entries()) {
+			for (let column = 0; column < 2; column++) {
+				if (dots[column] === '#')
+					rect(context, 156 + digit * 4 + column, 92 + row, 1, 1, '#b02828');
+			}
+		}
+	}
+
+	rect(context, 130, 151, 62, 5, '#b0aca0');
+	rect(context, 130, 155, 62, 1, '#7c786e');
+	rect(context, 124, 156, 74, 5, '#a8a498');
+	rect(context, 124, 160, 74, 2, '#74706a');
+	for (const post of [122, 199]) {
+		rect(context, post, 134, 2, 28, '#3a5a6a');
+		rect(context, post === 122 ? 122 : 193, 134, 8, 2, '#4a6a7a');
+	}
+}
+
+//the forty doorbells with their name cards round the grille of the intercom, and a paper strip where somebody wrote SILVER by hand
+function paintDoorbells(context) {
+	rect(context, 204, 114, 27, 30, '#6a6e72');
+	rect(context, 205, 115, 25, 28, '#b8bcc0');
+	rect(context, 213, 116, 9, 3, '#4a4e54');
+	for (let hole = 214; hole < 221; hole += 2)
+		rect(context, hole, 117, 1, 1, '#a0a4a8');
+
+	for (let bell = 0; bell < 40; bell++) {
+		const x = 206 + bell % 8 * 3,
+			y = 120 + Math.floor(bell / 8) * 3;
+
+		rect(context, x, y, 1, 2, '#2e3036');
+		rect(context, x + 1, y, 1, 2, bell % 7 === 3 ? '#8a9098' : '#f4f0dc');
+	}
+
+	rect(context, 205, 136, 25, 7, '#f4ecc0');
+	smallLettering(context, 'SILVER', 206, 137, '#2a3a80');
+}
+
+//what stands in front of the house: a bench, the frame for beating carpets with a rug on it, and the dustbins
+function paintYard(context) {
+	rect(context, 50, 158, 42, 3, '#8a5a34');
+	rect(context, 50, 163, 42, 2, '#a06c40');
+	rect(context, 50, 165, 42, 1, '#6a4426');
+	for (const leg of [54, 85]) {
+		rect(context, leg, 156, 2, 15, '#5a5a58');
+		rect(context, leg - 1, 170, 4, 1, '#4a5a30');
+	}
+
+	for (const post of [246, 280])
+		rect(context, post, 142, 2, 29, '#4a6a8a');
+
+	rect(context, 246, 142, 36, 2, '#5a7a9a');
+	rect(context, 246, 152, 36, 1, '#4a6a8a');
+	rect(context, 254, 141, 18, 18, '#8a3038');
+	rect(context, 256, 143, 14, 14, '#b05a40');
+	rect(context, 259, 146, 8, 8, '#8a3038');
+	rect(context, 262, 149, 2, 2, '#e0c080');
+	for (let fringe = 254; fringe < 272; fringe += 2)
+		rect(context, fringe, 159, 1, 2, '#d8c8a0');
+
+	for (const [x, color] of [[290, '#5e6664'], [304, '#6e7674']]) {
+		rect(context, x, 154, 12, 16, color);
+		rect(context, x - 1, 152, 14, 3, '#8a9290');
+		rect(context, x + 3, 157, 1, 12, '#4a5250');
+		rect(context, x + 8, 157, 1, 12, '#4a5250');
+		rect(context, x, 170, 12, 1, '#45552e');
+	}
+
+	rect(context, 306, 148, 8, 4, '#2a2a30');
+	rect(context, 308, 147, 3, 1, '#2a2a30');
+}
+
+//what moves here: a TV flickering behind one window, lights that go on and off, washing in the loggias,
+//somebody who shakes a duster out of a window, and pigeons on the canopy
+function paintLife(context, time) {
+	const flicker = Math.floor(time / 180) * 7 % 5,
+		glass = (along, floor, color) => {
+			paintOn(context, front, along + 0.022, along + 0.047, floor + 0.3, floor + 0.82, color);
+			paintOn(context, front, along + 0.053, along + 0.078, floor + 0.3, floor + 0.82, color);
+		};
+
+	glass(0.3, 3, ['#6a90d0', '#8ab0e8', '#5070b0', '#a0c0f0', '#6080c0'][flicker]);
+	for (const [along, floor, period, offset] of [[0.1, 2, 19000, 0], [0.6, 6, 27000, 9000], [0.9, 4, 23000, 5000], [0, 8, 31000, 14000]]) {
+		const lit = (time + offset) % period < period * 0.55;
+		glass(along, floor, lit ? '#f0d890' : '#3c4a62');
+	}
+
+	for (const [along, floor, colors] of [[0.2, 1, ['#f0f0f0', '#d05050', '#5080c0', '#f0f0f0']], [0.7, 2, ['#e0c050', '#f0f0f0', '#70a060']], [0.2, 4, ['#5080c0', '#f0f0f0', '#d080a0']]]) {
+		const line = front(along + 0.05, floor + 0.84)[1];
+		for (const [index, color] of colors.entries()) {
+			const [x] = front(along + 0.016 + index * 0.018, floor + 0.84),
+				sway = Math.round(Math.sin(time / 500 + index * 1.3 + floor) * 0.8);
+
+			rect(context, Math.round(x), Math.round(line), 3, 3, color);
+			rect(context, Math.round(x) + sway, Math.round(line) + 3, 3, 2, color);
+		}
+	}
+
+	paintDuster(context, time % 15000);
+	for (const [x, pace, offset] of [[116, 1100, 0], [124, 800, 1], [196, 1300, 2]]) {
+		const step = Math.floor(time / pace + offset) % 4,
+			peck = step === 1 ? 2 : 0,
+			left = x + (step > 1 ? 1 : 0);
+
+		rect(context, left, 89, 5, 3, '#6a6a78');
+		rect(context, left - 1, 89, 1, 1, '#4a4a56');
+		rect(context, left + 4, 87 + peck, 2, 2, '#5a6a70');
+	}
+}
+
+//a woman opens the window, shakes the duster a few times and is gone again
+function paintDuster(context, part) {
+	if (part > 4000)
+		return;
+
+	const [x, y] = front(0.85, 2.3).map(Math.round),
+		shake = Math.floor(part / 160) % 2;
+
+	rect(context, x - 5, y - 6, 10, 7, '#2a3040');
+	rect(context, x - 2, y - 4, 5, 5, '#5a80b0');
+	rect(context, x - 1, y - 7, 3, 3, '#e0b090');
+	rect(context, x - 1, y - 8, 3, 1, '#c04040');
+	rect(context, x - 6, y - 1, 5, 1, '#e0b090');
+	rect(context, x - 8 - shake, y - 1 + shake, 3, 4, '#e8c840');
+	for (let mote = 0; mote < 5; mote++) {
+		const fall = (part / 900 + mote / 5) % 1;
+		context.globalAlpha = 0.7 * (1 - fall);
+		rect(context, x - 8 - Math.round(fall * 6) + mote % 3, y + 3 + Math.round(fall * 14), 1, 1, '#e8e4d8');
+	}
+
+	context.globalAlpha = 1;
 }

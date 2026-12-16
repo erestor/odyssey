@@ -134,6 +134,8 @@ With `side: true` the figure stands sideways instead, and with `body: true` the 
 There are 16 pixels of room on both sides of the figure.
 `g.pose('phone')` starts it and `g.pose(null)` or walking ends it. With a sprite sheet a pose is an animation named `phone-idle-S`, and `phone-talk-S` while talking.
 
+It can also wear a hat: `costume: { colors, hat }`, where `hat(context, facing)` paints it on the head (see `hats.js`).
+
 A sprite sheet costume replaces the placeholder once art exists:
 
 ```js
@@ -223,6 +225,7 @@ The player can die, or lose in another way, by a wrong action. It is rare, there
 
 | Where | Wrong action | Warning before it |
 |---|---|---|
+| Ruská (Act 1) | stepping onto the road a second time | the first step: a bus just misses Marinel, who says that the next one would kill him |
 | Silver's flat (Act 1) | taking a game from the Sierra shelf a second time | Silver: the shelf hangs on one nail; the look at the shelf says so too |
 | River in Brazil (Act 1) | asking the fisherman about the terrorists and Dundy | he does not like it when people ask about his work; the question is offered only after he has said so |
 | New York airport (Act 2) | joking about a bomb to the customs officer | the sign over the checks, which the officer mentions |

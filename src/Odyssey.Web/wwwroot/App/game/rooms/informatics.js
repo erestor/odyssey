@@ -1,12 +1,21 @@
-import { dither, polygon, rect } from '../../engine/paint.js';
+import { ellipse, polygon, rect, seeded } from '../../engine/paint.js';
+import { track } from '../maps.js';
+import { lettering, paintLinoleum, paintOn, plane, smallLettering } from '../view.js';
 
 //the computer classroom, where Kleinert and Professor Urbánek talk about computer science of 1994 for as long as anyone listens.
 //a program full of GOTO draws Urbánek away, and Kleinert can be spoken to
 //
-//The room is seen almost from the front, turned only a little, so the back wall comes gently nearer to the right.
-//A place on it is given by how far along it is from the left (0-1) and how high up the wall (0-1).
-const wall = (along, up = 0) => [320 * along, 140 + 16 * along - up * (150 + 20 * along)],
-	screens = [0.06, 0.19, 0.32, 0.46],
+//The room is seen from the back of the class, turned only a little, so the wall with the blackboard comes gently nearer to the right.
+//The computers stand on the desks of the pupils, with their screens towards the camera.
+const wall = plane(14, 112, 95, 320, 120, 103),
+	side = plane(14, 112, 95, 0, 150, 150),
+	//the desks: their left edge, the y of their feet and their size, and what is on the screen
+	desks = [
+		{ x: 80, foot: 140, size: 0.72, screen: 'stars' },
+		{ x: 180, foot: 140, size: 0.72, screen: 'code' },
+		{ x: 18, foot: 164, size: 1, screen: 'scroll' },
+		{ x: 120, foot: 164, size: 1, screen: 'code' }
+	],
 	talk = [
 		[['urbanek', 'Structured programming, Kleinert. Pascal. Procedures. Order.'],
 			['kleinert', 'Line numbers never hurt anybody. 10 PRINT, 20 GOTO 10. Poetry.'],
@@ -97,7 +106,7 @@ export default {
 	name: 'Informatics',
 	music: 'school',
 	background: paintBackground,
-	walkArea: [0, 152, 320, 168, 320, 199, 0, 199],
+	walkArea: [0, 166, 320, 166, 320, 199, 0, 199],
 	scaling: { top: 152, topScale: 0.88, bottom: 199, bottomScale: 1.08 },
 	entries: {
 		door: { x: 30, y: 182, dir: 'E', sound: 'door' }
@@ -115,31 +124,40 @@ export default {
 	},
 	objects: [
 		{
+			id: 'life',
+			x: 0,
+			y: 0,
+			width: 0,
+			height: 0,
+			baseline: 1,
+			draw: paintLife
+		},
+		{
 			id: 'door',
 			name: 'Corridor',
-			polygon: [0, 140, 14, 141, 14, 199, 0, 199],
+			polygon: [0, 40, 12, 44, 12, 199, 0, 199],
 			walkTo: { x: 10, y: 182, dir: 'W' },
 			exit: { room: 'schoolCorridor', entry: 'informatics' }
 		},
 		{
+			id: 'monitors',
+			name: 'Monitors',
+			x: 34,
+			y: 98,
+			width: 192,
+			height: 46,
+			look: g => g.say('Rows of monitors full of Pascal. Begin, end, begin, end.')
+		},
+		{
 			id: 'computer',
 			name: 'Computer',
-			x: 147,
-			y: 76,
-			width: 39,
+			x: 136,
+			y: 104,
+			width: 40,
 			height: 42,
 			walkTo: { x: 166, y: 172, dir: 'N' },
 			look: g => g.say('A school PC with Turbo Pascal on the screen.'),
 			interact: program
-		},
-		{
-			id: 'monitors',
-			name: 'Monitors',
-			x: 19,
-			y: 71,
-			width: 116,
-			height: 50,
-			look: g => g.say('Rows of monitors full of Pascal. Begin, end, begin, end.')
 		},
 		{
 			id: 'chipCard',
@@ -192,25 +210,309 @@ async function gotoLecture(g) {
 	await g.say('kleinert', 'Hey! We were talking!');
 }
 
-function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, height, '#c8d0d8', '#b8c0c8', 0.25);
-	polygon(context, [...wall(0), ...wall(1), width, height, 0, height], '#8a8a7a', '#7a7a6a', 0.3);
-	rect(context, 0, 50, 14, 91, '#6a4a2a');
-	paintOn(context, 0.36, 0.76, 0.52, 0.88, '#2a4a3a');
+function paintBackground(context, width) {
+	//the linoleum in squares, the ceiling with its tubes, the wall with the same dado as in the corridor, and the door on the left
+	paintLinoleum(context, [108, 114, 122, 133, 148, 168, 200], 170);
+	rect(context, 0, 0, width, 24, '#e8e4d4');
+	for (const x of [70, 206]) {
+		polygon(context, [x, 4, x + 62, 5, x + 60, 10, x + 2, 9], '#b8b4a4');
+		polygon(context, [x + 3, 5, x + 59, 6, x + 58, 8, x + 4, 7], '#ffffff');
+	}
 
-	//the row of computers on their desks
-	for (const along of screens) {
-		paintOn(context, along - 0.01, along, 0, 0.17, '#6a4a2a');
-		paintOn(context, along + 0.12, along + 0.13, 0, 0.17, '#6a4a2a');
-		paintOn(context, along - 0.015, along + 0.135, 0.17, 0.21, '#8a6a4a');
-		paintOn(context, along, along + 0.12, 0.22, 0.44, '#c8c0b0');
-		paintOn(context, along + 0.012, along + 0.108, 0.26, 0.42, '#1a2a8a');
+	paintOn(context, wall, 0, 1, 0, 1, '#dcd8c4', '#d0ccb6', 0.25);
+	paintOn(context, wall, 0, 1, 0.97, 1, '#f0ece0');
+	paintOn(context, wall, 0, 1, 0, 0.27, '#7a9c7a', '#6c8e6c', 0.2);
+	paintOn(context, wall, 0, 1, 0.27, 0.285, '#3c5c44');
+	paintOn(context, wall, 0, 1, 0, 0.035, '#5c4030');
+	paintOn(context, side, 0, 1, 0, 1, '#c8c4ae');
+	paintOn(context, side, 0, 1, 0, 0.27, '#6c8c6c');
+	paintOn(context, side, 0.2, 1, 0, 0.72, '#4c2e18');
+	paintOn(context, side, 0.34, 1, 0, 0.69, '#7c4c28');
+	paintOn(context, side, 0.34, 0.5, 0, 0.69, '#ece0b4');
+
+	paintWindow(context);
+	paintBoard(context);
+	paintPosters(context);
+	paintPresident(context, 264, 34);
+	paintTeacherDesk(context);
+	for (const desk of desks)
+		paintDesk(context, desk);
+}
+
+//the window with its blinds half down, and the radiator under it
+function paintWindow(context) {
+	rect(context, 24, 34, 34, 50, '#f4f0e4');
+	rect(context, 27, 37, 13, 44, '#a4c8e4');
+	rect(context, 42, 37, 13, 44, '#a4c8e4');
+	for (const [x, y] of [[27, 72], [42, 69]]) {
+		rect(context, x, y, 13, 81 - y, '#c88838');
+		rect(context, x + 4, y - 3, 6, 4, '#d8a040');
+	}
+
+	for (let y = 36; y < 60; y += 3) {
+		rect(context, 26, y, 30, 2, '#ece8d8');
+		rect(context, 26, y + 2, 30, 1, '#b8b4a0');
+	}
+
+	rect(context, 55, 60, 1, 12, '#8c8878');
+	rect(context, 22, 84, 38, 2, '#fffcf0');
+	rect(context, 24, 91, 34, 18, '#b8b8ac');
+	for (let x = 25; x < 57; x += 4)
+		rect(context, x, 91, 3, 17, '#f0f0e4');
+}
+
+//the blackboard: a program with a beginning and an end, and the word that may not be used in here
+function paintBoard(context) {
+	polygon(context, [66, 38, 196, 39, 196, 89, 66, 87], '#8c5c34');
+	polygon(context, [69, 41, 193, 42, 193, 86, 69, 84], '#24483a', '#2a5040', 0.3);
+	rect(context, 70, 87, 122, 2, '#b47c48');
+	rect(context, 150, 84, 9, 3, '#e8c850');
+	for (const [x, color] of [[92, '#ffffff'], [98, '#ffffff'], [104, '#e89090']])
+		rect(context, x, 86, 4, 1, color);
+
+	const chalk = '#d8e4dc',
+		box = (x, y, wide) => {
+			rect(context, x, y, wide, 9, chalk);
+			rect(context, x + 1, y + 1, wide - 2, 7, '#24483a');
+		};
+
+	box(75, 45, 24);
+	smallLettering(context, 'BEGIN', 78, 47, chalk);
+	track(context, [[87, 54], [87, 58]], chalk, 1);
+	track(context, [[87, 58], [99, 63], [87, 68], [75, 63], [87, 58]], chalk, 1);
+	smallLettering(context, 'OK', 84, 61, chalk);
+	track(context, [[87, 68], [87, 72]], chalk, 1);
+	box(79, 72, 16);
+	smallLettering(context, 'END', 82, 74, chalk);
+	track(context, [[99, 63], [108, 63], [108, 49], [99, 49]], chalk, 1);
+
+	lettering(context, 'GOTO', 124, 49, chalk, 0, 2);
+	track(context, [[118, 68], [176, 46]], '#e84848', 2);
+	track(context, [[132, 75], [152, 74], [166, 76]], '#8cac9c', 1);
+}
+
+//the table of characters, the inside of a computer, Dijkstra's letter about GOTO in its frame, and a cup and a roll crossed out
+function paintPosters(context) {
+	rect(context, 204, 27, 20, 32, '#f8f4e4');
+	smallLettering(context, 'ASCII', 205, 29, '#b83830');
+	for (let row = 0; row < 7; row++) {
+		for (let column = 0; column < 4; column++) {
+			rect(context, 206 + column * 4, 36 + row * 3, 1, 2, '#3858a0');
+			rect(context, 208 + column * 4, 36 + row * 3 + (row + column) % 2, 1, 1, '#505050');
+		}
+	}
+
+	rect(context, 201, 63, 27, 22, '#dce8f0');
+	rect(context, 204, 65, 13, 10, '#707888');
+	rect(context, 206, 67, 9, 6, '#b8d0e0');
+	rect(context, 204, 77, 21, 6, '#707888');
+	rect(context, 206, 78, 8, 4, '#58a068');
+	rect(context, 216, 79, 7, 1, '#e8e8e8');
+	track(context, [[217, 69], [224, 66]], '#c03030', 1);
+	track(context, [[220, 77], [224, 72]], '#c03030', 1);
+
+	rect(context, 235, 34, 24, 32, '#00000030');
+	rect(context, 233, 32, 24, 32, '#302018');
+	rect(context, 234, 33, 22, 30, '#805830');
+	rect(context, 235, 34, 20, 28, '#f8f4e8');
+	smallLettering(context, 'GOTO', 237, 37, '#202020');
+	for (const [line, wide] of [10, 14, 16, 13, 16, 9].entries())
+		rect(context, 237, 45 + line * 2, wide, 1, '#908c80');
+	track(context, [[245, 59], [248, 57], [250, 60], [252, 58]], '#283c90', 1);
+
+	ellipse(context, 301, 52, 9, 9, '#c82828');
+	ellipse(context, 301, 52, 7, 7, '#f8f4e8');
+	rect(context, 297, 50, 6, 6, '#303030');
+	rect(context, 303, 51, 2, 3, '#303030');
+	rect(context, 298, 47, 1, 2, '#909090');
+	rect(context, 301, 47, 1, 2, '#909090');
+	track(context, [[296, 47], [306, 57]], '#c82828', 2);
+}
+
+//the portrait of president Havel, as in every classroom: fair hair, a moustache, a dark suit, and the flag beside him
+function paintPresident(context, x, y) {
+	rect(context, x - 1, y - 1, 26, 34, '#00000030');
+	rect(context, x - 2, y - 3, 26, 34, '#6c4420');
+	rect(context, x - 1, y - 2, 24, 32, '#c89c4c');
+	rect(context, x, y - 1, 22, 30, '#8494a4');
+	rect(context, x, y - 1, 4, 10, '#f0f0f0');
+	rect(context, x, y + 9, 4, 9, '#c83030');
+	polygon(context, [x, y - 1, x + 3, y + 9, x, y + 18], '#2c4c94');
+
+	//the suit, the shirt and the tie
+	polygon(context, [x + 1, y + 29, x + 3, y + 23, x + 8, y + 21, x + 15, y + 21, x + 20, y + 23, x + 21, y + 29], '#28303c');
+	polygon(context, [x + 8, y + 20, x + 15, y + 20, x + 12, y + 28], '#f4f4f4');
+	rect(context, x + 11, y + 22, 2, 7, '#a83038');
+
+	//the face
+	rect(context, x + 9, y + 18, 5, 4, '#d09c7c');
+	ellipse(context, x + 12, y + 12, 6, 8, '#e8b898');
+	rect(context, x + 16, y + 8, 2, 9, '#d09c7c');
+	rect(context, x + 5, y + 4, 2, 10, '#b89460');
+	rect(context, x + 17, y + 4, 2, 9, '#a08050');
+	polygon(context, [x + 5, y + 8, x + 5, y + 4, x + 8, y + 1, x + 15, y + 1,
+		x + 19, y + 4, x + 19, y + 8, x + 16, y + 6, x + 10, y + 5, x + 7, y + 7], '#c8a468');
+	rect(context, x + 8, y + 2, 6, 1, '#e0c48c');
+	for (const eye of [8, 13]) {
+		rect(context, x + eye, y + 8, 3, 1, '#a08050');
+		rect(context, x + eye, y + 10, 3, 1, '#f8f8f8');
+		rect(context, x + eye + 1, y + 10, 1, 1, '#385878');
+	}
+
+	rect(context, x + 11, y + 11, 2, 3, '#d49c7c');
+	rect(context, x + 8, y + 14, 8, 2, '#a87c48');
+	rect(context, x + 10, y + 16, 4, 1, '#b85c50');
+}
+
+//the desk of the teacher: the books with Knuth on top, the mug and the printer
+function paintTeacherDesk(context) {
+	rect(context, 250, 126, 62, 15, '#7c4c28');
+	rect(context, 254, 129, 24, 10, '#8c5830');
+	rect(context, 284, 129, 24, 10, '#8c5830');
+	polygon(context, [250, 117, 308, 117, 314, 124, 246, 124], '#b88450');
+	rect(context, 246, 124, 68, 2, '#8c5c34');
+
+	rect(context, 250, 115, 24, 5, '#3c6c50');
+	rect(context, 252, 116, 18, 1, '#e8e0b0');
+	rect(context, 252, 110, 21, 5, '#c8a040');
+	rect(context, 254, 112, 14, 1, '#6c4c18');
+	rect(context, 250, 103, 23, 7, '#883038');
+	smallLettering(context, 'KNUTH', 252, 104, '#f8e8b0');
+	rect(context, 277, 115, 5, 6, '#f4f4f4');
+	rect(context, 282, 116, 1, 3, '#d0d0d0');
+	rect(context, 277, 117, 5, 1, '#3858b0');
+
+	//a dot matrix printer with the holes along its paper
+	rect(context, 286, 110, 24, 11, '#d4ccb4');
+	rect(context, 286, 118, 24, 3, '#a8a088');
+	rect(context, 288, 110, 20, 2, '#484840');
+	rect(context, 304, 114, 2, 1, '#40c840');
+	rect(context, 299, 114, 3, 1, '#686858');
+}
+
+//a school desk with its computer, the keyboard and the mouse in front of it, and the chair
+function paintDesk(context, { x, foot, size }) {
+	const wide = Math.round(78 * size),
+		top = foot - Math.round(21 * size),
+		deep = Math.round(9 * size),
+		leg = Math.max(1, Math.round(2 * size)),
+		part = (left, up, across, tall, color) =>
+			rect(context, x + Math.round(left * size), top - Math.round(up * size),
+				Math.max(1, Math.round(across * size)), Math.max(1, Math.round(tall * size)), color);
+
+	//the cables hang down behind it
+	track(context, [[0.4, 21], [0.44, 8], [0.6, 4], [0.7, 5]].map(([along, up]) => [x + wide * along, foot - up * size]), '#2c2c2c', 1);
+	for (const left of [x + 2, x + wide - 2 - leg]) {
+		rect(context, left, top, leg, foot - top, '#50585c');
+		rect(context, left - 1, foot - 1, leg + 2, 1, '#34383c');
+	}
+
+	rect(context, x + 3, top + 2, wide - 6, Math.round(6 * size), '#8c6038');
+	polygon(context, [x + 4, top - deep, x + wide - 4, top - deep, x + wide, top, x, top], '#c89c64', '#bc9058', 0.3);
+	rect(context, x, top, wide, 2, '#94683c');
+
+	//the case with its drives, and the monitor on it
+	part(20, 13, 38, 10, '#00000028');
+	part(20, 14, 36, 9, '#d4ccb4');
+	part(20, 7, 36, 2, '#a8a088');
+	part(41, 12, 12, 2, '#585848');
+	part(41, 9, 12, 1, '#787868');
+	part(23, 12, 7, 1, '#a8a088');
+	part(23, 10, 7, 1, '#a8a088');
+	part(32, 17, 12, 3, '#a8a088');
+	part(22, 40, 32, 24, '#dcd4bc');
+	part(22, 40, 32, 1, '#f0ead8');
+	part(52, 40, 2, 24, '#b0a890');
+	part(24, 38, 28, 19, '#8c846c');
+	part(47, 18, 3, 1, '#40c840');
+
+	//the keyboard, the mouse on its pad and some floppy disks
+	part(22, 4, 26, 3, '#ece6d4');
+	part(23, 3, 24, 1, '#a09880');
+	part(52, 4, 11, 4, '#3c5c9c');
+	part(56, 4, 4, 2, '#ece6d4');
+	part(6, 6, 7, 4, '#303848');
+	part(8, 6, 3, 1, '#c0c0c8');
+
+	//the chair, seen from behind
+	const seat = x + Math.round(60 * size);
+	for (const left of [0, 12])
+		rect(context, seat + Math.round(left * size), foot - Math.round(17 * size), leg, Math.round(19 * size), '#3c4448');
+	rect(context, seat - 1, foot - Math.round(9 * size), Math.round(16 * size), Math.max(2, Math.round(3 * size)), '#a06c3c');
+	rect(context, seat - 1, foot - Math.round(26 * size), Math.round(16 * size), Math.round(9 * size), '#b47c48');
+	rect(context, seat - 1, foot - Math.round(26 * size), Math.round(16 * size), 1, '#d09c64');
+}
+
+//what is on the screens, the lights of the drives, the printer and the coffee
+function paintLife(context, time) {
+	for (const [index, desk] of desks.entries()) {
+		paintScreen(context, desk, index, time);
+		if (Math.sin(time / 90 + index * 2) + Math.sin(time / 1300 + index * 3) > 1.1)
+			rect(context, desk.x + Math.round(50 * desk.size), desk.foot - Math.round(32 * desk.size), 1, 1, '#f04030');
+	}
+
+	//the paper moves up a line at a time, with a rest after every page
+	const line = Math.min(22, Math.floor(time % 9000 / 220)),
+		shake = line < 22 ? Math.floor(time / 60) % 2 : 0;
+
+	rect(context, 289, 109 - line, 18, line + 2, '#f8f8f0');
+	for (let y = 0; y < line; y += 2) {
+		rect(context, 290, 109 - line + y, 1, 1, '#b0b0a8');
+		rect(context, 305, 109 - line + y, 1, 1, '#b0b0a8');
+		rect(context, 292, 109 - line + y, 5 + y * 7 % 7, 1, '#8890a0');
+	}
+
+	rect(context, 290 + (shake ? 10 : 0), 111, 5, 1, '#202020');
+
+	for (let puff = 0; puff < 3; puff++) {
+		const age = (time / 2400 + puff / 3) % 1;
+		rect(context, Math.round(279 + Math.sin(time / 400 + puff * 2) * 1.5), Math.round(113 - age * 11), 1, 2,
+			`#ffffff${Math.round((1 - age) * 170).toString(16).padStart(2, '0')}`);
 	}
 }
 
-//a rectangle on the back wall, between two distances from its left end and two heights
-function paintOn(context, from, to, low, high, color) {
-	polygon(context, [...wall(from, high), ...wall(to, high), ...wall(to, low), ...wall(from, low)], color);
+//the editor of Turbo Pascal between its two grey bars, or the stars that fly by when nobody has typed for a while
+function paintScreen(context, { x, foot, size, screen }, index, time) {
+	const left = x + Math.round(26 * size),
+		top = foot - Math.round(21 * size) - Math.round(37 * size),
+		wide = Math.round(24 * size),
+		tall = Math.round(17 * size),
+		random = seeded(index + 5);
+
+	if (screen === 'stars') {
+		rect(context, left, top, wide, tall, '#080810');
+		for (let star = 0; star < 16; star++) {
+			const age = (time / 2600 + random()) % 1,
+				angle = random() * Math.PI * 2,
+				dx = Math.cos(angle) * age * age * wide * 0.7,
+				dy = Math.sin(angle) * age * age * wide * 0.7;
+
+			if (Math.abs(dx) < wide / 2 - 1 && Math.abs(dy) < tall / 2 - 1)
+				rect(context, Math.floor(left + wide / 2 + dx), Math.floor(top + tall / 2 + dy), 1, 1, age > 0.5 ? '#ffffff' : '#8890b0');
+		}
+
+		return;
+	}
+
+	rect(context, left, top, wide, tall, '#1828a0');
+	rect(context, left, top, wide, 1, '#c8c8c8');
+	rect(context, left, top + tall - 1, wide, 1, '#c8c8c8');
+	rect(context, left + 1, top, 2, 1, '#c03030');
+
+	const lines = Math.floor((tall - 3) / 2),
+		first = screen === 'scroll' ? Math.floor(time / 450) : 0;
+
+	for (let line = 0; line < lines; line++) {
+		const number = (first + line) * 7 + index * 3,
+			indent = [1, 3, 5, 5, 3, 1][(first + line) % 6],
+			length = Math.min(wide - indent - 2, 4 + number % 11);
+
+		rect(context, left + indent, top + 2 + line * 2, 3, 1, '#ffffff');
+		rect(context, left + indent + 4, top + 2 + line * 2, Math.max(1, length - 4), 1, '#f0e040');
+	}
+
+	if (Math.floor(time / 400) % 2)
+		rect(context, left + wide - 5, top + lines * 2, 2, 1, '#ffffff');
 }
 
 //Kleinert talks only once Urbánek is busy with the GOTO lecture
