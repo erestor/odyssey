@@ -3,6 +3,18 @@ import { Walkthrough } from './walkthrough.js';
 //walkthroughs of the start of Act 2, one for each part of the story between two checkpoints, see docs/ACT2.md
 describe('Act 2 walkthrough', () => {
 	describe('Irena\'s address', () => {
+		it('the woman at Orion steps beside Marinel wherever he stops', async () => {
+			const w = await Walkthrough.at('topEditors'),
+				woman = w.api.actor('receptionist');
+
+			await w.goTo('orion', 'door');
+			for (const [x, y] of [[100, 175], [220, 166], [285, 188]]) {
+				await w.api.walk(x, y);
+				w.room.definition.onUpdate(w.api);
+				expect(Math.abs(woman.x - x)).toBe(24);
+			}
+		});
+
 		it('the Score stand at Invex gives Irena\'s address, which puts her house on the map', async () => {
 			const w = await Walkthrough.at('act2');
 			expect(w.flag('woke')).toBeTrue();

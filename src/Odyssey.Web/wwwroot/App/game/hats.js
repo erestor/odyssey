@@ -169,6 +169,104 @@ export function shopGear(context, facing) {
 	rect(context, 7, 8, 2, 1, '#8c98a8');
 }
 
+//The receptionist of Orion: a bun, a white blouse with a badge, a navy skirt, and a clipboard held to her chest, so that nobody reads it.
+export function officeGear(context, facing, talking) {
+	const hair = '#e0c060',
+		shine = '#f4e090',
+		navy = '#28305c',
+		skin = '#e8b890';
+
+	if (facing === 'E') {
+		rect(context, 1, 1, 4, 4, hair);
+		rect(context, 2, 1, 2, 1, shine);
+		rect(context, 7, 0, 3, 1, shine);
+		rect(context, 5, 27, 6, 3, navy);
+		rect(context, 4, 30, 8, 9, navy);
+		rect(context, 10, 16, 3, 10, '#8c6038');
+		rect(context, 12, 16, 1, 10, '#f4f4ec');
+		rect(context, 7, 19, 5, 3, '#d0d0dc');
+		rect(context, 11, 19, 2, 3, skin);
+		rect(context, 10, 9, 2, 1, talking ? '#802020' : '#c83848');
+		return;
+	}
+
+	rect(context, 3, 27, 10, 3, navy);
+	rect(context, 3, 30, 10, 9, navy);
+	rect(context, 5, -3, 6, 3, hair);
+	rect(context, 6, -3, 3, 1, shine);
+	if (facing === 'N') {
+		rect(context, 4, 8, 8, 4, skin);
+		rect(context, 7, 30, 1, 9, '#1c2244');
+		return;
+	}
+
+	rect(context, 6, 1, 4, 1, shine);
+	rect(context, 6, 12, 4, 3, skin);
+	rect(context, 7, 10, 2, 1, talking ? '#802020' : '#c83848');
+	rect(context, 4, 17, 8, 10, '#8c6038');
+	rect(context, 4, 17, 8, 1, '#a87c50');
+	rect(context, 7, 16, 2, 2, '#b0b8c0');
+	rect(context, 1, 22, 2, 7, '#d0d0dc');
+	rect(context, 13, 22, 2, 7, '#d0d0dc');
+	rect(context, 2, 21, 4, 3, '#f0f0f8');
+	rect(context, 10, 23, 4, 3, '#f0f0f8');
+	rect(context, 5, 21, 2, 3, skin);
+	rect(context, 9, 23, 2, 3, skin);
+	rect(context, 10, 14, 3, 2, '#3060c0');
+	rect(context, 10, 14, 3, 1, '#f4f4f4');
+}
+
+//Penguin, dressed like his house and as round: a black cardigan that does not close over a white shirt, and a pilot's headset.
+//He rocks from side to side as he walks.
+export function penguinGear(context, facing, talking, step) {
+	const black = '#1a1c26',
+		shine = '#3c4256',
+		white = '#f4f2ea',
+		skin = '#e8b080',
+		rock = [0, 1, 0, -1][step];
+
+	if (facing === 'E') {
+		rect(context, 4, 14, 8, 17, black);
+		rect(context, 3, 18 + rock, 2, 11, black);
+		rect(context, 11, 15, 2, 15, white);
+		rect(context, 13, 18 + rock, 2, 10, white);
+		rect(context, 14, 19 + rock, 1, 8, '#c8ccd4');
+		rect(context, 6 - rock, 16, 4, 11, shine);
+		rect(context, 6 - rock, 27, 4, 3, skin);
+	}
+	else {
+		rect(context, 2, 14, 12, 17, black);
+		rect(context, 1, 18 + rock, 14, 10, black);
+		if (facing === 'S') {
+			rect(context, 6, 13, 4, 18, white);
+			rect(context, 5, 17, 6, 12, white);
+			for (const y of [17, 21, 25])
+				rect(context, 8, y, 1, 1, '#8890a0');
+			rect(context, 7, 13, 2, 2, '#f0a020');
+		}
+		for (const [x, up] of [[0, rock], [14, -rock]]) {
+			rect(context, x, 17 + up, 2, 10, shine);
+			rect(context, x, 27 + up, 2, 3, skin);
+		}
+	}
+
+	//the headset over slicked hair, with its microphone
+	const [left, right] = facing === 'E' ? [6, 6] : [3, 11];
+	rect(context, facing === 'E' ? 6 : 4, -1, facing === 'E' ? 2 : 8, 1, '#a0a8b4');
+	for (const x of new Set([left, right])) {
+		rect(context, x, 0, 2, 4, '#a0a8b4');
+		rect(context, x, 4, 2, 5, '#20242c');
+		rect(context, x, 5, 2, 2, '#f0a020');
+	}
+	if (facing === 'N')
+		return;
+
+	const mouth = facing === 'E' ? 10 : 7;
+	rect(context, left + 1, 9, mouth - left, 1, '#586070');
+	rect(context, mouth - 1, 9, 2, 1, '#20242c');
+	rect(context, mouth, 10, 2, 1, talking ? '#802020' : '#c08860');
+}
+
 //Shadow's jacket: rows of feathers that are little metal fans, a big one on each shoulder, and a crest to match
 export function featherJacket(context, facing) {
 	const east = facing === 'E',

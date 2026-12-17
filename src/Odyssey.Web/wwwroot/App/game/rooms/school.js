@@ -31,10 +31,9 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			...passers(walkers, front + 2),
+			...passers(walkers, front + 6),
 			width: 0,
-			height: 0,
-			baseline: front + 2
+			height: 0
 		},
 		sideExit('square', 'Slovanské náměstí', 'left', 'square', 'school'),
 		{

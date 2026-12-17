@@ -1,4 +1,5 @@
 import { Walkthrough } from './walkthrough.js';
+import { prices } from '../App/game/rooms/exchange.js';
 
 //walkthroughs of Act 2, one for each part of the story between two checkpoints, see docs/ACT2.md
 describe('Act 2 walkthrough', () => {
@@ -149,6 +150,16 @@ describe('Act 2 walkthrough', () => {
 			w.state.flags.vladaDone = true;
 			await w.look('ice');
 			expect(w.said.length).toBe(1);
+		});
+
+		it('the prices over the exchange fall until the third night, when the shares soar and gold turns cheap', () => {
+			const market = (flags, items = []) => prices({ flag: name => flags[name], has: item => items.includes(item) })
+				.map(({ price, up }) => `${price} ${up ? 'up' : 'down'}`);
+
+			expect(market({})).toEqual(['1200 down', '700 down', '400 down', '380 up']);
+			expect(market({ days: 3, sharesDay: 1 }, ['shares'])).toEqual(['600 down', '350 down', '200 down', '570 up']);
+			expect(market({ days: 4, sharesDay: 1 }, ['shares'])).toEqual(['6000 up', '3500 up', '2000 up', '38 down']);
+			expect(market({ goldLeft: true })[3]).toBe('38 down');
 		});
 
 		it('the exchange turns away investing without money or twice, and the board follows the shares', async () => {

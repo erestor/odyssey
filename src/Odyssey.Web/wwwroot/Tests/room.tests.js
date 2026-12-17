@@ -14,6 +14,11 @@ describe('Room', () => {
 			]
 		});
 
+	it('baselineNow of an object that moves follows it', () => {
+		const object = new Room('yard', { objects: [{ id: 'cart', baseline: g => g.time }] }).objects[0];
+		expect(object.baselineNow({ time: 170 })).toBe(170);
+	});
+
 	it('scaleAt interpolates between top and bottom', () => {
 		expect(room.scaleAt(150)).toBe(0.75);
 	});

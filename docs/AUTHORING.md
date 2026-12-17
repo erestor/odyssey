@@ -47,6 +47,7 @@ export default {
 	entries: { start: { x: 60, y: 176, dir: 'E' } },     //where the player appears; g.goTo(room, entry). sitting: true seats him
 	onEnter: async (g, { firstVisit, entry, from }) => {},   //from is the room the player came from
 	onLeave: async g => {},
+	onUpdate: g => {},                                      //every step while no script runs, for actors who react to the player
 	chatter: g => [[['kleinert', '...'], ['urbanek', '...']], ...],   //talk among the actors while the player is free; null for none
 	objects: [...]
 };
@@ -64,7 +65,7 @@ Objects are everything in a room that can be seen or used. An object with a `nam
 	polygon: [...],                        //hit area instead of the rectangle
 	picture: 'rooms/beach/fire.png',       //static picture drawn at x, y (painter or image path)
 	draw: (context, time, g) => {},        //animated drawing every frame, in room coordinates
-	baseline: 168,                         //actors standing above this y are drawn behind the object
+	baseline: 168,                         //actors standing above this y are drawn behind the object; g => y for one that moves
 	visible: g => !g.flag('fireOut'),      //hidden objects are neither drawn nor interactive
 	walkTo: { x: 176, y: 176, dir: 'E' },  //where the player stands to use it; default is the clicked point
 	look: async g => {},                   //right click
@@ -137,7 +138,7 @@ There are 16 pixels of room on both sides of the figure.
 `work: 'hammer'` on an actor names the pose of what he is busy with. In his room he holds it from the moment the player comes in, turns to the player while
 they talk, and then goes back to it. `workRoom: 'pirateLair'` beside it names the room of the work when the actor starts somewhere else.
 
-It can also wear a hat: `costume: { colors, hat }`, where `hat(context, facing, talking)` paints it on the head (see `hats.js`),
+It can also wear a hat: `costume: { colors, hat }`, where `hat(context, facing, talking, step)` paints it on the head (see `hats.js`),
 or repaints the whole figure above the legs, as Irena's does (`irena.js`).
 
 A sprite sheet costume replaces the placeholder once art exists:

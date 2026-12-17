@@ -98,15 +98,15 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | Prague map | `prague-map.js` | Map | |
 | Airport | `airport.js` | Frontal | Square on to the counter with the clerk behind it, the departures board above. The doors, the order forms, the phone booth and Gate 2 are to the sides, with windows on the runway between them. |
 | Pizza window | `pizza-window.js` | Frontal | Close to the wall, the window and the mailbox side by side. |
-| Orion Systems, outside | `orion-outside.js` | Corner | Two glass buildings along the street, one behind the other. |
-| Orion Systems | `orion.js` | Frontal | From the door: the woman stands in the way in the foreground, shelves and computers behind her. |
+| Orion Systems, outside | `orion-outside.js` | Corner | Two glass buildings along the street, one behind the other, with the Powder Tower and the Municipal House over their low roofs. |
+| Orion Systems | `orion.js` | Frontal | From the door: the woman stands in the way in the foreground, the reception desk to the left, computers and shelves behind her. |
 | Stock exchange | `exchange.js` | High | From a gallery over the floor: the counters to invest on one side, to sell on the other, the board at the back. |
 | Vision, outside | `vision-outside.js` | Frontal | The two shop windows are symmetric round the door. It also sets it apart from Video-Boss. |
 | Vision | `vision.js` | Corner | The three shelves along two walls, the counter and the poster by the door. |
 | Basketball court | `basketball-court.js` | High, corner | The lines of the court show, the hoop at the far end, the nerd and the ice box at the near sideline. |
 | Irena's house | `irena-house.js` | Frontal | Square on from the open gate in the wire fence, across the front garden, with the window Irena calls from, the dish and the gnome; the family houses and blocks of flats of Skalka around it. |
 | Irena's room | `irena-room.js` | Corner | The bed under the posters, the chest of drawers with the mirror and the answering machine, and the desk under the window, with Irena at her computer in profile. |
-| Peter Lee's bar, outside | `bar-outside.js` | Corner | The sign hangs out over the pavement, the houses recede behind it. |
+| Peter Lee's bar, outside | `bar-outside.js` | Corner | The front with its neon sign runs away to the right, the lane to the left, up to a street where the trams pass under the towers of a church. |
 | Peter Lee's bar | `bar.js` | Along | Down the bar: the counter and the shelf of drinks recede on one side, the empty tables on the other. |
 | Penguin's house | `penguin-house.js` | Frontal | The penguin shape has to read as a silhouette. |
 | Penguin's house, inside | `penguin-inside.js` | Side-on | A cross-section by design. |
@@ -163,7 +163,9 @@ The notes in `screens.txt` give some screens an animation. Each repainted screen
 | Andrew's tenement | Dogs and cats | Done | The dogs wag and sniff, the cat's tail flicks. |
 | Ice's block of flats | Things poured out of the windows | Done | The third floor window stays in view above the corner. |
 | Peter Lee's bar | Barman | Done | The barman polishes a glass at the near end of the bar. |
-| Orion Systems | Computers | Done | The screens behind the woman flicker. |
+| Orion Systems | Computers | Done | The programmers behind the monitors duck when Marinel comes near, the woman steps in his way, models turn on their threads. |
+| Penguin's house | (not in the notes) | Done | The eyes blink, propellers and the radar turn, a cat stalks the lowest plane, an airliner crosses the sky. |
+| Penguin's house, inside | (not in the notes) | Done | Penguin flies until Marinel comes in, the models sway, the clocks tick, something shakes the hatch. |
 | Stock exchange | People, the board | Done | The traders wave and the prices on the board change. |
 | Airport | Planes landing and taking off (from the merged exterior) | Done | Planes land and take off in the windows beside the counter. |
 

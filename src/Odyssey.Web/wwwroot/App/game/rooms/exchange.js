@@ -2,7 +2,12 @@ import { dither, gradient, polygon, rect } from '../../engine/paint.js';
 
 //nights the shares have been held; the market falls for three nights after Marinel invests, then soars while gold turns cheap
 const nightsHeld = g => (g.flag('days') || 0) - g.flag('sharesDay'),
-	soaring = g => g.has('shares') && nightsHeld(g) >= 3;
+	soaring = g => g.has('shares') && nightsHeld(g) >= 3,
+	//what the shares and gold cost before Marinel invests, and how many times as much on each day after it
+	shares = [['Orion Systems', 1200], ['Bohemia Glass', 700], ['Moravia Mills', 400]],
+	goldPrice = 380,
+	shareCourse = [0.98, 0.8, 0.5, 5],
+	goldCourse = [1.05, 1.2, 1.5, 0.1];
 
 //the morning radio follows the market while Marinel holds shares
 const news = [
@@ -65,6 +70,25 @@ export default {
 //news for the morning after a night, while Marinel holds shares
 export function marketNews(g) {
 	return g.has('shares') ? news[nightsHeld(g) - 1] : undefined;
+}
+
+//The prices of the shares and of gold as the story goes: the shares fall and gold rises until the third night, then it is the other way round.
+export function prices(g) {
+	const day = marketDay(g),
+		turned = day === 3;
+
+	return [
+		...shares.map(([name, price]) => ({ name, price: Math.round(price * (shareCourse[day] ?? 1)), up: turned })),
+		{ name: 'Gold', price: Math.round(goldPrice * (goldCourse[day] ?? 1)), up: !turned }
+	];
+}
+
+//how many nights into Marinel's investment the market is, 3 once the shares have soared, or null while he has none
+function marketDay(g) {
+	if (soaring(g) || g.has('fortune') || g.has('gold') || g.flag('goldLeft'))
+		return 3;
+
+	return g.has('shares') ? nightsHeld(g) : null;
 }
 
 function counter(id, name, x, interact) {
@@ -162,23 +186,25 @@ async function buyGold(g) {
 }
 
 function boardText(g) {
-	if (soaring(g) || g.has('fortune') || g.has('gold') || g.flag('goldLeft'))
+	const day = marketDay(g);
+	if (day === 3)
 		return 'Shares up four hundred percent. Gold at a record low. The traders are crying either way.';
 
-	if (!g.has('shares'))
+	if (day === null)
 		return 'Shares falling, gold rising. Nobody here looks happy.';
 
-	return ['My shares, down two percent. Gold, up.', 'My shares, down a fifth. Gold, up again.', 'My shares, down by half. Gold has never been dearer.'][nightsHeld(g)];
+	return ['My shares, down two percent. Gold, up.', 'My shares, down a fifth. Gold, up again.', 'My shares, down by half. Gold has never been dearer.'][day];
 }
 
-//the prices on the board change all the time, up in green and down in red
-function paintBoard(context, time) {
+//the prices on the board change all the time, up in green and down in red; the last row is gold, which goes against the shares
+function paintBoard(context, time, g) {
+	const soared = marketDay(g) === 3;
 	for (let row = 0; row < 5; row++) {
 		const y = 14 + row * 8,
 			turn = Math.floor(time / 1300 + row * 2.3);
 
 		rect(context, 66, y, 90, 3, '#e0c040');
-		rect(context, 170, y, 24 + turn * 7 % 16, 3, turn % 3 ? '#e04040' : '#40c040');
+		rect(context, 170, y, 24 + turn * 7 % 16, 3, soared === (row < 4) ? '#40c040' : '#e04040');
 		rect(context, 220, y, 34, 3, '#e0e0e0');
 	}
 }

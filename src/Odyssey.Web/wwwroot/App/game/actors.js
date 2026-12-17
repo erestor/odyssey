@@ -7,7 +7,7 @@ import { cutFree, takeApart, talkToDundy } from './rooms/camp.js';
 import { gasGang } from './rooms/cejl.js';
 import { giveCassette, giveFilm, rebuildReceiver } from './rooms/fuk-inside.js';
 import * as poses from './poses.js';
-import { anglerGear, chiefHat, emperorHat, featherJacket, grannyGear, guardGear, officerHat, shopGear } from './hats.js';
+import { anglerGear, chiefHat, emperorHat, featherJacket, grannyGear, guardGear, officeGear, officerHat, penguinGear, shopGear } from './hats.js';
 import { arrest } from './rooms/ny-airport.js';
 import { takePepsi } from './rooms/basketball-court.js';
 import { serve } from './rooms/vlada-hall.js';
@@ -902,7 +902,8 @@ export default {
 		y: 172,
 		dir: 'S',
 		costume: {
-			colors: { shirt: '#e8e8f0', shirtShade: '#c8c8d0', pants: '#2a2a4a', hair: '#e0c060' }
+			colors: { shirt: '#f0f0f8', shirtShade: '#d0d0dc', pants: '#d0a080', shoes: '#1c2244', hair: '#e0c060' },
+			hat: officeGear
 		},
 		look: g => g.say('The woman at the door. Her job is to make sure nobody sees anything.'),
 		interact: async g => {
@@ -918,7 +919,8 @@ export default {
 		y: 166,
 		dir: 'E',
 		costume: {
-			colors: { shirt: '#1a1a22', shirtShade: '#0a0a12', pants: '#1a1a22', hair: '#3a3a3a', shoes: '#e8a020' }
+			colors: { shirt: '#1a1a22', shirtShade: '#0a0a12', pants: '#1a1a22', hair: '#3a3a3a', shoes: '#e8a020' },
+			hat: penguinGear
 		},
 		look: g => g.say('Penguin. He knows the release date of every simulator ever made, and dresses like his house.'),
 		interact: async g => {

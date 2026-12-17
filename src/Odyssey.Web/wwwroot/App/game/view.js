@@ -1,6 +1,8 @@
 import { polygon, rect, seeded } from '../engine/paint.js';
 import { getGlyph } from '../engine/font.js';
 
+const lastSteps = new Map(); //of those who step aside, see stepAside
+
 //Helpers for screens that are not seen flat from the side. A surface (a wall, a house front) is a function that turns a place on it,
 //given by how far along it is (0-1) and how high up it is (0-1), into a point of the screen.
 
@@ -76,15 +78,32 @@ export function passers(walkers, feet) {
 		y: feet - 50,
 		width: 320,
 		height: 50,
+		baseline: feet,
 		visible: g => walkers.some(walker => walkerX(walker, g.time) !== null),
-		draw: (context, time) => {
+		draw: (context, time, g) => {
 			for (const walker of walkers) {
 				const x = walkerX(walker, time);
 				if (x !== null)
-					paintPasser(context, x, feet, walker, Math.floor(time / 200) % 2);
+					paintPasser(context, x, feet + stepAside(walker, g, x, feet), walker, Math.floor(time / 200) % 2);
 			}
 		}
 	};
+}
+
+//How far up (less than 0) or down the screen somebody walking by steps so as not to walk through the player: behind him when the player
+//is nearer, round the front when he is farther. The key tells the walkers apart; nobody jumps aside, so each one's last step is kept.
+export function stepAside(key, g, x, feet) {
+	const room = 7,
+		{ player, time } = g,
+		clear = player.y >= feet ? Math.min(0, player.y - room - feet) : Math.max(0, player.y + room - feet),
+		wanted = clear * Math.min(1, Math.max(0, (44 - Math.abs(player.x - x)) / 24)),
+		last = lastSteps.get(key),
+		passed = last ? time - last.time : -1,
+		most = passed >= 0 && passed < 1000 ? passed * 0.04 : Infinity,
+		aside = most === Infinity ? wanted : last.aside + Math.min(most, Math.max(-most, wanted - last.aside));
+
+	lastSteps.set(key, { aside, time });
+	return Math.round(aside);
 }
 
 //where a walker is at the time, or null while he is off the screen between his rounds

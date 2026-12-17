@@ -413,6 +413,9 @@ export class Game {
 			return;
 
 		this.state.playTime += dt;
+		if (!this.busy)
+			this.room.definition.onUpdate?.(this.api);
+
 		this._updateTimers(dt);
 		this._updateTexts(dt);
 		this._updateChatter(dt);
@@ -888,7 +891,7 @@ export class Game {
 
 		const objects = room.objects
 				.filter(object => object.hasVisual && object.isVisible(this.api))
-				.map(object => ({ baseline: object.baseline, draw: () => object.draw(context, this.time, this.api) })),
+				.map(object => ({ baseline: object.baselineNow(this.api), draw: () => object.draw(context, this.time, this.api) })),
 			actors = this._actorsInRoom().map(actor => ({ baseline: actor.y, draw: () => actor.draw(context) }));
 
 		[...objects, ...actors]

@@ -83,6 +83,11 @@ export class RoomObject {
 		return !this.definition.visible || this.definition.visible(api);
 	}
 
+	//something that moves nearer and farther gives its baseline as a function
+	baselineNow(api) {
+		return typeof this.baseline === 'function' ? this.baseline(api) : this.baseline;
+	}
+
 	contains(x, y) {
 		if (this.polygon)
 			return pointInPolygon({ x, y }, this.polygon);
