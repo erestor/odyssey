@@ -166,6 +166,7 @@ The notes in `screens.txt` give some screens an animation. Each repainted screen
 | Orion Systems | Computers | Done | The programmers behind the monitors duck when Marinel comes near, the woman steps in his way, models turn on their threads. |
 | Penguin's house | (not in the notes) | Done | The eyes blink, propellers and the radar turn, a cat stalks the lowest plane, an airliner crosses the sky. |
 | Penguin's house, inside | (not in the notes) | Done | Penguin flies until Marinel comes in, the models sway, the clocks tick, something shakes the hatch. |
+| Bob's shack | (not in the notes) | Done | Smoke, the weathervane, Bob's shadow flies in the window, a train passes, a hedgehog crosses the grass. |
 | Stock exchange | People, the board | Done | The traders wave and the prices on the board change. |
 | Airport | Planes landing and taking off (from the merged exterior) | Done | Planes land and take off in the windows beside the counter. |
 
