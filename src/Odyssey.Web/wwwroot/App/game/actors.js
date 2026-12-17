@@ -7,7 +7,7 @@ import { cutFree, takeApart, talkToDundy } from './rooms/camp.js';
 import { gasGang } from './rooms/cejl.js';
 import { giveCassette, giveFilm, rebuildReceiver } from './rooms/fuk-inside.js';
 import * as poses from './poses.js';
-import { anglerGear, chiefHat, emperorHat, guardGear, officerHat } from './hats.js';
+import { anglerGear, chiefHat, emperorHat, featherJacket, grannyGear, guardGear, officerHat, shopGear } from './hats.js';
 import { arrest } from './rooms/ny-airport.js';
 import { takePepsi } from './rooms/basketball-court.js';
 import { serve } from './rooms/vlada-hall.js';
@@ -16,6 +16,7 @@ import { flameTests } from './rooms/chemistry.js';
 import { showReceipt, talkToKleinert } from './rooms/informatics.js';
 import { claimPrize } from './rooms/invex-escom.js';
 import { buyDisks } from './rooms/invex-vr.js';
+import { irenaGear, typing } from './irena.js';
 import { talkToLudwig } from './rooms/ludwig-house.js';
 import { talkToNapoleon } from './rooms/napoleon-house.js';
 import { showSequel } from './rooms/penguin-inside.js';
@@ -678,11 +679,14 @@ export default {
 		name: 'Shadow of the Beast',
 		talkColor: '#a0e0f0',
 		room: 'houses',
-		x: 96,
+		x: 98,
 		y: 166,
 		dir: 'S',
+		work: 'preening',
 		costume: {
-			colors: { shirt: '#7ab0c0', shirtShade: '#5a90a0', pants: '#2a2a3a', hair: '#e0e0e0' }
+			colors: { shirt: '#7ab0c0', shirtShade: '#5a90a0', pants: '#2a2a3a', hair: '#e0e0e0' },
+			poses,
+			hat: featherJacket
 		},
 		look: g => g.say('Shadow of the Beast, in a feathered jacket of metal fans, after the game. Every feather rattles.'),
 		interact: async g => {
@@ -702,11 +706,16 @@ export default {
 		name: 'Shop assistant',
 		talkColor: '#ffe0a0',
 		room: 'shop',
-		x: 170,
-		y: 166,
-		dir: 'W',
+		//behind the counter
+		x: 104,
+		y: 149,
+		dir: 'S',
+		walkTo: { x: 104, y: 163, dir: 'N' },
+		work: 'labelling',
 		costume: {
-			colors: { shirt: '#d05050', shirtShade: '#b03838', pants: '#3a3a4a', hair: '#e0b060' }
+			colors: { shirt: '#d05050', shirtShade: '#b03838', pants: '#3a3a4a', hair: '#e0b060' },
+			poses,
+			hat: shopGear
 		},
 		look: g => g.say('The shop assistant. She sells everything, and approves of nothing.'),
 		interact: buyMask,
@@ -718,12 +727,14 @@ export default {
 		name: 'Old lady',
 		talkColor: '#ffc0e0',
 		room: 'charvatska',
-		x: 146,
-		y: 168,
+		x: 86,
+		y: 164,
 		dir: 'S',
 		visible: false,
 		costume: {
-			colors: { shirt: '#8a6a9a', shirtShade: '#6a4a7a', pants: '#4a3a4a', hair: '#e8e8e8' }
+			colors: { shirt: '#8a6a9a', shirtShade: '#6a4a7a', pants: '#4a3a4a', hair: '#e8e8e8' },
+			poses,
+			hat: grannyGear
 		}
 	},
 
@@ -779,16 +790,21 @@ export default {
 		dir: 'W',
 		visible: false,
 		costume: {
-			colors: { shirt: '#8a6a4a', shirtShade: '#6a4a2a', pants: '#3a3a4a', hair: '#4a3020' }
+			colors: { shirt: '#8a6a4a', shirtShade: '#6a4a2a', pants: '#3a3a4a', hair: '#4a3020' },
+			poses
 		},
 		look: g => g.say('The Pirate. An ordinary young man in a cardigan.'),
 		interact: g => g.dialog('pirate')
 	},
 	officer: officer('#5a6a4a', '#8a6a3a', {
+		work: 'counting',
 		look: g => g.say('A Software Police officer in plain clothes. Very plain.')
 	}),
 	officer2: officer('#6a4a5a', '#2a2a2a', {
-		look: g => g.say('The other officer. He is still looking at my badge.')
+		work: 'leafing',
+		look: g => g.say(g.flag('arrested') ?
+			'The other officer. He reads the records like a novel.' :
+			'The other officer. He is still looking at my badge.')
 	}),
 
 	//Act 2: Prague
@@ -815,11 +831,16 @@ export default {
 		name: 'Irena',
 		talkColor: '#ffb0e0',
 		room: 'irenaRoom',
-		x: 227,
-		y: 164,
-		dir: 'N',
+		x: 210,
+		y: 174,
+		dir: 'E',
+		sitting: true,
+		work: 'typing',
+		walkTo: { x: 174, y: 182, dir: 'E' },
 		costume: {
-			colors: { shirt: '#7a3a9a', shirtShade: '#5a2a7a', pants: '#2a3a6a', hair: '#a03a1a' }
+			colors: { pants: '#40588c', shoes: '#6c2838' },
+			poses: { typing },
+			hat: irenaGear
 		},
 		look: g => g.say('Irena, the youngest of Score. She rates the whole world by its puzzles.'),
 		interact: async g => {
@@ -1223,8 +1244,10 @@ function officer(shirt, hair, definition) {
 		y: 176,
 		dir: 'W',
 		visible: false,
+		workRoom: 'pirateLair',
 		costume: {
-			colors: { shirt, shirtShade: shirt, pants: '#3a3a3a', hair }
+			colors: { shirt, shirtShade: shirt, pants: '#3a3a3a', hair },
+			poses
 		},
 		interact: g => briefOfficer(g),
 		useItem: {

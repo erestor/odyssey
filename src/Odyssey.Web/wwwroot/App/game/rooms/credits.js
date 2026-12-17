@@ -11,7 +11,7 @@ import shadowHall from './shadow-hall.js';
 //they are scenes without the player, where actors are placed for the gag
 const gags = [
 	['creditsIrena', async g => {
-		place(g, 'irena', 'creditsIrena', 200, 170, 'S');
+		place(g, 'irena', 'creditsIrena', 200, 174, 'S');
 		await g.narrate('Score, November 1994. Irena writes the walkthrough of a certain agent\'s adventure.');
 		await g.say('irena', [
 			'Step one: get mugged on Cejl. Trust me.',

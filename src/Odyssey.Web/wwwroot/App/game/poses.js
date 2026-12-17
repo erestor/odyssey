@@ -426,6 +426,289 @@ function paintLauncher(context, colors, kick) {
 	rect(context, 16 - kick, 9, 3, 3, colors.skin);
 }
 
+//Shadow in front of his door: he smooths the feathers on his shoulder, polishes one of them with a cloth, and looks at anything but Marinel
+export const preening = {
+	frames: 30,
+	fps: 3,
+	paint: (context, index, colors) => {
+		rect(context, 1, 16, 2, 10, colors.shirt);
+		rect(context, 1, 26, 2, 3, colors.skin);
+		if (index < 10) {
+			//an arm across the chest, and the hand goes down the shoulder
+			rect(context, 11, 19, 4, 3, colors.shirtShade);
+			rect(context, 5, 18, 7, 3, colors.shirtShade);
+			rect(context, 2, 13 + index % 5, 4, 3, colors.skin);
+			look(context, colors, -1, 1);
+		}
+		else if (index < 20) {
+			const round = [[0, 0], [1, 1], [0, 2], [-1, 1]][index % 4];
+			rect(context, 13, 16, 2, 6, colors.shirt);
+			rect(context, 9, 21, 5, 3, colors.shirtShade);
+			rect(context, 6 + round[0], 19 + round[1], 5, 4, '#f4f0e0');
+			rect(context, 8 + round[0], 20 + round[1], 3, 3, colors.skin);
+			if (index % 4 === 2)
+				rect(context, 5, 17, 1, 1, '#ffffff');
+			look(context, colors, 0, 1);
+		}
+		else {
+			rect(context, 13, 16, 2, 10, colors.shirt);
+			rect(context, 13, 26, 2, 3, colors.skin);
+			if (index < 28)
+				look(context, colors, index < 24 ? -1 : 1, -1);
+			else
+				closeEyes(context, colors);
+		}
+	}
+};
+
+//the Pirate on his chair, caught and not sorry: arms crossed, half a smile, and now and then a look at his screens
+export const smug = {
+	frames: 16,
+	fps: 2,
+	paint: (context, index, colors, talking) => {
+		//the hood of the cardigan, down at last, and a T-shirt under it
+		rect(context, 2, 12, 3, 3, colors.shirtShade);
+		rect(context, 11, 12, 3, 3, colors.shirtShade);
+		rect(context, 6, 13, 4, 18, '#d8d8d0');
+		rect(context, 7, 23, 2, 4, '#c02020');
+
+		rect(context, 1, 14, 2, 6, colors.shirt);
+		rect(context, 13, 14, 2, 6, colors.shirt);
+		rect(context, 1, 19, 14, 3, colors.shirtShade);
+		rect(context, 2, 18, 11, 2, colors.shirt);
+		rect(context, 11, 17, 3, 2, colors.skin);
+		rect(context, 2, 20, 3, 2, colors.skin);
+		if (!talking) {
+			rect(context, 7, 10, 3, 1, colors.mouth);
+			rect(context, 10, 9, 1, 1, colors.mouth);
+		}
+
+		look(context, colors, index > 10 ? 1 : 0, 0);
+	}
+};
+
+//an officer counts disks: one out of the pile in his hand, held up, and down into the box beside him
+export const counting = {
+	frames: 8,
+	fps: 4,
+	paint: (context, index, colors) => {
+		rect(context, 1, 14, 2, 8, colors.shirt);
+		rect(context, 1, 21, 5, 2, colors.shirt);
+		rect(context, 4, 22, 3, 2, colors.skin);
+		for (let disk = 0; disk < 4; disk++)
+			rect(context, 4, 18 + disk, 5, 1, disk % 2 ? '#2a2a70' : '#202020');
+
+		if (index < 3) {
+			rect(context, 13, 14, 2, 8, colors.shirt);
+			rect(context, 10, 20, 4, 2, colors.shirt);
+			rect(context, 9, 19, 2, 3, colors.skin);
+		}
+		else {
+			rect(context, 13, 14, 4, 2, colors.shirt);
+			rect(context, 16, 15, 2, 6, colors.shirt);
+			rect(context, 16, 21, 2, 2, colors.skin);
+		}
+
+		if (index === 3 || index === 4)
+			rect(context, 15, 23, 5, 5, '#2a2a70');
+		else if (index === 5 || index === 6)
+			rect(context, 15, index === 5 ? 30 : 38, 5, 5, '#2a2a70');
+
+		if (index % 4 > 1)
+			rect(context, 7, 10, 2, 1, colors.mouth);
+
+		look(context, colors, index < 3 ? 0 : 1, 1);
+	}
+};
+
+//another one from the side, leafing through a card file on a desk and stopping to read one of the cards
+export const leafing = {
+	side: true,
+	frames: 16,
+	fps: 3,
+	paint: (context, index, colors) => {
+		const reads = index > 9,
+			turn = index % 3;
+
+		rect(context, 8, 15, 3, 6, colors.shirtShade);
+		rect(context, 9, 20, 8, 3, colors.shirt);
+		rect(context, 9, 22, 8, 1, '#00000040');
+		rect(context, 17, 20, 3, 2, colors.skin);
+		if (reads) {
+			rect(context, 18, 12, 1, 8, '#f8f4e4');
+			rect(context, 17, 18, 2, 3, colors.skin);
+		}
+		else
+			rect(context, 18 + turn, 17 - turn % 2, 1, 4, '#f8f4e4');
+	}
+};
+
+//the old lady at her door pours tea into a cup, though nobody has said yes yet, and holds it out
+export const pouring = {
+	frames: 24,
+	fps: 4,
+	paint: (context, index, colors) => {
+		const pours = index < 14,
+			tilt = pours && index > 2 ? 1 : 0,
+			cupX = pours ? 1 : -4,
+			potX = 10,
+			potY = pours ? 15 - tilt : 21;
+
+		//the hand with the cup on its saucer
+		rect(context, 1, 15, 2, 8, colors.shirt);
+		rect(context, Math.min(1, cupX + 2), 23, 5, 3, colors.shirtShade);
+		rect(context, cupX - 1, 25, 7, 1, '#d8dce4');
+		rect(context, cupX, 22, 5, 3, '#f8f8f4');
+		rect(context, cupX, 23, 5, 1, '#d070a0');
+		rect(context, cupX + 2, 26, 2, 2, colors.skin);
+
+		//the other one with the pot
+		rect(context, 13, 15, 2, 6, colors.shirt);
+		rect(context, 14, potY, 3, 3, colors.skin);
+		rect(context, potX - 1, potY - 1, 6, 6, '#3c74b8');
+		rect(context, potX, potY - 2, 4, 1, '#3c74b8');
+		rect(context, potX + 1, potY - 3, 2, 1, '#f0d060');
+		rect(context, potX, potY + 1, 3, 2, '#f8f8f4');
+		rect(context, potX - 3, potY + 1 + tilt, 2, 1, '#3c74b8');
+		rect(context, potX - 4, potY + tilt * 2, 1, 1, '#3c74b8');
+		if (tilt) {
+			rect(context, potX - 5, potY + 2, 1, 22 - potY - 2, '#a86028');
+			rect(context, cupX + 1, 20 - index % 3, 1, 1, '#ffffff90');
+		}
+		else if (!pours) {
+			rect(context, cupX + 1, 20 - index % 4, 1, 1, '#ffffffa0');
+			rect(context, cupX + 3, 19 - (index + 2) % 4, 1, 1, '#ffffffa0');
+		}
+
+		look(context, colors, pours ? -1 : 0, pours ? 1 : 0);
+	}
+};
+
+//Shadow's crest and the fans on his shoulders are painted on him as a hat; this takes them off him again
+const flatten = context => {
+	context.clearRect(-2, -5, 20, 5);
+	context.clearRect(-2, 9, 6, 4);
+	context.clearRect(-2, 13, 5, 6);
+	context.clearRect(12, 9, 6, 4);
+	context.clearRect(13, 13, 5, 6);
+};
+
+//Shadow back from the rain: his crest hangs in his face, and he wrings the water out of his feathers
+export const wringing = {
+	frames: 12,
+	fps: 5,
+	paint: (context, index, colors) => {
+		const twist = index < 8 ? index % 4 : 0,
+			grip = twist > 1 ? 1 : 0;
+
+		flatten(context);
+		rect(context, 3, 13, 10, 18, '#1c304860');
+		for (const [x, high] of [[3, 7], [5, 4], [8, 3], [11, 6], [12, 8]])
+			rect(context, x, 1, 1, high, '#a0b8c4');
+
+		//the feathers on his shoulders hang down, dripping
+		for (const x of [1, 14]) {
+			rect(context, x - 1, 14, 3, 5, '#5c8498');
+			rect(context, x, 15, 1, 6, '#c8e4f0');
+		}
+
+		rect(context, 1, 18, 3, 5, colors.shirtShade);
+		rect(context, 12, 18, 3, 5, colors.shirtShade);
+		rect(context, 4 + grip, 21 + grip, 3, 3, colors.skin);
+		rect(context, 9 - grip, 22 - grip, 3, 3, colors.skin);
+		rect(context, 7, 22, 2, 2, '#c8e4f0');
+		for (const [x, start] of [[7, 0], [1, 4], [14, 8], [8, 6]])
+			rect(context, x, 25 + (index + start) % 12 * 2, 1, 2, '#b0d0f0');
+
+		look(context, colors, 0, index < 8 ? 1 : 0);
+	}
+};
+
+//Shadow after the format: plucked down to his vest, he looks at a feather that is left, sticks it back, and it falls off
+export const plucked = {
+	frames: 20,
+	fps: 3,
+	paint: (context, index, colors) => {
+		flatten(context);
+		rect(context, 3, 13, 10, 18, '#e4dcc8');
+		rect(context, 3, 13, 2, 3, colors.skin);
+		rect(context, 11, 13, 2, 3, colors.skin);
+		rect(context, 6, 13, 4, 2, colors.skin);
+		rect(context, 3, 30, 10, 1, '#b8b09c');
+		for (const [x, y] of [[4, 18], [10, 21], [6, 26], [11, 28], [3, 23]]) {
+			rect(context, x, y, 2, 3, '#88b8c8');
+			rect(context, x, y + 2, 2, 1, '#385464');
+		}
+
+		//one is left of the crest
+		rect(context, 8, -3, 1, 3, '#c8e4f0');
+		rect(context, 9, -4, 2, 1, '#c8e4f0');
+		rect(context, 1, 14, 2, 12, colors.skin);
+		rect(context, 1, 26, 2, 3, colors.skin);
+		const back = index >= 8 && index < 13,
+			falling = index >= 13 ? index - 13 : -1;
+
+		if (back) {
+			rect(context, 13, 14, 2, 5, colors.skin);
+			rect(context, 11, 12, 3, 3, colors.skin);
+			rect(context, 11, 9, 2, 4, '#c8e4f0');
+		}
+		else if (falling >= 0) {
+			rect(context, 13, 14, 2, 12, colors.skin);
+			rect(context, 13, 26, 2, 3, colors.skin);
+			rect(context, 15 + falling % 2, 13 + falling * 5, 2, 3, '#c8e4f0');
+		}
+		else {
+			rect(context, 13, 14, 2, 8, colors.skin);
+			rect(context, 9, 20, 5, 2, colors.skin);
+			rect(context, 8, 16, 2, 5, '#c8e4f0');
+		}
+
+		if (index > 17)
+			closeEyes(context, colors);
+		else
+			look(context, colors, back || falling >= 0 ? 1 : 0, back ? 0 : 1);
+	}
+};
+
+//the shop assistant sticks prices on tins: each one she takes from her right, labels and puts down on her left. Every third one she
+//stops, and looks over her glasses at whoever is in the shop
+export const labelling = {
+	frames: 24,
+	fps: 3,
+	paint: (context, index, colors) => {
+		const watching = index >= 18,
+			step = watching ? 2 : index % 6,
+			tin = [-4, 0, 6, 6, 12, 17][step],
+			pressed = step === 3;
+
+		rect(context, 1, 14, 2, 7, colors.shirt);
+		rect(context, 13, 14, 2, 7, colors.shirt);
+		rect(context, Math.min(1, tin), 20, 4, 3, colors.shirtShade);
+		rect(context, Math.min(tin + 1, 13), 21, 2, 2, colors.skin);
+		rect(context, tin, 19, 5, 6, '#98a0a8');
+		rect(context, tin, 20, 5, 4, '#f4f0e0');
+		if (step >= 3)
+			rect(context, tin + 2, 21, 2, 1, '#b83030');
+
+		//the gun with the labels in her other hand
+		const gunY = pressed ? 17 : 14;
+		if (step < 4) {
+			rect(context, 11, gunY + 1, 4, 3, colors.shirtShade);
+			rect(context, 10, gunY, 3, 3, colors.skin);
+			rect(context, 7, gunY, 4, 2, '#3c74b8');
+			rect(context, 7, gunY + 2, 1, 1, '#f8f8f0');
+		}
+		else
+			rect(context, 12, 20, 3, 3, colors.skin);
+
+		if (watching)
+			rect(context, 6, 4, 5, 1, colors.hair);
+		else
+			look(context, colors, step < 2 ? -1 : step > 3 ? 1 : 0, 1);
+	}
+};
+
 //Dundy, whose hands are tied over his book: he reads a page down, and turning it takes him three tries
 export const reading = {
 	frames: 24,

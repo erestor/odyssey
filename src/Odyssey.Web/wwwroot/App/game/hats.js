@@ -106,6 +106,96 @@ export function guardGear(context, facing) {
 		rect(context, 9, 0, 2, 2, '#e0c048');
 }
 
+//the old lady of Charvatská: a white bun, round glasses, a crocheted shawl with a frill, and an apron with a pocket
+export function grannyGear(context, facing) {
+	const wool = '#f0c8d8',
+		cotton = '#f4f0e4',
+		east = facing === 'E';
+
+	rect(context, east ? 2 : 6, -3, 4, 4, '#e8e8e8');
+	rect(context, east ? 2 : 6, 0, 4, 1, '#b8b8c0');
+	const [left, wide] = east ? [4, 8] : [2, 12];
+	rect(context, left, 12, wide, 6, wool);
+	for (let x = left; x < left + wide; x += 2) {
+		rect(context, x, 14, 1, 1, '#b05c88');
+		rect(context, x + 1, 16, 1, 1, '#b05c88');
+		rect(context, x, 18, 1, 1, wool);
+	}
+
+	if (facing === 'N')
+		return;
+
+	rect(context, east ? 9 : 4, 22, east ? 3 : 8, 14, cotton);
+	if (east)
+		return;
+
+	rect(context, 4, 21, 8, 1, '#c87898');
+	rect(context, 6, 26, 4, 3, '#dcd4c0');
+	for (const [x, y] of [[5, 24], [10, 24], [5, 31], [9, 33]])
+		rect(context, x, y, 1, 1, '#d85068');
+
+	for (const x of [5, 8]) {
+		rect(context, x, 5, 3, 1, '#a88838');
+		rect(context, x, 8, 3, 1, '#a88838');
+	}
+	rect(context, 7, 6, 2, 1, '#a88838');
+}
+
+//the shop assistant's bun and apron, and the glasses low on her nose, so that she can look over them
+export function shopGear(context, facing) {
+	const hair = '#c89444',
+		white = '#f4f0e4';
+
+	if (facing === 'E') {
+		rect(context, 1, 0, 4, 4, hair);
+		rect(context, 8, 14, 3, 17, white);
+		rect(context, 9, 8, 4, 1, '#34486c');
+		return;
+	}
+
+	rect(context, 5, -3, 6, 3, hair);
+	rect(context, 6, -3, 3, 1, '#f0cc88');
+	if (facing === 'N') {
+		rect(context, 3, 22, 10, 2, white);
+		rect(context, 6, 24, 1, 5, white);
+		rect(context, 9, 24, 1, 5, white);
+		return;
+	}
+
+	rect(context, 5, 15, 6, 8, white);
+	rect(context, 4, 22, 8, 9, white);
+	rect(context, 5, 8, 2, 1, '#34486c');
+	rect(context, 9, 8, 2, 1, '#34486c');
+	rect(context, 7, 8, 2, 1, '#8c98a8');
+}
+
+//Shadow's jacket: rows of feathers that are little metal fans, a big one on each shoulder, and a crest to match
+export function featherJacket(context, facing) {
+	const east = facing === 'E',
+		[left, wide] = east ? [4, 8] : [3, 10];
+
+	for (let row = 0; row < 5; row++) {
+		for (let x = left - row % 2; x < left + wide; x += 3) {
+			const from = Math.max(left, x),
+				width = Math.min(left + wide, x + 3) - from;
+
+			rect(context, from, 14 + row * 3, width, 3, row % 2 ? '#6c98ac' : '#88b8c8');
+			rect(context, from, 16 + row * 3, width, 1, '#385464');
+			rect(context, Math.min(x + 1, left + wide - 1), 14 + row * 3, 1, 2, '#d8f0f8');
+		}
+	}
+
+	//the fans on the shoulders
+	for (const [x, dir] of east ? [[7, -1]] : [[3, -1], [12, 1]]) {
+		for (const [out, y, high] of [[0, 10, 6], [1, 9, 7], [2, 9, 8], [3, 10, 8], [4, 12, 6]])
+			rect(context, x + out * dir, y, 1, high, out % 2 ? '#2c4454' : '#f0f8fc');
+		rect(context, x, 15, 1, 2, '#e0c060');
+	}
+
+	for (const [x, y, color] of [[5, -2, '#88b8c8'], [7, -4, '#e8f4fc'], [9, -3, '#6c98ac'], [10, -1, '#c8e4f0']])
+		rect(context, x - (east ? 2 : 0), y, 2, 3 - y, color);
+}
+
 //a submachine gun on the back, with its strap across the chest
 function paintGun(context, facing) {
 	const steel = '#282c30',

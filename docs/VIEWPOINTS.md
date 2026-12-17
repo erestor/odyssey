@@ -44,8 +44,8 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | Street | `street.js` | Corner | A shallow angle along the shop fronts, so the row of shop, pawnshop, newsstand and booth recedes towards the corner with Shadow's house. |
 | Shop | `shop.js` | Frontal | From the door: the counters across the back, the carnival masks on the wall above them. |
 | Shadow's and the Pirate's houses | `houses.js` | Side-on | Two doors side by side, flat and equal. The joke is that they are neighbours. |
-| Shadow's hall | `shadow-hall.js` | Corner | Door and calendar on one wall, computer and notepad on the other, the umbrella by the door. |
-| Pirate's lair | `pirate-lair.js` | High, corner | The same angle as in the prologue, now lit: the officers search the room full of drives and disk boxes. |
+| Shadow's hall | `shadow-hall.js` | Along | Down the narrow hall: the door on the left, the calendar and the umbrella on the wall facing it, the computer and the notepad on the desk at the end. |
+| Pirate's lair | `pirate-lair.js` | High, corner | The same angle as in the prologue, now lit by a bare bulb, which shows an ordinary student's room: the officers search the drives and disk boxes, and the Pirate sits on his chair in the middle. |
 | Invex map | `invex-map.js` | Map | |
 | Score stand | `invex-score.js` | Corner, wide | Pulled back and a little raised, so the stand is one of several in a larger piece of the fair, with the crowd passing between them. |
 | History of computers | `invex-history.js` | Side-on | A long scrolling hall of glass cases; a flat panorama scrolls best. |
@@ -68,7 +68,7 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | Cejl | `cejl.js` | Corner, wide | Across a wide street with a tram line to the old Radost theatre, which stands on its own; the front is on the left, the hall of iron and glass runs away to the right. The gang waits under the lamp on our pavement. |
 | Ludwig's house | `ludwig-house.js` | Frontal | Square on from across the street, the steps and the door in the middle. |
 | Haquel's villa | `haquel-villa.js` | Frontal | Through the gate with the card reader in the foreground, the path leading to the door in the depth. |
-| Charvatská | `charvatska.js` | Corner | An ordinary house at three quarters; nothing special, which is right for the wrong house. |
+| Charvatská | `charvatska.js` | Corner | An ordinary house at three quarters; nothing special, which is right for the wrong house. Its street runs on to the right up to Slovanské náměstí: the wing of the school closes the row, the park the view, and the trolleybus of the square passes and stops in front of the house. |
 
 ## Brazil
 
@@ -104,8 +104,8 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | Vision, outside | `vision-outside.js` | Frontal | The two shop windows are symmetric round the door. It also sets it apart from Video-Boss. |
 | Vision | `vision.js` | Corner | The three shelves along two walls, the counter and the poster by the door. |
 | Basketball court | `basketball-court.js` | High, corner | The lines of the court show, the hoop at the far end, the nerd and the ice box at the near sideline. |
-| Irena's house | `irena-house.js` | Frontal | Square on from the gate, with the window Irena calls from, the dish and the gnome. |
-| Irena's room | `irena-room.js` | Corner | Posters on one wall, the computer and the answering machine on the other. |
+| Irena's house | `irena-house.js` | Frontal | Square on from the open gate in the wire fence, across the front garden, with the window Irena calls from, the dish and the gnome; the family houses and blocks of flats of Skalka around it. |
+| Irena's room | `irena-room.js` | Corner | The bed under the posters, the chest of drawers with the mirror and the answering machine, and the desk under the window, with Irena at her computer in profile. |
 | Peter Lee's bar, outside | `bar-outside.js` | Corner | The sign hangs out over the pavement, the houses recede behind it. |
 | Peter Lee's bar | `bar.js` | Along | Down the bar: the counter and the shelf of drinks recede on one side, the empty tables on the other. |
 | Penguin's house | `penguin-house.js` | Frontal | The penguin shape has to read as a silhouette. |

@@ -71,7 +71,7 @@ const seatDrop = 8,
 //a 16x48 figure drawn in code, so the game is playable before any art exists; an optional beard color grows a beard down the chest.
 //poses are { name: { frames, fps, side, body, paint: (context, index, colors, talking) => {} } }: the figure is drawn without arms and paint adds
 //them. It faces the camera, or stands sideways with side, and paint draws the whole of it above the legs with body.
-//hat(context, facing) paints a hat on the head, which starts at the row 0; facing is 'S', 'N' or 'E'
+//hat(context, facing, talking) paints a hat on the head, which starts at the row 0; facing is 'S', 'N' or 'E'
 export class PlaceholderCostume {
 	constructor(colors = {}, poses = {}, hat = null) {
 		this.colors = { ...placeholderColors, ...colors };
@@ -211,7 +211,7 @@ export class PlaceholderCostume {
 			}
 			rect(context, 7, 10, 2, 1, talking ? c.mouth : c.beard ?? c.skinShade);
 		}
-		this.hat?.(context, facing);
+		this.hat?.(context, facing, talking);
 		pose?.paint(context, poseIndex, c, talking);
 		return canvas;
 	}

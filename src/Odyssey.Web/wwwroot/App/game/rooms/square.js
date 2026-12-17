@@ -1,5 +1,5 @@
 import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
-import { rain, sideExit, streetRoom } from '../brno.js';
+import { paintTrolleybus, rain, sideExit, streetRoom, trolleybusComing, trolleybusDistance, trolleybusEvery } from '../brno.js';
 import { track } from '../maps.js';
 import { paintOn, plane } from '../view.js';
 
@@ -7,8 +7,7 @@ import { paintOn, plane } from '../view.js';
 //and comes out when Marinel brings Dundy home.
 const hidden = g => g.flag('readNote') && !g.flag('dundyFree'),
 	ground = 96, //the park is seen from a first floor window, so most of the screen is its ground
-	road = 104,
-	every = 21000;
+	road = 104;
 
 //the road of the trolleybus runs through the park along its edge, away from the camera into the street to the left of the school:
 //how far down the screen it is at a distance, and its middle and half its width there
@@ -17,7 +16,6 @@ const roadY = distance => ground + (200 - ground) / distance,
 	halfRoad = y => (y - ground) * 44 / (200 - ground),
 	//the houses along that street
 	houses = plane(0, 100, 58, 82, 96, 22),
-	lineNumber = ['.#..###.###', '##....#...#', '.#..###.###', '.#....#.#..', '###.###.###'], //132
 	autumn = ['#8a4a20', '#b0642a', '#c88830', '#d8a840', '#7a7a34'];
 
 export default {
@@ -160,102 +158,12 @@ function trolleybus(id, near) {
 		height: near ? 99 : 74,
 		baseline: near ? 199 : road + 1,
 		visible: here,
-		draw: (context, time) => paintTrolleybus(context, trolleybusDistance(time), Math.floor(time / every) % 2),
+		draw: (context, time) => {
+			const y = Math.round(roadY(trolleybusDistance(time)));
+			paintTrolleybus(context, middleOf(y), y, Math.round(halfRoad(y) * 1.1), trolleybusComing(time));
+		},
 		look: g => g.say('A trolleybus, right through the middle of the park. The pigeons know the timetable.')
 	};
-}
-
-//how far away the trolleybus is at the time, or null while none is passing
-function trolleybusDistance(time) {
-	const part = time % every / 9000;
-	if (part > 1)
-		return null;
-
-	return 0.75 + 11 * (Math.floor(time / every) % 2 ? 1 - part : part);
-}
-
-//seen from behind or from the front, with its poles up to the wires
-function paintTrolleybus(context, distance, coming) {
-	const y = Math.round(roadY(distance)),
-		width = Math.round(halfRoad(y) * 1.1),
-		height = Math.round(width * 1.2),
-		middle = middleOf(y),
-		x = Math.round(middle - width / 2),
-		top = y - height,
-		//a part of it, given in hundredths of its width and height
-		part = (left, down, wide, tall, color) => {
-			const from = x + Math.round(width * left / 100),
-				start = top + Math.round(height * down / 100);
-
-			rect(context, from, start, Math.max(1, x + Math.round(width * (left + wide) / 100) - from),
-				Math.max(1, top + Math.round(height * (down + tall) / 100) - start), color);
-		};
-
-	for (const side of [-1, 1])
-		polygon(context, [middle + side * width * 0.15, top, middle + side * width * 0.15 + 1, top, middle + side * width * 0.14 + 1, y - width * 2.9,
-			middle + side * width * 0.14, y - width * 2.9], '#2a2a2a');
-
-	part(-4, 97, 108, 5, '#00000050');
-	part(8, 88, 18, 12, '#141418');
-	part(74, 88, 18, 12, '#141418');
-	part(3, 0, 94, 4, '#a09880');
-	part(0, 3, 100, 89, '#e4dcc0');
-	part(0, 54, 100, 34, '#b02c28');
-	part(0, 54, 100, 3, '#d85048');
-	part(0, 88, 100, 4, '#3c3a40');
-	part(0, 3, 4, 85, '#00000020');
-	part(96, 3, 4, 85, '#00000038');
-
-	//the number of the line in its window
-	if (width >= 16) {
-		const size = width >= 44 ? 2 : 1;
-		rect(context, Math.round(middle - 5.5 * size) - 2, top + 1, 11 * size + 4, 5 * size + 2, '#181818');
-		for (const [row, dots] of lineNumber.entries()) {
-			for (let dot = 0; dot < dots.length; dot++) {
-				if (dots[dot] === '#')
-					rect(context, Math.round(middle - 5.5 * size) + dot * size, top + 2 + row * size, size, size, '#f8e860');
-			}
-		}
-	}
-
-	if (coming) {
-		part(6, 19, 88, 33, '#2c3850');
-		part(8, 21, 40, 20, '#50688c');
-		part(52, 21, 40, 12, '#50688c');
-		part(49, 19, 2, 33, '#1c1c20');
-
-		//the driver with his cap
-		part(62, 30, 15, 12, '#d8a888');
-		part(60, 26, 19, 5, '#283050');
-		part(57, 42, 25, 10, '#4c6080');
-		part(14, 46, 20, 2, '#101014');
-		part(60, 48, 22, 2, '#101014');
-		part(36, 62, 28, 8, '#901c1c');
-		part(8, 68, 14, 9, '#fff8d0');
-		part(78, 68, 14, 9, '#fff8d0');
-		part(24, 71, 5, 4, '#f0a030');
-		part(71, 71, 5, 4, '#f0a030');
-		part(40, 78, 20, 6, '#f0f0f0');
-		part(-6, 24, 5, 12, '#202024');
-		part(101, 24, 5, 12, '#202024');
-	}
-	else {
-		part(14, 19, 72, 26, '#2c3850');
-		part(16, 21, 30, 10, '#50688c');
-		part(26, 34, 10, 11, '#584438');
-		part(56, 32, 11, 13, '#48404c');
-		part(22, 60, 56, 20, '#982420');
-		for (let slat = 63; slat < 79; slat += 5)
-			part(26, slat, 48, 2, '#701818');
-		part(5, 60, 9, 12, '#ff4830');
-		part(86, 60, 9, 12, '#ff4830');
-		part(5, 74, 9, 6, '#f0a030');
-		part(86, 74, 9, 6, '#f0a030');
-		part(88, 4, 2, 52, '#60605c');
-		part(95, 4, 2, 52, '#60605c');
-		for (let rung = 10; rung < 54; rung += 9)
-			part(88, rung, 9, 2, '#60605c');
-	}
 }
 
 function paintBackground(context, width, height) {
@@ -692,8 +600,8 @@ function paintChild(context, x, foot, coat, hair, step) {
 
 //they are in the air for two seconds before and after it passes them, at the start of its way out and at the end of its way back
 function paintPigeons(context, time) {
-	const round = time % (every * 2),
-		passing = Math.min(round, Math.abs(round - every - 9000), every * 2 - round),
+	const round = time % (trolleybusEvery * 2),
+		passing = Math.min(round, Math.abs(round - trolleybusEvery - 9000), trolleybusEvery * 2 - round),
 		lift = Math.max(0, 1 - passing / 2400);
 
 	for (const [index, [home, floor]] of [[44, 156], [56, 160], [66, 154], [166, 158], [176, 163], [186, 156]].entries()) {

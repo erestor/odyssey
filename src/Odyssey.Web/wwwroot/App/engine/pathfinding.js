@@ -27,15 +27,13 @@ export class WalkArea {
 	}
 
 	contains(point) {
-		if (this._edges.some(([a, b]) => distanceToSegment(point, a, b) <= boundaryTolerance))
-			return true;
-
-		return pointInPolygon(point, this.outer) && !this.holes.some(hole => pointInPolygon(point, hole));
+		return this._isInside(point) || this._edges.some(([a, b]) => distanceToSegment(point, a, b) <= boundaryTolerance);
 	}
 
-	//returns the point itself when walkable, otherwise the nearest point on the boundary
+	//returns the point itself when walkable, otherwise the nearest point on the boundary. The tolerance of contains does not apply here:
+	//from a point just outside, every way in would cross the boundary.
 	clamp(point) {
-		if (this.contains(point))
+		if (this._isInside(point))
 			return { x: point.x, y: point.y };
 
 		return this.polygons
@@ -96,6 +94,10 @@ export class WalkArea {
 			}
 		}
 		return [];
+	}
+
+	_isInside(point) {
+		return pointInPolygon(point, this.outer) && !this.holes.some(hole => pointInPolygon(point, hole));
 	}
 }
 

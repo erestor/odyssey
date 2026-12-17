@@ -135,9 +135,10 @@ There are 16 pixels of room on both sides of the figure.
 `g.pose('phone')` starts it and `g.pose(null)` or walking ends it. With a sprite sheet a pose is an animation named `phone-idle-S`, and `phone-talk-S` while talking.
 
 `work: 'hammer'` on an actor names the pose of what he is busy with. In his room he holds it from the moment the player comes in, turns to the player while
-they talk, and then goes back to it.
+they talk, and then goes back to it. `workRoom: 'pirateLair'` beside it names the room of the work when the actor starts somewhere else.
 
-It can also wear a hat: `costume: { colors, hat }`, where `hat(context, facing)` paints it on the head (see `hats.js`).
+It can also wear a hat: `costume: { colors, hat }`, where `hat(context, facing, talking)` paints it on the head (see `hats.js`),
+or repaints the whole figure above the legs, as Irena's does (`irena.js`).
 
 A sprite sheet costume replaces the placeholder once art exists:
 

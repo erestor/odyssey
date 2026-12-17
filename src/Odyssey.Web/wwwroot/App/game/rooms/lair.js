@@ -1,14 +1,18 @@
 import { dither, ellipse, polygon, rect, seeded } from '../../engine/paint.js';
-import { lettering } from '../view.js';
+import { track } from '../maps.js';
+import { lettering, paintOn, smallLettering } from '../view.js';
 
 //the lair is seen from high in the corner by the door: two walls meet in the far corner, the drives stand along the left one, beyond the door,
 //and the screens and the desk along the right one. A point on a wall is given by how far it is from the corner (0-1)
 //and how high up the wall (0-1).
-const corner = 190,
+export const corner = 190,
 	leftWall = (along, up) => [corner * (1 - along), 90 + 40 * along - up * (70 + 35 * along)],
 	rightWall = (along, up) => [corner + 130 * along, 90 + 35 * along - up * (70 + 25 * along)],
-	desk = [214, 104, 286, 120, 272, 138, 200, 122],
 	monitors = [0.2, 0.46, 0.72];
+
+const desk = [214, 104, 286, 120, 272, 138, 200, 122],
+	//the top of the bench, from the wall out into the room (0-1)
+	bench = (along, out) => [corner + 130 * along - 14 * out, 71.8 + 28.5 * along + 4 * out];
 
 //the blinking drives of the lair, also seen when the officers search it after the arrest: busy green lights, and one red
 export const drives = {
@@ -93,20 +97,37 @@ export default {
 	}
 };
 
-//the walls of drives and screens, the desk with its lamp, and the cartons of disks with the Dark Force label
-export function paintLair(context, width, height) {
-	polygon(context, [0, 0, corner, 0, corner, 90, 0, 130], '#26262f', '#1c1c26', 0.4);
-	polygon(context, [corner, 0, width, 0, width, 125, corner, 90], '#1e1e28', '#16161e', 0.4);
-	polygon(context, [0, 130, corner, 90, width, 125, width, height, 0, height], '#3a2a1a', '#30221a', 0.3);
+//the walls of drives and screens, the desk with its lamp, and the cartons of disks with the Dark Force label.
+//paintShell paints what is behind them: the bare walls and the floor
+export function paintLair(context, width, height, paintShell = paintDarkShell) {
+	paintShell(context, width, height);
 
-	//the racks of drives, each with its slots
+	//the racks, each with three drives, their slots and labels, and a vent at the bottom
 	for (let rack = 0; rack < 5; rack++) {
 		const from = 0.08 + rack * 0.15;
-		paintOn(context, leftWall, from, from + 0.11, 0.2, 0.85, '#3a3a44');
-		paintOn(context, leftWall, from, from + 0.11, 0.83, 0.85, '#4e4e5a');
-		for (let slot = 0; slot < 5; slot++)
-			paintOn(context, leftWall, from + 0.015, from + 0.095, 0.27 + slot * 0.11, 0.3 + slot * 0.11, '#1a1a22');
+		paintOn(context, leftWall, from + 0.11, from + 0.12, 0.18, 0.85, '#24242c');
+		paintOn(context, leftWall, from, from + 0.11, 0.18, 0.85, '#5a5a66');
+		paintOn(context, leftWall, from, from + 0.11, 0.83, 0.85, '#7c7c8a');
+		for (let drive = 0; drive < 3; drive++) {
+			const low = 0.38 + drive * 0.14;
+			paintOn(context, leftWall, from + 0.008, from + 0.102, low, low + 0.125, '#3a3a44');
+			paintOn(context, leftWall, from + 0.015, from + 0.095, low + 0.09, low + 0.11, '#101016');
+			paintOn(context, leftWall, from + 0.015, from + 0.06, low + 0.005, low + 0.025, (rack + drive) % 3 ? '#d8d4c0' : '#c8a848');
+		}
+
+		for (let up = 0.22; up < 0.35; up += 0.04)
+			paintOn(context, leftWall, from + 0.02, from + 0.09, up, up + 0.015, '#2a2a32');
 	}
+
+	//the bundles of cable between the racks, and the fan against their heat
+	for (const [index, color] of ['#1a1a22', '#6a2424', '#24345a'].entries()) {
+		const points = [];
+		for (let along = 0.1; along < 0.79; along += 0.0375)
+			points.push(leftWall(along, 0.93 - index * 0.015 - Math.abs(Math.sin((along - 0.1) / 0.15 * Math.PI)) * 0.05));
+
+		track(context, points, color, 1);
+	}
+	paintFan(context, 0);
 
 	//the door at the near end of the left wall, with its locks, its chain and the peephole
 	paintOn(context, leftWall, 0.82, 1, 0, 0.82, '#14100c');
@@ -130,32 +151,26 @@ export function paintLair(context, width, height) {
 	paintOn(context, rightWall, 0.76, 0.775, 0.73, 1.03, '#1a1a22');
 	paintSlit(context, '#8a7440');
 
-	//the bench with the screens
-	paintOn(context, rightWall, 0.12, 0.98, 0.2, 0.26, '#4a3a2a');
-	for (const monitor of monitors) {
-		paintOn(context, rightWall, monitor, monitor + 0.18, 0.28, 0.62, '#c8c0b0');
-		paintOn(context, rightWall, monitor + 0.02, monitor + 0.16, 0.32, 0.58, '#0a2010');
-	}
+	paintBench(context);
 
 	//the cables from the racks to the desk
 	paintCable(context, [150, 100, 162, 113, 184, 123, 203, 135], '#14141a');
 	paintCable(context, [108, 109, 138, 128, 178, 141, 205, 141], '#3a1a1a');
 	paintCable(context, [176, 95, 186, 108, 200, 118, 202, 128], '#1a2a1a');
 
-	//the chair and the desk
-	polygon(context, [224, 139, 250, 143, 251, 160, 223, 157], '#2a2a34');
-	polygon(context, [224, 139, 250, 143, 250, 145, 224, 141], '#3e3e4a');
 	paintDesk(context, '#6a4a2a');
 
 	//the cartons of disks, one of them open, and a few stolen games
 	for (let stack = 0; stack < 4; stack++) {
 		for (let box = 0; box <= stack % 2; box++) {
 			const x = 30 + stack * 32, y = 128 - stack * 7 - box * 20;
-			rect(context, x, y, 26, 20, box ? '#7a6a4a' : '#6a5a3a');
-			rect(context, x, y, 26, 1, '#8a7a5a');
-			rect(context, x + 11, y, 4, 20, '#9a8a62');
-			rect(context, x + 4, y + 5, 18, 7, '#202020');
-			rect(context, x + 6, y + 7, 14, 3, '#c02020');
+			rect(context, x, y, 26, 20, box ? '#9a8458' : '#8a744a');
+			rect(context, x, y, 26, 1, '#b49c6c');
+			rect(context, x + 11, y, 4, 20, '#bca878');
+			rect(context, x + 2, y + 4, 22, 13, '#101014');
+			rect(context, x + 2, y + 4, 22, 1, '#c02020');
+			smallLettering(context, 'DARK', x + 5, y + 6, '#f04030');
+			smallLettering(context, 'FORCE', x + 4, y + 12, '#f04030');
 		}
 	}
 
@@ -165,7 +180,17 @@ export function paintLair(context, width, height) {
 	for (let disk = 0; disk < 6; disk++)
 		rect(context, 97 + disk * 3 + disk % 2, 109 + disk % 2, 2, 5, ['#2a2a70', '#202020', '#8a2020'][disk % 3]);
 
-	for (const [x, y, color] of [[150, 136, '#2a4a8a'], [163, 140, '#3a7a4a'], [141, 146, '#8a6a2a']]) {
+	//a sheet of the labels that are still to be stuck on
+	polygon(context, [52, 152, 74, 148, 86, 154, 63, 159], '#e8e4d8');
+	for (let label = 0; label < 8; label++) {
+		const x = 57 + label % 4 * 5 + Math.floor(label / 4) * 6,
+			y = 152 - label % 4 + Math.floor(label / 4) * 3;
+
+		rect(context, x, y, 4, 2, '#101014');
+		rect(context, x + 1, y, 2, 1, '#c02020');
+	}
+
+	for (const [x, y, color] of [[176, 132, '#2a4a8a'], [188, 136, '#3a7a4a'], [168, 141, '#8a6a2a']]) {
 		rect(context, x, y, 11, 15, color);
 		rect(context, x + 11, y + 1, 2, 14, '#1a1a22');
 		rect(context, x + 2, y + 2, 7, 7, '#f05040');
@@ -220,13 +245,66 @@ function paintDesk(context, color) {
 	rect(context, 268, 126, 4, 1, '#3a3a40');
 }
 
-//a rectangle on a wall, between two distances from the corner and two heights
-function paintOn(context, wall, from, to, low, high, color) {
-	polygon(context, [...wall(from, high), ...wall(to, high), ...wall(to, low), ...wall(from, low)], color);
+//the bench along the right wall and the computers on it, a beige PC, a black Sinclair and a white Amiga, all busy copying
+function paintBench(context) {
+	paintOn(context, rightWall, 0.13, 0.19, 0, 0.2, '#c8c0b0', '#b0a898', 0.4);
+	for (const up of [0.08, 0.12])
+		paintOn(context, rightWall, 0.135, 0.185, up, up + 0.015, '#3a3830');
+
+	for (const along of [0.4, 0.7, 0.95]) {
+		const [x, y] = bench(along, 0.9).map(Math.round);
+		rect(context, x, y, 2, 22, '#3a2c1c');
+	}
+
+	polygon(context, [...bench(0.1, 0), ...bench(1, 0), ...bench(1, 1), ...bench(0.1, 1)], '#7a5c3c');
+	polygon(context, [...bench(0.1, 1), ...bench(1, 1), bench(1, 1)[0], bench(1, 1)[1] + 3, bench(0.1, 1)[0], bench(0.1, 1)[1] + 3], '#5a4028');
+	for (const [index, monitor] of monitors.entries()) {
+		const [body, shade, keys] = [['#c8c0b0', '#a49c8c', '#e8e0d0'], ['#34343c', '#202026', '#5a5a64'], ['#e4e0d4', '#bcb8ac', '#a8a498']][index];
+		paintOn(context, rightWall, monitor, monitor + 0.18, 0.28, 0.62, body);
+		paintOn(context, rightWall, monitor, monitor + 0.18, 0.28, 0.3, shade);
+		paintOn(context, rightWall, monitor + 0.02, monitor + 0.16, 0.32, 0.58, '#0a2010');
+		polygon(context, [...bench(monitor, 0.45), ...bench(monitor + 0.15, 0.45), ...bench(monitor + 0.15, 0.95), ...bench(monitor, 0.95)], body);
+		polygon(context, [...bench(monitor + 0.01, 0.55), ...bench(monitor + 0.12, 0.55), ...bench(monitor + 0.12, 0.8),
+			...bench(monitor + 0.01, 0.8)], keys);
+	}
+
+	//the four colours of the Sinclair
+	for (const [index, color] of ['#e03030', '#e8d040', '#30a040', '#3080d0'].entries()) {
+		const [x, y] = bench(0.565 + index * 0.01, 0.8).map(Math.round);
+		rect(context, x, y, 1, 2, color);
+	}
+
+	//the modem, and the printer at the end of the bench
+	paintOn(context, rightWall, 0.39, 0.45, 0.28, 0.34, '#24242c');
+	rect(context, 305, 88, 15, 10, '#d0c8b4');
+	rect(context, 305, 88, 15, 2, '#ece4d0');
+	rect(context, 307, 93, 12, 1, '#34322c');
+}
+
+//the fan on top of a rack, its blades turned by the given angle
+export function paintFan(context, angle) {
+	const [x, y] = leftWall(0.435, 0.95).map(Math.round);
+	rect(context, x - 1, y + 5, 2, 4, '#8a8e96');
+	rect(context, x - 4, y + 8, 8, 1, '#8a8e96');
+	ellipse(context, x, y, 7, 7, '#b8bcc4');
+	ellipse(context, x, y, 6, 6, '#3a3e48');
+	for (let blade = 0; blade < 3; blade++) {
+		const turn = angle + blade * Math.PI * 2 / 3;
+		track(context, [[x, y], [x + Math.cos(turn) * 5, y + Math.sin(turn) * 5]], '#90a8c0', 2);
+	}
+	rect(context, x - 1, y - 1, 2, 2, '#e0e4e8');
+}
+
+function paintDarkShell(context, width, height) {
+	polygon(context, [0, 0, corner, 0, corner, 90, 0, 130], '#26262f', '#1c1c26', 0.4);
+	polygon(context, [corner, 0, width, 0, width, 125, corner, 90], '#1e1e28', '#16161e', 0.4);
+	polygon(context, [0, 130, corner, 90, width, 125, width, height, 0, height], '#3a2a1a', '#30221a', 0.3);
 }
 
 function paintBackground(context, width, height) {
 	paintLair(context, width, height);
+	polygon(context, [224, 139, 250, 143, 251, 160, 223, 157], '#2a2a34');
+	polygon(context, [224, 139, 250, 143, 250, 145, 224, 141], '#3e3e4a');
 
 	//the dark, with the light of the street in the window and the glow of the screens
 	context.globalAlpha = 0.72;

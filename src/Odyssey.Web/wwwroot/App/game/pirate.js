@@ -212,6 +212,11 @@ export function placeOfficers(g, room, x) {
 
 //the officers: the advert, then the money for one game, and the Pirate takes the officer for a customer
 export async function briefOfficer(g, item) {
+	if (g.flag('arrested')) {
+		await g.say('officer', 'Not now. If I lose count, I have to start again.');
+		return;
+	}
+
 	if (item === 'newspaper') {
 		await g.say('His own advert. He sells to anybody with cash. Go and buy a game.');
 		await g.say('officer', 'Buy? With what? Our budget is for pencils.');

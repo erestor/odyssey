@@ -27,7 +27,7 @@ export class Actor {
 
 	//whether the actor is where his work is
 	get atWork() {
-		return !!this.work && this.room === (this.definition.room ?? null);
+		return !!this.work && this.room === (this.definition.workRoom ?? this.definition.room ?? null);
 	}
 
 	get interactive() {
@@ -45,14 +45,22 @@ export class Actor {
 		this.dir = data.dir ?? 'S';
 		this.visible = data.visible ?? true;
 		this.sitting = data.sitting ?? false;
-		this.pose = null; //a pose of the costume held while standing or sitting, not saved; walking and stopping ends it
 		this.talking = false;
 		this.attending = false;
 		this.stop();
+		this.pose = data.pose ?? null; //a pose of the costume held while standing or sitting; walking and stopping ends it
 	}
 
 	toJSON() {
-		return { room: this.room, x: Math.round(this.x), y: Math.round(this.y), dir: this.dir, visible: this.visible, sitting: this.sitting };
+		return {
+			room: this.room,
+			x: Math.round(this.x),
+			y: Math.round(this.y),
+			dir: this.dir,
+			visible: this.visible,
+			sitting: this.sitting,
+			pose: this.pose
+		};
 	}
 
 	//resolves true on arrival, false when the walk was interrupted; a sitting actor stands up to walk

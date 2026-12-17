@@ -40,6 +40,12 @@ describe('WalkArea', () => {
 		expect(path.at(-1)).toEqual({ x: 40, y: 40 });
 	});
 
+	it('findPath leads away from a point just outside the boundary', () => {
+		const sloped = new WalkArea(toPoints([50, 0, 100, 0, 150, 100, 0, 100]));
+		expect(sloped.findPath({ x: 24.6, y: 50 }, { x: 100, y: 50 })).toEqual([{ x: 100, y: 50 }]);
+		expect(withHole.findPath({ x: 40.5, y: 50 }, { x: 10, y: 50 })).toEqual([{ x: 10, y: 50 }]);
+	});
+
 	it('contains excludes holes and includes boundaries', () => {
 		expect(withHole.contains({ x: 50, y: 50 })).toBeFalse();
 		expect(withHole.contains({ x: 40, y: 50 })).toBeTrue();

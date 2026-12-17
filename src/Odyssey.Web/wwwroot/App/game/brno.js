@@ -1,7 +1,11 @@
-import { gradient, rect } from '../engine/paint.js';
+import { ellipse, gradient, polygon, rect } from '../engine/paint.js';
 
 //shared parts of the Brno street screens: the pavement, the exits at the sides and the hotline booth
 export const streetFloor = 156;
+
+//the trolleybus of Slovanské náměstí and Charvatská: how often one passes, and the number of its line
+export const trolleybusEvery = 21000;
+const lineNumber = ['.#..###.###', '##....#...#', '.#..###.###', '.#....#.#..', '###.###.###']; //132
 
 export const streetRoom = {
 	walkArea: [0, streetFloor, 320, streetFloor, 320, 199, 0, 199],
@@ -76,6 +80,114 @@ export const rain = {
 			rect(context, Math.floor(i * 37 + time / 30) % 320, Math.floor(i * 53 + time / 6) % 200, 1, 4, '#a0b0d0');
 	}
 };
+
+//puddles with rings of raindrops, each given by its middle and half its width
+export function paintPuddles(context, time, puddles) {
+	for (const [x, y, wide] of puddles) {
+		ellipse(context, x, y, wide, 3, '#5c6880');
+		ellipse(context, x - 2, y - 1, wide - 5, 1, '#94a4bc');
+		const ring = time / 70 % 10;
+		ellipse(context, x + Math.floor(time / 700) * 7 % wide - wide / 2, y, ring / 2, 1, '#b8c8dc');
+	}
+}
+
+//how far away the trolleybus is at the time, from the given distance on, or null while none is passing
+export function trolleybusDistance(time, nearest = 0.75) {
+	const part = time % trolleybusEvery / 9000;
+	if (part > 1)
+		return null;
+
+	return nearest + 11 * (trolleybusComing(time) ? 1 - part : part);
+}
+
+//every other one comes towards the camera
+export const trolleybusComing = time => Math.floor(time / trolleybusEvery) % 2 === 1;
+
+//the number of its line, 11 by 5
+export function paintLineNumber(context, x, y, color, size = 1) {
+	for (const [row, dots] of lineNumber.entries()) {
+		for (let dot = 0; dot < dots.length; dot++) {
+			if (dots[dot] === '#')
+				rect(context, x + dot * size, y + row * size, size, size, color);
+		}
+	}
+}
+
+//the trolleybus, so wide and with its wheels at the given place, seen from behind or from the front, with its poles up to the wires
+export function paintTrolleybus(context, middle, y, width, coming) {
+	const height = Math.round(width * 1.2),
+		x = Math.round(middle - width / 2),
+		top = y - height,
+		//a part of it, given in hundredths of its width and height
+		part = (left, down, wide, tall, color) => {
+			const from = x + Math.round(width * left / 100),
+				start = top + Math.round(height * down / 100);
+
+			rect(context, from, start, Math.max(1, x + Math.round(width * (left + wide) / 100) - from),
+				Math.max(1, top + Math.round(height * (down + tall) / 100) - start), color);
+		};
+
+	for (const side of [-1, 1])
+		polygon(context, [middle + side * width * 0.15, top, middle + side * width * 0.15 + 1, top, middle + side * width * 0.14 + 1, y - width * 2.9,
+			middle + side * width * 0.14, y - width * 2.9], '#2a2a2a');
+
+	part(-4, 97, 108, 5, '#00000050');
+	part(8, 88, 18, 12, '#141418');
+	part(74, 88, 18, 12, '#141418');
+	part(3, 0, 94, 4, '#a09880');
+	part(0, 3, 100, 89, '#e4dcc0');
+	part(0, 54, 100, 34, '#b02c28');
+	part(0, 54, 100, 3, '#d85048');
+	part(0, 88, 100, 4, '#3c3a40');
+	part(0, 3, 4, 85, '#00000020');
+	part(96, 3, 4, 85, '#00000038');
+
+	//the number of the line in its window
+	if (width >= 16) {
+		const size = width >= 44 ? 2 : 1;
+		rect(context, Math.round(middle - 5.5 * size) - 2, top + 1, 11 * size + 4, 5 * size + 2, '#181818');
+		paintLineNumber(context, Math.round(middle - 5.5 * size), top + 2, '#f8e860', size);
+	}
+
+	if (coming) {
+		part(6, 19, 88, 33, '#2c3850');
+		part(8, 21, 40, 20, '#50688c');
+		part(52, 21, 40, 12, '#50688c');
+		part(49, 19, 2, 33, '#1c1c20');
+
+		//the driver with his cap
+		part(62, 30, 15, 12, '#d8a888');
+		part(60, 26, 19, 5, '#283050');
+		part(57, 42, 25, 10, '#4c6080');
+		part(14, 46, 20, 2, '#101014');
+		part(60, 48, 22, 2, '#101014');
+		part(36, 62, 28, 8, '#901c1c');
+		part(8, 68, 14, 9, '#fff8d0');
+		part(78, 68, 14, 9, '#fff8d0');
+		part(24, 71, 5, 4, '#f0a030');
+		part(71, 71, 5, 4, '#f0a030');
+		part(40, 78, 20, 6, '#f0f0f0');
+		part(-6, 24, 5, 12, '#202024');
+		part(101, 24, 5, 12, '#202024');
+	}
+	else {
+		part(14, 19, 72, 26, '#2c3850');
+		part(16, 21, 30, 10, '#50688c');
+		part(26, 34, 10, 11, '#584438');
+		part(56, 32, 11, 13, '#48404c');
+		part(22, 60, 56, 20, '#982420');
+		for (let slat = 63; slat < 79; slat += 5)
+			part(26, slat, 48, 2, '#701818');
+		part(5, 60, 9, 12, '#ff4830');
+		part(86, 60, 9, 12, '#ff4830');
+		part(5, 74, 9, 6, '#f0a030');
+		part(86, 74, 9, 6, '#f0a030');
+		part(88, 4, 2, 52, '#60605c');
+		part(95, 4, 2, 52, '#60605c');
+		for (let rung = 10; rung < 54; rung += 9)
+			part(88, rung, 9, 2, '#60605c');
+	}
+}
 
 export function paintPavement(context, width, height) {
 	gradient(context, 0, streetFloor, width, height - streetFloor, ['#7a7a7a', '#6a6a6a', '#5a5a5a']);

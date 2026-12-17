@@ -1,5 +1,5 @@
 import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
-import { hotlineBooth, paintBooth, rain, sideExit, streetFloor, streetRoom } from '../brno.js';
+import { hotlineBooth, paintBooth, paintPuddles, rain, sideExit, streetFloor, streetRoom } from '../brno.js';
 import { buyPaper, lookUpPirate, pawnshop, phone } from '../pirate.js';
 import { track } from '../maps.js';
 import { area, lettering, paintOn, passers, plane } from '../view.js';
@@ -377,7 +377,7 @@ function paintFront(context, time, g) {
 	rect(context, 291, 60, 8, 2, '#f0ecd0');
 
 	if (g.flag('raining'))
-		paintPuddles(context, time);
+		paintPuddles(context, time, [[70, 176, 22], [150, 166, 16], [232, 182, 26], [196, 173, 10]]);
 }
 
 //the newsagent with a paper of his own behind the counter, and magazines all over his kiosk
@@ -464,15 +464,6 @@ function paintDirectory(context) {
 	polygon(context, [247, 124, 249, 119, 252, 122, 250, 126], '#f8f4e4');
 	polygon(context, [238, 124, 237, 121, 241, 120, 242, 124], '#e8e4d0');
 	track(context, [[252, 133], [255, 140], [251, 147], [245, 145]], '#b8bcc0', 1);
-}
-
-function paintPuddles(context, time) {
-	for (const [x, y, wide] of [[70, 176, 22], [150, 166, 16], [232, 182, 26], [196, 173, 10]]) {
-		ellipse(context, x, y, wide, 3, '#5c6880');
-		ellipse(context, x - 2, y - 1, wide - 5, 1, '#94a4bc');
-		const ring = time / 70 % 10;
-		ellipse(context, x + Math.floor(time / 700) * 7 % wide - wide / 2, y, ring / 2, 1, '#b8c8dc');
-	}
 }
 
 //what moves here: the pawnbroker polishing, his sign in the wind, and pigeons

@@ -81,6 +81,13 @@ describe('Actor', () => {
 		expect(actor.dir).toBe('S');
 	});
 
+	it('atWork is true only in the room of the work when it is not where the actor starts', () => {
+		const actor = new Actor('officer', { room: 'houses', work: 'counting', workRoom: 'lair' });
+		expect(actor.atWork).toBeFalse();
+		actor.room = 'lair';
+		expect(actor.atWork).toBeTrue();
+	});
+
 	it('contains reaches out to what the actor works on', () => {
 		const actor = new Actor('engineer', { x: 50, y: 100, dir: 'W', work: 'hammer' });
 		expect(actor.contains(30, 80)).toBeTrue();
@@ -120,8 +127,8 @@ describe('Actor', () => {
 
 	it('toJSON round trips through restore with whole pixel positions', () => {
 		const actor = create();
-		actor.restore({ room: 'cave', x: 10.6, y: 20.2, dir: 'W', visible: false, sitting: true });
-		expect(actor.toJSON()).toEqual({ room: 'cave', x: 11, y: 20, dir: 'W', visible: false, sitting: true });
+		actor.restore({ room: 'cave', x: 10.6, y: 20.2, dir: 'W', visible: false, sitting: true, pose: 'phone' });
+		expect(actor.toJSON()).toEqual({ room: 'cave', x: 11, y: 20, dir: 'W', visible: false, sitting: true, pose: 'phone' });
 	});
 
 	it('contains uses the costume size and scale above the feet', () => {
