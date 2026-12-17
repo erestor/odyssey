@@ -1,4 +1,4 @@
-import { ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { ellipse, fade, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { hallFloor, hallRoom, paintDome, paintVisitor, sideExit, visitorLooks } from '../invex.js';
 import { lettering } from '../view.js';
 
@@ -133,9 +133,7 @@ async function readFuture(g) {
 
 function paintBackground(context, roomWidth, height) {
 	paintDome(context, roomWidth, 50);
-	context.globalAlpha = 0.6;
-	rect(context, 0, 0, roomWidth, 50, '#101428');
-	context.globalAlpha = 1;
+	rect(context, 0, 0, roomWidth, 50, '#10142899');
 	gradient(context, 0, 50, roomWidth, hallFloor - 50, ['#22263e', '#2c3150', '#383e60']);
 	rect(context, 0, 50, roomWidth, 2, '#161a2c');
 	rect(context, 0, 57, roomWidth, 1, '#0c0e18');
@@ -178,15 +176,10 @@ function paintPlace(context, id, x, wide, years, color) {
 		next = places[ids[ids.indexOf(id) + 1]],
 		until = next ? next[0] + next[1] / 2 : width;
 
-	context.globalAlpha = 0.12;
-	polygon(context, [middle - 3, 60, middle + 3, 60, x + wide + 4, hallFloor, x - 4, hallFloor], '#fff0c0');
-	polygon(context, [middle - 2, 60, middle + 2, 60, x + wide - 5, hallFloor, x + 5, hallFloor], '#fff0c0');
-	for (let line = 0; line < 30; line++) {
-		context.globalAlpha = 0.2 * (1 - line / 30);
-		rect(context, x + line % 2, hallFloor + 2 + line, wide - line % 2 * 2, 1, '#e0d8c8');
-	}
-
-	context.globalAlpha = 1;
+	polygon(context, [middle - 3, 60, middle + 3, 60, x + wide + 4, hallFloor, x - 4, hallFloor], '#fff0c01f');
+	polygon(context, [middle - 2, 60, middle + 2, 60, x + wide - 5, hallFloor, x + 5, hallFloor], '#fff0c01f');
+	for (let line = 0; line < 30; line++)
+		rect(context, x + line % 2, hallFloor + 2 + line, wide - line % 2 * 2, 1, fade('#e0d8c8', 0.2 * (1 - line / 30)));
 	rect(context, middle - 3, 56, 6, 4, '#0c0e18');
 	rect(context, middle - 2, 60, 4, 1, '#fffbe0');
 
@@ -211,9 +204,7 @@ function paintPlaque(context, x, y, wide, high) {
 
 //the glass over an exhibit
 function paintGlass(context, x, wide, future) {
-	context.globalAlpha = 0.14;
-	polygon(context, [x + wide * 0.2, 90, x + wide * 0.45, 90, x + wide * 0.2, foot, x, foot, x, foot - 10], '#ffffff');
-	context.globalAlpha = 1;
+	polygon(context, [x + wide * 0.2, 90, x + wide * 0.45, 90, x + wide * 0.2, foot, x, foot, x, foot - 10], '#ffffff24');
 	const edge = future ? '#80e0ff' : '#98a8c8';
 	rect(context, x, 89, wide, 1, edge);
 	rect(context, x, 89, 1, foot - 89, edge);
@@ -455,9 +446,7 @@ function paintLife(context, time) {
 	lifeDoom(context, places.doom[0] + 6, time);
 
 	//the question mark glows
-	context.globalAlpha = 0.75 + Math.sin(time / 700) * 0.25;
-	lettering(context, '?', places.future[0] + 5, 99, '#e0ffff', 0, 3);
-	context.globalAlpha = 1;
+	lettering(context, '?', places.future[0] + 5, 99, fade('#e0ffff', 0.75 + Math.sin(time / 700) * 0.25), 0, 3);
 
 	//one plays, the others wait and shift from foot to foot
 	for (let place = 3; place >= 0; place--) {

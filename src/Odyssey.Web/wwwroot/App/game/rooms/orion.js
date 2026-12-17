@@ -1,4 +1,4 @@
-import { ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { clipped, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { lettering, smallLettering } from '../view.js';
 
 const dontLook = g => g.say('receptionist', 'Please don\'t look at anything. Company policy.'),
@@ -265,35 +265,33 @@ function paintMonitor(context, x, glow) {
 
 //The programmers look over their monitors at whoever has come, and one by one go down behind them when he comes near.
 function paintProgrammers(context, time, g) {
-	for (const [index, { x, hair, skin, glow, glasses }] of programmers.entries()) {
+	programmers.forEach(({ x, hair, skin, glow, glasses }, index) => {
 		const away = Math.hypot(g.player.x - x, (g.player.y - 166) * 1.6),
 			down = Math.min(1, Math.max(0, (50 - away) / 16)) * 15,
 			peeps = (time + index * 2300) % 7000 < 2600,
 			top = Math.round(monitorTop - (peeps ? 13 : 9) + down),
 			lit = Math.floor(time / 240 + index * 3) % 5 ? glow : '#f0f4f8';
 
-		context.save();
-		context.beginPath();
-		context.rect(x - 12, 80, 24, monitorTop - 80);
-		context.clip();
-		rect(context, x - 5, top, 10, 14, skin);
-		rect(context, x - 5, top - 1, 10, 4, hair);
-		rect(context, x - 6, top + 1, 2, 7, hair);
-		rect(context, x + 4, top + 1, 2, 7, hair);
-		rect(context, x - 7, top + 4, 2, 5, '#24262c');
-		rect(context, x + 5, top + 4, 2, 5, '#24262c');
-		rect(context, x - 6, top - 2, 12, 1, '#24262c');
-		if (glasses)
-			rect(context, x - 4, top + 5, 8, 3, '#b8e0f8');
+		clipped(context, [[x - 12, 80, 24, monitorTop - 80]], () => {
+			rect(context, x - 5, top, 10, 14, skin);
+			rect(context, x - 5, top - 1, 10, 4, hair);
+			rect(context, x - 6, top + 1, 2, 7, hair);
+			rect(context, x + 4, top + 1, 2, 7, hair);
+			rect(context, x - 7, top + 4, 2, 5, '#24262c');
+			rect(context, x + 5, top + 4, 2, 5, '#24262c');
+			rect(context, x - 6, top - 2, 12, 1, '#24262c');
+			if (glasses)
+				rect(context, x - 4, top + 5, 8, 3, '#b8e0f8');
 
-		if (time % 3700 > 160 + index * 50) {
-			rect(context, x - 3, top + 6, 1, 2, '#202028');
-			rect(context, x + 2, top + 6, 1, 2, '#202028');
-		}
-		rect(context, x - 5, top + 9, 10, 5, `${glow}50`);
-		context.restore();
+			if (time % 3700 > 160 + index * 50) {
+				rect(context, x - 3, top + 6, 1, 2, '#202028');
+				rect(context, x + 2, top + 6, 1, 2, '#202028');
+			}
+			rect(context, x - 5, top + 9, 10, 5, `${glow}50`);
+		});
+
 		paintMonitor(context, x, lit);
-	}
+	});
 }
 
 //four shelves of games, each with a cover of its own, though hardly anybody has seen one this close

@@ -1,4 +1,4 @@
-import { dither, ellipse, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
+import { clipped, dither, ellipse, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { hallFloor, hallRoom, paintDome, paintVisitor, sideExit, visitorLooks } from '../invex.js';
 import { area, lettering, paintOn, plane } from '../view.js';
 
@@ -292,9 +292,7 @@ function paintLife(context, time) {
 	if (time % 9000 > 7600 && Math.floor(time / 90) % 3) {
 		const [x, y] = back(lamps[tired], 1.12).map(Math.round);
 		rect(context, x - 3, y + 4, 7, 1, '#5a5648');
-		context.globalAlpha = 0.16;
-		polygon(context, [...back(0.61, 0.7), ...back(0.79, 0.7), ...back(0.79, 0.31), ...back(0.61, 0.31)], '#202030');
-		context.globalAlpha = 1;
+		polygon(context, [...back(0.61, 0.7), ...back(0.79, 0.7), ...back(0.79, 0.31), ...back(0.61, 0.31)], '#20203029');
 	}
 
 	paintJumper(context, time);
@@ -319,28 +317,21 @@ function paintLife(context, time) {
 	const flash = time % 5300;
 	if (flash < 140) {
 		const [x, y] = [[276, 104], [12, 108], [312, 110]][Math.floor(time / 5300) % 3];
-		context.globalAlpha = 0.5;
-		ellipse(context, x, y, 9, 9, '#ffffff');
-		context.globalAlpha = 1;
+		ellipse(context, x, y, 9, 9, '#ffffff80');
 		ellipse(context, x, y, 4, 4, '#ffffff');
 	}
 }
 
 //visitors walking along the aisle, seen on both sides of the stand
 function paintPassing(context, time) {
-	context.save();
-	context.beginPath();
-	context.rect(0, 0, 32, 140);
-	context.rect(264, 0, 56, 113);
-	context.clip();
-	for (const [index, look] of visitorLooks.entries()) {
-		const dir = index % 2 ? 1 : -1,
-			way = (time * (0.016 + index * 0.0015) + index * 71) % 380 - 30;
+	clipped(context, [[0, 0, 32, 140], [264, 0, 56, 113]], () => {
+		for (const [index, look] of visitorLooks.entries()) {
+			const dir = index % 2 ? 1 : -1,
+				way = (time * (0.016 + index * 0.0015) + index * 71) % 380 - 30;
 
-		paintVisitor(context, Math.round(dir > 0 ? way : 320 - way), 111 + index % 3, 19, look, Math.floor(time / 190 + index) % 2, dir);
-	}
-
-	context.restore();
+			paintVisitor(context, Math.round(dir > 0 ? way : 320 - way), 111 + index % 3, 19, look, Math.floor(time / 190 + index) % 2, dir);
+		}
+	});
 }
 
 //the top left corner of the picture of a TV, 20x21 pixels

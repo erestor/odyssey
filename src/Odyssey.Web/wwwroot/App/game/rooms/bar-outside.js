@@ -1,6 +1,6 @@
 import { ellipse, gradient, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
-import { area, lettering, paintFigure, paintOn, smallLettering, stepAside } from '../view.js';
+import { area, lettering, paintFigure, paintOn, partPainter, smallLettering, stepAside } from '../view.js';
 
 //The bar stands on a corner: its front runs away to the right, a lane to the left, up to the street with the trams. Places are given
 //from the foot of the corner: how far along the front, how far down the lane (less than 0 is out on the pavement) and how high up.
@@ -656,12 +656,7 @@ function paintDelivery(context, time, g) {
 		size = scaleAt(along, -50) * 0.96,
 		step = rolling || leaving ? Math.floor(time / 230) % 2 : 0,
 		//a piece of him, given for a man walking to the left
-		piece = (left, top, wide, tall, color) => {
-			const from = Math.round(x + (leaving ? -left - wide : left) * size),
-				high = Math.round(y - top * size);
-
-			rect(context, from, high, Math.max(1, Math.round(wide * size)), Math.max(1, Math.round(y - (top - tall) * size) - high), color);
-		};
+		piece = partPainter(context, x, y, leaving ? -1 : 1, size, true);
 
 	if (bent) {
 		const radius = Math.round(8 * size),

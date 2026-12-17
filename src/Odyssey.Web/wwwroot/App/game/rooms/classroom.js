@@ -1,5 +1,5 @@
-import { dither, ellipse, polygon, rect, track } from '../../engine/paint.js';
-import { paintLinoleum, paintOn, plane } from '../view.js';
+import { clipped, dither, ellipse, polygon, rect, track } from '../../engine/paint.js';
+import { paintLinoleum, paintOn, partPainter, plane } from '../view.js';
 
 //a classroom off the school corridor: a teacher at the blackboard, students at their desks and the door back.
 //It is seen in through its door, which is in the right wall near the front of the room: the wall with the windows is opposite,
@@ -138,14 +138,11 @@ function paintWindow(context, x) {
 	rect(context, x - 1, 29, 32, 45, '#b0ac98');
 	rect(context, x, 30, 30, 43, '#f8f6ec');
 	rect(context, x + 2, 32, 26, 39, '#a8cce8');
-	context.save();
-	context.beginPath();
-	context.rect(x + 2, 32, 26, 39);
-	context.clip();
-	for (const [dx, y, size, color] of [[6, 64, 6, '#b0642a'], [14, 60, 7, '#d09838'], [23, 63, 5, '#7a7a34'], [18, 68, 6, '#b87030'],
-		[8, 70, 6, '#c88830']])
-		ellipse(context, x + dx, y, size, size, color);
-	context.restore();
+	clipped(context, [[x + 2, 32, 26, 39]], () => {
+		for (const [dx, y, size, color] of [[6, 64, 6, '#b0642a'], [14, 60, 7, '#d09838'], [23, 63, 5, '#7a7a34'], [18, 68, 6, '#b87030'],
+			[8, 70, 6, '#c88830']])
+			ellipse(context, x + dx, y, size, size, color);
+	});
 
 	rect(context, x + 14, 32, 2, 39, '#f8f6ec');
 	rect(context, x + 2, 43, 26, 1, '#f8f6ec');
@@ -180,7 +177,7 @@ function paintStudent(context, x, y, { shirt, pants, hair, long, stripe, copies 
 		lean = copies && time % 7000 < 4500 ? 4 : 0,
 		writing = whispers ? 0 : Math.round(Math.sin(time / 130 + index * 2) * (Math.sin(time / 1700 + index) > -0.3 ? 1 : 0)),
 		//the head is drawn looking to the right and turned round for a whisper
-		head = (left, top, wide, tall, color) => rect(context, whispers ? x + 8 - left - wide : x + left + lean, y - top, wide, tall, color);
+		head = partPainter(context, whispers ? x + 8 : x + lean, y, whispers ? -1 : 1);
 
 	rect(context, x - 3, y - 23, 2, 23, '#8c6038');
 	rect(context, x - 3, y - 23, 2, 8, '#b88450');

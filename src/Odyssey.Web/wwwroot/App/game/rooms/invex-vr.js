@@ -1,4 +1,4 @@
-import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { clipped, dither, ellipse, fade, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { hallRoom, paintVisitor, sideExit, visitorLooks } from '../invex.js';
 import { lettering, paintOn, plane } from '../view.js';
 
@@ -181,9 +181,7 @@ function paintStage(context) {
 	lettering(context, 'VIRTUAL REALITY', 118, 47, '#f0f0ff');
 
 	//the light of the spotlights
-	context.globalAlpha = 0.2;
-	polygon(context, [player.x - 3, 60, player.x + 3, 60, player.x + 20, 121, player.x - 20, 121], '#c0a0ff');
-	context.globalAlpha = 1;
+	polygon(context, [player.x - 3, 60, player.x + 3, 60, player.x + 20, 121, player.x - 20, 121], '#c0a0ff33');
 	for (const x of [113, player.x, 163, 205]) {
 		rect(context, x - 2, 57, 5, 3, '#3a3a44');
 		rect(context, x - 1, 60, 3, 1, '#f0e8ff');
@@ -286,20 +284,15 @@ function paintLife(context, time) {
 }
 
 function paintPassing(context, time) {
-	context.save();
-	context.beginPath();
-	context.rect(60, 90, 42, 27);
-	context.rect(218, 94, 8, 23);
-	context.clip();
-	for (let index = 0; index < 5; index++) {
-		const dir = index % 2 ? 1 : -1,
-			way = (time * (0.008 + index * 0.001) + index * 45) % 190;
+	clipped(context, [[60, 90, 42, 27], [218, 94, 8, 23]], () => {
+		for (let index = 0; index < 5; index++) {
+			const dir = index % 2 ? 1 : -1,
+				way = (time * (0.008 + index * 0.001) + index * 45) % 190;
 
-		paintVisitor(context, Math.round(dir > 0 ? 50 + way : 240 - way), 115 + index % 2, 17, visitorLooks[index + 2],
-			Math.floor(time / 220 + index) % 2, dir);
-	}
-
-	context.restore();
+			paintVisitor(context, Math.round(dir > 0 ? 50 + way : 240 - way), 115 + index % 2, 17, visitorLooks[index + 2],
+				Math.floor(time / 220 + index) % 2, dir);
+		}
+	});
 }
 
 //tubes round the stand and its stage; one of them has a bad contact
@@ -308,9 +301,7 @@ function paintNeon(context, time) {
 	track(context, [[102, 118], [102, 40], [217, 40], [217, 118]], bad ? '#5a2048' : '#ff50c0', 1);
 	track(context, [[90, 127], [230, 127]], '#40e0f0', 1);
 	rect(context, 107, 56, 106, 1, Math.floor(time / 900) % 2 ? '#40e0f0' : '#8060ff');
-	context.globalAlpha = bad ? 0.04 : 0.16;
-	track(context, [[103, 118], [103, 42], [216, 42], [216, 118]], '#ff50c0', 3);
-	context.globalAlpha = 1;
+	track(context, [[103, 118], [103, 42], [216, 42], [216, 118]], fade('#ff50c0', bad ? 0.04 : 0.16), 3);
 }
 
 //he hits what nobody else can see
@@ -364,38 +355,35 @@ function paintBlocks(context, time) {
 	const { x, y, width, height } = monitor,
 		phase = time % 4200 / 4200;
 
-	context.save();
-	context.beginPath();
-	context.rect(x, y, width, height);
-	context.clip();
-	rect(context, x, y, width, 11, '#3a3e48');
-	rect(context, x, y + 11, width, height - 11, '#585c58');
-	for (let line = -3; line < 4; line++)
-		track(context, [[x + 18 + line * 3, y + 11], [x + 18 + line * 12, y + height]], '#484c48', 1);
+	clipped(context, [[x, y, width, height]], () => {
+		rect(context, x, y, width, 11, '#3a3e48');
+		rect(context, x, y + 11, width, height - 11, '#585c58');
+		for (let line = -3; line < 4; line++)
+			track(context, [[x + 18 + line * 3, y + 11], [x + 18 + line * 12, y + height]], '#484c48', 1);
 
-	//the enemy comes nearer, is hit and falls to pieces
-	const size = 3 + phase * 11,
-		hit = phase > 0.8;
+		//the enemy comes nearer, is hit and falls to pieces
+		const size = 3 + phase * 11,
+			hit = phase > 0.8;
 
-	paintBlock(context, x + 5 + Math.round(Math.sin(time / 600) * 2), y + 7, 5);
-	paintBlock(context, x + 28, y + 8 - Math.floor(time / 300) % 2, 4);
-	if (hit) {
-		const apart = (phase - 0.8) * 50;
-		for (const [dx, dy] of [[-1, -1], [1, -0.7], [-0.8, 0.5], [0.9, 0.8]])
-			paintBlock(context, Math.round(x + 18 + dx * apart), Math.round(y + 11 + dy * apart), 4);
-	}
-	else {
-		const left = Math.round(x + 18 - size / 2),
-			top = Math.round(y + 12 - size / 2);
+		paintBlock(context, x + 5 + Math.round(Math.sin(time / 600) * 2), y + 7, 5);
+		paintBlock(context, x + 28, y + 8 - Math.floor(time / 300) % 2, 4);
+		if (hit) {
+			const apart = (phase - 0.8) * 50;
+			for (const [dx, dy] of [[-1, -1], [1, -0.7], [-0.8, 0.5], [0.9, 0.8]])
+				paintBlock(context, Math.round(x + 18 + dx * apart), Math.round(y + 11 + dy * apart), 4);
+		}
+		else {
+			const left = Math.round(x + 18 - size / 2),
+				top = Math.round(y + 12 - size / 2);
 
-		paintBlock(context, left, top, Math.round(size));
-		paintBlock(context, Math.round(left + size / 4), Math.round(top - size / 2), Math.round(size / 2));
-	}
+			paintBlock(context, left, top, Math.round(size));
+			paintBlock(context, Math.round(left + size / 4), Math.round(top - size / 2), Math.round(size / 2));
+		}
 
-	//his own hand is a block too
-	const reach = phase > 0.7 && phase < 0.85 ? 5 : 0;
-	paintBlock(context, x + 24 - reach, y + 15 - reach, 6);
-	context.restore();
+		//his own hand is a block too
+		const reach = phase > 0.7 && phase < 0.85 ? 5 : 0;
+		paintBlock(context, x + 24 - reach, y + 15 - reach, 6);
+	});
 }
 
 //those who wait, behind their ropes; now and then a step forward runs through the queue and back

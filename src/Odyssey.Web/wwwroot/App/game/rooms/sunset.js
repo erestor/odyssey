@@ -1,4 +1,4 @@
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, fade, gradient, polygon, rect, seeded } from '../../engine/paint.js';
 import { lettering } from '../view.js';
 
 const horizon = 120,
@@ -52,12 +52,9 @@ function paintBackground(context, width, height) {
 	}
 
 	//the sun in its halo
-	for (const [radius, alpha] of [[46, 0.1], [38, 0.14], [32, 0.2]]) {
-		context.globalAlpha = alpha;
-		ellipse(context, sun, horizon - 4, radius, radius, '#ffd070');
-	}
+	for (const [radius, alpha] of [[46, 0.1], [38, 0.14], [32, 0.2]])
+		ellipse(context, sun, horizon - 4, radius, radius, fade('#ffd070', alpha));
 
-	context.globalAlpha = 1;
 	ellipse(context, sun, horizon - 4, 26, 26, '#ffd070', '#fff0b0', 0.3);
 
 	//the bands of cloud by the horizon, their lower edges glowing, two of them across the sun
@@ -96,14 +93,12 @@ function paintLights(context, time) {
 	const glint = seeded(Math.floor(time / 300));
 	for (let i = 0; i < 26; i++) {
 		const y = horizon + 2 + i * 3,
-			reach = 3 + i * 1.2;
+			reach = 3 + i * 1.2,
+			color = fade('#ffd890', 0.55 - i * 0.015);
 
-		context.globalAlpha = 0.55 - i * 0.015;
 		for (let dash = 0; dash < 2; dash++)
-			rect(context, Math.round(sun + (glint() * 2 - 1) * reach), y + dash, 2 + Math.floor(glint() * (2 + i / 3)), 1, '#ffd890');
+			rect(context, Math.round(sun + (glint() * 2 - 1) * reach), y + dash, 2 + Math.floor(glint() * (2 + i / 3)), 1, color);
 	}
-
-	context.globalAlpha = 1;
 }
 
 //the jumbo seen from behind, flying away to the sun and growing small: the part is how much of its way it has made (0-1)
@@ -114,13 +109,10 @@ function paintPlane(context, time, part) {
 		at = (across, up) => [x + across * size, y - up * size];
 
 	//the trails of the four engines, hanging in the air behind it
-	context.globalAlpha = 0.45;
 	for (const engine of [-22, -12, 12, 22]) {
 		polygon(context, [...at(engine - 1, -3), ...at(engine + 1, -3), 236 + engine * 1.6 + 2, 40 + 5, 236 + engine * 1.6 - 2, 40 + 5],
-			'#f0b890');
+			'#f0b89073');
 	}
-
-	context.globalAlpha = 1;
 
 	//the swept wings, the body with its hump, the tail, and the engines
 	polygon(context, [...at(-4, 0), ...at(-36, 3), ...at(-36, 4.5), ...at(-4, 4)], '#101018');
@@ -145,9 +137,6 @@ function paintPlane(context, time, part) {
 //the title in large letters over the sun, fading in
 function paintTitle(context, title, shown) {
 	const x = 160 - Math.floor(title.length * 24 / 2) + 2;
-	context.globalAlpha = shown * 0.6;
-	lettering(context, title, x + 2, 42, '#2a0c30', 0, 4);
-	context.globalAlpha = shown;
-	lettering(context, title, x, 40, '#fff0c0', 0, 4);
-	context.globalAlpha = 1;
+	lettering(context, title, x + 2, 42, fade('#2a0c30', shown * 0.6), 0, 4);
+	lettering(context, title, x, 40, fade('#fff0c0', shown), 0, 4);
 }

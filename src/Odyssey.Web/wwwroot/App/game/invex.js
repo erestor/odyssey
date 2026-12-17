@@ -1,4 +1,5 @@
-import { gradient, polygon, rect, track } from '../engine/paint.js';
+import { gradient, polygon, track } from '../engine/paint.js';
+import { partPainter } from './view.js';
 
 //shared parts of the Invex halls: the floor, the dome, the visitors and the exits at the sides
 export const hallFloor = 150;
@@ -45,9 +46,7 @@ export function paintDome(context, width, foot) {
 //somebody in the crowd, as tall as given, with the feet at x, y. The look has a coat, the colours of hair and trousers,
 //and maybe a bag or a backpack; step is 0 or 1 for those who walk, dir is 1 or -1
 export function paintVisitor(context, x, y, tall, look, step = 0, dir = 1) {
-	const unit = tall / 24,
-		part = (left, top, wide, high, color) => rect(context, Math.round(x + (dir > 0 ? left : -left - wide) * unit), Math.round(y - top * unit),
-			Math.max(1, Math.round(wide * unit)), Math.max(1, Math.round(high * unit)), color);
+	const part = partPainter(context, x, y, dir, tall / 24);
 
 	part(-3 - step, 10, 3, 10, look.pants ?? '#2a2a3a');
 	part(0 + step, 10, 3, 10, look.pants ?? '#2a2a3a');

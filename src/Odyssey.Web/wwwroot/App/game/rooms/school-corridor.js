@@ -1,4 +1,4 @@
-import { ellipse, polygon, rect, speckle, track } from '../../engine/paint.js';
+import { clipped, ellipse, fade, polygon, rect, speckle, track } from '../../engine/paint.js';
 import { area, paintFigure, paintOn, plane, smallLettering } from '../view.js';
 
 //the school corridor, seen down its length: chemistry on the left and physics on the right, the locked geography room at the end,
@@ -292,17 +292,16 @@ function paintNotices(context) {
 function paintLife(context, time, g) {
 	//something is boiling in chemistry: a green glow and steam from under the door
 	const glow = 0.5 + Math.sin(time / 700) * 0.3 + Math.sin(time / 170) * 0.1,
-		haze = part => Math.round(glow * part).toString(16).padStart(2, '0'),
 		[x, y] = left(0.36).map(Math.round);
 
 	paintOn(context, left, 0.27, 0.45, 0, 0.02, '#b8f890');
-	paintOn(context, left, 0.3, 0.42, 0.32, 0.53, `#70e050${haze(120)}`);
-	paintOn(context, left, 0.268, 0.452, 0.61, 0.71, `#70e050${haze(150)}`);
-	polygon(context, [...left(0.27), ...left(0.45), x + 2, y + 18, x + 22, y - 1], `#90f070${haze(70)}`);
+	paintOn(context, left, 0.3, 0.42, 0.32, 0.53, fade('#70e050', glow * 0.47));
+	paintOn(context, left, 0.268, 0.452, 0.61, 0.71, fade('#70e050', glow * 0.59));
+	polygon(context, [...left(0.27), ...left(0.45), x + 2, y + 18, x + 22, y - 1], fade('#90f070', glow * 0.275));
 	for (let puff = 0; puff < 6; puff++) {
 		const age = (time / 2600 + puff / 6) % 1;
 		ellipse(context, Math.round(x + 2 + (puff % 3 - 1) * 8 + age * 14 + Math.sin(time / 500 + puff) * 2), Math.round(y - 1 - age * 24),
-			2 + Math.round(age * 4), 1 + Math.round(age * 3), `#f0f8e8${Math.round((1 - age) * 110).toString(16).padStart(2, '0')}`);
+			2 + Math.round(age * 4), 1 + Math.round(age * 3), fade('#f0f8e8', (1 - age) * 0.43));
 	}
 
 	//the students of physics, seen through the frosted glass
@@ -327,17 +326,14 @@ function paintLife(context, time, g) {
 			x = Math.round(way ? 225 - walk : 95 + walk),
 			foot = 114 - Math.floor(time / 180) % 2;
 
-		context.save();
-		context.beginPath();
-		context.rect(112, 60, 96, 70);
-		context.clip();
-		paintFigure(context, x, foot, 23, way ? '#b84c4c' : '#4c70a8');
-		rect(context, x - 3, foot - 24, 5, 2, '#4c3018');
-		rect(context, way ? x + 1 : x - 3, foot - 23, 2, 5, '#4c3018');
+		clipped(context, [[112, 60, 96, 70]], () => {
+			paintFigure(context, x, foot, 23, way ? '#b84c4c' : '#4c70a8');
+			rect(context, x - 3, foot - 24, 5, 2, '#4c3018');
+			rect(context, way ? x + 1 : x - 3, foot - 23, 2, 5, '#4c3018');
 
-		//the school bag
-		rect(context, way ? x + 3 : x - 6, foot - 17, 3, 7, '#c89038');
-		context.restore();
+			//the school bag
+			rect(context, way ? x + 3 : x - 6, foot - 17, 3, 7, '#c89038');
+		});
 	}
 
 	paintClock(context, time, g.flag('afternoon'));

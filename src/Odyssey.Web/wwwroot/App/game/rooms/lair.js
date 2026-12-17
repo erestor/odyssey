@@ -1,4 +1,4 @@
-import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { dither, ellipse, fade, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { lettering, paintOn, smallLettering } from '../view.js';
 
 //the lair is seen from high in the corner by the door: two walls meet in the far corner, the drives stand along the left one, beyond the door,
@@ -67,12 +67,8 @@ const smoke = {
 	width: 20,
 	height: 34,
 	draw: (context, time) => {
-		for (let i = 0; i < 13; i++) {
-			context.globalAlpha = 0.6 - i * 0.04;
-			rect(context, 266 + Math.round(Math.sin(time / 500 + i * 0.6) * i / 5), 126 - i * 2, 1, 2, '#9a9aa8');
-		}
-
-		context.globalAlpha = 1;
+		for (let i = 0; i < 13; i++)
+			rect(context, 266 + Math.round(Math.sin(time / 500 + i * 0.6) * i / 5), 126 - i * 2, 1, 2, fade('#9a9aa8', 0.6 - i * 0.04));
 	}
 };
 
@@ -306,22 +302,16 @@ function paintBackground(context, width, height) {
 	polygon(context, [224, 139, 250, 143, 250, 145, 224, 141], '#3e3e4a');
 
 	//the dark, with the light of the street in the window and the glow of the screens
-	context.globalAlpha = 0.72;
-	rect(context, 0, 0, width, height, '#000008');
-	context.globalAlpha = 1;
+	rect(context, 0, 0, width, height, '#000008b8');
 	paintSlit(context, '#f0c870');
 	for (const monitor of monitors) {
-		context.globalAlpha = 0.1;
-		paintOn(context, rightWall, monitor - 0.04, monitor + 0.22, 0.12, 0.74, '#40e060');
-		context.globalAlpha = 1;
+		paintOn(context, rightWall, monitor - 0.04, monitor + 0.22, 0.12, 0.74, '#40e0601a');
 		paintOn(context, rightWall, monitor + 0.02, monitor + 0.16, 0.32, 0.58, '#0c2c16');
 	}
 
 	//the desk in the light of its lamp
 	paintDesk(context, '#8a6a3a');
-	context.globalAlpha = 0.16;
-	polygon(context, [226, 96, 231, 97, 270, 133, 204, 122], '#f0d890');
-	context.globalAlpha = 1;
+	polygon(context, [226, 96, 231, 97, 270, 133, 204, 122], '#f0d89029');
 
 	//the Pirate, a shape in his chair: the lamp catches only his hands putting a label on a disk, and the edge of his face
 	polygon(context, [214, 168, 220, 143, 231, 137, 246, 139, 257, 146, 261, 168], '#07070c');

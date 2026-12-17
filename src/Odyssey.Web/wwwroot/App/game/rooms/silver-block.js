@@ -1,4 +1,4 @@
-import { dither, ellipse, gradient, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
+import { dither, ellipse, fade, gradient, paintDots, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { area, paintOn, smallLettering } from '../view.js';
 
 //the block is seen from its entrance, up its face: a place on it is given by how far along it is (0-1) and by the floor, the ground floor
@@ -318,14 +318,7 @@ function paintEntrance(context) {
 	rect(context, 154, 105, 12, 1, '#c8c0a0');
 	rect(context, 152, 90, 15, 9, '#b02828');
 	rect(context, 153, 91, 13, 7, '#f0f0e8');
-	for (const [digit, rows] of [['##', '.#', '##', '#.', '##'], ['##', '.#', '.#', '.#', '.#']].entries()) {
-		for (const [row, dots] of rows.entries()) {
-			for (let column = 0; column < 2; column++) {
-				if (dots[column] === '#')
-					rect(context, 156 + digit * 4 + column, 92 + row, 1, 1, '#b02828');
-			}
-		}
-	}
+	paintDots(context, ['##..##', '.#...#', '##...#', '#....#', '##...#'], 156, 92, '#b02828');
 
 	rect(context, 130, 151, 62, 5, '#b0aca0');
 	rect(context, 130, 155, 62, 1, '#7c786e');
@@ -445,9 +438,6 @@ function paintDuster(context, part) {
 	rect(context, x - 8 - shake, y - 1 + shake, 3, 4, '#e8c840');
 	for (let mote = 0; mote < 5; mote++) {
 		const fall = (part / 900 + mote / 5) % 1;
-		context.globalAlpha = 0.7 * (1 - fall);
-		rect(context, x - 8 - Math.round(fall * 6) + mote % 3, y + 3 + Math.round(fall * 14), 1, 1, '#e8e4d8');
+		rect(context, x - 8 - Math.round(fall * 6) + mote % 3, y + 3 + Math.round(fall * 14), 1, 1, fade('#e8e4d8', 0.7 * (1 - fall)));
 	}
-
-	context.globalAlpha = 1;
 }

@@ -1,4 +1,4 @@
-import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { clipped, dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 import { area, lettering, paintOn, passers, plane } from '../view.js';
 
@@ -222,20 +222,16 @@ function paintCanopy(context) {
 			polygon(context, [...under(from, near), ...under(to, near), ...under(to, far), ...under(from, far)], color);
 
 	//only what is right of the outer wall can be seen of it
-	context.save();
-	context.beginPath();
-	context.rect(118, 0, 202, 200);
-	context.clip();
-	panel(0, 1, 0, 1, '#8c8a82');
-	for (let across = 0; across < 5; across++) {
-		for (const deep of [0.1, 0.55]) {
-			const from = 0.03 + across * 0.195;
-			panel(from, from + 0.155, deep, deep + 0.36, '#4c4a46');
-			panel(from + 0.02, from + 0.155, deep + 0.07, deep + 0.36, '#62605a');
+	clipped(context, [[118, 0, 202, 200]], () => {
+		panel(0, 1, 0, 1, '#8c8a82');
+		for (let across = 0; across < 5; across++) {
+			for (const deep of [0.1, 0.55]) {
+				const from = 0.03 + across * 0.195;
+				panel(from, from + 0.155, deep, deep + 0.36, '#4c4a46');
+				panel(from + 0.02, from + 0.155, deep + 0.07, deep + 0.36, '#62605a');
+			}
 		}
-	}
-
-	context.restore();
+	});
 
 	polygon(context, [122, 8, 122, 28, 42, 48, 42, 31], '#a4a29a', '#9a9890', 0.3);
 	polygon(context, [122, 25, 122, 28, 42, 48, 42, 46], '#7c7a72');

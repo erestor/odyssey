@@ -1,4 +1,4 @@
-import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { dither, ellipse, fade, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintChimneySmoke, paintFigure, paintOn, smallLettering } from '../view.js';
 import { pointAt } from '../maps.js';
 
@@ -598,8 +598,6 @@ function paintSmoker(context, time) {
 	rect(context, drawing ? x - 5 : x - 7, drawing ? y - 5 : y - 2, 1, 1, drawing ? '#ff8030' : '#b05030');
 	if (!drawing) {
 		const age = time % 6000 / 6000;
-		context.globalAlpha = 0.5 * (1 - age);
-		rect(context, x - 7 - Math.round(age * 3), y - 4 - Math.round(age * 12), 2, 2, '#e0e0e0');
-		context.globalAlpha = 1;
+		rect(context, x - 7 - Math.round(age * 3), y - 4 - Math.round(age * 12), 2, 2, fade('#e0e0e0', 0.5 * (1 - age)));
 	}
 }

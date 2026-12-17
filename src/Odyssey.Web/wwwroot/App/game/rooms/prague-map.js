@@ -1,6 +1,8 @@
 import { readLetter } from '../items.js';
 import { dither, ellipse, polygon, rect, track } from '../../engine/paint.js';
-import { paintCase, paintEstates, paintFrame, paintHere, paintLegend, paintLines, paintRoofs, pointAt } from '../maps.js';
+import {
+	destination, paintCase, paintEstates, paintFrame, paintHere, paintLegend, paintLines, paintRoofs, paintShop, paintStation, pointAt
+} from '../maps.js';
 
 const inAct2 = g => g.flag('act2'),
 	knowsTopEditors = g => g.flag('fukDone') && g.flag('kennedyDone');
@@ -108,7 +110,7 @@ const map = {
 			name: 'Vision',
 			x: 140,
 			y: 110,
-			picture: paintShop,
+			picture: context => paintShop(context, '#3060c0'),
 			visible: inAct2,
 			look: 'The Vision game shop, at Národní třída on the yellow line.',
 			exit: { room: 'visionOutside', entry: 'map' }
@@ -238,20 +240,9 @@ async function takeTrain(g) {
 	await g.goTo('brnoMap');
 }
 
-//a destination with a picture, a look line and the screen it leads to
-function place({ id, name, x, y, picture = paintHouse, visible, look, exit }) {
-	return {
-		id,
-		name,
-		x,
-		y,
-		width: 20,
-		height: 16,
-		picture,
-		visible,
-		look: g => g.say(look),
-		exit
-	};
+//a destination, which is a house unless it has a picture of its own
+function place(definition) {
+	return destination({ picture: paintHouse, ...definition });
 }
 
 function paintHouse(context) {
@@ -304,13 +295,6 @@ function paintAirport(context) {
 	rect(context, 15, 0, 2, 6, '#f0f0f0');
 }
 
-function paintStation(context) {
-	rect(context, 0, 2, 24, 12, '#d8c8a8');
-	rect(context, 0, 0, 24, 3, '#6a4030');
-	rect(context, 4, 6, 4, 8, '#3a3a5a');
-	rect(context, 16, 6, 4, 8, '#3a3a5a');
-}
-
 function paintKiosk(context) {
 	rect(context, 2, 4, 16, 12, '#e8d0a0');
 	rect(context, 2, 2, 16, 3, '#c03020');
@@ -325,12 +309,6 @@ function paintGlass(context) {
 	rect(context, 11, 6, 9, 1, '#e0f0ff');
 	rect(context, 3, 11, 3, 5, '#3a4a5a');
 	rect(context, 14, 11, 3, 5, '#3a4a5a');
-}
-
-function paintShop(context) {
-	rect(context, 2, 4, 16, 12, '#d8c8a8');
-	rect(context, 3, 5, 14, 3, '#3060c0');
-	rect(context, 7, 10, 6, 6, '#3a3a4a');
 }
 
 function paintBunker(context) {

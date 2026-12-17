@@ -1,4 +1,4 @@
-import { dither, ellipse, gradient, polygon, rect, track } from '../../engine/paint.js';
+import { dither, ellipse, fade, gradient, polygon, rect, track } from '../../engine/paint.js';
 import { area, lettering, paintOn, plane } from '../view.js';
 
 //the study is seen from a corner and from close to the desk, so that what lies on it can be told apart: the desk stands in front
@@ -299,9 +299,7 @@ function paintDesk(context) {
 	rect(context, 126, 130, 4, 1, '#c02828');
 	rect(context, 111, 131, 3, 1, '#c02828');
 	rect(context, 106, 110, 1, 3, '#c02828');
-	context.globalAlpha = 0.1;
-	ellipse(context, 120, 100, 46, 32, '#ffd070');
-	context.globalAlpha = 1;
+	ellipse(context, 120, 100, 46, 32, '#ffd0701a');
 
 	//the seal and the stick of wax, and the disk with its shutter and label
 	top(0.55, 0.6, 0.68, 0.78, '#c02828');
@@ -326,17 +324,13 @@ function paintLife(context, time) {
 		rect(context, candles[candle] + 1, 92, 1, 2, '#fff8d0');
 	}
 
-	context.globalAlpha = 0.05 + 0.03 * Math.sin(time / 90);
-	ellipse(context, 120, 100, 46, 32, '#ffd070');
-	context.globalAlpha = 1;
+	ellipse(context, 120, 100, 46, 32, fade('#ffd070', 0.05 + 0.03 * Math.sin(time / 90)));
 	rect(context, Math.round(clockX + Math.sin(time / 320) * 1.4), Math.round(clockY), 1, 3, '#c8a848');
 	for (const [from, to, turn] of [[0.5, 0.6, 0], [0.96, 0.86, 2]]) {
 		const sway = Math.sin(time / 700 + turn) * 0.03,
 			fold = (from + to) / 2;
 
-		context.globalAlpha = 0.7;
-		polygon(context, [...right(from, 0.86), ...right(to, 0.86), ...right(to + sway * 1.5, 0.03), ...right(from + sway, 0.02)], '#f8f8f0');
-		context.globalAlpha = 1;
+		polygon(context, [...right(from, 0.86), ...right(to, 0.86), ...right(to + sway * 1.5, 0.03), ...right(from + sway, 0.02)], '#f8f8f0b3');
 		polygon(context, [...right(fold, 0.86), ...right(fold + 0.006, 0.86), ...right(fold + 0.006 + sway, 0.03), ...right(fold + sway, 0.03)],
 			'#d8d8d0');
 	}

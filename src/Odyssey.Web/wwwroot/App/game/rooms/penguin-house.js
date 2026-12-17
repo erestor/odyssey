@@ -1,6 +1,6 @@
-import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { clipped, dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
-import { smallLettering } from '../view.js';
+import { partPainter, smallLettering } from '../view.js';
 
 const middle = 170, //of the penguin
 	horizon = 112,
@@ -374,16 +374,12 @@ function paintLife(context, time) {
 			y = Math.round(12 + flight * 5);
 
 		//behind the head of the penguin
-		context.save();
-		context.beginPath();
-		context.rect(0, 0, 138, 60);
-		context.rect(202, 0, 118, 60);
-		context.clip();
-		dither(context, x + 12, y, 60, 1, '#f8fcff', '#c0d4ec', 0.4);
-		rect(context, x, y, 11, 2, '#f4f8fc');
-		polygon(context, [x + 8, y, x + 10, y - 4, x + 12, y - 4, x + 11, y + 1], '#3c64b0');
-		polygon(context, [x + 4, y + 1, x + 8, y + 4, x + 9, y + 4, x + 7, y + 1], '#98a4b4');
-		context.restore();
+		clipped(context, [[0, 0, 138, 60], [202, 0, 118, 60]], () => {
+			dither(context, x + 12, y, 60, 1, '#f8fcff', '#c0d4ec', 0.4);
+			rect(context, x, y, 11, 2, '#f4f8fc');
+			polygon(context, [x + 8, y, x + 10, y - 4, x + 12, y - 4, x + 11, y + 1], '#3c64b0');
+			polygon(context, [x + 4, y + 1, x + 8, y + 4, x + 9, y + 4, x + 7, y + 1], '#98a4b4');
+		});
 	}
 
 	paintRadar(context, time);
@@ -477,7 +473,7 @@ function paintCat(context, time) {
 		x = Math.round(creeps ? 326 - round / 9000 * 26 : wiggles ? 300 : jumps ? 300 - jump * 14 : washes ? 286 : 286 + (round - 17000) / 5000 * 44),
 		y = Math.round(jumps && !wiggles ? 157 - Math.sin(jump * Math.PI) * 12 : 157),
 		dir = washes ? -1 : 1,
-		part = (left, top, wide, tall, color) => rect(context, dir > 0 ? x + left : x - left - wide, y - top, wide, tall, color),
+		part = partPainter(context, x, y, dir),
 		step = Math.floor(time / (creeps ? 260 : 150)) % 2;
 
 	if (washes && !jumps) {

@@ -1,7 +1,7 @@
 import { getGlyph } from '../../engine/font.js';
-import { ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { ellipse, gradient, paintDots, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
-import { area, lettering, paintOn, stepAside } from '../view.js';
+import { area, lettering, paintOn, partPainter, stepAside } from '../view.js';
 import { prices } from './exchange.js';
 
 //The two glass buildings stand along the street, which runs away to the right. Places are given from the left foot of the first one:
@@ -210,12 +210,8 @@ function paintOrion(context) {
 	paintOn(context, front, poster + 8, poster + 18.5, 18, 25, '#283c64');
 	paintOn(context, front, poster + 9, poster + 17.5, 51, 54, '#a02828');
 	const [x, y] = front(poster + 8.5, 46).map(Math.round);
-	for (const [row, dots] of ['......##', '.....##.', '##..###.', '.######.', '..####..', '.######.', '##..###.', '#....##.', 'o.....#.'].entries()) {
-		for (let column = 0; column < dots.length; column++) {
-			if (dots[column] !== '.')
-				rect(context, x + column, y + row, 1, 1, dots[column] === 'o' ? '#ffffff' : '#28303c');
-		}
-	}
+	paintDots(context, ['......##', '.....##.', '##..###.', '.######.', '..####..', '.######.', '##..###.', '#....##.', 'o.....#.'], x, y,
+		{ '#': '#28303c', o: '#ffffff' });
 
 	//the glass doors with their handles and the sign that says no to everybody
 	const door = 4 * pane;
@@ -456,12 +452,7 @@ function paintSomebody(context, along, back, { dir, coat, legs = '#2c3040', hair
 	const [x, y] = at(along, back, -aside / scaleAt(along, back)).map(Math.round),
 		size = scaleAt(along, back) * 0.96,
 		stride = step === null ? 0 : step * 2 - 1,
-		piece = ([left, top, wide, tall, color]) => {
-			const from = Math.round(x + (dir > 0 ? left : -left - wide) * size),
-				high = Math.round(y - top * size);
-
-			rect(context, from, high, Math.max(1, Math.round(wide * size)), Math.max(1, Math.round(y - (top - tall) * size) - high), color);
-		};
+		piece = partPainter(context, x, y, dir, size, true);
 
 	[
 		[-3 - stride * 2, 21, 4, 20, legs],
@@ -476,7 +467,7 @@ function paintSomebody(context, along, back, { dir, coat, legs = '#2c3040', hair
 		[-4, 46, 3, 6, hair],
 		[2, 44, 1, 2, '#202028'],
 		...pieces
-	].forEach(piece);
+	].forEach(part => piece(...part));
 }
 
 //the window cleaner, who finds a spot to wipe on every pane, though there has not been one since Monday

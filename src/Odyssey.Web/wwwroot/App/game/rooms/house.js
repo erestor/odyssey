@@ -559,15 +559,12 @@ function paintLife(context, time) {
 		rect(context, Math.round(holeX) + 4, Math.round(holeY) - 1, 1, 1, '#101010');
 	}
 
-	context.globalAlpha = 0.5;
 	for (let mote = 0; mote < 10; mote++) {
 		const x = 62 + random() * 70 + Math.sin(time / 2000 + mote) * 3,
 			y = 62 + (random() * 80 + time / 250) % 80;
 
-		rect(context, Math.round(x), Math.round(y), 1, 1, '#f0e8c0');
+		rect(context, Math.round(x), Math.round(y), 1, 1, '#f0e8c080');
 	}
-
-	context.globalAlpha = 1;
 }
 
 //where Marinel stands on the floor in front of a place on a wall, facing the given way
@@ -628,9 +625,7 @@ function paintBackground(context, width, height) {
 	polygon(context, [198, 184, 242, 171, 142, 146, 98, 159], '#6a3030');
 	polygon(context, [194, 181, 232, 170, 146, 149, 108, 160], '#8a4a40', '#7a5636', 0.35);
 	polygon(context, [181, 173, 201, 167, 159, 157, 139, 163], '#6a3030', '#8a4a40', 0.4);
-	context.globalAlpha = 0.16;
-	polygon(context, [64, 152, 100, 141, 140, 153, 104, 166], '#fff0c0');
-	context.globalAlpha = 1;
+	polygon(context, [64, 152, 100, 141, 140, 153, 104, 166], '#fff0c029');
 	polygon(context, [60, 166, 110, 166, 112, 170, 58, 170], '#6a5a3a', '#5a4a2e', 0.5);
 
 	//on the left wall the sink with its tap under a mirror and a shelf, and the mouse hole
@@ -658,11 +653,9 @@ function paintBackground(context, width, height) {
 
 	paintOn(context, leftWall, 0.555, 0.565, 0.47, 0.8, '#e0d8c8');
 	paintOn(context, leftWall, 0.47, 0.65, 0.66, 0.672, '#e0d8c8');
-	context.globalAlpha = 0.5;
-	paintOn(context, leftWall, 0.47, 0.505, 0.47, 0.8, '#f8f8f0');
-	paintOn(context, leftWall, 0.615, 0.65, 0.47, 0.8, '#f8f8f0');
-	paintOn(context, leftWall, 0.47, 0.65, 0.75, 0.8, '#f8f8f0');
-	context.globalAlpha = 1;
+	paintOn(context, leftWall, 0.47, 0.505, 0.47, 0.8, '#f8f8f080');
+	paintOn(context, leftWall, 0.615, 0.65, 0.47, 0.8, '#f8f8f080');
+	paintOn(context, leftWall, 0.47, 0.65, 0.75, 0.8, '#f8f8f080');
 	paintOn(context, leftWall, 0.45, 0.67, 0.43, 0.45, '#c8c0b0');
 	paintOn(context, leftWall, 0.48, 0.64, 0.2, 0.4, '#d8d4c8');
 	for (let rib = 0.49; rib < 0.64; rib += 0.02)

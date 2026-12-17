@@ -78,6 +78,35 @@ export function track(context, points, color, size) {
 	}
 }
 
+//a picture given by its rows, a character for each dot. The colors are keyed by the characters, or it is one color for every '#'
+export function paintDots(context, rows, x, y, colors, size = 1) {
+	const palette = typeof colors === 'string' ? { '#': colors } : colors;
+	for (const [row, dots] of rows.entries()) {
+		for (let column = 0; column < dots.length; column++) {
+			const color = palette[dots[column]];
+			if (color)
+				rect(context, x + column * size, y + row * size, size, size, color);
+		}
+	}
+}
+
+//the color (#rrggbb) made transparent; alpha is from 0 to 1
+export function fade(color, alpha) {
+	return color + Math.round(Math.min(1, Math.max(0, alpha)) * 255).toString(16).padStart(2, '0');
+}
+
+//paints only what falls into the areas, each given as [x, y, width, height]
+export function clipped(context, areas, paint) {
+	context.save();
+	context.beginPath();
+	for (const area of areas)
+		context.rect(...area);
+
+	context.clip();
+	paint();
+	context.restore();
+}
+
 //scatters single pixels with a seeded generator, so the pattern is identical every time the picture is painted
 export function speckle(context, x, y, width, height, color, count, seed = 1) {
 	const random = seeded(seed);

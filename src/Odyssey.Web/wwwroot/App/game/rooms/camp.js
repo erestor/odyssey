@@ -1,5 +1,5 @@
 import { createCanvas } from '../../engine/canvas.js';
-import { ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { ellipse, fade, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { jungleExit, paintEarth, paintForest, paintLeaf, paintTufts } from '../brazil.js';
 import { ink, paintFlames, paintSmoke, reed } from './village.js';
 
@@ -617,7 +617,7 @@ function paintRopes(context) {
 
 function paintCampfire(context, time) {
 	const [x, y] = fire;
-	ellipse(context, x, y + 1, 44, 13, `#f08c30${Math.round(26 + Math.sin(time / 170) * 7).toString(16)}`);
+	ellipse(context, x, y + 1, 44, 13, fade('#f08c30', 0.1 + Math.sin(time / 170) * 0.027));
 	paintSmoke(context, time, x, y - 34, 70, '#a898a8');
 	for (const [dx, dy, size] of [[-12, 0, 3], [-8, 3, 3], [-2, 4, 4], [6, 4, 3], [11, 1, 3]]) {
 		ellipse(context, x + dx, y + dy, size, size - 1, ink);

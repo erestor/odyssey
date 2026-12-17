@@ -458,5 +458,6 @@ pitFall: {
 
 ## Painting placeholder art
 
-`engine/paint.js` has crisp, dithered primitives for placeholder art: `rect`, `dither`, `gradient`, `polygon`, `ellipse`, `track`, `speckle`.
+`engine/paint.js` has crisp, dithered primitives for placeholder art: `rect`, `dither`, `gradient`, `polygon`, `ellipse`, `track`, `speckle`,
+and `paintDots` for a picture given by rows of characters. `fade` makes a color transparent and `clipped` paints only inside the given areas.
 Painters receive a context that draws in logical pixels. Use whole numbers for coordinates.

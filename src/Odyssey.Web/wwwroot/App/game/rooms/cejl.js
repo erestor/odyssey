@@ -1,6 +1,6 @@
-import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { dither, ellipse, fade, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { sideExit, streetFloor, streetRoom } from '../brno.js';
-import { lettering, paintBricks, paintOn, plane } from '../view.js';
+import { lettering, paintBricks, paintOn, partPainter, plane } from '../view.js';
 
 //the Radost theatre stands on its own across a wide street with a tram line, seen at its corner: the front on the left,
 //the side of the same block, and the hall of iron and glass behind it running away to the right
@@ -478,11 +478,8 @@ function paintFriends(context, time, g) {
 	rect(context, 190, 129, 1, 1, glow ? '#ffb040' : '#c04020');
 	for (let puff = 0; puff < 3; puff++) {
 		const rise = (time / 90 + puff * 12) % 36;
-		context.globalAlpha = 0.4 * (1 - rise / 36);
-		rect(context, 188 - Math.sin(rise / 6) * 2, 126 - rise, 2 + rise / 12, 2, '#d0d0d8');
+		rect(context, 188 - Math.sin(rise / 6) * 2, 126 - rise, 2 + rise / 12, 2, fade('#d0d0d8', 0.4 * (1 - rise / 36)));
 	}
-
-	context.globalAlpha = 1;
 	const toss = Math.abs(Math.sin(time / 380)) * 9;
 	rect(context, 209, 144 - toss, 2, 2, '#f0f0f8');
 }
@@ -532,11 +529,11 @@ function paintLife(context, time) {
 		paintSpark(context, 150, 46);
 
 	//it flickers, and the light falls on the pavement of the gang
-	const tired = time % 5200 > 4500 && Math.floor(time / 80) % 2;
-	context.globalAlpha = tired ? 0.05 : 0.15;
-	polygon(context, [lamp.x - 7, lamp.y, lamp.x + 3, lamp.y, lamp.x + 34, 172, lamp.x - 56, 172], '#ffe0a0');
-	ellipse(context, lamp.x - 11, 172, 48, 11, '#ffe0a0');
-	context.globalAlpha = 1;
+	const tired = time % 5200 > 4500 && Math.floor(time / 80) % 2,
+		light = fade('#ffe0a0', tired ? 0.05 : 0.15);
+
+	polygon(context, [lamp.x - 7, lamp.y, lamp.x + 3, lamp.y, lamp.x + 34, 172, lamp.x - 56, 172], light);
+	ellipse(context, lamp.x - 11, 172, 48, 11, light);
 	rect(context, lamp.x - 7, 59, 10, 2, tired ? '#a08850' : '#fff4c8');
 }
 
@@ -600,9 +597,7 @@ function paintTram(context, time, x) {
 }
 
 function paintSpark(context, x, y) {
-	context.globalAlpha = 0.4;
-	ellipse(context, x, y, 8, 6, '#a0d0ff');
-	context.globalAlpha = 1;
+	ellipse(context, x, y, 8, 6, '#a0d0ff66');
 	ellipse(context, x, y, 2, 2, '#ffffff');
 	for (const [dx, dy] of [[-5, 4], [4, 6], [1, 9]])
 		rect(context, x + dx, y + dy, 1, 1, '#fff0a0');
@@ -614,16 +609,16 @@ function paintCat(context, time, way) {
 		y = Math.round(126 + way * 27),
 		size = 1 + way,
 		step = Math.floor(time / 130) % 2,
-		part = (left, top, wide, high) => rect(context, Math.round(x + left * size), Math.round(y - top * size), Math.max(1, Math.round(wide * size)),
-			Math.max(1, Math.round(high * size)), '#17151c');
+		fur = '#17151c',
+		part = partPainter(context, x, y, 1, size);
 
-	part(0, 4, 7, 2.4);
-	part(-2, 6, 3, 2.6);
-	part(-2, 7, 0.8, 1);
-	part(0, 7, 0.8, 1);
-	part(7, 7 - step, 0.8, 4);
+	part(0, 4, 7, 2.4, fur);
+	part(-2, 6, 3, 2.6, fur);
+	part(-2, 7, 0.8, 1, fur);
+	part(0, 7, 0.8, 1, fur);
+	part(7, 7 - step, 0.8, 4, fur);
 	for (const leg of [0 - step, 1.6 + step, 4.6 - step, 6 + step])
-		part(leg, 2, 0.8, 2);
+		part(leg, 2, 0.8, 2, fur);
 	rect(context, Math.round(x - 1.4 * size), Math.round(y - 5 * size), 1, 1, '#e0f060');
 }
 

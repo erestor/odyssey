@@ -1,4 +1,4 @@
-import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { clipped, dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintBooth } from '../brno.js';
 import { passers, smallLettering } from '../view.js';
 import { salts } from './lab.js';
@@ -441,12 +441,7 @@ function gateText(g) {
 }
 
 function inWindow(context, { x, y, width, height }, paint) {
-	context.save();
-	context.beginPath();
-	context.rect(x, y, width, height);
-	context.clip();
-	paint();
-	context.restore();
+	clipped(context, [[x, y, width, height]], paint);
 }
 
 //an airliner flying to the right, climbing or sinking by the tilt
@@ -696,7 +691,7 @@ function paintDesk(context) {
 
 //bags on the belt, the light of the detector, and the man who missed his flight and will miss the next one
 function paintLife(context, time) {
-	inWindow(context, { x: 217, y: 118, width: 29, height: 18 }, () => {
+	clipped(context, [[217, 118, 29, 18]], () => {
 		for (const [index, [wide, tall, color]] of [[10, 8, '#8c5430'], [8, 11, '#3c6c5c'], [12, 7, '#5c5c88']].entries()) {
 			const x = Math.round(206 + (time / 160 + index * 26) % 78);
 			rect(context, x, 135 - tall, wide, tall, color);

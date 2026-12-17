@@ -1,7 +1,7 @@
 import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { groundRoom, jungleExit, paintEarth, paintForest, paintPalm, paintSky } from '../brazil.js';
 import { pointAt } from '../maps.js';
-import { passers } from '../view.js';
+import { partPainter, passers } from '../view.js';
 
 const far = 80, //the foot of the forest behind the town
 	wood = '#8c6438',
@@ -465,16 +465,16 @@ function paintMonkey(context, time) {
 		reaching = round > 2600 && !back,
 		step = reaching ? 0 : Math.floor(time / 90) % 2,
 		dir = back ? -1 : 1,
-		part = (left, top, wide, tall, color) => rect(context, dir > 0 ? x + left : x - left - wide, y + top, wide, tall, color);
+		part = partPainter(context, x, y, dir);
 
 	track(context, [[x - dir * 4, y - 4], [x - dir * 9, y - 7], [x - dir * 8, y - 12], [x - dir * 5, y - 11]], '#5c3c24', 1);
-	part(-4, -6, 8, 4, '#6c4628');
-	part(-4 + step, -2, 2, 3, '#5c3c24');
-	part(2 - step, -2, 2, 3, '#5c3c24');
-	part(2, -11, 6, 6, '#6c4628');
-	part(5, -9, 3, 4, '#d8a880');
-	part(6, -8, 1, 1, '#181818');
-	part(2, -9, 1, 2, '#d8a880');
+	part(-4, 6, 8, 4, '#6c4628');
+	part(-4 + step, 2, 2, 3, '#5c3c24');
+	part(2 - step, 2, 2, 3, '#5c3c24');
+	part(2, 11, 6, 6, '#6c4628');
+	part(5, 9, 3, 4, '#d8a880');
+	part(6, 8, 1, 1, '#181818');
+	part(2, 9, 1, 2, '#d8a880');
 	if (reaching)
 		track(context, [[x + 4, y - 3], [x + 6, y + 8], [x + 5, y + 19]], '#5c3c24', 2);
 	if (back)

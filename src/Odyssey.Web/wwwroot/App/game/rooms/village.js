@@ -1,4 +1,4 @@
-import { ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { clipped, ellipse, fade, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { groundRoom, jungleExit, paintEarth, paintForest, paintPalm, paintPalms, paintSky, paintTufts } from '../brazil.js';
 import { salts } from './lab.js';
 
@@ -522,7 +522,7 @@ export function paintSmoke(context, time, x, y, high, color) {
 			size = Math.round(2 + rise * 5);
 
 		ellipse(context, Math.round(x + Math.sin(rise * 4 + puff) * 3 + rise * 9), Math.round(y - rise * high), size, size - 1,
-			color + Math.round((1 - rise) * 110).toString(16).padStart(2, '0'));
+			fade(color, (1 - rise) * 0.43));
 	}
 }
 
@@ -556,23 +556,20 @@ function paintChild(context, time) {
 	const out = Math.round(Math.min(1, phase / 300, (4600 - phase) / 300) * 7),
 		x = 56 + out;
 
-	context.save();
-	context.beginPath();
-	context.rect(58, 120, 17, 35);
-	context.clip();
-	rect(context, x - 7, 142, 6, 13, '#c83c28');
-	rect(context, x - 8, 133, 8, 9, skin);
-	rect(context, x - 8, 131, 8, 4, ink);
-	rect(context, x - 8, 133, 2, 5, ink);
-	if (phase % 1700 > 120) {
-		rect(context, x - 5, 137, 2, 2, '#f4ecd8');
-		rect(context, x - 2, 137, 2, 2, '#f4ecd8');
-		rect(context, x - 4, 137, 1, 2, ink);
-		rect(context, x - 1, 137, 1, 2, ink);
-	}
+	clipped(context, [[58, 120, 17, 35]], () => {
+		rect(context, x - 7, 142, 6, 13, '#c83c28');
+		rect(context, x - 8, 133, 8, 9, skin);
+		rect(context, x - 8, 131, 8, 4, ink);
+		rect(context, x - 8, 133, 2, 5, ink);
+		if (phase % 1700 > 120) {
+			rect(context, x - 5, 137, 2, 2, '#f4ecd8');
+			rect(context, x - 2, 137, 2, 2, '#f4ecd8');
+			rect(context, x - 4, 137, 1, 2, ink);
+			rect(context, x - 1, 137, 1, 2, ink);
+		}
 
-	rect(context, x - 4, 140, 3, 1, '#7c3c24');
-	context.restore();
+		rect(context, x - 4, 140, 3, 1, '#7c3c24');
+	});
 }
 
 //a woman pounding something in the mortar

@@ -1,4 +1,4 @@
-import { ellipse, polygon, rect, track } from '../../engine/paint.js';
+import { ellipse, fade, polygon, rect, track } from '../../engine/paint.js';
 import { paintOn, smallLettering } from '../view.js';
 import { classroom, frontWall } from './classroom.js';
 
@@ -155,7 +155,7 @@ function paintDesk(context, x, y, index, time) {
 		for (let puff = 0; puff < 6; puff++) {
 			const age = (time / 3600 + puff / 6) % 1;
 			ellipse(context, Math.round(x + 33 + Math.sin(time / 700 + puff) * 2 + age * 5), Math.round(y - 31 - age * 34), 2 + Math.round(age * 4),
-				2 + Math.round(age * 3), `#687068${Math.round((1 - age) * 150).toString(16).padStart(2, '0')}`);
+				2 + Math.round(age * 3), fade('#687068', (1 - age) * 0.59));
 		}
 	}
 }

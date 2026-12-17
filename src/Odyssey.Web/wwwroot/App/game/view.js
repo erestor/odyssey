@@ -1,4 +1,4 @@
-import { ellipse, polygon, rect, seeded } from '../engine/paint.js';
+import { ellipse, fade, paintDots, polygon, rect, seeded } from '../engine/paint.js';
 import { getGlyph } from '../engine/font.js';
 
 const lastSteps = new Map(); //of those who step aside, see stepAside
@@ -59,6 +59,19 @@ export function nearExit(id, name, exit) {
 	};
 }
 
+//Paints a figure part by part: the function it returns takes how far right of the middle and how high above the feet a part starts,
+//how wide and how tall it is, and its color. The feet are at x, y, the size multiplies the measures, and with the dir -1 the figure is
+//turned to the left. Rounding can leave gaps between the parts of a scaled figure, unless they are joined.
+export function partPainter(context, x, y, dir = 1, size = 1, joined = false) {
+	return (left, top, wide, tall, color) => {
+		const from = Math.round(x + (dir > 0 ? left : -left - wide) * size),
+			high = Math.round(y - top * size),
+			low = joined ? Math.round(y - (top - tall) * size) : high + Math.round(tall * size);
+
+		rect(context, from, high, Math.max(1, Math.round(wide * size)), Math.max(1, low - high), color);
+	};
+}
+
 //a small figure standing in the distance, as tall as given, with the feet at x, y
 export function paintFigure(context, x, y, tall, colour) {
 	const wide = Math.max(2, Math.round(tall / 3)),
@@ -74,12 +87,9 @@ export function paintFigure(context, x, y, tall, colour) {
 export function paintChimneySmoke(context, time, x, y, color, { period = 3600, alpha = 0.5, drift = [14, -16], size = [1, 1], growth = [3, 2] } = {}) {
 	for (let puff = 0; puff < 4; puff++) {
 		const age = (time / period + puff / 4) % 1;
-		context.globalAlpha = alpha * (1 - age);
 		ellipse(context, Math.round(x + age * drift[0]), Math.round(y + age * drift[1]), Math.round(size[0] + age * growth[0]),
-			Math.round(size[1] + age * growth[1]), color);
+			Math.round(size[1] + age * growth[1]), fade(color, alpha * (1 - age)));
 	}
-
-	context.globalAlpha = 1;
 }
 
 //the area and the drawing of people who cross the screen now and then with their feet at the given height. Each walker has
@@ -133,8 +143,7 @@ function walkerX(walker, time) {
 //somebody in a coat from the side, 50 tall, walking where his dir says
 function paintPasser(context, x, feet, walker, step) {
 	const skin = walker.skin ?? '#e0b090',
-		part = (left, top, width, height, color) =>
-			rect(context, walker.dir > 0 ? x + left : x + 9 - left - width, feet - top, width, height, color);
+		part = partPainter(context, walker.dir > 0 ? x : x + 9, feet, walker.dir);
 
 	part(1 - step, 16, 3, 14, '#22222c');
 	part(5 + step, 16, 3, 14, '#2e2e3a');
@@ -301,12 +310,6 @@ const smallLetters = {
 };
 
 export function smallLettering(context, text, x, y, color) {
-	for (const [index, letter] of [...text].entries()) {
-		for (const [row, dots] of smallLetters[letter].entries()) {
-			for (let column = 0; column < 3; column++) {
-				if (dots[column] === '#')
-					rect(context, x + index * 4 + column, y + row, 1, 1, color);
-			}
-		}
-	}
+	for (const [index, letter] of [...text].entries())
+		paintDots(context, smallLetters[letter], x + index * 4, y, color);
 }

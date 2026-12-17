@@ -367,9 +367,7 @@ function paintLife(context, time) {
 
 	paintFly(context, time);
 	if (dark) {
-		context.globalAlpha = 0.66;
-		rect(context, 0, 0, 320, 200, '#0a0c1c');
-		context.globalAlpha = 1;
+		rect(context, 0, 0, 320, 200, '#0a0c1ca8');
 		rect(context, 83, 96, 3, 3, '#ff9030');	//the glowing button, by which the light is found in the dark
 	}
 

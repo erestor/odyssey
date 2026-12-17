@@ -1,4 +1,4 @@
-import { dither, ellipse, gradient, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
+import { clipped, dither, ellipse, fade, gradient, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { sideExit, streetFloor, streetRoom } from '../brno.js';
 import { area, paintOn, plane, smallLettering } from '../view.js';
 
@@ -344,27 +344,23 @@ function paintTrain(context, time) {
 	if (x > 330)
 		return;
 
-	context.save();
-	context.beginPath();
-	context.rect(0, 80, 64, 24);
-	context.rect(238, 80, 82, 24);
-	context.clip();
-	for (const left of [x, x + 52]) {
-		rect(context, left, 88, 50, 11, '#c03c30');
-		rect(context, left, 86, 50, 2, '#a8a49c');
-		rect(context, left, 89, 50, 5, '#f0e4c4');
-		for (let window = 4; window < 46; window += 6)
-			rect(context, left + window, 89, 4, 4, window === 22 ? '#38322e' : '#fce8a0');
-		rect(context, left + 21, 89, 6, 10, '#982c24');
-		rect(context, left, 98, 50, 1, '#68201c');
-		for (const wheel of [7, 39]) {
-			rect(context, left + wheel, 98, 4, 3, '#202024');
-			rect(context, left + wheel + 1, 99, 1, 1, '#8c9094');
+	clipped(context, [[0, 80, 64, 24], [238, 80, 82, 24]], () => {
+		for (const left of [x, x + 52]) {
+			rect(context, left, 88, 50, 11, '#c03c30');
+			rect(context, left, 86, 50, 2, '#a8a49c');
+			rect(context, left, 89, 50, 5, '#f0e4c4');
+			for (let window = 4; window < 46; window += 6)
+				rect(context, left + window, 89, 4, 4, window === 22 ? '#38322e' : '#fce8a0');
+			rect(context, left + 21, 89, 6, 10, '#982c24');
+			rect(context, left, 98, 50, 1, '#68201c');
+			for (const wheel of [7, 39]) {
+				rect(context, left + wheel, 98, 4, 3, '#202024');
+				rect(context, left + wheel + 1, 99, 1, 1, '#8c9094');
+			}
+			rect(context, left + 50, 96, 2, 1, '#282828');
 		}
-		rect(context, left + 50, 96, 2, 1, '#282828');
-	}
-	rect(context, x + 101, 95, 1, 2, '#fff8c0');
-	context.restore();
+		rect(context, x + 101, 95, 1, 2, '#fff8c0');
+	});
 }
 
 //the yard in front of the railway: the leaning pole with the only cable, the woodshed, the chopping block and the pole of the windsock
@@ -425,10 +421,10 @@ function paintLife(context, time) {
 
 	for (let i = 0; i < 9; i++) {
 		const rise = (time / 110 + i * 8) % 72,
-			x = 206 + rise * 0.55 * wind + Math.sin(rise / 11 + i * 2) * 2,
-			alpha = Math.round(Math.max(0, 150 - rise * 2)).toString(16).padStart(2, '0');
+			x = 206 + rise * 0.55 * wind + Math.sin(rise / 11 + i * 2) * 2;
 
-		ellipse(context, Math.round(x), Math.round(29 - rise * 0.5), Math.round(3 + rise / 8), Math.round(2 + rise / 14), `#d8d8d8${alpha}`);
+		ellipse(context, Math.round(x), Math.round(29 - rise * 0.5), Math.round(3 + rise / 8), Math.round(2 + rise / 14),
+			fade('#d8d8d8', 0.588 - rise * 0.00784));
 	}
 
 	paintVane(context, time);
@@ -484,17 +480,15 @@ function paintWindow(context, time) {
 			warm > 0 ? '#f09848' : '#80a8d8', 0.35);
 	}
 
-	context.save();
-	context.beginPath();
-	context.rect(196, 108, 28, 17);
-	context.clip();
-	const head = Math.round(210 + lean);
-	polygon(context, [202, 125, 204 + lean * 0.6, 119, 216 + lean * 0.6, 119, 218, 125], '#2c2430');
-	rect(context, head - 2, 116, 4, 4, '#2c2430');
-	ellipse(context, head, 114, 4, 4, '#2c2430');
-	rect(context, head - 5, 112, 2, 4, '#2c2430');
-	rect(context, head + 3, 112, 2, 4, '#2c2430');
-	context.restore();
+	clipped(context, [[196, 108, 28, 17]], () => {
+		const head = Math.round(210 + lean);
+		polygon(context, [202, 125, 204 + lean * 0.6, 119, 216 + lean * 0.6, 119, 218, 125], '#2c2430');
+		rect(context, head - 2, 116, 4, 4, '#2c2430');
+		ellipse(context, head, 114, 4, 4, '#2c2430');
+		rect(context, head - 5, 112, 2, 4, '#2c2430');
+		rect(context, head + 3, 112, 2, 4, '#2c2430');
+	});
+
 	rect(context, 209, 108, 2, 17, '#947450');
 	rect(context, 196, 116, 28, 1, '#947450');
 }

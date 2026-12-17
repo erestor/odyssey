@@ -1,4 +1,4 @@
-import { dither, ellipse, polygon, rect, seeded } from '../../engine/paint.js';
+import { clipped, dither, ellipse, fade, polygon, rect, seeded } from '../../engine/paint.js';
 
 //the cabin of a jumbo is seen from its back, down to the bulkhead: ten seats across, three by each wall and four in the middle,
 //with an aisle on either side of the middle four. The rows of seats are given by the y of their feet, the windows by how far
@@ -85,11 +85,9 @@ export default {
 
 					rect(context, x, top, 1, 1, Math.floor(time / 700 + smoker) % 3 ? '#ff8030' : '#ffd060');
 					for (let i = 1; i < 9; i++) {
-						context.globalAlpha = 0.6 - i * 0.06;
-						rect(context, x + Math.round(Math.sin(time / 500 + i * 0.7 + smoker) * i / 4), top - i * 2, 1, 2, '#d8d8e0');
+						rect(context, x + Math.round(Math.sin(time / 500 + i * 0.7 + smoker) * i / 4), top - i * 2, 1, 2,
+							fade('#d8d8e0', 0.6 - i * 0.06));
 					}
-
-					context.globalAlpha = 1;
 				});
 			}
 		},
@@ -111,11 +109,8 @@ export default {
 			baseline: 300,
 			draw: (context, time, g) => {
 				const smoke = g.flag('smoke') ?? 0;
-				if (smoke > 0) {
-					context.globalAlpha = 0.75 * smoke;
-					rect(context, 0, 0, 320, 200, '#a8a8a8');
-					context.globalAlpha = 1;
-				}
+				if (smoke > 0)
+					rect(context, 0, 0, 320, 200, fade('#a8a8a8', 0.75 * smoke));
 			}
 		}
 	],
@@ -282,12 +277,9 @@ function paintWindow(context, side, along, shade) {
 	if (shade === 0)
 		return;
 
-	context.save();
-	context.beginPath();
-	context.rect(x - wide - 1, y - tall - 1, wide * 2 + 2, (tall * 2 + 1) * shade + 1);
-	context.clip();
-	ellipse(context, Math.round(x), Math.round(y), wide, tall, '#e4dccc');
-	context.restore();
+	clipped(context, [[x - wide - 1, y - tall - 1, wide * 2 + 2, (tall * 2 + 1) * shade + 1]], () => {
+		ellipse(context, Math.round(x), Math.round(y), wide, tall, '#e4dccc');
+	});
 }
 
 //a row of seat backs with their feet at the given y, and the heads of the passengers above them;

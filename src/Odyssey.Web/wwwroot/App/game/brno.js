@@ -1,4 +1,4 @@
-import { ellipse, gradient, polygon, rect } from '../engine/paint.js';
+import { ellipse, gradient, paintDots, polygon, rect } from '../engine/paint.js';
 
 //shared parts of the Brno street screens: the pavement, the exits at the sides and the hotline booth
 export const streetFloor = 156;
@@ -101,12 +101,7 @@ export const trolleybusComing = time => Math.floor(time / trolleybusEvery) % 2 =
 
 //the number of its line, 11 by 5
 export function paintLineNumber(context, x, y, color, size = 1) {
-	for (const [row, dots] of lineNumber.entries()) {
-		for (let dot = 0; dot < dots.length; dot++) {
-			if (dots[dot] === '#')
-				rect(context, x + dot * size, y + row * size, size, size, color);
-		}
-	}
+	paintDots(context, lineNumber, x, y, color, size);
 }
 
 //the trolleybus, so wide and with its wheels at the given place, seen from behind or from the front, with its poles up to the wires

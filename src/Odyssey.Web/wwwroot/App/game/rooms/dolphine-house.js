@@ -1,5 +1,5 @@
-import { dither, ellipse, gradient, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
-import { paintBricks } from '../view.js';
+import { clipped, dither, ellipse, fade, gradient, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
+import { paintBricks, partPainter } from '../view.js';
 
 const railY = 104; //the track on the embankment behind the house
 
@@ -339,11 +339,9 @@ function paintLife(context, time) {
 	paintLines(context);
 	for (let puff = 0; puff < 6; puff++) {
 		const part = (time / 5200 + puff / 6) % 1;
-		context.globalAlpha = 0.6 * (1 - part);
-		ellipse(context, 211 + part * 34 + Math.sin(part * 9 + puff) * 2, 20 - part * 26, 2 + part * 7, 2 + part * 4, '#6e6c6c');
+		ellipse(context, 211 + part * 34 + Math.sin(part * 9 + puff) * 2, 20 - part * 26, 2 + part * 7, 2 + part * 4,
+			fade('#6e6c6c', 0.6 * (1 - part)));
 	}
-
-	context.globalAlpha = 1;
 	const drop = time % 1500;
 	if (drop < 420)
 		rect(context, 273, 68 + Math.round(60 * (drop / 420) ** 2), 1, 2, '#c8d4dc');
@@ -369,31 +367,26 @@ function paintTrain(context, part) {
 	if (front > 600)
 		return;
 
-	context.save();
-	context.beginPath();
-	context.rect(0, 0, 60, 156);
-	context.rect(260, 0, 60, 156);
-	context.clip();
-	for (const [index, color] of ['#8a4038', '#5e564c', '#5e564c', '#4e5c50', '#6a5a4a', '#5e564c', '#4e5c50'].entries()) {
-		const x = Math.round(front - 36 - index * 38);
-		rect(context, x, railY - 15, 35, 12, color);
-		rect(context, x, railY - 15, 35, 1, '#9a948a');
-		if (index === 0) {
-			rect(context, x + 27, railY - 13, 6, 4, '#2a3038');
-			rect(context, x + 4, railY - 13, 6, 4, '#2a3038');
-			rect(context, x, railY - 7, 35, 2, '#d8c890');
-		}
-		else {
-			for (let rib = 5; rib < 35; rib += 6)
-				rect(context, x + rib, railY - 14, 1, 11, '#3e3a36');
-		}
+	clipped(context, [[0, 0, 60, 156], [260, 0, 60, 156]], () => {
+		for (const [index, color] of ['#8a4038', '#5e564c', '#5e564c', '#4e5c50', '#6a5a4a', '#5e564c', '#4e5c50'].entries()) {
+			const x = Math.round(front - 36 - index * 38);
+			rect(context, x, railY - 15, 35, 12, color);
+			rect(context, x, railY - 15, 35, 1, '#9a948a');
+			if (index === 0) {
+				rect(context, x + 27, railY - 13, 6, 4, '#2a3038');
+				rect(context, x + 4, railY - 13, 6, 4, '#2a3038');
+				rect(context, x, railY - 7, 35, 2, '#d8c890');
+			}
+			else {
+				for (let rib = 5; rib < 35; rib += 6)
+					rect(context, x + rib, railY - 14, 1, 11, '#3e3a36');
+			}
 
-		rect(context, x - 3, railY - 4, 38, 1, '#26262a');
-		for (const wheel of [4, 9, 25, 30])
-			rect(context, x + wheel, railY - 3, 3, 2, '#1c1c20');
-	}
-
-	context.restore();
+			rect(context, x - 3, railY - 4, 38, 1, '#26262a');
+			for (const wheel of [4, 9, 25, 30])
+				rect(context, x + wheel, railY - 3, 3, 2, '#1c1c20');
+		}
+	});
 }
 
 //the pole and a bundle of lines far too thick for a shack
@@ -416,26 +409,26 @@ function paintLines(context) {
 function paintHen(context, time) {
 	const round = time % 16000,
 		out = round < 8000,
-		part = Math.min(1, round % 8000 / 5200),
-		walking = part < 1,
-		x = Math.round(194 + 40 * (out ? part : 1 - part)),
+		way = Math.min(1, round % 8000 / 5200),
+		walking = way < 1,
+		x = Math.round(194 + 40 * (out ? way : 1 - way)),
 		dir = out ? 1 : -1,
 		peck = !walking && Math.floor(time / 260) % 3 === 1,
 		step = walking ? Math.floor(time / 160) % 2 : 0,
-		dot = (from, y, wide, tall, color) => rect(context, dir > 0 ? x + from : x - from - wide, y, wide, tall, color);
+		part = partPainter(context, x, 177, dir);
 
-	dot(-2 + step, 173, 1, 4, '#d89030');
-	dot(1 - step, 173, 1, 4, '#d89030');
-	dot(-5, 167, 10, 5, '#e8e0d0');
-	dot(-4, 172, 8, 1, '#c0b8a8');
-	dot(-7, 164, 3, 5, '#e8e0d0');
-	dot(-3, 168, 5, 2, '#c8c0b0');
-	const head = peck ? 171 : 162 + step;
+	part(-2 + step, 4, 1, 4, '#d89030');
+	part(1 - step, 4, 1, 4, '#d89030');
+	part(-5, 10, 10, 5, '#e8e0d0');
+	part(-4, 5, 8, 1, '#c0b8a8');
+	part(-7, 13, 3, 5, '#e8e0d0');
+	part(-3, 9, 5, 2, '#c8c0b0');
+	const head = peck ? 6 : 15 - step;
 	if (!peck)
-		dot(3, head + 2, 3, 4, '#e8e0d0');
+		part(3, head - 2, 3, 4, '#e8e0d0');
 
-	dot(4, head, 3, 3, '#e8e0d0');
-	dot(4, head - 1, 2, 1, '#d02828');
-	dot(7, head + 1, 2, 1, '#e8a030');
-	dot(6, head + 1, 1, 1, '#181818');
+	part(4, head, 3, 3, '#e8e0d0');
+	part(4, head + 1, 2, 1, '#d02828');
+	part(7, head - 1, 2, 1, '#e8a030');
+	part(6, head - 1, 1, 1, '#181818');
 }

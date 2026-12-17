@@ -1,6 +1,6 @@
 import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { rain, sideExit, streetFloor, streetRoom } from '../brno.js';
-import { smallLettering } from '../view.js';
+import { partPainter, smallLettering } from '../view.js';
 
 //the villa of Haquel P. Tickwa: Kleinert's chip card opens the gate, and the note on the door sends Marinel to the park
 const opened = g => g.flag('gateOpen'),
@@ -520,7 +520,7 @@ function paintCat(context, time) {
 		walks = turn < 9000 || turn > 13000 && turn < 22000,
 		back = turn > 13000,
 		x = Math.round(14 + 94 * (turn < 9000 ? turn / 9000 : turn < 13000 ? 1 : Math.max(0, 1 - (turn - 13000) / 9000))),
-		part = (left, top, wide, tall, color) => rect(context, back ? x + 14 - left - wide : x + left, 121 - top, wide, tall, color);
+		part = partPainter(context, back ? x + 14 : x, 121, back ? -1 : 1);
 
 	if (walks) {
 		const step = Math.floor(time / 180) % 2;

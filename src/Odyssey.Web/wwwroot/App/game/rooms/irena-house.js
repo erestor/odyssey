@@ -387,17 +387,15 @@ function paintStreet(context, width, height) {
 function paintFence(context) {
 	const low = fence - 4;
 	for (const [from, to] of [[0, gate[0] - 6], [gate[1] + 6, 320]]) {
-		context.globalAlpha = 0.6;
 		for (let x = from - 16; x < to; x += 4) {
 			for (let step = 0; step < 16; step++) {
 				if (x + step >= from && x + step < to)
-					rect(context, x + step, low - 16 + step, 1, 1, '#4c7058');
+					rect(context, x + step, low - 16 + step, 1, 1, '#4c705899');
 				if (x + 15 - step >= from && x + 15 - step < to)
-					rect(context, x + 15 - step, low - 16 + step, 1, 1, '#4c7058');
+					rect(context, x + 15 - step, low - 16 + step, 1, 1, '#4c705899');
 			}
 		}
 
-		context.globalAlpha = 1;
 		rect(context, from, low - 17, to - from, 1, '#3c5c48');
 		rect(context, from, low, to - from, 6, '#a8a498');
 		rect(context, from, low, to - from, 1, '#c4c0b4');

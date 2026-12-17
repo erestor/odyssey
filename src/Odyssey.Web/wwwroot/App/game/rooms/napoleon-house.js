@@ -229,11 +229,9 @@ function paintWindow(context, along, low, high, glass) {
 	paintOn(context, front, along - 0.012, along + 0.122, low - 0.02, high + 0.03, '#e0d4b8');
 	paintOn(context, front, along - 0.018, along + 0.128, low - 0.035, low - 0.02, '#a8a498');
 	paintOn(context, front, along, along + 0.11, low, high, glass);
-	context.globalAlpha = 0.55;
-	paintOn(context, front, along, along + 0.028, low, high, '#f8f8f0');
-	paintOn(context, front, along + 0.082, along + 0.11, low, high, '#f8f8f0');
-	paintOn(context, front, along, along + 0.11, high - 0.05, high, '#f8f8f0');
-	context.globalAlpha = 1;
+	paintOn(context, front, along, along + 0.028, low, high, '#f8f8f08c');
+	paintOn(context, front, along + 0.082, along + 0.11, low, high, '#f8f8f08c');
+	paintOn(context, front, along, along + 0.11, high - 0.05, high, '#f8f8f08c');
 	paintOn(context, front, along + 0.052, along + 0.058, low, high, '#e0d4b8');
 	paintOn(context, front, along, along + 0.11, low + (high - low) * 0.6, low + (high - low) * 0.6 + 0.012, '#e0d4b8');
 }
@@ -257,11 +255,9 @@ function paintLife(context, time) {
 
 	paintChimneySmoke(context, time, chimneyX, chimneyY, '#d8d8d8', { period: 3000, size: [2, 2] });
 
-	context.globalAlpha = 0.45;
 	if (passing < 0.3)
-		paintOn(context, front, 0.285 + passing / 0.3 * 0.075, 0.31 + passing / 0.3 * 0.075, 0.57, 0.75, '#5a4020');
+		paintOn(context, front, 0.285 + passing / 0.3 * 0.075, 0.31 + passing / 0.3 * 0.075, 0.57, 0.75, '#5a402073');
 
-	context.globalAlpha = 1;
 	if (pigeon < 11000) {
 		const x = Math.round(pigeonX) + Math.floor(time / 900) % 2;
 		rect(context, x, Math.round(pigeonY) - 3, 4, 3, '#6a6a78');

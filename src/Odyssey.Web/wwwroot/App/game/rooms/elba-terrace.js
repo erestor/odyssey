@@ -162,12 +162,9 @@ function paintBackground(context, width, height) {
 	for (let tuft = 0; tuft < 26; tuft++)
 		rect(context, Math.floor(random() * width), [158, 166, 177, 190][tuft % 4] - 1, 2, 2, '#6a8a4a');
 
-	context.globalAlpha = 0.16;
-	rect(context, 44, 152, width - 44, 3, '#3a3020');
+	rect(context, 44, 152, width - 44, 3, '#3a302029');
 	for (let x = 50; x < width; x += 12)
-		polygon(context, [x, 155, x + 5, 155, x + 12, 164, x + 7, 164], '#3a3020');
-
-	context.globalAlpha = 1;
+		polygon(context, [x, 155, x + 5, 155, x + 12, 164, x + 7, 164], '#3a302029');
 
 	//the wall of the villa runs towards us on the left: ochre plaster, the open door of the study, a green shutter and a bougainvillea
 	polygon(context, [0, 0, 44, 50, 44, 152, 0, 186], '#d8a860', '#c89850', 0.35);
@@ -196,9 +193,7 @@ function paintShip(context, time) {
 		y = 54 + rock,
 		flag = Math.floor(time / 250) % 2;
 
-	context.globalAlpha = 0.3;
-	rect(context, x + 6, 101, 40, 3, '#1a3a70');
-	context.globalAlpha = 1;
+	rect(context, x + 6, 101, 40, 3, '#1a3a704d');
 	for (const [mast, top] of [[12, 10], [26, 2], [40, 9]]) {
 		rect(context, x + mast, y + top, 1, 38 - top, '#3a2a1a');
 		track(context, [[x + mast, y + top], [x + mast - 9, y + 38]], '#5a4a3a', 1);
@@ -276,7 +271,5 @@ function paintLife(context, time) {
 		rect(context, x + 2, y, 1, 1, '#f8f8f8');
 	}
 
-	context.globalAlpha = 0.8;
-	polygon(context, [14, 90, 20, 93, 24 + blow, 150, 30 + blow, 166, 16 + blow / 2, 172, 15, 130], '#f8f8f0');
-	context.globalAlpha = 1;
+	polygon(context, [14, 90, 20, 93, 24 + blow, 150, 30 + blow, 166, 16 + blow / 2, 172, 15, 130], '#f8f8f0cc');
 }

@@ -1,5 +1,5 @@
-import { ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { lettering, paintLinoleum, paintOn, plane, smallLettering } from '../view.js';
+import { ellipse, fade, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { lettering, paintLinoleum, paintOn, partPainter, plane, smallLettering } from '../view.js';
 
 //the computer classroom, where Kleinert and Professor Urbánek talk about computer science of 1994 for as long as anyone listens.
 //a program full of GOTO draws Urbánek away, and Kleinert can be spoken to
@@ -391,9 +391,7 @@ function paintDesk(context, { x, foot, size }) {
 		top = foot - Math.round(21 * size),
 		deep = Math.round(9 * size),
 		leg = Math.max(1, Math.round(2 * size)),
-		part = (left, up, across, tall, color) =>
-			rect(context, x + Math.round(left * size), top - Math.round(up * size),
-				Math.max(1, Math.round(across * size)), Math.max(1, Math.round(tall * size)), color);
+		part = partPainter(context, x, top, 1, size);
 
 	//the cables hang down behind it
 	track(context, [[0.4, 21], [0.44, 8], [0.6, 4], [0.7, 5]].map(([along, up]) => [x + wide * along, foot - up * size]), '#2c2c2c', 1);
@@ -462,7 +460,7 @@ function paintLife(context, time) {
 	for (let puff = 0; puff < 3; puff++) {
 		const age = (time / 2400 + puff / 3) % 1;
 		rect(context, Math.round(279 + Math.sin(time / 400 + puff * 2) * 1.5), Math.round(113 - age * 11), 1, 2,
-			`#ffffff${Math.round((1 - age) * 170).toString(16).padStart(2, '0')}`);
+			fade('#ffffff', (1 - age) * 0.67));
 	}
 }
 

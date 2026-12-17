@@ -1,4 +1,4 @@
-import { ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { ellipse, fade, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { smallLettering } from '../view.js';
 
 //the chemistry lab in the cellar of the safe house. In Act 1 Marinel takes one of the four salts for the village fire in Brazil, one at a time.
@@ -697,7 +697,7 @@ function paintShade(context, width, height) {
 				level = Math.min(5, Math.floor(far * 9));
 
 			if (level > 0)
-				rect(context, x, y, 2, 2, `#100c18${(level * 22).toString(16).padStart(2, '0')}`);
+				rect(context, x, y, 2, 2, fade('#100c18', level * 0.086));
 		}
 	}
 }

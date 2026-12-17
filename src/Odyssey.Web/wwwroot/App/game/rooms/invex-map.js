@@ -1,4 +1,4 @@
-import { dither, ellipse, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
+import { dither, ellipse, paintDots, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { paintHere, paintLegend, pointAt } from '../maps.js';
 import { lettering } from '../view.js';
 
@@ -363,12 +363,7 @@ function paintSign(context, x, y, letter, color) {
 
 //the font of the game has no Greek letters
 function paintLetterSigma(context, x, y, color) {
-	for (const [row, dots] of ['#####', '##...', '.##..', '..##.', '.##..', '##...', '#####'].entries()) {
-		for (let column = 0; column < 5; column++) {
-			if (dots[column] === '#')
-				rect(context, x + column, y + row, 1, 1, color);
-		}
-	}
+	paintDots(context, ['#####', '##...', '.##..', '..##.', '.##..', '##...', '#####'], x, y, color);
 }
 
 //what moves here: the crowd, the flags, the fountain, the balloon over pavilion A, the tram, and the frame round the pavilion

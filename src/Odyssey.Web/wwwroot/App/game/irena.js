@@ -1,4 +1,4 @@
-import { rect } from '../engine/paint.js';
+import { paintDots, rect } from '../engine/paint.js';
 
 //Irena's own figure, a letter for each pixel: 16 wide, from the row above her head down to her hips, with her legs left to the costume
 const front = [
@@ -85,13 +85,7 @@ export const dimmed = {
 //her head and body from the row above the head, so many rows of them
 export function paintIrena(context, facing, talking = false, palette = colors, rows = front.length) {
 	const figure = { S: front, E: side, N: back }[facing];
-	for (const [row, dots] of figure.slice(0, rows).entries()) {
-		for (let x = 0; x < dots.length; x++) {
-			if (dots[x] !== '.')
-				rect(context, x, row - 1, 1, 1, palette[dots[x]]);
-		}
-	}
-
+	paintDots(context, figure.slice(0, rows), 0, -1, palette);
 	if (!talking || facing === 'N')
 		return;
 

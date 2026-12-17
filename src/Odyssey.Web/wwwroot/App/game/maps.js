@@ -4,6 +4,36 @@ import { lettering } from './view.js';
 //What the maps of the cities share: a view of the city from above in a display case, with the lines of its transport drawn on the glass.
 //A line is { color, stations }, the stations being points of the screen.
 
+//a destination with a picture, a look line and the screen it leads to
+export function destination({ id, name, x, y, picture, visible, look, exit }) {
+	return {
+		id,
+		name,
+		x,
+		y,
+		width: 20,
+		height: 16,
+		picture,
+		visible,
+		look: g => g.say(look),
+		exit
+	};
+}
+
+export function paintStation(context) {
+	rect(context, 0, 2, 24, 12, '#d8c8a8');
+	rect(context, 0, 0, 24, 3, '#6a4030');
+	rect(context, 4, 6, 4, 8, '#3a3a5a');
+	rect(context, 16, 6, 4, 8, '#3a3a5a');
+}
+
+//a shop with its sign in the given color
+export function paintShop(context, color) {
+	rect(context, 2, 4, 16, 12, '#d8c8a8');
+	rect(context, 3, 5, 14, 3, color);
+	rect(context, 7, 10, 6, 6, '#3a3a4a');
+}
+
 //the point so far (0-1) along a line through the points
 export function pointAt(points, part) {
 	const lengths = points.slice(1).map((point, index) => Math.hypot(point[0] - points[index][0], point[1] - points[index][1]));
@@ -48,12 +78,9 @@ export function paintRoofs(context, left, top, wide, tall, roofs, seed) {
 
 //the glass of the case over the view: a haze and the reflections of the lights
 export function paintCase(context, width, height) {
-	context.globalAlpha = 0.16;
-	rect(context, 0, 0, width, height, '#e8f0f8');
-	context.globalAlpha = 0.1;
-	polygon(context, [200, 0, 236, 0, 116, 200, 80, 200], '#ffffff');
-	polygon(context, [250, 0, 258, 0, 138, 200, 130, 200], '#ffffff');
-	context.globalAlpha = 1;
+	rect(context, 0, 0, width, height, '#e8f0f829');
+	polygon(context, [200, 0, 236, 0, 116, 200, 80, 200], '#ffffff1a');
+	polygon(context, [250, 0, 258, 0, 138, 200, 130, 200], '#ffffff1a');
 }
 
 //the lines drawn on the glass with their stations, and the name of each line (one character) in its colour beyond both its ends

@@ -1,7 +1,7 @@
 import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { hotlineBooth, paintBooth, paintPuddles, rain, sideExit, streetFloor, streetRoom } from '../brno.js';
 import { buyPaper, lookUpPirate, pawnshop, phone } from '../pirate.js';
-import { area, lettering, paintOn, passers, plane } from '../view.js';
+import { area, lettering, paintOn, partPainter, passers, plane } from '../view.js';
 
 //the passers-by who cross the back of the pavement now and then: speed in pixels per millisecond, the time of one round and when it starts
 const walkers = [
@@ -483,14 +483,14 @@ function paintLife(context, time, g) {
 }
 
 function paintPigeon(context, x, y, dir, peck, color) {
-	const part = (left, top, wide, high, tone) => rect(context, dir > 0 ? x + left : x - left - wide, y + top, wide, high, tone);
-	part(-3, -4, 6, 3, color);
-	part(-5, -4, 2, 1, '#50545e');
-	part(-2, -3, 3, 1, '#50545e');
-	part(2, -6 + peck, 2, 3, '#487868');
-	part(4, -5 + peck, 1, 1, '#e0b070');
-	part(-1, -1, 1, 1, '#d06848');
-	part(1, -1, 1, 1, '#d06848');
+	const part = partPainter(context, x, y, dir);
+	part(-3, 4, 6, 3, color);
+	part(-5, 4, 2, 1, '#50545e');
+	part(-2, 3, 3, 1, '#50545e');
+	part(2, 6 - peck, 2, 3, '#487868');
+	part(4, 5 - peck, 1, 1, '#e0b070');
+	part(-1, 1, 1, 1, '#d06848');
+	part(1, 1, 1, 1, '#d06848');
 }
 
 //the shelf holds what Marinel has not taken yet, and his pistol while it is pledged

@@ -1,4 +1,4 @@
-import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { dither, ellipse, fade, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { hallRoom, sideExit, visitorLooks } from '../invex.js';
 import { lettering } from '../view.js';
 
@@ -335,9 +335,7 @@ function paintAquarium(context) {
 	rect(context, 137, 106, 1, 28, '#588898');
 	rect(context, 96, 106, 42, 1, '#d8f0f8');
 	rect(context, 96, 133, 42, 1, '#588898');
-	context.globalAlpha = 0.3;
-	polygon(context, [101, 107, 107, 107, 99, 126, 97, 126, 97, 117], '#ffffff');
-	context.globalAlpha = 1;
+	polygon(context, [101, 107, 107, 107, 99, 126, 97, 126, 97, 117], '#ffffff4d');
 }
 
 //everybody before the stage, row after row; those who are impatient leave once the draw is on
@@ -388,11 +386,8 @@ function paintLife(context, time, g) {
 	const started = g.flag('drawStarted');
 	for (const [index, [x, color]] of lamps.entries()) {
 		const aim = Math.max(172, Math.min(292, x + Math.sin(time / 1300 + index * 1.4) * 34));
-		context.globalAlpha = started ? 0.2 : 0.12;
-		polygon(context, [x - 2, 23, x + 3, 23, aim + 13, 92, aim - 13, 92], color);
-		context.globalAlpha = started ? 0.35 : 0.2;
-		ellipse(context, aim, 90, 12, 3, color);
-		context.globalAlpha = 1;
+		polygon(context, [x - 2, 23, x + 3, 23, aim + 13, 92, aim - 13, 92], fade(color, started ? 0.2 : 0.12));
+		ellipse(context, aim, 90, 12, 3, fade(color, started ? 0.35 : 0.2));
 	}
 
 	//the number blinks while one ticket is missing
@@ -420,9 +415,7 @@ function paintLife(context, time, g) {
 	const flash = time % (started ? 1700 : 4700);
 	if (flash < 130) {
 		const { x, y, tall } = crowd[Math.floor(time / (started ? 1700 : 4700)) * 7 % crowd.length];
-		context.globalAlpha = 0.5;
-		ellipse(context, x, y - tall - 2, 8, 8, '#ffffff');
-		context.globalAlpha = 1;
+		ellipse(context, x, y - tall - 2, 8, 8, '#ffffff80');
 		ellipse(context, x, y - tall - 2, 3, 3, '#ffffff');
 	}
 

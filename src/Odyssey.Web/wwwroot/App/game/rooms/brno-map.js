@@ -1,5 +1,7 @@
 import { dither, ellipse, polygon, rect, track } from '../../engine/paint.js';
-import { paintCase, paintEstates, paintFrame, paintHere, paintLegend, paintLines, paintRoofs, pointAt } from '../maps.js';
+import {
+	destination, paintCase, paintEstates, paintFrame, paintHere, paintLegend, paintLines, paintRoofs, paintShop, paintStation, pointAt
+} from '../maps.js';
 
 const inAct1 = g => !g.flag('act2');
 
@@ -100,7 +102,7 @@ const map = {
 			name: 'Video-Boss',
 			x: 200,
 			y: 108,
-			picture: paintShop,
+			picture: context => paintShop(context, '#c03030'),
 			look: 'The Video-Boss video rental, in the centre of Brno.',
 			exit: { room: 'videoBossOutside', entry: 'map' }
 		}),
@@ -168,20 +170,9 @@ const map = {
 
 export default map;
 
-//a destination with a picture, a look line and the screen it leads to
-function place({ id, name, x, y, picture = paintHouse, visible, look, exit }) {
-	return {
-		id,
-		name,
-		x,
-		y,
-		width: 20,
-		height: 16,
-		picture,
-		visible,
-		look: g => g.say(look),
-		exit
-	};
+//a destination, which is a house unless it has a picture of its own
+function place(definition) {
+	return destination({ picture: paintHouse, ...definition });
 }
 
 function paintHouse(context) {
@@ -219,12 +210,6 @@ function paintStreet(context) {
 	rect(context, 12, 10, 6, 6, '#c8c0a0');
 }
 
-function paintShop(context) {
-	rect(context, 2, 4, 16, 12, '#d8c8a8');
-	rect(context, 3, 5, 14, 3, '#c03030');
-	rect(context, 7, 10, 6, 6, '#3a3a4a');
-}
-
 function paintPavilion(context) {
 	rect(context, 0, 6, 20, 10, '#d8d8e0');
 	polygon(context, [0, 6, 10, 0, 20, 6], '#5a7ab0');
@@ -238,13 +223,6 @@ function paintSchool(context) {
 		rect(context, x, 7, 2, 3, '#4a5a7a');
 
 	rect(context, 8, 12, 4, 4, '#5a3a20');
-}
-
-function paintStation(context) {
-	rect(context, 0, 2, 24, 12, '#d8c8a8');
-	rect(context, 0, 0, 24, 3, '#6a4030');
-	rect(context, 4, 6, 4, 8, '#3a3a5a');
-	rect(context, 16, 6, 4, 8, '#3a3a5a');
 }
 
 function paintBackground(context, width, height) {

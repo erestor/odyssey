@@ -1,7 +1,7 @@
 import { ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { groundFloor, groundRoom, jungleExit, paintEarth, paintForest, paintPalm, paintSky } from '../brazil.js';
 import { pointAt } from '../maps.js';
-import { paintOn, plane } from '../view.js';
+import { paintOn, partPainter, plane } from '../view.js';
 
 //the street is seen along its length: the huts run away on both sides, the overturned truck lies across the near end
 const left = plane(0, groundFloor, 84, 116, 110, 24),
@@ -249,13 +249,7 @@ function paintYards(context) {
 
 //somebody from the side or from behind, as tall as size says (1 is 48 pixels), with a sack, a basket or nothing
 function paintLocal(context, x, feet, size, { skin = '#9c6840', hair = '#201814', top, bottom, hat, load, dir = 1, skirt }, step) {
-	const part = (from, up, wide, tall, color) => {
-		const leftEdge = Math.round(x + (dir > 0 ? from : -from - wide) * size),
-			topEdge = Math.round(feet - up * size);
-
-		rect(context, leftEdge, topEdge, Math.max(1, Math.round(wide * size)), Math.max(1, Math.round(tall * size)), color);
-	};
-
+	const part = partPainter(context, x, feet, dir, size);
 	part(-4 - step, 16, 4, 15, bottom);
 	part(1 + step, 16, 4, 15, bottom);
 	part(-4 - step, 2, 5, 2, '#3c2818');

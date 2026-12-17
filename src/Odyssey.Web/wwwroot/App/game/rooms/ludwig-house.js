@@ -1,4 +1,4 @@
-import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { clipped, dither, ellipse, fade, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { sideExit, streetFloor, streetRoom } from '../brno.js';
 
 //the house is seen square on from across the street, with its walls between these
@@ -425,11 +425,9 @@ function paintLife(context, time, g) {
 
 	for (let puff = 0; puff < 4; puff++) {
 		const rise = (time / 110 + puff * 11) % 44;
-		context.globalAlpha = 0.35 * (1 - rise / 44);
-		ellipse(context, 228 + rise * 0.8 + Math.sin(rise / 5) * 2, 3 - rise / 7, 2 + rise / 9, 2 + rise / 12, '#b8b4c8');
+		ellipse(context, 228 + rise * 0.8 + Math.sin(rise / 5) * 2, 3 - rise / 7, 2 + rise / 9, 2 + rise / 12,
+			fade('#b8b4c8', 0.35 * (1 - rise / 44)));
 	}
-
-	context.globalAlpha = 1;
 	if (!down) {
 		paintSilhouette(context, time);
 		return;
@@ -445,11 +443,9 @@ function paintLife(context, time, g) {
 	polygon(context, [x, y, x + 6, y + 3, x + 6, y + height - 1, x, y + height], '#5a3420');
 	rect(context, x + 4, y + 34, 1, 4, '#e8c050');
 
-	context.globalAlpha = 0.16;
-	ellipse(context, lamp.x + 2, lamp.y + 3, 24, 22, '#ffe0a0');
-	ellipse(context, 185, 164, 56, 10, '#ffe0a0');
-	polygon(context, [x, wall.foot, x + width, wall.foot, x + width + 22, 178, x - 22, 178], '#ffe0a0');
-	context.globalAlpha = 1;
+	ellipse(context, lamp.x + 2, lamp.y + 3, 24, 22, '#ffe0a029');
+	ellipse(context, 185, 164, 56, 10, '#ffe0a029');
+	polygon(context, [x, wall.foot, x + width, wall.foot, x + width + 22, 178, x - 22, 178], '#ffe0a029');
 	rect(context, lamp.x, lamp.y, 4, 6, '#fff4c0');
 	for (let moth = 0; moth < 3; moth++) {
 		const angle = time / (240 + moth * 70) + moth * 2;
@@ -464,13 +460,10 @@ function paintSilhouette(context, time) {
 		turn = time / 2600 % 2,
 		x = Math.round(left - 8 + (turn < 1 ? turn : 2 - turn) * 36);
 
-	context.save();
-	context.beginPath();
-	context.rect(left, top + 3, 20, 23);
-	context.clip();
-	context.globalAlpha = 0.6;
-	ellipse(context, x, top + 9, 3, 4, '#6a3c20');
-	polygon(context, [x - 2, top + 12, x + 3, top + 12, x + 6, top + 16, x + 6, top + 26, x - 5, top + 26, x - 5, top + 16], '#6a3c20');
-	context.restore();
+	clipped(context, [[left, top + 3, 20, 23]], () => {
+		ellipse(context, x, top + 9, 3, 4, '#6a3c2099');
+		polygon(context, [x - 2, top + 12, x + 3, top + 12, x + 6, top + 16, x + 6, top + 26, x - 5, top + 26, x - 5, top + 16], '#6a3c2099');
+	});
+
 	paintBars(context, left, top);
 }

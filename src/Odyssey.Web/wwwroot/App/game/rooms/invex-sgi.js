@@ -1,4 +1,4 @@
-import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { clipped, dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { hallFloor, hallRoom, paintVisitor, sideExit, visitorLooks } from '../invex.js';
 
 //pavilion A: the Silicon Graphics stand with the showcase render of a heroine, the most beautiful woman at Invex.
@@ -141,9 +141,7 @@ function paintGlassWall(context, width) {
 	for (let x = -4; x < width; x += 9)
 		ellipse(context, x, 112 + random() * 5, 8, 8 + random() * 5, ['#a88a50', '#8a9a58', '#b07848', '#7a8e50'][Math.floor(random() * 4)]);
 
-	context.globalAlpha = 0.35;
-	rect(context, 0, 90, width, horizon - 90, '#c8dce4');
-	context.globalAlpha = 1;
+	rect(context, 0, 90, width, horizon - 90, '#c8dce459');
 	for (const [y, color] of [[16, '#7894a8'], [42, '#7894a8'], [66, '#8aa4b4'], [90, '#8aa4b4']])
 		rect(context, 0, y, width, 1, color);
 
@@ -404,9 +402,7 @@ function paintLife(context, time, g) {
 		pictures[Math.floor(time / 3500) % pictures.length](context, monitor, time);
 
 	//a line of light slides down the glass
-	context.globalAlpha = 0.08;
-	rect(context, monitor.x, monitor.y + Math.floor(time / 60) % (monitor.height - 4), monitor.width, 4, '#ffffff');
-	context.globalAlpha = 1;
+	rect(context, monitor.x, monitor.y + Math.floor(time / 60) % (monitor.height - 4), monitor.width, 4, '#ffffff14');
 
 	for (const [index, x] of [15, 18].entries()) {
 		const pull = (time + index * 900) % 2700 < 260 ? Math.floor(time / 50) % 2 + 1 : 0;
@@ -427,28 +423,24 @@ function paintBlink(context, time) {
 
 //some walk by behind the platform, two stop to stare at the screen and move on
 function paintVisitors(context, time) {
-	context.save();
-	context.beginPath();
-	context.rect(61, 80, 47, 57);
-	context.rect(213, 80, 50, 57);
-	context.clip();
-	for (let index = 0; index < 4; index++) {
-		const dir = index % 2 ? 1 : -1,
-			way = (time * (0.013 + index * 0.002) + index * 97) % 380 - 30;
+	clipped(context, [[61, 80, 47, 57], [213, 80, 50, 57]], () => {
+		for (let index = 0; index < 4; index++) {
+			const dir = index % 2 ? 1 : -1,
+				way = (time * (0.013 + index * 0.002) + index * 97) % 380 - 30;
 
-		paintVisitor(context, Math.round(dir > 0 ? way : 320 - way), 126 + index % 2, 25, visitorLooks[index + 1], Math.floor(time / 200 + index) % 2, dir);
-	}
+			paintVisitor(context, Math.round(dir > 0 ? way : 320 - way), 126 + index % 2, 25, visitorLooks[index + 1],
+				Math.floor(time / 200 + index) % 2, dir);
+		}
 
-	for (const [index, [edge, stop, dir]] of [[52, 92, 1], [272, 230, -1]].entries()) {
-		const now = (time + index * 9000 + 5000) % 19000,
-			near = Math.min(1, now / 2400, Math.max(0, (19000 - now) / 2400)),
-			walks = near < 1;
+		for (const [index, [edge, stop, dir]] of [[52, 92, 1], [272, 230, -1]].entries()) {
+			const now = (time + index * 9000 + 5000) % 19000,
+				near = Math.min(1, now / 2400, Math.max(0, (19000 - now) / 2400)),
+				walks = near < 1;
 
-		paintVisitor(context, Math.round(edge + (stop - edge) * near), 136, 34, visitorLooks[index ? 5 : 6], walks ? Math.floor(time / 200) % 2 : 0,
-			now > 9500 && walks ? -dir : dir);
-	}
-
-	context.restore();
+			paintVisitor(context, Math.round(edge + (stop - edge) * near), 136, 34, visitorLooks[index ? 5 : 6],
+				walks ? Math.floor(time / 200) % 2 : 0, now > 9500 && walks ? -dir : dir);
+		}
+	});
 }
 
 //the floor of every render of its time
