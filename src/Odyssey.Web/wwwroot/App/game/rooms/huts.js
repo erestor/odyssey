@@ -1,6 +1,6 @@
-import { ellipse, polygon, rect, seeded } from '../../engine/paint.js';
+import { ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { groundFloor, groundRoom, jungleExit, paintEarth, paintForest, paintPalm, paintSky } from '../brazil.js';
-import { pointAt, track } from '../maps.js';
+import { pointAt } from '../maps.js';
 import { paintOn, plane } from '../view.js';
 
 //the street is seen along its length: the huts run away on both sides, the overturned truck lies across the near end
@@ -32,19 +32,11 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},
 		{
 			id: 'hens',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 158,
 			draw: paintHens
 		},

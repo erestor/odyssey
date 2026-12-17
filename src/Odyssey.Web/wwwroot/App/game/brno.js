@@ -68,10 +68,6 @@ export function paintBooth(context, x, y = 90) {
 //It takes the colours away from all that is under it.
 export const rain = {
 	id: 'rain',
-	x: 0,
-	y: 0,
-	width: 0,
-	height: 0,
 	baseline: 1000,
 	visible: g => g.flag('raining'),
 	draw: (context, time) => {

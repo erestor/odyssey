@@ -1,6 +1,5 @@
-import { dither, ellipse, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintPuddles } from '../brno.js';
-import { track } from '../maps.js';
 import { area, paintOn, smallLettering } from '../view.js';
 
 //the hall is narrow and seen along its length: the door is on the wall to the left, the calendar and the umbrella on the wall facing it,
@@ -45,19 +44,11 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},
 		{
 			id: 'puddle',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			visible: back,
 			draw: (context, time) => paintPuddles(context, time, [[206, 179, 13], [172, 182, 6], [142, 185, 5]])

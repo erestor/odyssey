@@ -1,6 +1,5 @@
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { rain, sideExit, streetFloor, streetRoom } from '../brno.js';
-import { track } from '../maps.js';
 import { smallLettering } from '../view.js';
 
 //the villa of Haquel P. Tickwa: Kleinert's chip card opens the gate, and the note on the door sends Marinel to the park
@@ -28,10 +27,6 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},
@@ -56,10 +51,6 @@ export default {
 		},
 		{
 			id: 'openGate',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 157,
 			visible: opened,
 			draw: paintOpenGate

@@ -1,6 +1,5 @@
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../engine/paint.js';
 import { sideExit, streetFloor, streetRoom } from './brno.js';
-import { track } from './maps.js';
 
 //shared parts of the Brazil screens: the ground, the exits at the sides, which lead to the jungle map by default, and the jungle behind
 export const groundFloor = streetFloor;
@@ -167,6 +166,19 @@ export function paintLeaf(context, x, y, long, angle, [dark, middle, light]) {
 	polygon(context, [...at(0, 0), ...at(0.35, 0.22), ...at(0.7, 0.18), ...at(1, 0), ...at(0.7, -0.18), ...at(0.35, -0.22)], dark);
 	polygon(context, [...at(0.05, 0), ...at(0.4, 0.17), ...at(0.7, 0.13), ...at(0.94, 0)], middle);
 	track(context, [at(0, 0), at(0.5, 0), at(0.97, 0)], light, 1);
+}
+
+//tufts of grass: one out of every few stands near the camera, and the others at the far edge of the ground, at the y that farY gives for an x
+export function paintTufts(context, random, width, count, farY, { every = 3, nearY = 190, farTall = 3, light = '#74a044' } = {}) {
+	for (let tuft = 0; tuft < count; tuft++) {
+		const near = tuft % every === 0,
+			x = Math.round(random() * width),
+			y = Math.round(near ? nearY + random() * (200 - nearY) : farY(x)),
+			tall = near ? 6 : farTall;
+
+		for (const lean of [-2, 0, 2])
+			track(context, [[x, y], [x + lean, y - tall + Math.abs(lean) / 2]], lean ? '#4c7c34' : light, 1);
+	}
 }
 
 //trodden earth from the row at far down, with puddles given as x, y and the two radii

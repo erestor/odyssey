@@ -1,6 +1,5 @@
-import { dither, ellipse, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { hallRoom, paintVisitor, sideExit, visitorLooks } from '../invex.js';
-import { track } from '../maps.js';
 import { lettering, paintOn, plane } from '../view.js';
 
 //the hall is seen along the queue: the arches of pavilion A run away to the stand at the far end, where the man in the goggles gropes about.
@@ -27,19 +26,11 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},
 		{
 			id: 'front',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 3,
 			draw: paintFront
 		},

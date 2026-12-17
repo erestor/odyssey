@@ -1,6 +1,5 @@
-import { dither, ellipse, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { groundRoom, jungleExit, paintForest, paintPalm, paintPalms, paintSky } from '../brazil.js';
-import { track } from '../maps.js';
 import { smallLettering } from '../view.js';
 
 const far = 78,
@@ -38,10 +37,6 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},

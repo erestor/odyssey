@@ -1,4 +1,4 @@
-import { polygon, rect, seeded } from '../engine/paint.js';
+import { ellipse, polygon, rect, seeded } from '../engine/paint.js';
 import { getGlyph } from '../engine/font.js';
 
 const lastSteps = new Map(); //of those who step aside, see stepAside
@@ -67,6 +67,19 @@ export function paintFigure(context, x, y, tall, colour) {
 	rect(context, x - wide / 2, y - tall + head, wide, Math.round((tall - head) * 0.55), colour);
 	rect(context, x - wide / 2, y - Math.round((tall - head) * 0.45), wide, Math.round((tall - head) * 0.45), '#2a2a3a');
 	rect(context, x - head / 2, y - tall, head, head, '#e0b090');
+}
+
+//Smoke from a chimney at x, y, which thins out as it drifts by so many pixels across and down the screen, once in a period of milliseconds.
+//A puff starts with the two radii in size and grows by those in growth.
+export function paintChimneySmoke(context, time, x, y, color, { period = 3600, alpha = 0.5, drift = [14, -16], size = [1, 1], growth = [3, 2] } = {}) {
+	for (let puff = 0; puff < 4; puff++) {
+		const age = (time / period + puff / 4) % 1;
+		context.globalAlpha = alpha * (1 - age);
+		ellipse(context, Math.round(x + age * drift[0]), Math.round(y + age * drift[1]), Math.round(size[0] + age * growth[0]),
+			Math.round(size[1] + age * growth[1]), color);
+	}
+
+	context.globalAlpha = 1;
 }
 
 //the area and the drawing of people who cross the screen now and then with their feet at the given height. Each walker has

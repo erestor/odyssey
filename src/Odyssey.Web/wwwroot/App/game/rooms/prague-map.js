@@ -1,6 +1,6 @@
 import { readLetter } from '../items.js';
-import { dither, ellipse, polygon, rect } from '../../engine/paint.js';
-import { paintCase, paintEstates, paintFrame, paintHere, paintLegend, paintLines, paintRoofs, pointAt, track } from '../maps.js';
+import { dither, ellipse, polygon, rect, track } from '../../engine/paint.js';
+import { paintCase, paintEstates, paintFrame, paintHere, paintLegend, paintLines, paintRoofs, pointAt } from '../maps.js';
 
 const inAct2 = g => g.flag('act2'),
 	knowsTopEditors = g => g.flag('fukDone') && g.flag('kennedyDone');
@@ -46,10 +46,6 @@ const map = {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1000,
 			draw: paintLife
 		},

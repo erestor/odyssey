@@ -1,6 +1,5 @@
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintBooth } from '../brno.js';
-import { track } from '../maps.js';
 import { passers, smallLettering } from '../view.js';
 import { salts } from './lab.js';
 
@@ -52,10 +51,6 @@ export default {
 		},
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},
@@ -75,10 +70,6 @@ export default {
 		{
 			//in front of the gate
 			id: 'desk',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 161,
 			draw: paintDesk
 		},

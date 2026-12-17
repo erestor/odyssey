@@ -1,5 +1,5 @@
-import { dither, ellipse, polygon, rect, seeded } from '../../engine/paint.js';
-import { pointAt, track } from '../maps.js';
+import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { pointAt } from '../maps.js';
 import { lettering } from '../view.js';
 
 const ink = '#4a3018',
@@ -29,19 +29,11 @@ const jungleMap = {
 		{
 			//the forest where a place is not known yet
 			id: 'wilds',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintWilds
 		},
 		{
 			id: 'paths',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintPaths
 		},
@@ -58,10 +50,6 @@ const jungleMap = {
 			{ room: 'camp', entry: 'map' }, paintCamp, knowsCamp),
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 199,
 			draw: paintLife
 		}

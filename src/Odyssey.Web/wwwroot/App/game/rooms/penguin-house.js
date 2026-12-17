@@ -1,6 +1,5 @@
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
-import { track } from '../maps.js';
 import { smallLettering } from '../view.js';
 
 const middle = 170, //of the penguin
@@ -32,10 +31,6 @@ export default {
 		sideExit('map', 'Prague', 'left', 'pragueMap'),
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},

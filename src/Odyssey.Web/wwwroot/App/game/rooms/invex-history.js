@@ -1,6 +1,5 @@
-import { ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { hallFloor, hallRoom, paintDome, paintVisitor, sideExit, visitorLooks } from '../invex.js';
-import { track } from '../maps.js';
 import { lettering } from '../view.js';
 
 //pavilion Sigma: the history of computers, one long hall of glass cases from the 1970s to just after the time of the story.
@@ -67,10 +66,6 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},

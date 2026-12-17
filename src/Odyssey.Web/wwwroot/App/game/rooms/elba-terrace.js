@@ -1,6 +1,5 @@
 import { forgeLetter, watchingSea } from '../elba.js';
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 
 //the dream of Elba: the terrace where Colonel Campbell watches the door of the study, and now and then the sea
 export default {
@@ -15,19 +14,11 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},
 		{
 			id: 'table',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 167,
 			draw: paintTable
 		},

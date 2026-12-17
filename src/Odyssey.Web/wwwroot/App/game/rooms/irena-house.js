@@ -1,8 +1,7 @@
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
 import { dimmed, paintIrena } from '../irena.js';
-import { track } from '../maps.js';
-import { area, paintOn, plane } from '../view.js';
+import { area, paintChimneySmoke, paintOn, plane } from '../view.js';
 
 //the house is seen square on from its gate, beyond the fence and the front garden
 const front = plane(92, 140, 106, 250, 140, 106),
@@ -26,19 +25,11 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},
 		{
 			id: 'fence',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: fence + 2,
 			draw: paintFence
 		},
@@ -441,13 +432,7 @@ function paintFence(context) {
 
 //smoke, Irena in her window with the light of her screen on the ceiling, a cat on the gate post, and the neighbour with the rake
 function paintLife(context, time, g) {
-	for (let puff = 0; puff < 4; puff++) {
-		const age = (time / 3800 + puff / 4) % 1;
-		context.globalAlpha = 0.5 * (1 - age);
-		ellipse(context, Math.round(130 - age * 44), Math.round(4 - age * 5), Math.round(2 + age * 5), Math.round(1 + age * 2), '#e8e8e8');
-	}
-
-	context.globalAlpha = 1;
+	paintChimneySmoke(context, time, 130, 4, '#e8e8e8', { period: 3800, drift: [-44, -5], size: [2, 1], growth: [5, 2] });
 	if (calls(g))
 		paintCalling(context, time - calls(g).since);
 	else

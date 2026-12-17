@@ -1,5 +1,4 @@
-import { ellipse, polygon, rect, speckle } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { ellipse, polygon, rect, speckle, track } from '../../engine/paint.js';
 import { area, paintFigure, paintOn, plane, smallLettering } from '../view.js';
 
 //the school corridor, seen down its length: chemistry on the left and physics on the right, the locked geography room at the end,
@@ -38,10 +37,6 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},

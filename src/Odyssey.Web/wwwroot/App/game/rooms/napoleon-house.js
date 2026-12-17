@@ -1,6 +1,6 @@
 import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
 import { hotlineBooth, paintBooth } from '../brno.js';
-import { area, plane, paintOn } from '../view.js';
+import { area, plane, paintChimneySmoke, paintOn } from '../view.js';
 
 //the house is seen at three quarters from the pavement: its front runs away to the right, where the street goes on past the booth
 const front = plane(16, 156, 152, 250, 146, 98);
@@ -46,10 +46,6 @@ export default {
 		hotlineBooth(272),
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		}
@@ -259,11 +255,7 @@ function paintLife(context, time) {
 		pigeon = time % 16000,
 		random = seeded(21);
 
-	for (let puff = 0; puff < 4; puff++) {
-		const age = (time / 3000 + puff / 4) % 1;
-		context.globalAlpha = 0.5 * (1 - age);
-		ellipse(context, Math.round(chimneyX + age * 14), Math.round(chimneyY - age * 16), Math.round(2 + age * 3), Math.round(2 + age * 2), '#d8d8d8');
-	}
+	paintChimneySmoke(context, time, chimneyX, chimneyY, '#d8d8d8', { period: 3000, size: [2, 2] });
 
 	context.globalAlpha = 0.45;
 	if (passing < 0.3)

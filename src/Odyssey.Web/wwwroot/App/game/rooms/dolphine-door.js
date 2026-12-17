@@ -1,5 +1,4 @@
-import { dither, ellipse, polygon, rect, seeded, speckle } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { dither, ellipse, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { paintBricks } from '../view.js';
 
 //the opening behind the slide of the peephole
@@ -14,10 +13,6 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			draw: paintLife
 		},
 		{

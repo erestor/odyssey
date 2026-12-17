@@ -1,6 +1,5 @@
-import { dither, ellipse, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
-import { track } from '../maps.js';
 import { area, lettering, paintOn, passers, plane } from '../view.js';
 
 //the entrance is seen from the pavement to its left. The porch comes out of the wall towards the camera: its outer side of brick on the left,

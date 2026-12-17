@@ -1,6 +1,5 @@
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintPuddles, rain, sideExit, streetFloor, streetRoom } from '../brno.js';
-import { track } from '../maps.js';
 import { leaveNote, startMeeting } from '../pirate.js';
 import { smallLettering } from '../view.js';
 
@@ -38,29 +37,17 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},
 		{
 			id: 'puddles',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			visible: g => g.flag('raining'),
 			draw: (context, time) => paintPuddles(context, time, [[60, 180, 20], [150, 172, 15], [206, 188, 18]])
 		},
 		{
 			id: 'car',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 201,
 			draw: paintCar
 		},

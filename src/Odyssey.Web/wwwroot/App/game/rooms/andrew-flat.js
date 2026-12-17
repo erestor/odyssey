@@ -107,10 +107,6 @@ export default {
 		},
 		{
 			id: 'darkness',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1000,
 			visible: dark,
 			draw: context => rect(context, 0, 0, 320, 200, 'rgba(0, 0, 16, 0.6)')

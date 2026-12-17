@@ -1,7 +1,6 @@
 import { getGlyph } from '../../engine/font.js';
-import { ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
-import { track } from '../maps.js';
 import { area, lettering, paintOn, stepAside } from '../view.js';
 import { prices } from './exchange.js';
 
@@ -37,10 +36,6 @@ export default {
 		sideExit('map', 'Prague', 'left', 'pragueMap'),
 		{
 			id: 'reflections',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintReflections
 		},
@@ -66,28 +61,16 @@ export default {
 		},
 		{
 			id: 'cleaner',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 157,
 			draw: paintCleaner
 		},
 		{
 			id: 'visitors',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 157,
 			draw: paintVisitors
 		},
 		{
 			id: 'broker',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 157,
 			draw: paintBroker
 		}

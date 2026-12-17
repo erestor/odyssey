@@ -71,10 +71,6 @@ export default {
 		},
 		{
 			id: 'pile',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 158,
 			visible: g => g.flag('goldLeft'),
 			draw: context => {

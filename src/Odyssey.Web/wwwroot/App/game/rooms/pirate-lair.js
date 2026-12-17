@@ -1,5 +1,4 @@
-import { dither, ellipse, polygon, rect, seeded } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { placeOfficers } from '../pirate.js';
 import { paintOn, smallLettering } from '../view.js';
 import { corner, drives, leftWall, monitors, paintFan, paintLair, rightWall, screens } from './lair.js';
@@ -38,28 +37,16 @@ export default {
 		screens,
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 131,
 			draw: paintLife
 		},
 		{
 			id: 'chair',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 175,
 			draw: paintChair
 		},
 		{
 			id: 'evidence',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 167,
 			draw: paintEvidence
 		},

@@ -1,5 +1,4 @@
-import { dither, ellipse, gradient, polygon, rect } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { dither, ellipse, gradient, polygon, rect, track } from '../../engine/paint.js';
 import { area, lettering, paintOn, plane } from '../view.js';
 
 //the study is seen from a corner and from close to the desk, so that what lies on it can be told apart: the desk stands in front
@@ -92,10 +91,6 @@ export default {
 		},
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 140,
 			draw: paintLife
 		}

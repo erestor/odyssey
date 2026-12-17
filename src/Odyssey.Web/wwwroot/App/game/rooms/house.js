@@ -1,4 +1,5 @@
 import { ellipse, polygon, rect, seeded } from '../../engine/paint.js';
+import { area, paintOn } from '../view.js';
 import { marketNews } from './exchange.js';
 
 //the hotline booths Marinel can call from the house, once he has been to their places; the Brno ones are closed in Act 2
@@ -281,19 +282,11 @@ export default {
 		},
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},
 		{
 			id: 'night',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1000,
 			visible: g => g.flag('night'),
 			draw: context => {
@@ -577,25 +570,10 @@ function paintLife(context, time) {
 	context.globalAlpha = 1;
 }
 
-//the rectangle of the screen that a piece of a wall takes up, for a hotspot
-function area(wall, from, to, low, high) {
-	const xs = [wall(from)[0], wall(to)[0]],
-		ys = [wall(from, low)[1], wall(to, low)[1], wall(from, high)[1], wall(to, high)[1]],
-		x = Math.round(Math.min(...xs)),
-		y = Math.round(Math.min(...ys));
-
-	return { x, y, width: Math.round(Math.max(...xs)) - x, height: Math.round(Math.max(...ys)) - y };
-}
-
 //where Marinel stands on the floor in front of a place on a wall, facing the given way
 function front(wall, along, dir) {
 	const [x, y] = wall(along);
 	return { x: Math.round(x + (wall === leftWall ? 12 : -8)), y: Math.round(y + 28), dir };
-}
-
-//a rectangle on a wall, between two distances from the corner and two heights
-function paintOn(context, wall, from, to, low, high, color) {
-	polygon(context, [...wall(from, high), ...wall(to, high), ...wall(to, low), ...wall(from, low)], color);
 }
 
 //a piece of furniture standing against a wall and coming out of it into the room

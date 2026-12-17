@@ -1,5 +1,4 @@
-import { ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { lettering, smallLettering } from '../view.js';
 
 const dontLook = g => g.say('receptionist', 'Please don\'t look at anything. Company policy.'),
@@ -73,19 +72,11 @@ export default {
 		},
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},
 		{
 			id: 'plant',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 199,
 			draw: paintPlant
 		}

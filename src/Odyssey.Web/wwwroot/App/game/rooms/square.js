@@ -1,6 +1,5 @@
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintTrolleybus, rain, sideExit, streetRoom, trolleybusComing, trolleybusDistance, trolleybusEvery } from '../brno.js';
-import { track } from '../maps.js';
 import { paintOn, plane } from '../view.js';
 
 //Slovanské náměstí with the park and the grammar school. Haquel hides in a pile of leaves once Marinel has read his note,
@@ -38,10 +37,6 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},

@@ -1,6 +1,5 @@
-import { ellipse, gradient, polygon, rect, seeded, speckle } from '../../engine/paint.js';
+import { ellipse, gradient, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
-import { track } from '../maps.js';
 import { area, lettering, paintFigure, paintOn, smallLettering, stepAside } from '../view.js';
 
 //The bar stands on a corner: its front runs away to the right, a lane to the left, up to the street with the trams. Places are given
@@ -39,10 +38,6 @@ export default {
 		sideExit('map', 'Prague', 'left', 'pragueMap'),
 		{
 			id: 'tram',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintTram
 		},
@@ -70,28 +65,16 @@ export default {
 		},
 		{
 			id: 'barman',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 3,
 			draw: paintBarman
 		},
 		{
 			id: 'delivery',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: g => deliveryAt(g.time).y,
 			draw: paintDelivery
 		},
 		{
 			id: 'pigeons',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 178,
 			draw: paintPigeons
 		}

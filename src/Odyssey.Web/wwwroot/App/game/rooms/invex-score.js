@@ -1,6 +1,5 @@
-import { dither, ellipse, polygon, rect, seeded, speckle } from '../../engine/paint.js';
+import { dither, ellipse, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { hallFloor, hallRoom, paintDome, paintVisitor, sideExit, visitorLooks } from '../invex.js';
-import { track } from '../maps.js';
 import { area, lettering, paintOn, plane } from '../view.js';
 
 //the stand is seen from a little above, as one of many in the hall: its back wall runs away to the right
@@ -25,10 +24,6 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},

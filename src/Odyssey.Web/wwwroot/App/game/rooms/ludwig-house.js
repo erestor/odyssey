@@ -1,6 +1,5 @@
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { sideExit, streetFloor, streetRoom } from '../brno.js';
-import { track } from '../maps.js';
 
 //the house is seen square on from across the street, with its walls between these
 const wall = { left: 96, right: 264, top: 40, foot: 148 },
@@ -25,10 +24,6 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},

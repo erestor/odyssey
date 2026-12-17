@@ -20,10 +20,6 @@ export default {
 	objects: [
 		{
 			id: 'cars',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 124,
 			draw: paintCars
 		},

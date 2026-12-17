@@ -1,7 +1,6 @@
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintLineNumber, paintPuddles, paintTrolleybus, rain, trolleybusComing, trolleybusDistance, trolleybusEvery } from '../brno.js';
-import { track } from '../maps.js';
-import { area, paintOn } from '../view.js';
+import { area, paintChimneySmoke, paintOn } from '../view.js';
 
 //Charvatská runs up to Slovanské náměstí, where it vanishes between the trees of the park. The houses on the left run along the street:
 //along counts in lengths of the old lady's house, up in heights of it. The wing of the grammar school closes their row.
@@ -36,19 +35,11 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},
 		{
 			id: 'puddles',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 3,
 			visible: g => g.flag('raining'),
 			draw: (context, time) => paintPuddles(context, time, [[120, 184, 20], [176, 170, 13], [58, 193, 16], [262, 182, 18]])
@@ -527,12 +518,7 @@ function drawTrolleybus(context, time) {
 //smoke, a game behind drawn curtains, a cat asleep among the geraniums, a neighbourly look from behind the lace, and sparrows on the gutter
 function paintLife(context, time, g) {
 	const [chimneyX, chimneyY] = row(0.8, 1.37);
-	for (let puff = 0; puff < 4; puff++) {
-		const age = (time / 3600 + puff / 4) % 1;
-		context.globalAlpha = 0.5 * (1 - age);
-		ellipse(context, Math.round(chimneyX + age * 14), Math.round(chimneyY - 1 - age * 16), Math.round(1 + age * 3), Math.round(1 + age * 2), '#e8e8e4');
-	}
-	context.globalAlpha = 1;
+	paintChimneySmoke(context, time, chimneyX, chimneyY - 1, '#e8e8e4');
 
 	//he has just been shot again
 	const flicker = Math.floor(time / 140) * 7 % 11;

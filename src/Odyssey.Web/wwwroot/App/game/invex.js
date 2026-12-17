@@ -1,5 +1,4 @@
-import { gradient, polygon, rect } from '../engine/paint.js';
-import { track } from './maps.js';
+import { gradient, polygon, rect, track } from '../engine/paint.js';
 
 //shared parts of the Invex halls: the floor, the dome, the visitors and the exits at the sides
 export const hallFloor = 150;

@@ -1,6 +1,5 @@
-import { ellipse, polygon, rect, seeded } from '../../engine/paint.js';
-import { groundFloor, groundRoom, jungleExit, paintEarth, paintForest, paintPalm, paintPalms, paintSky } from '../brazil.js';
-import { track } from '../maps.js';
+import { ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { groundFloor, groundRoom, jungleExit, paintEarth, paintForest, paintPalm, paintPalms, paintSky, paintTufts } from '../brazil.js';
 import { lettering, paintOn, plane, smallLettering } from '../view.js';
 import { paintMountains, paintSmoke } from './village.js';
 
@@ -25,19 +24,11 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},
 		{
 			id: 'catapult',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 200,
 			draw: paintCatapult
 		},
@@ -96,7 +87,7 @@ function paintBackground(context, width, height) {
 	paintPalms(context, far);
 	paintForest(context, width, far, 88);
 	paintEarth(context, width, height, far, random, [[96, 184, 18, 2]]);
-	paintGrass(context, random, width);
+	paintTufts(context, random, width, 80, () => far + 1 + random() * 14, { every: 4 });
 	paintPalm(context, 10, 132, 108, 6, '#6c5840', '#2c6c34', '#4c9440');
 
 	paintTarget(context);
@@ -108,18 +99,6 @@ function paintBackground(context, width, height) {
 	paintBotany(context);
 	paintWorkbench(context);
 	paintStudy(context);
-}
-
-function paintGrass(context, random, width) {
-	for (let tuft = 0; tuft < 80; tuft++) {
-		const near = tuft % 4 === 0,
-			x = Math.round(random() * width),
-			y = Math.round(near ? 190 + random() * 10 : far + 1 + random() * 14),
-			tall = near ? 6 : 3;
-
-		for (const lean of [-2, 0, 2])
-			track(context, [[x, y], [x + lean, y - tall + Math.abs(lean) / 2]], lean ? '#4c7c34' : '#74a044', 1);
-	}
 }
 
 //the tree with the target on it, which has been missed by everything

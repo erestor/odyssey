@@ -1,7 +1,6 @@
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { hotlineBooth, paintBooth, paintPuddles, rain, sideExit, streetFloor, streetRoom } from '../brno.js';
 import { buyPaper, lookUpPirate, pawnshop, phone } from '../pirate.js';
-import { track } from '../maps.js';
 import { area, lettering, paintOn, passers, plane } from '../view.js';
 
 //the passers-by who cross the back of the pavement now and then: speed in pixels per millisecond, the time of one round and when it starts
@@ -36,19 +35,11 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},
 		{
 			id: 'front',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 3,
 			draw: paintFront
 		},

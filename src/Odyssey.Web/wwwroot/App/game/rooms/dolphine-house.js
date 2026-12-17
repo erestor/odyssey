@@ -1,5 +1,4 @@
-import { dither, ellipse, gradient, polygon, rect, seeded, speckle } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { paintBricks } from '../view.js';
 
 const railY = 104; //the track on the embankment behind the house
@@ -22,19 +21,11 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},
 		{
 			id: 'hen',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 176,
 			draw: paintHen
 		},

@@ -1,6 +1,5 @@
-import { dither, ellipse, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { hallRoom, sideExit, visitorLooks } from '../invex.js';
-import { track } from '../maps.js';
 import { lettering } from '../view.js';
 
 //the stand is seen from above, over the heads of the crowd, to the stage at the far side
@@ -23,10 +22,6 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},

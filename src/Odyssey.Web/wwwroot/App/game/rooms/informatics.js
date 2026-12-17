@@ -1,5 +1,4 @@
-import { ellipse, polygon, rect, seeded } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { lettering, paintLinoleum, paintOn, plane, smallLettering } from '../view.js';
 
 //the computer classroom, where Kleinert and Professor Urbánek talk about computer science of 1994 for as long as anyone listens.
@@ -125,10 +124,6 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},

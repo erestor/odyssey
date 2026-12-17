@@ -1,5 +1,4 @@
-import { dither, ellipse, polygon, rect, seeded } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { lettering, paintOn, smallLettering } from '../view.js';
 
 //the lair is seen from high in the corner by the door: two walls meet in the far corner, the drives stand along the left one, beyond the door,

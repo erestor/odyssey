@@ -1,6 +1,5 @@
-import { dither, ellipse, gradient, polygon, rect, seeded, speckle } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { sideExit, streetFloor, streetRoom } from '../brno.js';
-import { track } from '../maps.js';
 import { area, paintOn, plane, smallLettering } from '../view.js';
 
 //the shack is seen at three quarters: the front with the door and the window, and the gable end to the left
@@ -21,34 +20,18 @@ export default {
 		sideExit('map', 'Prague', 'left', 'pragueMap'),
 		{
 			id: 'train',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			draw: paintTrain
 		},
 		{
 			id: 'yard',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			draw: paintYard
 		},
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			draw: paintLife
 		},
 		{
 			id: 'hedgehog',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 158,
 			draw: paintHedgehog
 		},

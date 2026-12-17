@@ -1,5 +1,5 @@
-import { dither, ellipse, polygon, rect, seeded, speckle } from '../../engine/paint.js';
-import { paintHere, paintLegend, pointAt, track } from '../maps.js';
+import { dither, ellipse, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
+import { paintHere, paintLegend, pointAt } from '../maps.js';
 import { lettering } from '../view.js';
 
 //the ways people walk along: the two avenues, the one from the gate, and the paths to the doors of the pavilions
@@ -40,10 +40,6 @@ const map = {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1000,
 			draw: paintLife
 		},

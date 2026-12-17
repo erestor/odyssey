@@ -1,5 +1,4 @@
-import { ellipse, polygon, rect, seeded } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { doorColors, ink, paintFlames, paintSmoke, reed, shade, skin } from './village.js';
 
 //the round hut of the village seen from its door: a wall of reed that curves round the room, a cone of thatch over it with a hole for the smoke
@@ -29,28 +28,16 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},
 		{
 			id: 'staff',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 162,
 			draw: paintStaff
 		},
 		{
 			id: 'curtain',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 200,
 			draw: paintCurtain
 		},

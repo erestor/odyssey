@@ -1,5 +1,4 @@
-import { ellipse, polygon, rect, seeded } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { smallLettering } from '../view.js';
 
 //the chemistry lab in the cellar of the safe house. In Act 1 Marinel takes one of the four salts for the village fire in Brazil, one at a time.
@@ -38,10 +37,6 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},

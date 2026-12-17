@@ -1,5 +1,4 @@
-import { dither, ellipse, gradient, polygon, rect } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { dither, ellipse, gradient, polygon, rect, track } from '../../engine/paint.js';
 import { lettering, smallLettering } from '../view.js';
 import { paintAirliner, paintBiplane, paintFighter, paintSpitfire } from './penguin-house.js';
 
@@ -39,26 +38,14 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			draw: paintLife
 		},
 		{
 			id: 'case',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			draw: paintCase
 		},
 		{
 			id: 'seat',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 165,
 			draw: paintSeat
 		},

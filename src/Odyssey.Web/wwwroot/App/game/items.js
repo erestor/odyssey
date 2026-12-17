@@ -665,12 +665,7 @@ export default {
 	},
 	deadReceiver: {
 		name: 'Dead receiver',
-		icon: context => {
-			rect(context, 3, 6, 18, 10, '#5a4a3a');
-			rect(context, 5, 8, 8, 6, '#c8b890');
-			rect(context, 15, 9, 3, 3, '#2a2a2a');
-			rect(context, 18, 2, 1, 4, '#8a8a8a');
-		},
+		icon: context => paintReceiver(context, '#2a2a2a'),
 		look: g => g.say('Andrew\'s old radio receiver. The blackout killed it, just before tonight\'s broadcast. It smells of it, too.')
 	},
 	receiver: {

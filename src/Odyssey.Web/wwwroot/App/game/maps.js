@@ -1,24 +1,8 @@
-import { polygon, rect, seeded } from '../engine/paint.js';
+import { polygon, rect, seeded, track } from '../engine/paint.js';
 import { lettering } from './view.js';
 
 //What the maps of the cities share: a view of the city from above in a display case, with the lines of its transport drawn on the glass.
 //A line is { color, stations }, the stations being points of the screen.
-
-//a thick line through the points, stamped in squares
-export function track(context, points, color, size) {
-	for (let i = 1; i < points.length; i++) {
-		const [x1, y1] = points[i - 1],
-			[x2, y2] = points[i],
-			steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
-
-		for (let step = 0; step <= steps; step++) {
-			const x = x1 + (x2 - x1) * step / steps,
-				y = y1 + (y2 - y1) * step / steps;
-
-			rect(context, Math.round(x - size / 2), Math.round(y - size / 2), size, size, color);
-		}
-	}
-}
 
 //the point so far (0-1) along a line through the points
 export function pointAt(points, part) {

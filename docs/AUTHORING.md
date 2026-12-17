@@ -458,5 +458,5 @@ pitFall: {
 
 ## Painting placeholder art
 
-`engine/paint.js` has crisp, dithered primitives for placeholder art: `rect`, `dither`, `gradient`, `polygon`, `ellipse`, `speckle`.
+`engine/paint.js` has crisp, dithered primitives for placeholder art: `rect`, `dither`, `gradient`, `polygon`, `ellipse`, `track`, `speckle`.
 Painters receive a context that draws in logical pixels. Use whole numbers for coordinates.

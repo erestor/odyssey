@@ -1,5 +1,4 @@
-import { dither, ellipse, polygon, rect, seeded, speckle } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { dither, ellipse, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { smallLettering } from '../view.js';
 
 //the light of the corridor is on a timer: it goes out for a while in every round, and somebody presses the button again
@@ -15,10 +14,6 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			draw: paintLife
 		},
 		{

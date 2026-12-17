@@ -1,6 +1,6 @@
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
-import { paintFigure, paintOn, smallLettering } from '../view.js';
-import { pointAt, track } from '../maps.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { paintChimneySmoke, paintFigure, paintOn, smallLettering } from '../view.js';
+import { pointAt } from '../maps.js';
 
 //the place on the screen of a point of the street, in metres: to the right of where the street vanishes, away from the camera and up
 const eye = 3.5,
@@ -68,28 +68,16 @@ export default {
 		},
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},
 		{
 			id: 'traffic',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 3,
 			draw: paintTraffic
 		},
 		{
 			id: 'bus',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 200,
 			visible: g => !!g.flag('ruskaBus'),
 			draw: (context, time, g) => paintBus(context, time - g.flag('ruskaBus').since, g.flag('ruskaBus'))
@@ -555,15 +543,9 @@ function paintBus(context, elapsed, { stops, x, y }) {
 //what moves here: smoke over the roofs, somebody who comes out of a house far down the street and goes into another,
 //a neighbour smoking at the window of the apartment house, a cat on a sill, pigeons on the ridge, and leaves on the wind
 function paintLife(context, time) {
-	for (const [x, y, delay] of [[...leftSide(29, 10.3), 0], [...leftSide(55, 14.9), 0.4]]) {
-		for (let puff = 0; puff < 4; puff++) {
-			const age = (time / 3600 + puff / 4 + delay) % 1;
-			context.globalAlpha = 0.45 * (1 - age);
-			ellipse(context, Math.round(x + age * 12), Math.round(y - age * 14), Math.round(1 + age * 3), Math.round(1 + age * 2), '#dcdcdc');
-		}
-	}
+	for (const [x, y, delay] of [[...leftSide(29, 10.3), 0], [...leftSide(55, 14.9), 1440]])
+		paintChimneySmoke(context, time + delay, x, y, '#dcdcdc', { alpha: 0.45, drift: [12, -14] });
 
-	context.globalAlpha = 1;
 	const walk = time % 34000 / 22000;
 	if (walk < 1) {
 		const z = 58 - walk * 30,

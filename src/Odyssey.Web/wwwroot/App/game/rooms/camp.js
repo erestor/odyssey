@@ -1,7 +1,6 @@
 import { createCanvas } from '../../engine/canvas.js';
-import { ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
-import { jungleExit, paintEarth, paintForest, paintLeaf } from '../brazil.js';
-import { track } from '../maps.js';
+import { ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { jungleExit, paintEarth, paintForest, paintLeaf, paintTufts } from '../brazil.js';
 import { ink, paintFlames, paintSmoke, reed } from './village.js';
 
 //the terrorist camp: bullets thrown from a hiding place into the bush at the back send the guard all the way there to look, and he falls
@@ -59,66 +58,38 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},
 		{
 			id: 'trap',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 3,
 			visible: guarded,
 			draw: paintTrap
 		},
 		{
 			id: 'fall',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 4,
 			visible: guarded,
 			draw: paintFall
 		},
 		{
 			id: 'bullets',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 201,
 			draw: paintBullets
 		},
 		{
 			id: 'ropes',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 157,
 			draw: paintRopes
 		},
 		{
 			id: 'campfire',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 166,
 			draw: paintCampfire
 		},
 		{
 			id: 'leaves',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 200,
 			draw: paintNearLeaves
 		},
@@ -277,7 +248,7 @@ function paintBackground(context, width, height) {
 
 	paintForest(scene, width, far, 97);
 	paintEarth(scene, width, height, far, random, []);
-	paintGrass(scene, random, width);
+	paintTufts(scene, random, width, 80, () => far + 1 + random() * 12);
 	paintHut(scene, 52, 148, 27);
 	paintHut(scene, 118, 148, 27);
 	paintHut(scene, 250, 154, 35);
@@ -289,18 +260,6 @@ function paintBackground(context, width, height) {
 
 	paintLitHut(context);
 	paintFrame(context, random);
-}
-
-function paintGrass(context, random, width) {
-	for (let tuft = 0; tuft < 80; tuft++) {
-		const near = tuft % 3 === 0,
-			x = Math.round(random() * width),
-			y = Math.round(near ? 190 + random() * 10 : far + 1 + random() * 12),
-			tall = near ? 6 : 3;
-
-		for (const lean of [-2, 0, 2])
-			track(context, [[x, y], [x + lean, y - tall + Math.abs(lean) / 2]], lean ? '#4c7c34' : '#74a044', 1);
-	}
 }
 
 //walls of cane, a thatched roof, and a camouflage net thrown over it, so that nobody sees the huts from the air

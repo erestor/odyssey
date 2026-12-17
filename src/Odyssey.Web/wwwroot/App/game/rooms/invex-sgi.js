@@ -1,6 +1,5 @@
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { hallFloor, hallRoom, paintVisitor, sideExit, visitorLooks } from '../invex.js';
-import { track } from '../maps.js';
 
 //pavilion A: the Silicon Graphics stand with the showcase render of a heroine, the most beautiful woman at Invex.
 //the supercomputer stands free on a round platform in the middle of the hall, and people walk behind it
@@ -28,10 +27,6 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},

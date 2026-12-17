@@ -1,5 +1,4 @@
-import { dither, ellipse, polygon, rect } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { dither, ellipse, polygon, rect, track } from '../../engine/paint.js';
 import { paintLinoleum, paintOn, plane } from '../view.js';
 
 //a classroom off the school corridor: a teacher at the blackboard, students at their desks and the door back.
@@ -82,10 +81,6 @@ export function classroom({ name, blackboard, students, paint, chalk, desk, benc
 			},
 			{
 				id: 'bench',
-				x: 0,
-				y: 0,
-				width: 0,
-				height: 0,
 				baseline: 162,
 				draw: (context, time, g) => {
 					paintBench(context);

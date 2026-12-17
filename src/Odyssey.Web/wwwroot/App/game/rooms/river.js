@@ -1,7 +1,6 @@
 import { createCanvas } from '../../engine/canvas.js';
-import { ellipse, polygon, rect, seeded } from '../../engine/paint.js';
-import { groundRoom, jungleExit, paintEarth, paintForest, paintLeaf, paintPalm, paintSky } from '../brazil.js';
-import { track } from '../maps.js';
+import { ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { groundRoom, jungleExit, paintEarth, paintForest, paintLeaf, paintPalm, paintSky, paintTufts } from '../brazil.js';
 import { smallLettering } from '../view.js';
 import { ink, paintMountains } from './village.js';
 
@@ -29,38 +28,22 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},
 		{
 			id: 'leaves',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 200,
 			draw: paintNearLeaves
 		},
 		{
 			id: 'footprints',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			visible: gone,
 			draw: paintBootPrints
 		},
 		{
 			id: 'fishing',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 3,
 			visible: g => !gone(g),
 			draw: paintRod
@@ -328,15 +311,7 @@ function paintEdge(context, random, width) {
 		rect(context, x, edge(x) - up, 2, 1, '#c0905c');
 	}
 
-	for (let tuft = 0; tuft < 70; tuft++) {
-		const x = Math.round(random() * width),
-			near = tuft % 3 === 0,
-			y = near ? Math.round(190 + random() * 10) : edge(x) + 2,
-			tall = near ? 6 : 4;
-
-		for (const lean of [-2, 0, 2])
-			track(context, [[x, y], [x + lean, y - tall + Math.abs(lean) / 2]], lean ? '#4c7c34' : '#84ac4c', 1);
-	}
+	paintTufts(context, random, width, 70, x => edge(x) + 2, { farTall: 4, light: '#84ac4c' });
 }
 
 //trodden into the jungle between leaves as big as a man

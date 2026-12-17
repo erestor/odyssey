@@ -1,6 +1,6 @@
-import { dither, ellipse, polygon, rect, seeded } from '../../engine/paint.js';
+import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { groundRoom, jungleExit, paintEarth, paintForest, paintPalm, paintSky } from '../brazil.js';
-import { pointAt, track } from '../maps.js';
+import { pointAt } from '../maps.js';
 import { passers } from '../view.js';
 
 const far = 80, //the foot of the forest behind the town
@@ -30,10 +30,6 @@ export default {
 		{
 			//the sellers stand behind the counters
 			id: 'sellers',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 147,
 			draw: paintSellers
 		},
@@ -48,10 +44,6 @@ export default {
 		},
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 154,
 			draw: paintLife
 		},

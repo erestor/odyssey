@@ -1,6 +1,5 @@
 import { createCanvas } from '../../engine/canvas.js';
-import { dither, ellipse, polygon, rect, seeded } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { flatWall, paintCornerRoom, plane } from '../view.js';
 
 const warning = 'Irena, it\'s Olda. A man with a Macrospore briefcase is coming. Tell him nothing.';
@@ -30,19 +29,11 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},
 		{
 			id: 'chair',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 173,
 			draw: paintChair
 		},

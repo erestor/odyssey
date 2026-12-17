@@ -62,6 +62,22 @@ export function ellipse(context, cx, cy, rx, ry, color, ditherColor = null, amou
 	}
 }
 
+//a thick line through the points, stamped in squares
+export function track(context, points, color, size) {
+	for (let i = 1; i < points.length; i++) {
+		const [x1, y1] = points[i - 1],
+			[x2, y2] = points[i],
+			steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
+
+		for (let step = 0; step <= steps; step++) {
+			const x = x1 + (x2 - x1) * step / steps,
+				y = y1 + (y2 - y1) * step / steps;
+
+			rect(context, Math.round(x - size / 2), Math.round(y - size / 2), size, size, color);
+		}
+	}
+}
+
 //scatters single pixels with a seeded generator, so the pattern is identical every time the picture is painted
 export function speckle(context, x, y, width, height, color, count, seed = 1) {
 	const random = seeded(seed);

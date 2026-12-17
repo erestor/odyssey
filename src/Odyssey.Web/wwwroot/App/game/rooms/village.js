@@ -1,6 +1,5 @@
-import { ellipse, polygon, rect, seeded } from '../../engine/paint.js';
-import { groundRoom, jungleExit, paintEarth, paintForest, paintPalm, paintPalms, paintSky } from '../brazil.js';
-import { track } from '../maps.js';
+import { ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { groundRoom, jungleExit, paintEarth, paintForest, paintPalm, paintPalms, paintSky, paintTufts } from '../brazil.js';
 import { salts } from './lab.js';
 
 //the village: fresh river fish buys ordinary wood, and a carmine red fire the wood of the rare tree. A wrong salt only colours the fire.
@@ -37,10 +36,6 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			draw: paintLife
 		},
@@ -91,19 +86,11 @@ export default {
 		},
 		{
 			id: 'stones',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 177,
 			draw: context => paintStones(context, true)
 		},
 		{
 			id: 'canoe',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 200,
 			draw: paintCanoe
 		}
@@ -267,15 +254,7 @@ function paintMiddle(context, random, width) {
 		}
 	}
 
-	for (let tuft = 0; tuft < 60; tuft++) {
-		const near = tuft % 3 === 0,
-			x = Math.round(random() * width),
-			y = Math.round(near ? 192 + random() * 8 : far + 1 + random() * 9),
-			tall = near ? 6 : 3;
-
-		for (const lean of [-2, 0, 2])
-			track(context, [[x, y], [x + lean, y - tall + Math.abs(lean) / 2]], lean ? '#4c7c34' : '#74a044', 1);
-	}
+	paintTufts(context, random, width, 60, () => far + 1 + random() * 9, { nearY: 192 });
 }
 
 function paintShadow(context, x, y, half) {

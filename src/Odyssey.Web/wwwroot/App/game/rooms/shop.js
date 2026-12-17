@@ -1,5 +1,4 @@
-import { dither, ellipse, polygon, rect, seeded } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { lettering, nearExit, paintLinoleum, smallLettering } from '../view.js';
 
 const ink = '#2c2420',
@@ -50,29 +49,17 @@ export default {
 		},
 		{
 			id: 'dolphin',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 1,
 			visible: g => !g.has('mask'),
 			draw: paintDolphin
 		},
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},
 		{
 			id: 'neon',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 201,
 			draw: paintNeon
 		}

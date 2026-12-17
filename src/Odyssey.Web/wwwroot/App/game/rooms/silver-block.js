@@ -1,5 +1,4 @@
-import { dither, ellipse, gradient, polygon, rect, seeded, speckle } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { dither, ellipse, gradient, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { area, paintOn, smallLettering } from '../view.js';
 
 //the block is seen from its entrance, up its face: a place on it is given by how far along it is (0-1) and by the floor, the ground floor
@@ -37,10 +36,6 @@ export default {
 	objects: [
 		{
 			id: 'life',
-			x: 0,
-			y: 0,
-			width: 0,
-			height: 0,
 			baseline: 2,
 			draw: paintLife
 		},

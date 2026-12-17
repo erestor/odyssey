@@ -1,5 +1,4 @@
-import { ellipse, polygon, rect } from '../../engine/paint.js';
-import { track } from '../maps.js';
+import { ellipse, polygon, rect, track } from '../../engine/paint.js';
 import { paintOn, smallLettering } from '../view.js';
 import { classroom, frontWall } from './classroom.js';
 
