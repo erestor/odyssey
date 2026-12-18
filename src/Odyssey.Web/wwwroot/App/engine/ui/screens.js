@@ -4,6 +4,7 @@ import { Menu } from './menu.js';
 import { colors } from './theme.js';
 
 const saveSlots = 8,
+	checkpointsPerPage = 10,
 	textSpeeds = [{ value: 0.6, name: 'Slow' }, { value: 1, name: 'Normal' }, { value: 1.6, name: 'Fast' }],
 	scaleModes = [{ value: 'integer', name: 'Sharp pixels' }, { value: 'fit', name: 'Fit window' }, { value: 'none', name: 'None' }],
 	volumes = [{ value: 0, name: 'Off' }, { value: 0.3, name: 'Quiet' }, { value: 0.6, name: 'Normal' }, { value: 1, name: 'Loud' }];
@@ -33,14 +34,27 @@ async function changeLanguage(game) {
 	openSettingsMenu(game);
 }
 
-//the development menu of story checkpoints; their names are not translated
-export function openCheckpointMenu(game, checkpoints) {
-	const close = () => game.closeOverlay(menu),
+//the development menu of story checkpoints, split into pages that fit the screen; their names are not translated
+export function openCheckpointMenu(game, checkpoints, page = 0) {
+	const pageCount = Math.max(1, Math.ceil(checkpoints.length / checkpointsPerPage)),
+		shown = checkpoints.slice(page * checkpointsPerPage, (page + 1) * checkpointsPerPage),
+		close = () => game.closeOverlay(menu),
+		turn = offset => {
+			close();
+			openCheckpointMenu(game, checkpoints, page + offset);
+		},
+		pageItems = pageCount > 1 ?
+			[
+				{ label: () => 'Previous', action: () => turn(-1), disabled: () => page === 0 },
+				{ label: () => 'Next', action: () => turn(1), disabled: () => page === pageCount - 1 }
+			] :
+			[],
 		menu = new Menu(game, {
-			title: 'Checkpoints',
+			title: pageCount > 1 ? `Checkpoints ${page + 1}/${pageCount}` : 'Checkpoints',
 			onCancel: close,
 			items: [
-				...checkpoints.map(checkpoint => ({ label: () => checkpoint.name, action: () => game.jumpToCheckpoint(checkpoint.id) })),
+				...shown.map(checkpoint => ({ label: () => checkpoint.name, action: () => game.jumpToCheckpoint(checkpoint.id) })),
+				...pageItems,
 				{ label: () => 'Back', action: close }
 			]
 		});
