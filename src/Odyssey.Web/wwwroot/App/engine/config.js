@@ -13,7 +13,7 @@ export const defaultSettings = {
 	//touch screens are phones and tablets, where every pixel of the small screen counts
 	scaleMode: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'fit' : 'integer',
 	aspectCorrection: false,
-	textSpeed: 1,
+	textSpeed: 'normal',
 	music: 0.6,
 	sound: 0.6
 };
@@ -21,7 +21,7 @@ export const defaultSettings = {
 export const timing = {
 	step: 1000 / 60,
 	maxFrame: 250,
-	fade: 300,
+	fade: 800,
 	cameraSpeed: 160,
 	cameraMargin: 100,
 	pickup: 1000,
@@ -34,5 +34,9 @@ export const timing = {
 
 export const textTiming = {
 	charMs: 65,
-	minMs: 1500
+	minMs: 1500,
+	//how long after the last line a script waits before it fades to another room
+	pauseMs: 2000,
+	//how fast texts go by for each text speed setting
+	speeds: { slow: 0.6, normal: 0.8, fast: 1 }
 };

@@ -5,7 +5,7 @@ import { colors } from './theme.js';
 
 const saveSlots = 8,
 	checkpointsPerPage = 10,
-	textSpeeds = [{ value: 0.6, name: 'Slow' }, { value: 1, name: 'Normal' }, { value: 1.6, name: 'Fast' }],
+	textSpeeds = [{ value: 'slow', name: 'Slow' }, { value: 'normal', name: 'Normal' }, { value: 'fast', name: 'Fast' }],
 	scaleModes = [{ value: 'integer', name: 'Sharp pixels' }, { value: 'fit', name: 'Fit window' }, { value: 'none', name: 'None' }],
 	volumes = [{ value: 0, name: 'Off' }, { value: 0.3, name: 'Quiet' }, { value: 0.6, name: 'Normal' }, { value: 1, name: 'Loud' }];
 

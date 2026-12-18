@@ -77,6 +77,7 @@ export class Game {
 		this._renderScale = 0;
 		this._rooms = new Map();
 		this._timers = [];
+		this._textEnded = -Infinity;
 		this._lastSave = null;
 		this._idle = null;
 		this._idleWait = timing.idleMax;
@@ -190,11 +191,19 @@ export class Game {
 		openTitleMenu(this);
 	}
 
-	async enterRoom(id, entryName) {
+	//a room change by a script is part of its scene: right after a line it waits first, so the line does not vanish in the fade,
+	//and the inventory button stays hidden as in a cutscene until the new room's script takes over. The player's own exits do neither
+	async enterRoom(id, entryName, byScript = true) {
+		let scene = byScript ? 1 : 0;
 		this.busy++;
+		this.cutscenes += scene;
 		try {
 			if (this.room) {
 				await this.room.definition.onLeave?.(this.api);
+				const pause = textTiming.pauseMs - (this.time - this._textEnded);
+				if (byScript && pause > 0)
+					await this.wait(pause);
+
 				await this._fadeTo(1);
 			}
 
@@ -210,10 +219,13 @@ export class Game {
 			this.state.visited[id] = true;
 			this._showRoom(room);
 			await this._fadeTo(0);
+			this.cutscenes -= scene;
+			scene = 0;
 			await room.definition.onEnter?.(this.api, { firstVisit, entry: entryName, from });
 		}
 		finally {
 			this.busy--;
+			this.cutscenes -= scene;
 		}
 		this._autosave();
 	}
@@ -228,7 +240,9 @@ export class Game {
 		const actor = actorId ? this.actors.get(actorId) : null;
 		this.texts.filter(line => line.actor === actor).forEach(line => this._finishText(line));
 		return new Promise(resolve => {
-			const duration = Math.max(textTiming.minMs, String(text).length * textTiming.charMs) / this.settings.textSpeed;
+			const duration = Math.max(textTiming.minMs, String(text).length * textTiming.charMs) /
+				(textTiming.speeds[this.settings.textSpeed] ?? textTiming.speeds.normal);
+
 			this.texts.push({ actor, text, color: actor?.talkColor ?? this.definition.narratorColor ?? '#ffff80', remaining: duration, resolve });
 			if (actor)
 				actor.talking = true;
@@ -552,7 +566,7 @@ export class Game {
 		if (result.exit)
 			return () => {
 				this.sounds.play(result.exit.sound);
-				return this.enterRoom(result.exit.room, result.exit.entry);
+				return this.enterRoom(result.exit.room, result.exit.entry, false);
 			};
 
 		return result.script ?? this._defaultReply(result.reply);
@@ -621,6 +635,9 @@ export class Game {
 		if (line.actor && !this.texts.some(item => item.actor === line.actor))
 			line.actor.talking = false;
 
+		if (!line.chatter)
+			this._textEnded = this.time;
+
 		line.resolve();
 	}
 
@@ -660,7 +677,7 @@ export class Game {
 
 		const [actorId, text] = conversation[chatter.line];
 		this.say(actorId, text);
-		chatter.showing = this.texts.at(-1);
+		chatter.showing = Object.assign(this.texts.at(-1), { chatter: true });
 	}
 
 	//while the player does nothing, his character starts one of the game definition's idle actions. The player stays free: a click,
