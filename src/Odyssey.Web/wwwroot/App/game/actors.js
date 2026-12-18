@@ -7,7 +7,10 @@ import { cutFree, takeApart, talkToDundy } from './rooms/camp.js';
 import { gasGang } from './rooms/cejl.js';
 import { giveCassette, giveFilm, rebuildReceiver } from './rooms/fuk-inside.js';
 import * as poses from './poses.js';
-import { anglerGear, chiefHat, emperorHat, featherJacket, grannyGear, guardGear, officeGear, officerHat, penguinGear, shopGear } from './hats.js';
+import {
+	anglerGear, bakerGear, chiefHat, emperorHat, featherJacket, grannyGear, guardGear, hermitGear, heroGear,
+	metalGear, officeGear, officerHat, penguinGear, shopGear, suitGear
+} from './hats.js';
 import { arrest } from './rooms/ny-airport.js';
 import { takePepsi } from './rooms/basketball-court.js';
 import { serve } from './rooms/vlada-hall.js';
@@ -46,8 +49,9 @@ export default {
 	hero: {
 		talkColor: '#ffffff',
 		costume: {
-			colors: { shirt: '#3a4a6a', shirtShade: '#2a3450', pants: '#2a2a34', hair: '#6a4020' },
-			poses
+			colors: { shirt: '#a83a34', shirtShade: '#7e2824', pants: '#3a5a8a', hair: '#4a2c14', shoes: '#e8e8e8' },
+			poses,
+			hat: heroGear
 		}
 	},
 
@@ -945,7 +949,8 @@ export default {
 		y: 168,
 		dir: 'N',
 		costume: {
-			colors: { shirt: '#a03030', shirtShade: '#802020', pants: '#3a4a6a', hair: '#8a6a3a' }
+			colors: { shirt: '#a03030', shirtShade: '#802020', pants: '#3a4a6a', hair: '#8a6a3a', beard: '#8a6a3a' },
+			hat: hermitGear
 		},
 		look: g => g.say('Bob, a hermit simmer. He saves every watt for the computer.'),
 		interact: async g => {
@@ -968,9 +973,12 @@ export default {
 		x: 160,
 		y: 140,
 		dir: 'S',
+		work: 'baking',
 		walkTo: { x: 160, y: 172, dir: 'N' },
 		costume: {
-			colors: { shirt: '#f0f0f0', shirtShade: '#d0d0d0', pants: '#3a3a3a', hair: '#2a1a10' }
+			colors: { shirt: '#a8b8c8', shirtShade: '#8c9cac', pants: '#3a3a3a', hair: '#2a1a10' },
+			poses,
+			hat: bakerGear
 		},
 		look: g => g.say('The pizza seller. He has seen everything through that window, and liked none of it.'),
 		interact: orderPizza,
@@ -986,8 +994,11 @@ export default {
 		y: 152,
 		dir: 'W',
 		walkTo: { x: 270, y: 172, dir: 'E' },
+		work: 'polishing',
 		costume: {
-			colors: { shirt: '#2050a0', shirtShade: '#183c78', pants: '#3a3a3a', hair: '#8a6a3a' }
+			colors: { shirt: '#24407c', shirtShade: '#183060', pants: '#24407c', shoes: '#181818', hair: '#2c2018' },
+			poses,
+			hat: suitGear
 		},
 		look: g => g.say('The salesman of Vision. He dusts the boxes more often than he sells them.'),
 		interact: async g => {
@@ -1003,8 +1014,11 @@ export default {
 		y: 152,
 		dir: 'W',
 		walkTo: { x: 270, y: 172, dir: 'E' },
+		work: 'rewinding',
 		costume: {
-			colors: { shirt: '#1a1a1a', shirtShade: '#0a0a0a', pants: '#1a1a1a', shoes: '#0a0a0a', hair: '#e8b080', beard: '#4a3828' }
+			colors: { shirt: '#1a1a1a', shirtShade: '#0a0a0a', pants: '#1a1a1a', shoes: '#0a0a0a', hair: '#e8b080', beard: '#b8b4ac' },
+			poses,
+			hat: metalGear
 		},
 		look: g => g.say('The clerk of Video-Boss. A shaved head, a long beard and black from head to toe. He looks like he fronts a band.'),
 		interact: async g => {

@@ -734,3 +734,113 @@ export const reading = {
 		look(context, colors, turning ? 1 : index % 6 < 3 ? -1 : 0, 1);
 	}
 };
+
+//the clerk of the rental, in a T-shirt: he turns a cassette over in his hands, feeds it to the rewinder beside him, and waits with his
+//arms crossed
+export const rewinding = {
+	frames: 24,
+	fps: 3,
+	paint: (context, index, colors) => {
+		rect(context, 1, 14, 2, 5, colors.shirt);
+		rect(context, 13, 14, 2, 5, colors.shirt);
+		if (index < 8) {
+			rect(context, 1, 19, 2, 4, colors.skin);
+			rect(context, 13, 19, 2, 4, colors.skin);
+			rect(context, 3, 21, 10, 2, colors.skin);
+			rect(context, 5, 19, 6, 4, '#70747c');
+			rect(context, 6, index % 4 < 2 ? 20 : 21, 4, 1, '#f4f0e0');
+			look(context, colors, 0, 1);
+		}
+		else if (index < 14) {
+			rect(context, 13, 19, 2, 10, colors.skin);
+			rect(context, -7, 19, 10, 2, colors.skin);
+			rect(context, -11, 18, 6, 4, '#70747c');
+			look(context, colors, -1, 0);
+		}
+		else {
+			rect(context, 1, 19, 2, 3, colors.skin);
+			rect(context, 13, 19, 2, 3, colors.skin);
+			rect(context, 2, 20, 12, 3, colors.skin);
+			rect(context, 2, 22, 12, 1, colors.skinShade);
+		}
+	}
+};
+
+//the salesman of Vision: he breathes on a boxed game, polishes it with a cloth and sets it straight on the counter beside him
+export const polishing = {
+	frames: 24,
+	fps: 3,
+	paint: (context, index, colors) => {
+		const box = (x, y) => {
+			rect(context, x, y, 6, 7, '#c03028');
+			rect(context, x + 1, y + 1, 4, 3, '#f8e060');
+		};
+
+		if (index < 4) {
+			rect(context, 1, 14, 2, 5, colors.shirt);
+			rect(context, 2, 17, 3, 2, colors.shirt);
+			rect(context, 13, 14, 2, 5, colors.shirt);
+			rect(context, 11, 17, 3, 2, colors.shirt);
+			box(5, 12);
+			rect(context, 4, 16, 1, 2, colors.skin);
+			rect(context, 11, 16, 1, 2, colors.skin);
+			if (index % 2)
+				rect(context, 7, 11, 2, 1, '#ffffffa0');
+			look(context, colors, 0, 1);
+		}
+		else if (index < 16) {
+			rect(context, 1, 14, 2, 7, colors.shirt);
+			rect(context, 2, 20, 3, 2, colors.shirt);
+			rect(context, 4, 20, 1, 2, colors.skin);
+			box(5, 17);
+			rect(context, 13, 14, 2, 5, colors.shirt);
+			rect(context, 11, 18, 4, 2, colors.shirt);
+			rect(context, 6 + [0, 1, 2, 1][index % 4], 19, 3, 2, '#f8f8f8');
+			look(context, colors, 0, 1);
+		}
+		else {
+			right(context, colors);
+			rect(context, 1, 14, 2, 8, colors.shirt);
+			rect(context, -3, 21, 5, 2, colors.shirt);
+			rect(context, -5, 22, 2, 2, colors.skin);
+			box(index < 20 && index % 2 ? -11 : -12, 24);
+			look(context, colors, -1, 1);
+		}
+	}
+};
+
+//the pizza seller: he spins the dough on his fingers, and now and then slides a pizza into the oven beside him
+export const baking = {
+	frames: 40,
+	fps: 6,
+	paint: (context, index, colors) => {
+		const flour = '#f0e8d8';
+		if (index < 28) {
+			const high = [0, 2, 4, 5, 4, 2, 0][index % 7],
+				wide = index % 2 ? 6 : 10;
+
+			rect(context, 1, 14, 2, 9, colors.shirt);
+			rect(context, 2, 22, 3, 2, flour);
+			rect(context, 13, 13, 5, 2, colors.shirt);
+			rect(context, 17, 8, 2, 6, colors.shirt);
+			rect(context, 17, 5, 2, 3, flour);
+			rect(context, 18 - wide / 2, 3 - high, wide, 2, '#f0e0b0');
+			rect(context, 18 - wide / 2, 4 - high, wide, 1, '#c8b480');
+			return;
+		}
+
+		const reach = [0, 3, 6, 8, 8, 8, 6, 3, 0, 0, 0, 0][index - 28],
+			loaded = index < 33;
+
+		rect(context, 13, 14, 2, 10, colors.shirt);
+		rect(context, 13, 24, 2, 2, flour);
+		rect(context, -1 - reach / 2, 15, 4 + reach / 2, 2, colors.shirt);
+		rect(context, -3 - reach / 2, 15, 2, 2, flour);
+		rect(context, -8 - reach, 16, 12, 1, '#c8a468');
+		rect(context, -15 - reach, 15, 8, 3, '#d8b478');
+		if (loaded) {
+			rect(context, -14 - reach, 14, 6, 1, '#e8b848');
+			rect(context, -12 - reach, 14, 2, 1, '#c03028');
+		}
+	}
+};

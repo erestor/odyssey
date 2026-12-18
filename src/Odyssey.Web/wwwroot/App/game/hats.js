@@ -267,6 +267,170 @@ export function penguinGear(context, facing, talking, step) {
 	rect(context, mouth, 10, 2, 1, talking ? '#802020' : '#c08860');
 }
 
+//Bob the hermit: hair to the shoulders, a headset of old leather, a knitted jumper darned at the elbows, and gloves without fingers
+export function hermitGear(context, facing, talking) {
+	const hair = '#8a6a3a',
+		knit = '#802020',
+		darn = '#6c8c5c',
+		wool = '#74706c',
+		leather = '#5c4028';
+
+	if (facing === 'E') {
+		rect(context, 3, 3, 3, 14, hair);
+		rect(context, 4, 17, 2, 2, hair);
+		for (const y of [17, 21, 25])
+			rect(context, 5, y, 6, 1, knit);
+		rect(context, 7, 20, 3, 3, darn);
+		rect(context, 7, 25, 3, 2, wool);
+		rect(context, 6, -1, 2, 1, leather);
+		rect(context, 6, 0, 2, 4, leather);
+		rect(context, 6, 4, 2, 5, '#3c2a1c');
+		return;
+	}
+
+	for (const y of [17, 21, 25])
+		rect(context, 3, y, 10, 1, knit);
+	for (const x of [1, 13]) {
+		rect(context, x, 20, 2, 3, darn);
+		rect(context, x, 25, 2, 2, wool);
+	}
+	rect(context, 4, -1, 8, 1, leather);
+	for (const x of [3, 11]) {
+		rect(context, x, 0, 2, 4, leather);
+		rect(context, x, 4, 2, 5, '#3c2a1c');
+	}
+	if (facing === 'N') {
+		rect(context, 3, 9, 10, 9, hair);
+		rect(context, 4, 18, 8, 2, hair);
+		rect(context, 6, 10, 1, 9, '#6c5028');
+		rect(context, 9, 9, 1, 10, '#6c5028');
+		return;
+	}
+
+	rect(context, 2, 9, 2, 8, hair);
+	rect(context, 12, 9, 2, 8, hair);
+	rect(context, 7, 10, 2, 1, talking ? '#802020' : '#6c5028');
+}
+
+//the pizza seller: a white cap and apron, a red neckerchief and a moustache
+export function bakerGear(context, facing, talking) {
+	const white = '#f8f8f0',
+		shade = '#d0d0c8';
+
+	if (facing === 'E') {
+		rect(context, 4, -3, 8, 4, white);
+		rect(context, 4, 0, 8, 1, shade);
+		rect(context, 9, 15, 2, 16, white);
+		rect(context, 9, 9, 3, 1, '#2a1a10');
+		rect(context, 7, 12, 4, 2, '#c03028');
+		return;
+	}
+
+	rect(context, 4, -3, 8, 3, white);
+	rect(context, 3, -4, 10, 2, white);
+	rect(context, 4, 0, 8, 1, shade);
+	if (facing === 'N')
+		return;
+
+	rect(context, 5, 9, 6, 1, '#2a1a10');
+	rect(context, 4, 10, 1, 1, '#2a1a10');
+	rect(context, 11, 10, 1, 1, '#2a1a10');
+	rect(context, 7, 10, 2, 1, talking ? '#802020' : '#c08860');
+	rect(context, 5, 12, 6, 2, '#c03028');
+	rect(context, 4, 16, 8, 15, white);
+	rect(context, 5, 14, 1, 2, shade);
+	rect(context, 10, 14, 1, 2, shade);
+	rect(context, 4, 22, 8, 1, shade);
+	rect(context, 6, 25, 4, 3, shade);
+}
+
+//Marinel: an open checked shirt over a T-shirt with a print, and hair that does what it wants
+export function heroGear(context, facing, talking, step) {
+	const hair = '#4a2c14',
+		check = '#7e2824',
+		cotton = '#e8e4d8',
+		shade = '#c08860';
+
+	if (facing === 'E') {
+		rect(context, 11, 0, 1, 3, hair);
+		rect(context, 8, 3, 3, 1, hair);
+		rect(context, 9, -1, 2, 1, hair);
+		rect(context, 3, 3, 1, 3, hair);
+		rect(context, 5, 18, 2, 1, check);
+		rect(context, 5, 23, 2, 1, check);
+		rect(context, 10, 13, 1, 2, cotton);
+		if (step !== 1)
+			rect(context, 10, 15, 1, 16, cotton);
+		return;
+	}
+
+	context.clearRect(4, 0, 1, 1);
+	context.clearRect(11, 0, 1, 1);
+	rect(context, 9, facing === 'N' ? 0 : -1, 2, 1, hair);
+	rect(context, 3, 2, 1, 2, hair);
+	rect(context, 12, 1, 1, 3, hair);
+	for (const y of [17, 22]) {
+		rect(context, 3, y, 3, 1, check);
+		rect(context, 10, y, 3, 1, check);
+	}
+	rect(context, 12, 14, 1, 17, check);
+	if (facing === 'N')
+		return;
+
+	rect(context, 5, 3, 3, 1, hair);
+	rect(context, 3, 5, 1, 2, '#e8b080');
+	rect(context, 12, 5, 1, 2, shade);
+	rect(context, 11, 7, 1, 4, shade);
+	rect(context, 8, 8, 1, 1, shade);
+	context.clearRect(4, 11, 1, 1);
+	context.clearRect(11, 11, 1, 1);
+	rect(context, 6, 13, 4, 18, cotton);
+	rect(context, 6, 13, 4, 1, '#c8c4b8');
+	rect(context, 7, 18, 2, 2, '#e0a020');
+}
+
+//the clerk of Video-Boss, who sings in a black metal band: a frown, a mouth in his beard, and the sign of the band on his chest
+export function metalGear(context, facing, talking) {
+	const mouth = talking ? '#802020' : '#5c2c24';
+	if (facing === 'E')
+		rect(context, 10, 9, 2, 1, mouth);
+	if (facing !== 'S')
+		return;
+
+	rect(context, 7, 10, 2, 1, mouth);
+
+	rect(context, 5, 5, 2, 1, '#2a2420');
+	rect(context, 9, 5, 2, 1, '#2a2420');
+	rect(context, 6, 22, 4, 1, '#e8e8e8');
+	rect(context, 6, 27, 4, 1, '#e8e8e8');
+	rect(context, 5, 23, 1, 4, '#e8e8e8');
+	rect(context, 10, 23, 1, 4, '#e8e8e8');
+	rect(context, 7, 23, 2, 1, '#e8e8e8');
+	rect(context, 6, 25, 4, 1, '#e8e8e8');
+	rect(context, 7, 26, 1, 1, '#e8e8e8');
+}
+
+//the salesman of Vision: a white shirt and a tie under his jacket, a name tag, and hair combed flat
+export function suitGear(context, facing) {
+	if (facing === 'N')
+		return;
+
+	if (facing === 'E') {
+		rect(context, 10, 13, 1, 8, '#f0f0f0');
+		rect(context, 10, 15, 1, 5, '#a02828');
+		rect(context, 5, 1, 4, 1, '#5c4430');
+		return;
+	}
+
+	rect(context, 6, 13, 4, 6, '#f0f0f0');
+	rect(context, 7, 13, 2, 8, '#a02828');
+	rect(context, 5, 13, 1, 7, '#183060');
+	rect(context, 10, 13, 1, 7, '#183060');
+	rect(context, 4, 17, 2, 1, '#f8f8f8');
+	rect(context, 5, 1, 5, 1, '#5c4430');
+	rect(context, 8, 0, 1, 3, '#1c1410');
+}
+
 //Shadow's jacket: rows of feathers that are little metal fans, a big one on each shoulder, and a crest to match
 export function featherJacket(context, facing) {
 	const east = facing === 'E',

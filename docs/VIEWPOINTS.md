@@ -58,7 +58,7 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | Chemistry, Physics | `classroom.js` | Corner | In through the door, which is in the right wall near the front of the room: the blackboard and the teacher are close on the right, the students face them from the left. |
 | Informatics | `informatics.js` | Frontal, turned | From the back of the class, turned only a little: the blackboard ahead, four desks with a computer on each, their screens towards the camera, and the teacher's desk on the right under the portrait of president Havel. Kleinert and Urbánek stand in front of it. |
 | Video-Boss, outside | `video-boss-outside.js` | Corner | The shop front with the sign and posters at three quarters. |
-| Video-Boss | `video-boss.js` | Frontal | The shelves by genre across the back wall, the counter to one side. |
+| Video-Boss | `video-boss.js` | Frontal | The shelves by genre across the back wall, two low racks dividing the floor in front of them, the counter to one side. |
 | Ruská | `ruska.js` | Along | From Slovanské náměstí down the narrow one-way street, laid out as in Brno: the round corner of the park on the left and the road along it leaving to the left at a right angle, the nearer corner with an apartment house on the right, Ted on the wide pavement by the park. |
 | Silver's block of flats | `silver-block.js` | Low | From the entrance, up the face of the block. |
 | Silver's door | `silver-door.js` | Close-up | |
@@ -167,6 +167,13 @@ The notes in `screens.txt` give some screens an animation. Each repainted screen
 | Penguin's house | (not in the notes) | Done | The eyes blink, propellers and the radar turn, a cat stalks the lowest plane, an airliner crosses the sky. |
 | Penguin's house, inside | (not in the notes) | Done | Penguin flies until Marinel comes in, the models sway, the clocks tick, something shakes the hatch. |
 | Bob's shack | (not in the notes) | Done | Smoke, the weathervane, Bob's shadow flies in the window, a train passes, a hedgehog crosses the grass. |
+| Bob's shack, inside | (not in the notes) | Done | The fire burns with sparks, the kettle steams, Bob flies his loop until somebody talks to him. |
+| Pizza window | (not in the notes) | Done | The seller spins dough and loads the oven, pigeons scatter from Marinel, the awning stirs, a tram's shadow passes. |
+| Video-Boss, outside | (not in the notes) | Done | A film plays on the television in the window and lights the pavement, a boy watches it with his nose on the glass, the neon drops a letter, the reel in the sign turns, people walk past. |
+| Video-Boss | (not in the notes) | Done | The clerk turns cassettes over, feeds the rewinder and waits with his arms crossed; a film plays on the television, a strip light blinks, popcorn pops. |
+| Vision, outside | (not in the notes) | Done | A boy looks at the prices and counts his coins, a tram passes in the glass, the flag stirs, the spotlight glints on the game of the month, people walk past. |
+| Vision | (not in the notes) | Done | The salesman breathes on a box, polishes it and sets it straight on the counter; the demo plays by itself, the wrap of the games glints, a tram passes behind the glass door. |
+| Fuk's bunker | (not in the notes) | Done | The film flickers in the gap of the door, the grass sways, the dish turns, swallows hunt, a far tram sparks on its wire. |
 | Stock exchange | People, the board | Done | The traders wave and the prices on the board change. |
 | Airport | Planes landing and taking off (from the merged exterior) | Done | Planes land and take off in the windows beside the counter. |
 
