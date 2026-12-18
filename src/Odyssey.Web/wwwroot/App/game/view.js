@@ -304,6 +304,7 @@ const smallLetters = {
 	G: ['###', '#..', '#.#', '#.#', '###'],
 	H: ['#.#', '#.#', '###', '#.#', '#.#'],
 	I: ['###', '.#.', '.#.', '.#.', '###'],
+	J: ['..#', '..#', '..#', '#.#', '###'],
 	K: ['#.#', '#.#', '##.', '#.#', '#.#'],
 	L: ['#..', '#..', '#..', '#..', '###'],
 	M: ['#.#', '###', '###', '#.#', '#.#'],
@@ -317,11 +318,14 @@ const smallLetters = {
 	U: ['#.#', '#.#', '#.#', '#.#', '###'],
 	V: ['#.#', '#.#', '#.#', '#.#', '.#.'],
 	W: ['#.#', '#.#', '###', '###', '#.#'],
+	X: ['#.#', '#.#', '.#.', '#.#', '#.#'],
 	Y: ['#.#', '#.#', '.#.', '.#.', '.#.'],
 	Z: ['###', '..#', '.#.', '#..', '###']
 };
 
 export function smallLettering(context, text, x, y, color) {
-	for (const [index, letter] of [...text].entries())
-		paintDots(context, smallLetters[letter], x + index * 4, y, color);
+	for (const [index, letter] of [...text].entries()) {
+		if (letter !== ' ')
+			paintDots(context, smallLetters[letter], x + index * 4, y, color);
+	}
 }

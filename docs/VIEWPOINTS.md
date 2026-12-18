@@ -129,8 +129,8 @@ High and Low are meant mildly. The costumes have only side, front and back views
 
 | Screen | File | Viewpoint | Camera and reason |
 | --- | --- | --- | --- |
-| New York airport | `ny-airport.js` | Frontal | The booths of passport control across the hall, the travellers queueing towards the camera. |
-| Prison cell | `prison-cell.js` | High, corner | From the corner of the ceiling: the bunk, the window and the bars to the guard room. The cell looks as small as it is. |
+| New York airport | `ny-airport.js` | High | From a gallery over the arrivals: a strip of the far wall with the sign and the doors to the city, the booths of passport control across the middle of the floor, the queue between ropes on the left. |
+| Prison cell | `prison-cell.js` | High, corner | From over the cut away near corner: the bunk and the window on the left wall, the bars as the right wall with the corridor to the guard room behind them. The cell looks as small as it is. |
 | Guard room | `guard-room.js` | Corner | The sleeping guards and the table on one side, the cabinet and the cells on the other. |
 | New York street | `ny-street.js` | Low | The prison wall looms, the taxi waits in the foreground, cars pass between. |
 | Kennedy's villa | `kennedy-villa.js` | Frontal, low | The columns over the lawn, the limousine on the drive. |
@@ -154,9 +154,9 @@ The notes in `screens.txt` give some screens an animation. Each repainted screen
 | Jumbo jet | Something in the windows, the stewardesses move | Done | A plane taxis past the windows, then clouds go by; the stewardess walks down the aisle. |
 | Pirate's lair (both) | Drives blink, plus screens | Done | The drives blink on the left wall, lines come and go on the screens on the right. |
 | Chemistry lab | Something boils | Done | The flame flickers under the dish and the flask beside it bubbles, on the table below the camera. |
-| New York airport | People | Done | The queue at passport control shuffles forward. |
+| New York airport | People | Done | The queue at passport control shuffles forward; the customs officer reads the telex, one policeman talks into his radio, the other drums on the barrier; the lamps over the booths change, a stamp comes down, the camera pans, a bag rides through the X-ray, a cab passes outside. |
 | New York street | Cars (from the dropped airport entrance) | Done | Cars pass between the taxi and the prison. |
-| Prison cell | Rat | Done | The rat runs along the wall under the bunk. |
+| Prison cell | Rat | Done | The rat runs along the wall under the bunk and sniffs at the crumbs; the bulb flickers, the light of the window creeps over the floor, the pipe drips, a snore drifts down the corridor from the guard room. |
 | Guard room | Guards | Done | The guards snore. |
 | Market | People | Done | Shoppers pass in front of the stall. |
 | Street of huts | People | Done | Locals carry potatoes away down the street. |
@@ -174,6 +174,7 @@ The notes in `screens.txt` give some screens an animation. Each repainted screen
 | Vision, outside | (not in the notes) | Done | A boy looks at the prices and counts his coins, a tram passes in the glass, the flag stirs, the spotlight glints on the game of the month, people walk past. |
 | Vision | (not in the notes) | Done | The salesman breathes on a box, polishes it and sets it straight on the counter; the demo plays by itself, the wrap of the games glints, a tram passes behind the glass door. |
 | Fuk's bunker | (not in the notes) | Done | The film flickers in the gap of the door, the grass sways, the dish turns, swallows hunt, a far tram sparks on its wire. |
+| Fuk's bunker, inside | (not in the notes) | Done | Fuk watches the film and makes notes without looking at the pad; the television throws its colours into the room, the Spectrum loads, a tape turns, the arm on the piano twitches, the lamp hums. |
 | Stock exchange | People, the board | Done | The traders wave and the prices on the board change. |
 | Airport | Planes landing and taking off (from the merged exterior) | Done | Planes land and take off in the windows beside the counter. |
 

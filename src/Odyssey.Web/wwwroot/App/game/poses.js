@@ -766,6 +766,72 @@ export const rewinding = {
 	}
 };
 
+//a policeman from the side: the radio comes up to his mouth, and goes back down to his chest
+export const radio = {
+	side: true,
+	frames: 8,
+	fps: 2,
+	paint: (context, index, colors) => {
+		const up = index < 5 ? 0 : 6;
+		rect(context, 6, 14, 3, 6, colors.shirtShade);
+		rect(context, 8, 13 + up, 3, 2, colors.shirtShade);
+		rect(context, 10, 12 + up, 1, 2, colors.skin);
+		rect(context, 11, 11 + up, 2, 4, '#101010');
+		rect(context, 12, 8 + up, 1, 3, '#101010');
+		if (!up && index % 2)
+			rect(context, 11, 12, 1, 1, '#40e060');
+	}
+};
+
+//the other policeman, an arm stretched out behind him to the post of the barrier, drumming his fingers on it
+export const leaning = {
+	side: true,
+	frames: 8,
+	fps: 3,
+	paint: (context, index, colors) => {
+		rect(context, 3, 14, 4, 3, colors.shirtShade);
+		rect(context, 0, 16, 4, 3, colors.shirtShade);
+		rect(context, -3, 18, 4, 3, colors.shirtShade);
+		rect(context, -5, index === 2 || index === 4 ? 19 : 20, 2, 2, colors.skin);
+	}
+};
+
+//the customs officer holds the telex from Prague in front of him and reads it again
+export const printout = {
+	side: true,
+	frames: 6,
+	fps: 1,
+	paint: (context, index, colors) => {
+		rect(context, 6, 14, 3, 6, colors.shirtShade);
+		rect(context, 8, 19, 4, 2, colors.shirtShade);
+		rect(context, 12, 14 + index % 2, 4, 8, '#f0f0e8');
+		rect(context, 13, 16 + index % 2, 2, 1, '#70747c');
+		rect(context, 13, 18 + index % 2, 2, 1, '#70747c');
+		rect(context, 11, 19, 2, 2, colors.skin);
+	}
+};
+
+//Fuk watches a film from the side, one arm across his chest, and makes notes in a pad without looking at it
+export const noting = {
+	side: true,
+	frames: 12,
+	fps: 4,
+	paint: (context, index, colors) => {
+		rect(context, 6, 14, 3, 6, colors.shirtShade);
+		rect(context, 6, 19, 6, 2, colors.shirtShade);
+		rect(context, 10, 20, 5, 6, '#f0f0e0');
+		rect(context, 10, 20, 5, 1, '#70747c');
+		rect(context, 11, 22, 3, 1, '#9a9aa0');
+		rect(context, 9, 23, 2, 2, colors.skin);
+		if (index < 8) {
+			rect(context, 11 + index % 3, 23, 1, 2, colors.skin);
+			rect(context, 11 + index % 3, 21, 1, 2, '#c03028');
+		}
+		else
+			rect(context, 13, 17, 1, 4, '#c03028');
+	}
+};
+
 //the salesman of Vision: he breathes on a boxed game, polishes it with a cloth and sets it straight on the counter beside him
 export const polishing = {
 	frames: 24,

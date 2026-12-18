@@ -431,6 +431,57 @@ export function suitGear(context, facing) {
 	rect(context, 8, 0, 1, 3, '#1c1410');
 }
 
+//a New York policeman: the cap with its badge, a badge on the chest and the belt
+export function copGear(context, facing) {
+	const side = facing === 'E';
+	rect(context, side ? 4 : 3, -1, side ? 8 : 10, 3, '#1a2444');
+	rect(context, side ? 4 : 3, 28, side ? 8 : 10, 2, '#101010');
+	if (facing === 'N')
+		return;
+
+	rect(context, side ? 9 : 4, 2, side ? 4 : 8, 1, '#0c1020');
+	rect(context, side ? 10 : 7, 0, side ? 1 : 2, 1, '#e8c848');
+	rect(context, side ? 9 : 10, 16, side ? 1 : 2, 2, '#e8c848');
+	rect(context, side ? 10 : 7, 28, side ? 1 : 2, 2, '#c8c8c8');
+}
+
+//the customs officer: a dark tie, shoulder straps and a badge
+export function customsGear(context, facing) {
+	if (facing === 'N')
+		return;
+
+	const side = facing === 'E';
+	rect(context, side ? 10 : 7, 13, side ? 1 : 2, 7, '#2a3a5a');
+	rect(context, side ? 6 : 3, 13, 2, 1, '#2a3a5a');
+	rect(context, side ? 9 : 10, 16, side ? 1 : 2, 2, '#e8c848');
+	if (!side)
+		rect(context, 11, 13, 2, 1, '#2a3a5a');
+}
+
+//Fuk: glasses, grey hair over the ears and the roll neck of a black jumper
+export function fukGear(context, facing) {
+	if (facing === 'N') {
+		rect(context, 4, 8, 8, 4, '#9a9a9a');
+		return;
+	}
+
+	if (facing === 'E') {
+		rect(context, 4, 4, 2, 7, '#9a9a9a');
+		rect(context, 6, 6, 3, 1, '#20202a');
+		rect(context, 9, 5, 3, 1, '#20202a');
+		rect(context, 9, 8, 2, 1, '#20202a');
+		rect(context, 6, 12, 5, 2, '#16161c');
+		return;
+	}
+
+	rect(context, 3, 4, 1, 6, '#9a9a9a');
+	rect(context, 12, 4, 1, 6, '#9a9a9a');
+	rect(context, 4, 5, 8, 1, '#20202a');
+	rect(context, 5, 8, 2, 1, '#20202a');
+	rect(context, 9, 8, 2, 1, '#20202a');
+	rect(context, 6, 12, 4, 2, '#16161c');
+}
+
 //Shadow's jacket: rows of feathers that are little metal fans, a big one on each shoulder, and a crest to match
 export function featherJacket(context, facing) {
 	const east = facing === 'E',

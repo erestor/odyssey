@@ -8,8 +8,8 @@ import { gasGang } from './rooms/cejl.js';
 import { giveCassette, giveFilm, rebuildReceiver } from './rooms/fuk-inside.js';
 import * as poses from './poses.js';
 import {
-	anglerGear, bakerGear, chiefHat, emperorHat, featherJacket, grannyGear, guardGear, hermitGear, heroGear,
-	metalGear, officeGear, officerHat, penguinGear, shopGear, suitGear
+	anglerGear, bakerGear, chiefHat, copGear, customsGear, emperorHat, featherJacket, grannyGear, guardGear, fukGear, hermitGear,
+	heroGear, metalGear, officeGear, officerHat, penguinGear, shopGear, suitGear
 } from './hats.js';
 import { arrest } from './rooms/ny-airport.js';
 import { takePepsi } from './rooms/basketball-court.js';
@@ -1034,8 +1034,11 @@ export default {
 		x: 171,
 		y: 166,
 		dir: 'N',
+		work: 'noting',
 		costume: {
-			colors: { shirt: '#2a2a2a', shirtShade: '#1a1a1a', pants: '#3a3a4a', hair: '#8a8a8a' }
+			colors: { shirt: '#22222a', shirtShade: '#16161c', pants: '#3a3a4a', hair: '#9a9a9a', shoes: '#8a4a3a' },
+			poses,
+			hat: fukGear
 		},
 		look: g => g.say('Fuk. A film buff and a ZX Spectrum veteran. He looks at me like a film he has already seen.'),
 		interact: async g => {
@@ -1062,8 +1065,11 @@ export default {
 		x: 186,
 		y: 160,
 		dir: 'W',
+		work: 'printout',
 		costume: {
-			colors: { shirt: '#c8d0e0', shirtShade: '#a8b0c0', pants: '#2a3a5a', hair: '#3a2a1a' }
+			colors: { shirt: '#c8d0e0', shirtShade: '#a8b0c0', pants: '#2a3a5a', hair: '#3a2a1a' },
+			poses,
+			hat: customsGear
 		},
 		look: g => g.say('A customs officer. He has seen everything come through here, and believed none of it.'),
 		interact: arrest
@@ -1075,8 +1081,11 @@ export default {
 		x: 236,
 		y: 168,
 		dir: 'W',
+		work: 'radio',
 		costume: {
-			colors: { shirt: '#2a3a6a', shirtShade: '#1a2a5a', pants: '#1a2a4a', hair: '#1a1a1a' }
+			colors: { shirt: '#2a3a6a', shirtShade: '#1a2a5a', pants: '#1a2a4a', hair: '#1a1a1a' },
+			poses,
+			hat: copGear
 		},
 		look: g => g.say('Two New York policemen, waiting for somebody. I hope it\'s somebody else.'),
 		interact: arrest
@@ -1088,8 +1097,11 @@ export default {
 		x: 260,
 		y: 174,
 		dir: 'W',
+		work: 'leaning',
 		costume: {
-			colors: { shirt: '#2a3a6a', shirtShade: '#1a2a5a', pants: '#1a2a4a', hair: '#8a5a2a' }
+			colors: { shirt: '#2a3a6a', shirtShade: '#1a2a5a', pants: '#1a2a4a', hair: '#8a5a2a' },
+			poses,
+			hat: copGear
 		},
 		look: g => g.say('Two New York policemen, waiting for somebody. I hope it\'s somebody else.'),
 		interact: arrest

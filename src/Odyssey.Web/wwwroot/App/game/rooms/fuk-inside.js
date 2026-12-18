@@ -1,4 +1,5 @@
-import { flatWall, paintCornerRoom, plane } from '../view.js';
+import { ellipse, fade, finish, glow, polygon, rect, track } from '../../engine/paint.js';
+import { flatWall, paintCornerRoom, paintOn, plane } from '../view.js';
 
 //the four things that win Fuk over; he keeps score aloud as they come, in any order
 const points = ['fukFilm', 'fukMusic', 'fukViolin', 'fukTracker'],
@@ -10,7 +11,9 @@ const long = plane(40, 136, 100, 320, 166, 176),
 	wall = flatWall(long, 156, [-0.5, 0.8]),
 	desk = wall.forward(5),
 	pile = wall.forward(10),
-	piano = wall.forward(12);
+	piano = wall.forward(12),
+	//the colours the film throws into the room
+	film = ['#3a6a8a', '#a0c0f8', '#f8e0a0', '#40686c', '#f0a070', '#c0e0b0', '#283c5c'];
 
 //inside Fuk's bunker: computers old and new, robot parts, a violin and a piano
 export default {
@@ -33,6 +36,16 @@ export default {
 		]);
 	},
 	objects: [
+		{
+			id: 'life',
+			baseline: 2,
+			draw: paintLife
+		},
+		{
+			id: 'flicker',
+			baseline: 300,
+			draw: paintFlicker
+		},
 		{
 			id: 'door',
 			name: 'Door',
@@ -183,32 +196,248 @@ async function thinkHard(g) {
 
 function paintBackground(context, width, height) {
 	paintCornerRoom(context, width, height, long, short, { ceiling: '#3a3a36', wall: '#6a6a62', wallDither: '#5a5a52', side: '#5a5a54', sideDither: '#4a4a44', floor: '#4a4a44', floorDither: '#3a3a34' });
-	wall.paint(context, 6, 96, 26, 60, '#4a4a50');
+	paintConcrete(context);
+	paintDoor(context);
+	paintCorner(context);
+	polygon(context, [108, 158, 228, 171, 218, 187, 98, 174], '#7a3028', '#5c2420', 0.4);
+	polygon(context, [112, 161, 224, 173, 216, 184, 104, 172], '#8c4434', '#7a3028', 0.4);
+	polygon(context, [134, 166, 196, 173, 192, 179, 130, 172], '#c0a060', '#8c4434', 0.5);
+	paintVideo(context);
+	paintDesk(context);
+	paintMusic(context);
+	paintPile(context);
+	finish(context, width, height, { light: '#f8e0b0', shade: '#16161e', tone: 0.2, vignette: 0.5, colors: 192 });
+}
 
-	//the desk with the Spectrum and the PC, the screens, the violin, the piano and the pile
+//raw concrete poured between boards, pipes and a duct under the ceiling, a caged lamp and the cables stapled along the wall
+function paintConcrete(context) {
+	for (let y = 10; y < 156; y += 15) {
+		wall.paint(context, 0, y, 320, 1, fade('#2a2a26', 0.3));
+		paintOn(context, short, 0, 1, 1 - y / 156, 1 - y / 156 + 0.008, fade('#2a2a26', 0.3));
+	}
+
+	for (const [x, y, tall] of [[52, 20, 40], [118, 34, 26], [214, 12, 50], [300, 30, 60]])
+		wall.paint(context, x, y, 1, tall, fade('#7a5a3a', 0.35));
+
+	wall.paint(context, 0, 14, 320, 6, '#4a4c50');
+	wall.paint(context, 0, 14, 320, 1, '#7a7c80');
+	wall.paint(context, 0, 24, 320, 3, '#6a4a3a');
+	for (let x = 30; x < 320; x += 58)
+		wall.paint(context, x, 12, 3, 16, '#2c2c30');
+
+	wall.paint(context, 0, 50, 150, 1, '#1a1a1a');
+	wall.paint(context, 150, 50, 1, 82, '#1a1a1a');
+	wall.paint(context, 104, 34, 14, 9, '#2c2c30');
+	wall.paint(context, 106, 36, 10, 6, '#f8e8a0');
+	wall.paint(context, 109, 34, 1, 9, '#2c2c30');
+	wall.paint(context, 113, 34, 1, 9, '#2c2c30');
+	wall.paint(context, 110, 43, 1, 7, '#1a1a1a');
+}
+
+//the inside of the steel door, ajar, with the evening in the gap and the cable coming in under it
+function paintDoor(context) {
+	wall.paint(context, 3, 93, 32, 63, '#44443e');
+	wall.paint(context, 6, 96, 26, 60, '#4a4a50');
+	wall.paint(context, 6, 96, 22, 60, '#5c5e66');
+	wall.paint(context, 6, 96, 22, 1, '#7c7e86');
+	wall.paint(context, 28, 96, 4, 60, '#e8b070');
+	wall.paint(context, 28, 96, 4, 24, '#b8a8b8');
+	for (let y = 102; y < 154; y += 10)
+		wall.paint(context, 8, y, 1, 1, '#2c2c32');
+
+	ellipse(context, ...wall.at(17, 122), 4, 4, '#2c2c32');
+	ellipse(context, ...wall.at(17, 122), 2, 2, '#8a8c94');
+	track(context, [wall.forward(1).at(30, 156), wall.forward(6).at(60, 156), wall.forward(3).at(104, 156), wall.at(150, 132)], '#1a1a1a', 1);
+	polygon(context, [...wall.at(28, 156), ...wall.at(33, 156), ...wall.forward(16).at(46, 156), ...wall.forward(16).at(34, 156)], fade('#e8b070', 0.2));
+}
+
+//where Fuk lives, on the short wall: a folding bed, a shelf of tins, a hot plate with a pot and a film calendar
+function paintCorner(context) {
+	polygon(context, [38, 138, 2, 151, 2, 159, 38, 146], '#6c7c5c', '#5c6c4c', 0.4);
+	polygon(context, [38, 138, 28, 141, 28, 148, 38, 145], '#d8d4c4');
+	polygon(context, [2, 159, 38, 146, 38, 149, 2, 163], '#3a3a40');
+	rect(context, 3, 162, 1, 4, '#2c2c30');
+	rect(context, 36, 149, 1, 4, '#2c2c30');
+	paintOn(context, short, 0.15, 0.9, 0.5, 0.52, '#5a4a3a');
+	for (const [at, color] of [[0.2, '#c03028'], [0.3, '#d8b830'], [0.4, '#c8c8c0'], [0.52, '#3a6a3a'], [0.62, '#c03028']])
+		paintOn(context, short, at, at + 0.08, 0.52, 0.59, color);
+
+	paintOn(context, short, 0.15, 0.9, 0.34, 0.36, '#5a4a3a');
+	paintOn(context, short, 0.25, 0.6, 0.36, 0.38, '#2c2c30');
+	paintOn(context, short, 0.3, 0.55, 0.38, 0.44, '#8a8c94');
+	paintOn(context, short, 0.28, 0.57, 0.44, 0.45, '#c8c8c0');
+	paintOn(context, short, 0.35, 0.75, 0.66, 0.86, '#e8e0c8');
+	paintOn(context, short, 0.35, 0.75, 0.76, 0.86, '#28489c');
+	paintOn(context, short, 0.45, 0.6, 0.78, 0.84, '#f8c030');
+	for (let row = 0; row < 3; row++)
+		paintOn(context, short, 0.4, 0.7, 0.68 + row * 0.025, 0.68 + row * 0.025 + 0.008, '#6a6a62');
+}
+
+//the television on its shelf with the three players stacked under it, tapes and discs above, film posters on both sides
+function paintVideo(context) {
+	wall.paint(context, 150, 58, 64, 2, '#3a2a1a');
+	for (let x = 152; x < 196; x += 3)
+		wall.paint(context, x, 50 + x % 2, 2, 8 - x % 2, ['#c03028', '#20242c', '#28489c', '#e8e0c8', '#3a6a3a'][x * 7 % 5]);
+
+	for (let x = 197; x < 212; x += 2)
+		wall.paint(context, x, 46, 1, 12, x % 4 ? '#c8c8c0' : '#d8b830');
+
+	wall.paint(context, 160, 70, 44, 32, '#2a2a2a');
+	wall.paint(context, 160, 70, 44, 1, '#4a4a4a');
+	wall.paint(context, 156, 102, 52, 2, '#3a2a1a');
+	wall.paint(context, 160, 104, 44, 5, '#1a1a1a');
+	wall.paint(context, 164, 106, 14, 1, '#4a4a4a');
+	wall.paint(context, 198, 106, 2, 1, '#40c040');
+	wall.paint(context, 160, 110, 44, 6, '#3a3a40');
+	wall.paint(context, 164, 112, 18, 2, '#1a1a1a');
+	wall.paint(context, 196, 112, 4, 1, '#c03028');
+	wall.paint(context, 158, 117, 48, 5, '#a8a8a0');
+	wall.paint(context, 162, 119, 24, 1, '#5c5e66');
+	wall.paint(context, 156, 122, 52, 2, '#3a2a1a');
+	wall.paint(context, 158, 124, 2, 32, '#3a2a1a');
+	wall.paint(context, 204, 124, 2, 32, '#3a2a1a');
+	for (let x = 162; x < 202; x += 4)
+		wall.paint(context, x, 142, 3, 14, ['#20242c', '#6c3c8c', '#c03028', '#28489c'][x % 3 + x % 2]);
+
+	//a robot in a city of towers, and a man in a long coat in the rain
+	wall.paint(context, 126, 58, 20, 28, '#e8e0c8');
+	wall.paint(context, 127, 59, 18, 22, '#20243c');
+	wall.paint(context, 129, 68, 4, 13, '#4a5478');
+	wall.paint(context, 139, 64, 4, 17, '#4a5478');
+	wall.paint(context, 134, 66, 4, 10, '#d8b830');
+	wall.paint(context, 135, 68, 2, 1, '#c03028');
+	wall.paint(context, 210, 66, 18, 26, '#e8e0c8');
+	wall.paint(context, 211, 67, 16, 20, '#1c3a3c');
+	wall.paint(context, 217, 72, 4, 15, '#101418');
+	wall.paint(context, 218, 70, 2, 2, '#e8b080');
+	for (let x = 212; x < 226; x += 3)
+		wall.paint(context, x, 68 + x % 5, 1, 4, '#70c8c8');
+}
+
+//the desk: the Spectrum with its recorder and monitor, the PC, a soldering iron and a mug
+function paintDesk(context) {
 	wall.table(context, 100, 132, 90, 10, '#5a4a3a', '#3a2a1a');
+	desk.paint(context, 103, 125, 14, 7, '#2c2c30');
+	desk.paint(context, 105, 127, 10, 3, '#70747c');
+	desk.paint(context, 120, 110, 20, 15, '#3a3a40');
 	desk.paint(context, 120, 126, 20, 6, '#1a1a1a');
 	for (let x = 122; x < 138; x += 3)
 		desk.paint(context, x, 128, 2, 1, '#8a8a8a');
 
-	desk.paint(context, 121, 126, 18, 1, '#c02020');
+	for (const [index, color] of ['#c02020', '#d8d820', '#20a020', '#20a0d8'].entries())
+		desk.paint(context, 134 + index, 130, 1, 2, color);
+
 	desk.paint(context, 146, 108, 24, 20, '#c8c0b0');
 	desk.paint(context, 149, 111, 18, 13, '#203a5a');
-	wall.paint(context, 160, 70, 44, 32, '#2a2a2a');
-	wall.paint(context, 163, 73, 38, 24, '#3a6a8a');
-	wall.paint(context, 160, 104, 44, 4, '#1a1a1a');
-	wall.paint(context, 160, 110, 44, 4, '#2a2a2a');
-	wall.paint(context, 228, 100, 6, 16, '#8a4a1a');
-	wall.paint(context, 230, 116, 2, 8, '#2a1a10');
+	desk.paint(context, 151, 113, 8, 1, '#a0c0e0');
+	desk.paint(context, 151, 116, 12, 1, '#a0c0e0');
+	desk.paint(context, 144, 128, 28, 4, '#b8b0a0');
+	desk.paint(context, 173, 112, 10, 20, '#c8c0b0');
+	desk.paint(context, 175, 115, 6, 2, '#2c2c30');
+	desk.paint(context, 175, 120, 6, 1, '#2c2c30');
+	desk.paint(context, 180, 128, 1, 1, '#40c040');
+	desk.forward(5).paint(context, 108, 128, 5, 4, '#e8e0c8');
+	desk.forward(5).paint(context, 108, 128, 5, 1, '#3a2418');
+	track(context, [desk.forward(6).at(150, 131), desk.forward(4).at(164, 131)], '#c8c8c0', 1);
+	track(context, [desk.forward(4).at(164, 131), desk.forward(3).at(170, 131)], '#a03028', 1);
+}
+
+//the violin on its hook with the bow and a music stand, and the upright piano with sheet music
+function paintMusic(context) {
+	const [x, y] = wall.at(231, 112);
+	ellipse(context, x, y + 7, 4, 5, '#a85a20');
+	ellipse(context, x, y, 3, 4, '#a85a20');
+	rect(context, x - 1, y + 3, 3, 2, '#8a4418');
+	rect(context, x, y - 14, 1, 16, '#2a1a10');
+	rect(context, x - 1, y - 15, 3, 2, '#2a1a10');
+	rect(context, x, y + 1, 1, 9, '#e8d8a0');
+	track(context, [wall.at(240, 96), wall.at(238, 126)], '#c8a868', 1);
+	track(context, [piano.at(242, 124), piano.at(242, 156)], '#2c2c30', 1);
+	track(context, [piano.at(237, 156), piano.at(242, 150), piano.at(247, 156)], '#2c2c30', 1);
+	piano.paint(context, 236, 110, 13, 12, '#2c2c30');
+	piano.paint(context, 237, 111, 11, 9, '#f0f0e8');
+	for (let row = 0; row < 3; row++)
+		piano.paint(context, 238, 113 + row * 3, 9, 1, '#70747c');
+
 	wall.box(context, 250, 108, 60, 48, 12, '#3a2418', '#4a3020', '#2a1810');
+	piano.paint(context, 250, 108, 60, 1, '#5c3c28');
 	piano.paint(context, 254, 126, 52, 6, '#f0f0e8');
 	for (let x = 256; x < 306; x += 5)
 		piano.paint(context, x, 126, 2, 3, '#1a1a1a');
 
-	wall.paint(context, 270, 96, 3, 12, '#9a9aa0');
-	wall.paint(context, 270, 96, 16, 3, '#9a9aa0');
-	wall.box(context, 40, 140, 60, 16, 10, '#5a5a5a', '#6a6a6a', '#4a4a4a');
-	pile.paint(context, 46, 134, 20, 8, '#3a6a3a');
-	pile.paint(context, 70, 130, 12, 12, '#9a9aa0');
-	pile.paint(context, 86, 136, 10, 6, '#2a2a6a');
+	piano.paint(context, 254, 133, 52, 1, '#1a100c');
+	piano.paint(context, 290, 111, 14, 11, '#f0f0e8');
+	for (let row = 0; row < 3; row++)
+		piano.paint(context, 291, 113 + row * 3, 12, 1, '#70747c');
+
+	piano.paint(context, 268, 150, 4, 6, '#c8a030');
+	piano.paint(context, 280, 150, 4, 6, '#c8a030');
+}
+
+//the pile that has a place for everything: crates of boards, robot arms, cassettes and floppy disks, spilling onto the floor
+function paintPile(context) {
+	const spill = pile.forward(8);
+	wall.box(context, 40, 140, 60, 16, 10, '#5a4a3a', '#6c5a44', '#4a3a2a');
+	pile.paint(context, 40, 147, 60, 1, '#3a2a1a');
+	pile.paint(context, 69, 140, 1, 16, '#3a2a1a');
+	pile.paint(context, 44, 132, 22, 9, '#3a6a3a');
+	for (let x = 46; x < 64; x += 4) {
+		pile.paint(context, x, 134, 2, 2, '#1a1a1a');
+		pile.paint(context, x + 1, 138, 2, 1, '#d8b830');
+	}
+
+	pile.paint(context, 58, 126, 16, 7, '#2e5a34');
+	pile.paint(context, 60, 128, 4, 3, '#c8c8c0');
+	pile.paint(context, 68, 128, 3, 2, '#c03028');
+	track(context, [pile.at(74, 140), pile.at(78, 120), pile.at(90, 112), pile.at(96, 118)], '#9a9aa0', 2);
+	track(context, [pile.at(96, 118), pile.at(99, 115)], '#70747c', 1);
+	track(context, [pile.at(96, 118), pile.at(99, 121)], '#70747c', 1);
+	ellipse(context, ...pile.at(78, 120), 2, 2, '#c8a030');
+	ellipse(context, ...pile.at(90, 112), 2, 2, '#c8a030');
+	pile.paint(context, 82, 134, 10, 6, '#2a2a6a');
+	pile.paint(context, 84, 135, 6, 2, '#e8e0c8');
+	pile.paint(context, 90, 130, 9, 5, '#20242c');
+	pile.paint(context, 92, 132, 5, 1, '#e8e0c8');
+	for (const [x, y, color] of [[42, 152, '#20242c'], [52, 154, '#2a2a6a'], [60, 151, '#c03028'], [74, 154, '#20242c'], [88, 152, '#3a6a3a'], [104, 154, '#2a2a6a']]) {
+		spill.paint(context, x, y, 6, 3, color);
+		spill.paint(context, x + 1, y, 4, 1, '#c8c8c0');
+	}
+}
+
+//the television plays, the Spectrum loads, a tape turns, the arm on the piano twitches and the lamp hums
+function paintLife(context, time) {
+	const frame = Math.floor(time / 300 + Math.sin(time / 1100) * 2 + 40),
+		color = film[frame % film.length],
+		twitch = time % 6200 < 500 ? Math.floor(time / 120) % 2 * 3 : 0,
+		reel = Math.floor(time / 250) % 2;
+
+	wall.paint(context, 163, 73, 38, 24, color);
+	wall.paint(context, 163, 73, 38, 3, '#101010');
+	wall.paint(context, 163, 94, 38, 3, '#101010');
+	wall.paint(context, 168 + frame * 5 % 22, 82, 5, 12, fade('#101018', 0.7));
+	wall.paint(context, 169 + frame * 5 % 22, 79, 3, 3, fade('#101018', 0.7));
+	glow(context, ...wall.at(182, 86), 46, 34, color, 0.35);
+	glow(context, ...wall.at(111, 39), 30, 22, '#f8e8a0', 0.5 + Math.sin(time / 90) * 0.04);
+
+	//the border of a program that loads, for ever
+	for (let row = 0; row < 11; row++)
+		desk.paint(context, 122, 112 + row, 16, 1, (row + Math.floor(time / 70)) % 3 ? '#2020d8' : '#d8d820');
+
+	desk.paint(context, 125, 114, 10, 7, '#c8c8c8');
+	desk.paint(context, 126, 115, 6, 1, '#101010');
+	desk.paint(context, 107 + reel, 128, 1, 1, '#f0f0f0');
+	desk.paint(context, 112 - reel, 128, 1, 1, '#f0f0f0');
+
+	//the robot arm on the piano
+	piano.paint(context, 266, 104, 8, 4, '#70747c');
+	track(context, [piano.at(270, 104), piano.at(271, 92), piano.at(284, 88 + twitch)], '#9a9aa0', 2);
+	track(context, [piano.at(284, 88 + twitch), piano.at(288, 85 + twitch)], '#c8c8c0', 1);
+	track(context, [piano.at(284, 88 + twitch), piano.at(288, 91 + twitch)], '#c8c8c0', 1);
+	ellipse(context, ...piano.at(271, 92), 2, 2, '#c8a030');
+}
+
+//the film throws its colours over the room in front of the television
+function paintFlicker(context, time) {
+	const color = film[Math.floor(time / 300 + Math.sin(time / 1100) * 2 + 40) % film.length];
+	polygon(context, [...wall.at(163, 97), ...wall.at(201, 97), 250, 199, 110, 199], fade(color, 0.07));
 }
