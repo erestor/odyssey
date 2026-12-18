@@ -1,10 +1,11 @@
 //story checkpoints for testing in Development (F9 lists them, F10 completes the part in progress, ?checkpoint=id starts at one).
 //each applies what its part of the story leaves behind, as if the player had played it, and done tells whether the story got there.
+//the name is the part of the story that starts at the checkpoint, the one the walkthrough tests play from it.
 //apply may only use the state part of the script api: state, flag, setFlag, has, give and take.
 export default [
 	{
 		id: 'arrival',
-		name: 'Prologue: arrival in Prague',
+		name: 'Act 1: Napoleon',
 		room: 'house',
 		entry: 'door',
 		done: g => g.flag('briefed'),
@@ -18,7 +19,7 @@ export default [
 	},
 	{
 		id: 'napoleon',
-		name: 'Act 1: Napoleon',
+		name: 'Act 1: dream of Elba',
 		room: 'napoleonHouse',
 		entry: 'street',
 		done: g => g.flag('tired'),
@@ -31,7 +32,7 @@ export default [
 	},
 	{
 		id: 'elba',
-		name: 'Act 1: dream of Elba',
+		name: 'Act 1: Ted comes along',
 		room: 'house',
 		entry: 'bed',
 		done: g => g.flag('dreamDone'),
@@ -42,7 +43,7 @@ export default [
 	},
 	{
 		id: 'ted',
-		name: 'Act 1: Ted comes along',
+		name: 'Act 1: the quarrel at Silver\'s',
 		room: 'silverBlock',
 		entry: 'map',
 		done: g => g.flag('tedComing'),
@@ -54,7 +55,7 @@ export default [
 	},
 	{
 		id: 'silver',
-		name: 'Act 1: the quarrel at Silver\'s',
+		name: 'Act 1: the render and the prize',
 		room: 'dolphineHouse',
 		entry: 'map',
 		done: g => g.flag('knowsDolphine'),
@@ -67,7 +68,7 @@ export default [
 	},
 	{
 		id: 'invex',
-		name: 'Act 1: the render and the prize',
+		name: 'Act 1: Dolphine names his superiors',
 		room: 'dolphineHouse',
 		entry: 'door',
 		done: g => g.flag('copiedRender') && g.flag('wonComputer'),
@@ -85,7 +86,7 @@ export default [
 	},
 	{
 		id: 'dolphine',
-		name: 'Act 1: Dolphine names his superiors',
+		name: 'Act 1: Ludwig\'s receipt',
 		room: 'brnoMap',
 		done: g => g.flag('knowsLudwig'),
 		apply: g => {
@@ -99,7 +100,7 @@ export default [
 	},
 	{
 		id: 'ludwig',
-		name: 'Act 1: Ludwig\'s receipt',
+		name: 'Act 1: Kleinert\'s last word',
 		room: 'ludwigHouse',
 		entry: 'cejl',
 		done: g => g.flag('gotReceipt'),
@@ -116,7 +117,7 @@ export default [
 	},
 	{
 		id: 'kleinert',
-		name: 'Act 1: Kleinert\'s last word',
+		name: 'Act 1: Haquel pays the trip',
 		room: 'informatics',
 		entry: 'door',
 		done: g => g.flag('kleinertDead'),
@@ -128,7 +129,7 @@ export default [
 	},
 	{
 		id: 'haquel',
-		name: 'Act 1: Haquel pays the trip',
+		name: 'Act 1: Landing in Brazil',
 		room: 'square',
 		entry: 'map',
 		done: g => g.flag('haquelPaid'),
@@ -146,7 +147,7 @@ export default [
 	},
 	{
 		id: 'brazil',
-		name: 'Act 1: Landing in Brazil',
+		name: 'Act 1: Dundy is free',
 		room: 'brazilAirfield',
 		entry: 'plane',
 		done: g => g.flag('landedBrazil'),
@@ -158,7 +159,7 @@ export default [
 	},
 	{
 		id: 'rescue',
-		name: 'Act 1: Dundy is free',
+		name: 'Act 1: Dolphine minds Shadow\'s house',
 		room: 'square',
 		entry: 'map',
 		done: g => g.flag('dundyFree'),
@@ -187,7 +188,7 @@ export default [
 	},
 	{
 		id: 'shadowHall',
-		name: 'Act 1: Dolphine minds Shadow\'s house',
+		name: 'Act 1: Shadow moults',
 		room: 'shadowHall',
 		entry: 'door',
 		done: g => g.flag('letIn'),
@@ -204,7 +205,7 @@ export default [
 	},
 	{
 		id: 'feather',
-		name: 'Act 1: Shadow moults',
+		name: 'Act 1: The Pirate locks himself in',
 		room: 'shadowHall',
 		entry: 'door',
 		done: g => g.flag('knowsPirate'),
@@ -223,7 +224,7 @@ export default [
 	},
 	{
 		id: 'pirate',
-		name: 'Act 1: The Pirate locks himself in',
+		name: 'Act 1: The calls and the newspaper',
 		room: 'houses',
 		entry: 'street',
 		done: g => g.flag('pirateLocked'),

@@ -274,7 +274,7 @@ They work only when the app runs in Development, where the host marks the game c
 export default [
 	{
 		id: 'napoleon',                     //used by ?checkpoint=napoleon
-		name: 'Act 1: Napoleon',            //shown in the menu, not translated
+		name: 'Act 1: dream of Elba',       //the part of the story that starts here, shown in the menu, not translated
 		room: 'napoleonHouse',              //where the player stands after a jump
 		entry: 'street',
 		done: g => g.flag('tired'),         //whether the story has reached this checkpoint
@@ -287,6 +287,7 @@ export default [
 ```
 
 A jump starts a new game and applies every checkpoint up to the chosen one in order, so each checkpoint only describes its own part.
+A checkpoint is named after the part of the story that starts there, the part its walkthrough test plays (see below), not the one its `apply` completes.
 `apply` may only use the state part of the script api: `state`, `flag`, `setFlag`, `has`, `give` and `take`.
 The rooms of the applied checkpoints count as visited, so their first-visit scenes do not play.
 The content test applies all checkpoints in order and fails when one is not `done` afterwards or gives an unknown item,
