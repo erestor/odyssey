@@ -27,6 +27,7 @@ Host project and the game. The root `AGENTS.md` applies here too, including the 
 ## Conventions
 - Engine modules go in `App/engine/`, overlays and the cursor in `App/engine/ui/`, game content in `App/game/`.
 - Game content must only talk to the engine through the script api (`g`) and the definition format in `docs/AUTHORING.md`.
-- Coordinates in content and engine are logical pixels (320x200 screen); never use buffer or device pixels outside `display.js`.
+- Coordinates in content and engine are logical pixels (320x200 screen); never use buffer or device pixels outside `display.js`,
+  except in the picture filters of `paint.js` (such as `finish`), which read the buffer and map its pixels back to logical ones.
 - Images go in `wwwroot/Assets/` and are referenced by paths relative to it. A `@2x` variant next to an image is used by the `hires` profile.
 - `wwwroot/App/build/` and `Styles/site.css` are generated. Do not edit them by hand.

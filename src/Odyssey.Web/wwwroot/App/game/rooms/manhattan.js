@@ -1,7 +1,10 @@
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { blend, ellipse, fade, finish, glow, polygon, rect, seeded } from '../../engine/paint.js';
+import { dusk, paintDuskCloud } from '../view.js';
 
 const water = 150,
-	lit = '#f0d890';
+	sunX = 44,
+	lit = '#f0d890',
+	rim = '#b89888'; //the low sun behind the city catches the edges that face it
 
 //the front row of the skyline: where each building stands, how high it is and how its top ends
 const skyline = [],
@@ -48,14 +51,14 @@ export default {
 };
 
 function paintBackground(context, width, height) {
-	//the sky with the sun going down behind the city, and long clouds lit from below
-	gradient(context, 0, 0, width, water, ['#4a6aa8', '#7a94c4', '#c8c4c8', '#f0c890']);
-	for (const [x, y, length] of [[18, 24, 70], [150, 14, 96], [226, 38, 60], [60, 52, 44]]) {
-		dither(context, x, y, length, 2, '#e8dcd8', '#c8c8d8', 0.4);
-		dither(context, x + 6, y + 2, length - 14, 1, '#f0b890', '#e8dcd8', 0.4);
-	}
+	//the sky with the sun going down behind the city in a haze of light, and long clouds lit from below
+	blend(context, 0, 0, width, water, dusk, 40);
+	glow(context, sunX, 128, 120, 80, '#f8e0a8', 0.9);
+	for (const [x, y, length] of [[18, 24, 70], [150, 14, 96], [226, 38, 60], [60, 52, 44]])
+		paintDuskCloud(context, x, y, length, sunX);
 
-	ellipse(context, 44, 128, 12, 12, '#f8e4a8');
+	ellipse(context, sunX, 128, 14, 14, '#f8e4a8');
+	ellipse(context, sunX, 128, 11, 11, '#fff8e0');
 
 	//the hazy buildings uptown, with the Empire State Building and the Chrysler Building
 	const far = seeded(5);
@@ -92,6 +95,9 @@ function paintBackground(context, width, height) {
 			for (let x = building.x + 2; x < building.x + building.width - 2; x += 3)
 				rect(context, x, y, 2, 2, '#6a7088');
 		}
+
+		rect(context, building.x, building.top, building.width, 1, fade(rim, 0.6));
+		rect(context, building.x < sunX ? building.x + building.width - 1 : building.x, building.top, 1, 24, fade(rim, 0.6));
 	}
 
 	//the twin towers with their ribbed faces and the mast on the north one, and the lower blocks at their feet
@@ -102,6 +108,9 @@ function paintBackground(context, width, height) {
 
 		for (const band of [0, 40, 78])
 			rect(context, x, top + band, 16, 2, '#4a5064');
+
+		rect(context, x, top, 1, water - top, rim);
+		rect(context, x + 11, top, 5, water - top, fade('#1a1e30', 0.35));
 	}
 
 	rect(context, 125, 10, 1, 18, '#4a5064');
@@ -114,12 +123,15 @@ function paintBackground(context, width, height) {
 	rect(context, 0, water - 3, width, 3, '#2a2e3c');
 
 	//the water, with the city and the towers standing in it
-	gradient(context, 0, water, width, height - water, ['#3a4a6a', '#22304e', '#101a30']);
-	dither(context, 0, water, width, 12, '#2e3a58', '#3a4a6a', 0.5);
-	dither(context, 96, water, 16, 36, '#48546e', '#2e3a58', 0.5);
-	dither(context, 118, water, 16, 40, '#48546e', '#2e3a58', 0.5);
+	blend(context, 0, water, width, height - water, ['#56607c', '#2a3656', '#121c34'], 24);
+	glow(context, sunX, water + 4, 70, 44, '#f0c890', 0.7);
+	for (const [x, deep] of [[96, 36], [118, 40]]) {
+		for (let y = water + 1; y < water + deep; y += 2)
+			rect(context, x + y * 7 % 5 - 2, y, 16 - y * 3 % 4, 1, '#4c5672');
+	}
 
 	paintBridge(context);
+	finish(context, width, height, { light: '#f8d8a8', shade: '#1a2048', tone: 0.2, vignette: 0.35, colors: 192 });
 }
 
 //the Brooklyn Bridge, coming in from the right edge and running away to the city
@@ -127,8 +139,10 @@ function paintBridge(context) {
 	//the far tower and the near one, each with two pointed arches over the roadway
 	for (const [x, top, pillar, gap, foot] of [[176, 96, 3, 3, 152], [250, 50, 7, 7, 170]]) {
 		const wide = pillar * 3 + gap * 2;
-		for (let i = 0; i < 3; i++)
+		for (let i = 0; i < 3; i++) {
 			rect(context, x + i * (pillar + gap), top, pillar, foot - top, '#5a4a40');
+			rect(context, x + i * (pillar + gap), top, 1, foot - top, '#8a6c58');
+		}
 
 		rect(context, x, top, wide, pillar * 2, '#5a4a40');
 		rect(context, x - 1, top, wide + 2, Math.ceil(pillar / 3), '#6e5c4e');
@@ -173,7 +187,7 @@ function paintAir(context, time) {
 	//the sun on the water, and the ripples
 	for (let i = 0; i < 11; i++) {
 		const wide = 3 + (i * 5 + Math.floor(time / 300)) % 9;
-		rect(context, 44 - Math.floor(wide / 2) + (i + Math.floor(time / 400)) % 3 - 1, water + 2 + i * 4, wide, 1, '#f0c890');
+		rect(context, sunX - Math.floor(wide / 2) + (i + Math.floor(time / 400)) % 3 - 1, water + 2 + i * 4, wide, 1, '#f0c890');
 	}
 
 	for (let i = 0; i < 16; i++) {

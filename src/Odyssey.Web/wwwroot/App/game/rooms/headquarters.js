@@ -1,5 +1,5 @@
-import { dither, ellipse, gradient, polygon, rect, seeded } from '../../engine/paint.js';
-import { lettering } from '../view.js';
+import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded } from '../../engine/paint.js';
+import { dusk, lettering, paintDuskCloud } from '../view.js';
 
 //the towers are seen from the street and lean together towards a point high above the screen
 const middle = 160,
@@ -32,19 +32,21 @@ export default {
 };
 
 function paintBackground(context, width, height) {
-	//the same late afternoon as over Manhattan
-	gradient(context, 0, 0, width, height, ['#4a6aa8', '#7a94c4', '#c8c4c8', '#f0c890']);
-	for (const [x, y, length] of [[8, 30, 70], [236, 18, 80], [250, 52, 50]]) {
-		dither(context, x, y, length, 2, '#e8dcd8', '#c8c8d8', 0.4);
-		dither(context, x + 6, y + 2, length - 14, 1, '#f0b890', '#e8dcd8', 0.4);
-	}
+	//the same late afternoon as over Manhattan, with the sun low on the left
+	blend(context, 0, 0, width, height, dusk, 48);
+	for (const [x, y, length] of [[8, 30, 70], [236, 18, 80], [250, 52, 50]])
+		paintDuskCloud(context, x, y, length, -60);
 
-	//two towers of stone, and the tallest between them, of dark glass
-	paintTower(context, height, -150, -76, 84, '#8a8478', '#3a4458', 4, false);
-	paintTower(context, height, 84, 156, 70, '#7a7c86', '#3a4458', 4, false);
-	paintTower(context, height, -66, 66, 16, '#1e2636', '#3a4a68', 6, true);
+	//two towers of stone, their tops in the last sun and their feet in the shade of the street, with the inner sides seen from below,
+	//and the tallest between them, of dark glass that mirrors the sky
+	paintSide(context, height, -76, 8, 84, ['#7a6c6a', '#3e3a44', '#22222c']);
+	paintSide(context, height, 84, -8, 70, ['#e8c098', '#a08a7c', '#4a4650']);
+	paintTower(context, height, -150, -76, 84, ['#d8b48c', '#9a8c7c', '#4a4a54'], ['#5a6888', '#2a3040'], 4, false);
+	paintTower(context, height, 84, 156, 70, ['#c8b0a0', '#828490', '#3a3c4a'], ['#5a6888', '#2a3040'], 4, false);
+	paintTower(context, height, -66, 66, 16, ['#4a5c88', '#2a344c', '#141a28'], ['#9ab0d8', '#5a6c98', '#2a3a58', '#1a2232'], 6, true);
 
-	//the sign, and on the roof the antennas and a dish
+	//the sign glowing red in the dusk, and on the roof the antennas and a dish
+	glow(context, 160, 26, 50, 18, '#f05040', 0.6);
 	rect(context, 126, 20, 68, 13, '#10141c');
 	rect(context, 127, 21, 66, 11, '#20242c');
 	lettering(context, 'MACROSPORE', 131, 23, '#f05040');
@@ -62,6 +64,7 @@ function paintBackground(context, width, height) {
 		rect(context, x + 7, 190, 1, 10, '#8a8f9c');
 	}
 
+	glow(context, 160, 194, 44, 14, '#f0d890', 0.6);
 	polygon(context, [126, 178, 194, 178, 204, 186, 116, 186], '#9a9eaa');
 	rect(context, 116, 186, 88, 3, '#5a5e6a');
 	rect(context, 154, 179, 12, 6, '#f05040');
@@ -74,18 +77,21 @@ function paintBackground(context, width, height) {
 		rect(context, x, 148, 2, 52, '#2a2e38');
 		rect(context, side > 0 ? x : x - 10, 148, 12, 2, '#2a2e38');
 		rect(context, side > 0 ? x + 8 : x - 12, 150, 6, 3, '#f0e0a0');
+		glow(context, side > 0 ? x + 11 : x - 9, 152, 26, 18, '#f0e0a0', 0.7);
 	}
 
 	rect(context, 261, 168, 2, 32, '#2a2e38');
 	rect(context, 257, 148, 10, 22, '#1a1e26');
+	finish(context, width, height, { light: '#f8d8a8', shade: '#1a2048', tone: 0.2, vignette: 0.4, colors: 192 });
 }
 
-//a tower between two distances from the middle at street level, up to the y of its top, with rows of windows.
-//A glazed one is nearly all window, with the boardroom's floor lit at the top.
-function paintTower(context, height, left, right, top, color, glass, columns, glazed) {
-	polygon(context, [middle + left, height, middle + right, height, middle + right * lean(top), top, middle + left * lean(top), top], color);
+//a tower between two distances from the middle at street level, up to the y of its top, with rows of windows. Its face and its
+//windows are shaded from the top down through the colors given. A glazed one is nearly all window, with the boardroom's floor lit at the top.
+function paintTower(context, height, left, right, top, face, glass, columns, glazed) {
+	shadeUp(context, height, left, right, top, face);
 	const pitch = (right - left) / columns,
-		random = seeded(columns * 7 + top);
+		random = seeded(columns * 7 + top),
+		panes = ramp(glass, 16);
 
 	for (let y = top + 22, step = 6; y < height; y += step, step++) {
 		for (let column = 0; column < columns; column++) {
@@ -93,9 +99,28 @@ function paintTower(context, height, left, right, top, color, glass, columns, gl
 				lit = random() < 0.14 || glazed && y === top + 22;
 
 			rect(context, Math.round(x), y, Math.round(pitch * (glazed ? 0.84 : 0.4) * lean(y)), glazed ? step - 2 : Math.ceil(step / 2),
-				lit ? '#f0d890' : glass);
+				lit ? '#f0d890' : panes[Math.floor((y - top) / (height - top) * panes.length)]);
 		}
 	}
+}
+
+//the side of a tower that is seen from the middle of the street, along its edge and depth wide at street level (less than 0 to the left)
+function paintSide(context, height, edge, depth, top, colors) {
+	shadeUp(context, height, Math.min(edge, edge + depth), Math.max(edge, edge + depth), top, colors);
+}
+
+//a surface between two distances from the middle at street level, up to the y of its top, shaded from the top down through the colors
+function shadeUp(context, height, left, right, top, colors) {
+	const outline = [middle + left, height, middle + right, height, middle + right * lean(top), top, middle + left * lean(top), top];
+	polygon(context, outline, colors[1]);
+	context.save();
+	context.beginPath();
+	for (let i = 0; i < outline.length; i += 2)
+		context.lineTo(outline[i], outline[i + 1]);
+
+	context.clip();
+	blend(context, 0, top, middle * 2, height - top, colors, 24);
+	context.restore();
 }
 
 //a cloud passing over the glass, the warning light, the flag, the traffic light, a plane high above and cabs going by
@@ -110,8 +135,8 @@ function paintLife(context, time) {
 	context.lineTo(middle + 66 * lean(top), 46);
 	context.lineTo(middle - 66 * lean(top), 46);
 	context.clip();
-	ellipse(context, 100 + cloud, 96, 26, 7, '#8a9cbc', '#3a4a68', 0.6);
-	ellipse(context, 118 + cloud, 90, 16, 6, '#8a9cbc', '#3a4a68', 0.6);
+	ellipse(context, 100 + cloud, 96, 26, 7, fade('#b8c4e0', 0.3));
+	ellipse(context, 118 + cloud, 90, 16, 6, fade('#b8c4e0', 0.3));
 	context.restore();
 	if (Math.floor(time / 700) % 2)
 		rect(context, 149, 0, 3, 2, '#f04030');

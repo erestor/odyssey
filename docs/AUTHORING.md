@@ -461,4 +461,9 @@ pitFall: {
 
 `engine/paint.js` has crisp, dithered primitives for placeholder art: `rect`, `dither`, `gradient`, `polygon`, `ellipse`, `track`, `speckle`,
 and `paintDots` for a picture given by rows of characters. `fade` makes a color transparent and `clipped` paints only inside the given areas.
+
+For the look of 256-colour VGA backgrounds, `blend` paints a smooth gradient through a `ramp` of many shades instead of the Bayer pattern,
+`glow` lights the area round the sun or a lamp, and `finish`, called at the end of a background painter, tints the lights and the shadows
+towards the colors of the light, darkens the edges (`vignette`), and rounds the picture to the VGA palette with at most `colors` colors
+(see `manhattan.js` and `headquarters.js`).
 Painters receive a context that draws in logical pixels. Use whole numbers for coordinates.

@@ -82,6 +82,17 @@ export function paintFigure(context, x, y, tall, colour) {
 	rect(context, x - head / 2, y - tall, head, head, '#e0b090');
 }
 
+//the sky of the late afternoon over New York, from the top down to the horizon, for blend
+export const dusk = ['#3a5490', '#6a84bc', '#b8b4c4', '#f0c890', '#f8dca0'];
+
+//a long cloud of the late afternoon whose belly is lit by the low sun, more warmly the nearer it is to the sun at sunX
+export function paintDuskCloud(context, x, y, length, sunX) {
+	const half = Math.round(length / 2);
+	ellipse(context, x + half, y + 1, half, 3, Math.abs(x + half - sunX) < 120 ? '#f8d0a0' : '#e8b4a8');
+	ellipse(context, x + half - 3, y - 1, half - 4, 3, '#a4a4c4');
+	ellipse(context, x + Math.round(length * 0.65), y - 2, Math.round(half / 2), 2, '#b4b2cc');
+}
+
 //Smoke from a chimney at x, y, which thins out as it drifts by so many pixels across and down the screen, once in a period of milliseconds.
 //A puff starts with the two radii in size and grows by those in growth.
 export function paintChimneySmoke(context, time, x, y, color, { period = 3600, alpha = 0.5, drift = [14, -16], size = [1, 1], growth = [3, 2] } = {}) {
