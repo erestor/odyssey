@@ -840,6 +840,8 @@ export class Game {
 
 			room = await Room.load(id, definition, this.assets);
 			this._rooms.set(id, room);
+			//painting a room can take a few frames; the loop does not catch up on them, so the fade that follows starts from its beginning
+			this._last = 0;
 		}
 		return room;
 	}
@@ -879,7 +881,8 @@ export class Game {
 
 		this.overlays.forEach(overlay => overlay.draw(context));
 		if (this.fade.level > 0) {
-			context.globalAlpha = Math.round(this.fade.level * 8) / 8;
+			//in the 64 steps of a VGA palette fade
+			context.globalAlpha = Math.round(this.fade.level * 63) / 63;
 			context.fillStyle = '#000';
 			context.fillRect(0, 0, logicalWidth, logicalHeight);
 			context.globalAlpha = 1;

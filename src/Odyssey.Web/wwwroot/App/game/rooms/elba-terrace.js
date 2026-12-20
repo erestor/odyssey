@@ -1,5 +1,7 @@
 import { forgeLetter, watchingSea } from '../elba.js';
-import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { paintShaded } from '../view.js';
+import { createCanvas } from '../../engine/canvas.js';
+import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 
 //the dream of Elba: the terrace where Colonel Campbell watches the door of the study, and now and then the sea
 export default {
@@ -102,88 +104,200 @@ async function readDiary(g) {
 	]);
 }
 
+//A Mediterranean afternoon turning golden: the sun stands high over the sea on the left, beyond the villa, so the terrace is seen
+//against the light. The water glitters under the sun, the balustrade throws its shadows towards us and the villa stands in its own shade.
 function paintBackground(context, width, height) {
 	const random = seeded(12);
+	paintSky(context, width);
+	paintSea(context, width, random);
+	paintTrees(context);
+	paintBalustrade(context, width);
+	paintFloor(context, width, height, random);
+	paintVilla(context);
+	finish(context, width, height, { light: '#f8d8a0', shade: '#1c2448', tone: 0.2, vignette: 0.35, colors: 192 });
+}
 
-	//a Mediterranean afternoon over the sea, the hazy coast of the mainland on the horizon
-	gradient(context, 0, 0, width, 70, ['#4a80d0', '#7aa8e0', '#c0d8f0']);
-	for (const [x, y, half] of [[84, 22, 30], [104, 26, 22], [204, 12, 26], [252, 36, 18]])
-		ellipse(context, x, y, half, 4, '#e8f0f8', '#c0d8f0', 0.4);
+//the sky paling to a warm haze over the horizon and round the sun, small clouds with silver edges, and the hazy coast of the mainland
+function paintSky(context, width) {
+	blend(context, 0, 0, width, 70, ['#2456b8', '#3e7ccc', '#7eaee0', '#c4d6e4', '#f4e2c0'], 40);
+	glow(context, 70, -10, 170, 84, '#fff0c8', 0.8);
+	for (const [x, y, half] of [[84, 22, 30], [104, 26, 22], [204, 12, 26], [252, 36, 18]]) {
+		const warm = x < 150;
+		paintLit(context, x, y, half, 4, warm ? '#fff4e0' : '#f0f0f0', warm ? '#dcd6e0' : '#c4cce0');
+		paintLit(context, x - Math.round(half / 4), y - 2, Math.round(half / 2), 3, warm ? '#fff4e0' : '#f0f0f0', warm ? '#e4dee6' : '#ccd4e4');
+	}
 
-	polygon(context, [0, 70, 0, 64, 30, 61, 58, 65, 90, 62, 124, 66, 150, 70], '#8aa4c8');
-	gradient(context, 0, 70, width, 82, ['#2a5a9a', '#3a78b0', '#3a9ab0', '#5ab8b8']);
-	for (let wave = 0; wave < 22; wave++)
-		rect(context, Math.floor(random() * 300) + 8, 74 + wave * 2, 8 + wave % 3 * 4, 1, '#7ab0d8');
+	paintRimmed(context, [0, 70, 0, 64, 30, 61, 58, 65, 90, 62, 124, 66, 150, 70], '#d8d0cc', '#a4aac4');
+}
 
-	//the rocks under the terrace, and the cypress and the pine at its end
-	polygon(context, [28, 116, 36, 108, 50, 105, 62, 109, 80, 107, 92, 116], '#6a6258', '#5a5248', 0.4);
-	polygon(context, [262, 116, 272, 109, 284, 111, 290, 116], '#6a6258', '#5a5248', 0.4);
-	polygon(context, [291, 12, 296, 56, 298, 152, 284, 152, 286, 56], '#1a4a2a', '#2a5a3a', 0.4);
-	polygon(context, [318, 152, 312, 44, 315, 44, 320, 100], '#5a4030');
-	ellipse(context, 316, 34, 26, 10, '#2a5a3a', '#1a4a2a', 0.4);
-	ellipse(context, 304, 40, 12, 5, '#2a5a3a', '#1a4a2a', 0.4);
+//the sea, pale in the haze at the horizon and turquoise over the shallows below the terrace, with the path of the sun on it
+//and the rocks under the terrace, their ridges lit from behind
+function paintSea(context, width, random) {
+	blend(context, 0, 70, width, 82, ['#8aaccc', '#3a6aa8', '#2a5a98', '#2a72a8', '#3a96b0', '#5ab8b8'], 32);
+	glow(context, 84, 70, 90, 14, '#fff0c8', 0.6);
+	for (let y = 71; y < 116; y += 1 + y % 2) {
+		const near = (y - 70) / 46,
+			spread = 12 + near * 44;
 
-	//the balustrade: turned balusters between posts under a moulded rail, weathered and with lichen, and urns of geraniums
+		for (let streak = 0; streak < 3; streak++) {
+			const x = Math.round(84 + (random() - 0.5) * spread * 2);
+			rect(context, x, y, 2 + Math.floor(random() * (2 + near * 8)), 1, fade('#fff0c8', 0.9 - near * 0.5));
+		}
+	}
+
+	for (let wave = 0; wave < 40; wave++) {
+		const x = Math.floor(random() * 300) + 8,
+			y = 72 + Math.floor(random() * 76),
+			long = Math.round(3 + (y - 70) / 6);
+
+		rect(context, x, y, long, 1, fade('#a8d0e8', 0.6));
+		rect(context, x + 1, y + 1, long, 1, fade('#1a3a70', 0.3));
+	}
+
+	for (const rock of [[28, 116, 36, 108, 50, 105, 62, 109, 80, 107, 92, 116], [262, 116, 272, 109, 284, 111, 290, 116]])
+		paintRimmed(context, rock, '#e0c090', '#5a5262');
+
+	rect(context, 28, 114, 64, 2, fade('#2a2440', 0.4));
+	rect(context, 262, 114, 28, 2, fade('#2a2440', 0.4));
+}
+
+//the cypress and the pine at the end of the terrace, dark against the sky with the sun on their left edges
+function paintTrees(context) {
+	paintShaded(context, [291, 12, 296, 56, 298, 152, 284, 152, 286, 56], ['#3a6230', '#1a3a26', '#0e2418'], 8, true);
+	track(context, [[291, 12], [286, 56], [284, 151]], fade('#d8d880', 0.6), 1);
+	polygon(context, [318, 152, 312, 44, 315, 44, 320, 100], '#3a2820');
+	track(context, [[312, 44], [318, 151]], '#a87850', 1);
+	paintLit(context, 316, 34, 26, 10, '#5a8a3c', '#16301e', 2);
+	paintLit(context, 304, 40, 12, 5, '#5a8a3c', '#1a3622', 2);
+}
+
+//the balustrade: turned balusters between posts under a moulded rail, weathered and with lichen, and urns of geraniums.
+//the sun lights the tops and the left edges, the faces towards us are in soft shade
+function paintBalustrade(context, width) {
 	for (let x = 50; x < width; x += 12) {
-		rect(context, x + 1, 121, 3, 28, '#e0d8c8');
-		rect(context, x, 128, 5, 12, '#e8e0d0');
-		rect(context, x + 4, 128, 1, 12, '#c0b8a8');
-		rect(context, x, 145, 5, 3, '#e8e0d0');
+		rect(context, x + 1, 121, 3, 28, '#c4b4a0');
+		rect(context, x + 1, 121, 1, 28, '#f0e0c0');
+		rect(context, x + 3, 121, 1, 28, '#a09080');
+		rect(context, x, 128, 5, 12, '#ccbca8');
+		rect(context, x, 128, 1, 12, '#f8e8c8');
+		rect(context, x + 4, 128, 1, 12, '#9a8a7c');
+		rect(context, x, 145, 5, 3, '#ccbca8');
+		rect(context, x, 145, 1, 3, '#f8e8c8');
 	}
 
-	rect(context, 44, 114, width - 44, 2, '#f4ece0');
-	rect(context, 44, 116, width - 44, 5, '#e8e0d0');
-	rect(context, 44, 120, width - 44, 1, '#c0b8a8');
-	rect(context, 44, 148, width - 44, 4, '#e0d8c8');
+	rect(context, 44, 114, width - 44, 2, '#fff0d4');
+	rect(context, 44, 116, width - 44, 5, '#d4c4ac');
+	rect(context, 44, 120, width - 44, 1, '#8a7c70');
+	rect(context, 44, 121, width - 44, 2, fade('#2a2030', 0.3));
+	rect(context, 44, 148, width - 44, 1, '#f4e4c8');
+	rect(context, 44, 149, width - 44, 3, '#c4b49e');
 	for (const x of [92, 186]) {
-		rect(context, x, 112, 12, 40, '#e8e0d0');
-		rect(context, x + 10, 112, 2, 40, '#c8c0b0');
-		rect(context, x - 1, 110, 14, 3, '#f4ece0');
-		ellipse(context, x + 6, 104, 6, 5, '#d8d0c0');
-		rect(context, x + 3, 108, 6, 2, '#c0b8a8');
-		ellipse(context, x + 6, 96, 7, 4, '#3a7a3a', '#2a6a2a', 0.4);
-		for (const [flowerX, flowerY] of [[2, 93], [6, 91], [10, 94], [4, 97], [9, 98]])
-			rect(context, x + flowerX, flowerY, 2, 2, '#d03040');
+		rect(context, x, 112, 12, 40, '#d0c0aa');
+		rect(context, x, 112, 1, 40, '#f8e8c8');
+		rect(context, x + 9, 112, 3, 40, '#a49482');
+		rect(context, x - 1, 110, 14, 1, '#fff4dc');
+		rect(context, x - 1, 111, 14, 2, '#d8c8b0');
+		rect(context, x, 113, 12, 1, fade('#2a2030', 0.35));
+		paintLit(context, x + 6, 104, 6, 5, '#f0e4cc', '#bcae98');
+		rect(context, x + 3, 108, 6, 2, '#a89a88');
+		paintLit(context, x + 6, 96, 7, 4, '#5a9a40', '#24502a');
+		for (const [flowerX, flowerY] of [[2, 93], [6, 91], [10, 94], [4, 97], [9, 98]]) {
+			rect(context, x + flowerX, flowerY, 2, 2, '#b02434');
+			rect(context, x + flowerX, flowerY, 1, 1, '#f86068');
+		}
 	}
 
-	dither(context, 130, 116, 30, 5, '#e8e0d0', '#b8b0a0', 0.5);
-	dither(context, 240, 148, 40, 4, '#e0d8c8', '#b8b0a0', 0.5);
+	speckle(context, 130, 116, 30, 5, '#a89a86', 36, 5);
+	speckle(context, 240, 149, 40, 3, '#a89a86', 30, 6);
 	for (const [x, y] of [[66, 117], [70, 118], [150, 149], [226, 118], [230, 117], [268, 119]])
 		rect(context, x, y, 2, 1, '#a8a860');
+}
 
-	//the stone flags with grass in their joints, and the shadow of the balustrade across them
-	gradient(context, 0, 152, width, height - 152, ['#d8c8a8', '#c8b898', '#b8a888']);
-	for (let x = -120; x < width + 120; x += 48)
-		polygon(context, [160 + (x - 160) * 0.6, 152, 161 + (x - 160) * 0.6, 152, 161 + (x - 160) * 1.5, height, 160 + (x - 160) * 1.5, height], '#b0a080');
-
-	for (const y of [158, 166, 177, 190])
-		rect(context, 0, y, width, 1, '#b0a080');
-
-	for (let tuft = 0; tuft < 26; tuft++)
-		rect(context, Math.floor(random() * width), [158, 166, 177, 190][tuft % 4] - 1, 2, 2, '#6a8a4a');
-
-	rect(context, 44, 152, width - 44, 3, '#3a302029');
-	for (let x = 50; x < width; x += 12)
-		polygon(context, [x, 155, x + 5, 155, x + 12, 164, x + 7, 164], '#3a302029');
-
-	//the wall of the villa runs towards us on the left: ochre plaster, the open door of the study, a green shutter and a bougainvillea
-	polygon(context, [0, 0, 44, 50, 44, 152, 0, 186], '#d8a860', '#c89850', 0.35);
-	polygon(context, [0, 0, 0, -8, 50, 46, 44, 50], '#8a4a3a');
-	polygon(context, [0, 178, 44, 148, 44, 152, 0, 186], '#a89878');
-	polygon(context, [6, 80, 32, 93, 32, 162, 6, 182], '#f0e8d8');
-	polygon(context, [8, 84, 30, 96, 30, 163, 8, 180], '#3a2a20');
-	polygon(context, [8, 84, 13, 87, 13, 176, 8, 180], '#e8e0d0');
-	polygon(context, [9, 90, 12, 91, 12, 128, 9, 128], '#8ab0d0');
-	polygon(context, [9, 132, 12, 132, 12, 172, 9, 175], '#8ab0d0');
-	polygon(context, [34, 96, 42, 100, 42, 136, 34, 136], '#3a6a4a');
-	for (let slat = 102; slat < 136; slat += 4)
-		polygon(context, [34, slat, 42, slat + 2, 42, slat + 3, 34, slat + 1], '#2a5a3a');
-
-	track(context, [[40, 152], [38, 120], [42, 86], [36, 62], [26, 44]], '#4a5a2a', 1);
-	for (const [x, y, half] of [[40, 70, 7], [30, 50, 8], [44, 96, 5], [18, 38, 7], [39, 122, 4]]) {
-		ellipse(context, x, y, half, half - 2, '#3a7a3a', '#2a6a2a', 0.4);
-		ellipse(context, x + 1, y - 1, half - 2, half - 3, '#c03a8a', '#3a7a3a', 0.4);
+//the stone flags with grass in their joints, bright with the glare of the sun at the back, and the shadows of the balustrade
+//and of the villa falling towards us across them
+function paintFloor(context, width, height, random) {
+	const joints = [158, 166, 177, 190];
+	blend(context, 0, 152, width, height - 152, ['#ecd4a8', '#d4bc94', '#b8a080', '#94806c'], 24);
+	for (let x = -120; x < width + 120; x += 48) {
+		polygon(context, [160 + (x - 160) * 0.6, 152, 161 + (x - 160) * 0.6, 152, 161 + (x - 160) * 1.5, height, 160 + (x - 160) * 1.5, height],
+			fade('#5a4434', 0.35));
 	}
+
+	for (const y of joints) {
+		rect(context, 0, y, width, 1, fade('#5a4434', 0.35));
+		rect(context, 0, y + 1, width, 1, fade('#fff0d0', 0.2));
+	}
+
+	for (let tuft = 0; tuft < 26; tuft++) {
+		const x = Math.floor(random() * width),
+			y = joints[tuft % 4] - 1;
+
+		rect(context, x, y, 2, 2, '#5a7a3a');
+		rect(context, x, y, 1, 1, '#a8b860');
+	}
+
+	const shadows = [[44, 152, width, 152, width, 156, 44, 156], [44, 152, 50, 152, 92, 200, 0, 200, 0, 186]];
+	for (let x = 50; x < width; x += 12)
+		shadows.push([x, 155, x + 5, 155, x + 14, 168, x + 9, 168]);
+
+	for (const x of [92, 186])
+		shadows.push([x, 155, x + 12, 155, x + 28, 176, x + 16, 176]);
+
+	paintShadows(context, width, height, shadows, '#2a2040', 0.35);
+}
+
+//the wall of the villa runs towards us on the left, in its own shade and lit only by the sky, with the sun catching its far corner:
+//ochre plaster under the eaves, the open door of the study, a green shutter and a bougainvillea
+function paintVilla(context) {
+	paintShaded(context, [0, 0, 44, 50, 44, 152, 0, 186], ['#74482c', '#966238', '#b8844c'], 12, true);
+	speckle(context, 0, 50, 44, 100, '#845632', 70, 7);
+	rect(context, 43, 50, 1, 102, fade('#f8d898', 0.7));
+	polygon(context, [0, 0, 44, 50, 44, 54, 0, 5], fade('#2a1810', 0.5));
+	polygon(context, [0, 0, 0, -8, 50, 46, 44, 50], '#5a3028');
+	track(context, [[0, -8], [50, 46]], '#e09060', 1);
+	polygon(context, [0, 178, 44, 148, 44, 152, 0, 186], '#6a5848');
+	polygon(context, [6, 80, 32, 93, 32, 162, 6, 182], '#b8a890');
+	polygon(context, [8, 84, 30, 96, 30, 163, 8, 180], '#1e1614');
+	polygon(context, [8, 84, 13, 87, 13, 176, 8, 180], '#b0a490');
+	polygon(context, [9, 90, 12, 91, 12, 128, 9, 128], '#9cbcd8');
+	polygon(context, [9, 132, 12, 132, 12, 172, 9, 175], '#9cbcd8');
+	rect(context, 9, 92, 1, 12, '#e0ecf0');
+	rect(context, 9, 134, 1, 12, '#e0ecf0');
+	polygon(context, [34, 96, 42, 100, 42, 136, 34, 136], '#2a5040');
+	for (let slat = 102; slat < 136; slat += 4)
+		polygon(context, [34, slat, 42, slat + 2, 42, slat + 3, 34, slat + 1], '#1a3a30');
+
+	track(context, [[40, 152], [38, 120], [42, 86], [36, 62], [26, 44]], '#3a4020', 1);
+	for (const [x, y, half] of [[40, 70, 7], [30, 50, 8], [44, 96, 5], [18, 38, 7], [39, 122, 4]]) {
+		paintLit(context, x, y, half, half - 2, '#4a7a34', '#24442a');
+		paintLit(context, x + 1, y - 1, half - 2, half - 3, '#d850a0', '#962874');
+	}
+}
+
+//an ellipse lit from the top left: the lit colour shows as a crescent along that edge, the rest is in the body colour
+function paintLit(context, x, y, rx, ry, lit, body, offset = 1) {
+	ellipse(context, x, y, rx, ry, lit);
+	ellipse(context, x + offset, y + offset, Math.max(1, rx - offset), Math.max(1, ry - offset), body);
+}
+
+//a polygon lit along its upper edge: painted in the rim colour and again a pixel lower in the body colour
+function paintRimmed(context, flat, rim, body) {
+	polygon(context, flat, rim);
+	polygon(context, flat.map((value, i) => i % 2 ? value + 1 : value), body);
+}
+
+//the shapes darkened together by the alpha of the color, so that where they overlap the shadow is no deeper
+function paintShadows(context, width, height, shapes, color, alpha) {
+	const layer = createCanvas(width, height),
+		shadow = layer.getContext('2d');
+
+	for (const shape of shapes)
+		polygon(shadow, shape, color);
+
+	context.save();
+	context.globalAlpha = alpha;
+	context.drawImage(layer, 0, 0);
+	context.restore();
 }
 
 //the brig at anchor, rocking on the swell: three masts with furled sails, a flag at the stern and a rowing boat alongside
@@ -200,14 +314,16 @@ function paintShip(context, time) {
 		track(context, [[x + mast, y + top], [x + mast + 9, y + 38]], '#5a4a3a', 1);
 		for (const yard of [top + 6, top + 17]) {
 			rect(context, x + mast - 7, y + yard, 15, 1, '#3a2a1a');
-			rect(context, x + mast - 6, y + yard + 1, 13, 2, '#e8e0d0');
+			rect(context, x + mast - 6, y + yard + 1, 13, 2, '#c8bcb0');
+			rect(context, x + mast - 6, y + yard + 1, 7, 1, '#f8ecd0');
 		}
 	}
 
 	track(context, [[x + 48, y + 38], [x + 58, y + 32]], '#3a2a1a', 1);
 	track(context, [[x + 58, y + 32], [x + 40, y + 9]], '#5a4a3a', 1);
 	polygon(context, [x + 2, y + 38, x + 50, y + 38, x + 46, y + 46, x + 6, y + 46], '#3a2418');
-	rect(context, x + 4, y + 40, 44, 1, '#e8e0d0');
+	rect(context, x + 2, y + 38, 48, 1, '#8a5a38');
+	rect(context, x + 4, y + 40, 44, 1, '#d8ccb8');
 	for (let port = 10; port < 44; port += 7)
 		rect(context, x + port, y + 42, 2, 2, '#1a1410');
 
@@ -221,13 +337,16 @@ function paintShip(context, time) {
 
 //the garden table of iron with a carafe and a glass, and its chair; the diary lies on it
 function paintTable(context) {
+	ellipse(context, 160, 169, 16, 2, '#2a204059');
 	rect(context, 149, 153, 2, 11, '#2a4a3a');
 	polygon(context, [140, 167, 150, 163, 160, 167, 158, 167, 150, 165, 142, 167], '#2a4a3a');
 	ellipse(context, 150, 151, 17, 3, '#2a4a3a');
 	ellipse(context, 150, 150, 16, 2, '#3a5a4a');
+	rect(context, 140, 148, 20, 1, '#6a8a70');
 	rect(context, 134, 140, 4, 9, '#a8c8d8');
 	rect(context, 135, 137, 2, 3, '#a8c8d8');
 	rect(context, 134, 144, 4, 5, '#8a2a3a');
+	rect(context, 134, 140, 1, 6, '#f0f4e8');
 	rect(context, 162, 145, 3, 4, '#c8e0e8');
 	rect(context, 163, 149, 1, 2, '#c8e0e8');
 	rect(context, 185, 138, 1, 29, '#2a4a3a');
@@ -250,7 +369,7 @@ function paintLife(context, time) {
 			y = 76 + Math.floor(random() * 34);
 
 		if (Math.floor(time / 300 + glint * 1.7) % 4 === 0)
-			rect(context, x, y, 3, 1, '#d8f0f8');
+			rect(context, x, y, 3, 1, '#f0f0d8');
 	}
 
 	if (surf > -0.3) {
@@ -271,5 +390,5 @@ function paintLife(context, time) {
 		rect(context, x + 2, y, 1, 1, '#f8f8f8');
 	}
 
-	polygon(context, [14, 90, 20, 93, 24 + blow, 150, 30 + blow, 166, 16 + blow / 2, 172, 15, 130], '#f8f8f0cc');
+	polygon(context, [14, 90, 20, 93, 24 + blow, 150, 30 + blow, 166, 16 + blow / 2, 172, 15, 130], '#d8d0c4cc');
 }

@@ -1,7 +1,8 @@
 import { readLetter } from '../items.js';
-import { dither, ellipse, polygon, rect, track } from '../../engine/paint.js';
+import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
+import { paintShaded } from '../view.js';
 import {
-	destination, paintCase, paintEstates, paintFrame, paintHere, paintLegend, paintLines, paintRoofs, paintShop, paintStation, pointAt
+	destination, inShade, paintCase, paintEstates, paintFrame, paintHere, paintLegend, paintLines, paintRoofs, paintShop, paintStation, pointAt
 } from '../maps.js';
 
 const inAct2 = g => g.flag('act2'),
@@ -247,14 +248,18 @@ function place(definition) {
 
 function paintHouse(context) {
 	polygon(context, [0, 7, 10, 0, 20, 7], '#a03020');
+	polygon(context, [10, 0, 20, 7, 10, 7], '#7a2418');
 	rect(context, 3, 7, 14, 9, '#e8d8b0');
+	inShade(context, 13, 7, 4, 9);
 	rect(context, 8, 10, 4, 6, '#5a3a20');
 }
 
 //the safe house flies a red flag, so that it is found at a glance
 function paintSafeHouse(context) {
 	polygon(context, [0, 9, 10, 3, 20, 9], '#a03020');
+	polygon(context, [10, 3, 20, 9, 10, 9], '#7a2418');
 	rect(context, 3, 9, 14, 7, '#e8d8b0');
+	inShade(context, 13, 9, 4, 7);
 	rect(context, 8, 11, 4, 5, '#5a3a20');
 	rect(context, 10, 0, 1, 4, '#3a2a1c');
 	rect(context, 11, 0, 5, 2, '#e02020');
@@ -264,6 +269,8 @@ function paintBlock(context) {
 	rect(context, 2, 0, 16, 16, '#9a9a8a');
 	for (let y = 2; y < 15; y += 3)
 		rect(context, 4, y, 12, 1, '#5a5a6a');
+
+	inShade(context, 14, 0, 4, 16);
 }
 
 function paintTower(context) {
@@ -272,6 +279,7 @@ function paintTower(context) {
 		rect(context, 7, y, 8, 2, '#b0d0e8');
 
 	rect(context, 9, 13, 4, 3, '#2a3a4a');
+	inShade(context, 13, 0, 4, 16);
 }
 
 function paintTenement(context) {
@@ -281,10 +289,12 @@ function paintTenement(context) {
 		rect(context, x, 5, 3, 4, '#3a3a4a');
 
 	rect(context, 8, 11, 4, 5, '#2a2018');
+	inShade(context, 14, 0, 4, 16);
 }
 
 function paintCave(context) {
 	polygon(context, [0, 16, 4, 4, 12, 0, 18, 6, 20, 16], '#7a7a6a');
+	polygon(context, [12, 0, 18, 6, 20, 16, 13, 16], '#5e5e52');
 	polygon(context, [6, 16, 8, 9, 12, 8, 14, 16], '#1a1a1a');
 }
 
@@ -300,6 +310,7 @@ function paintKiosk(context) {
 	rect(context, 2, 2, 16, 3, '#c03020');
 	rect(context, 5, 7, 10, 4, '#3a2a1a');
 	rect(context, 0, 9, 3, 7, '#e8c020');
+	inShade(context, 14, 4, 4, 12);
 }
 
 function paintGlass(context) {
@@ -309,6 +320,8 @@ function paintGlass(context) {
 	rect(context, 11, 6, 9, 1, '#e0f0ff');
 	rect(context, 3, 11, 3, 5, '#3a4a5a');
 	rect(context, 14, 11, 3, 5, '#3a4a5a');
+	inShade(context, 6, 7, 3, 9);
+	inShade(context, 17, 7, 3, 9);
 }
 
 function paintBunker(context) {
@@ -332,6 +345,7 @@ function paintBar(context) {
 	rect(context, 4, 3, 4, 2, '#40e0e0');
 	rect(context, 11, 3, 5, 2, '#e0e040');
 	rect(context, 8, 10, 4, 6, '#3a2a1a');
+	inShade(context, 14, 6, 4, 10);
 }
 
 function paintPenguin(context) {
@@ -345,57 +359,104 @@ function paintShack(context) {
 	rect(context, 0, 4, 20, 3, '#5a4a3a');
 	rect(context, 14, 0, 3, 5, '#6a6a6a');
 	rect(context, 8, 10, 4, 6, '#3a2a1a');
+	inShade(context, 14, 7, 4, 9);
 }
 
 function paintBackground(context, width, height) {
-	//the city from above: the parks of Stromovka, Letná and Petřín, the old roofs of the centre and the estates at the edges
-	dither(context, 0, 0, width, height, '#c8c0a0', '#b8b490', 0.4);
-	ellipse(context, 144, 38, 15, 7, '#8aa868', '#a0b078', 0.4);
-	ellipse(context, 160, 50, 15, 5, '#8aa868', '#a0b078', 0.4);
-	ellipse(context, 112, 108, 10, 12, '#8aa868', '#a0b078', 0.4);
-	ellipse(context, 162, 96, 26, 18, '#c8a890', '#c8c0a0', 0.5);
-	ellipse(context, 128, 90, 9, 12, '#c8a890', '#c8c0a0', 0.5);
+	//The city from above, a model under the glass of a case lit by a warm lamp above its upper left corner: the light falls off
+	//towards the lower right, and what stands up or lies on the glass casts its shadow down and to the right.
+	//the ground with its streets, the parks of Stromovka, Letná and Petřín, the old roofs of the centre and the estates at the edges
+	blend(context, 0, 0, width, height, ['#dad2ae', '#c8bf9c', '#b0a888', '#958e78'], 32);
+	speckle(context, 4, 4, width - 8, height - 8, fade('#4a4030', 0.14), 1400, 3);
+	speckle(context, 4, 4, width - 8, height - 8, fade('#fff8e0', 0.16), 600, 5);
+	paintPark(context, 144, 38, 15, 7);
+	paintPark(context, 160, 50, 15, 5);
+	paintPark(context, 112, 108, 10, 12);
+	ellipse(context, 162, 96, 28, 20, '#cab69a');
+	ellipse(context, 162, 96, 26, 18, '#c6aa8c');
+	ellipse(context, 128, 90, 11, 14, '#cab69a');
+	ellipse(context, 128, 90, 9, 12, '#c6aa8c');
 	paintEstates(context, [[188, 150, 124, 44, 26], [4, 142, 60, 30, 12], [276, 70, 40, 70, 12], [56, 10, 70, 30, 12], [270, 4, 46, 26, 6]], 7);
 
-	//the Vltava with its islands and bridges
-	track(context, river, '#5a80a8', 7);
-	track(context, river, '#7098c0', 3);
-	ellipse(context, 127, 130, 2, 5, '#8aa868');
-	ellipse(context, 132, 108, 2, 4, '#8aa868');
-	ellipse(context, 194, 64, 7, 2, '#8aa868');
-	for (const [x1, y1, x2, y2] of [[135, 95, 147, 99], [130, 112, 141, 116], [124, 128, 134, 131], [120, 150, 130, 152], [136, 80, 146, 82],
-		[148, 55, 151, 66], [166, 57, 164, 68], [182, 61, 180, 72], [206, 57, 207, 68], [236, 51, 244, 60], [176, 17, 180, 28]])
-		track(context, [[x1, y1], [x2, y2]], '#e0d8c0', 2);
-
-	//the castle with the cathedral on its hill, the tower on Petřín, the roofs and the twin spires of the Old Town,
-	//and Vyšehrad on its rock
-	ellipse(context, 128, 78, 11, 4, '#a8a078');
-	rect(context, 119, 75, 18, 3, '#e0d0a8');
-	rect(context, 119, 74, 18, 1, '#a05a3a');
-	rect(context, 125, 67, 2, 7, '#5a5a60');
-	rect(context, 128, 65, 2, 9, '#5a5a60');
-	rect(context, 131, 70, 1, 4, '#5a5a60');
-	rect(context, 112, 99, 1, 8, '#4a4a4a');
-	rect(context, 111, 105, 3, 1, '#4a4a4a');
-	paintRoofs(context, 147, 82, 34, 28, 34, 8);
-	rect(context, 157, 84, 1, 6, '#4a4a50');
-	rect(context, 160, 84, 1, 6, '#4a4a50');
-	rect(context, 156, 90, 6, 3, '#d8c8a0');
-	polygon(context, [129, 164, 132, 154, 145, 152, 149, 164], '#8a8a78', '#7a7a6a', 0.4);
-	rect(context, 137, 146, 1, 6, '#4a4a50');
-	rect(context, 140, 146, 1, 6, '#4a4a50');
-	rect(context, 136, 150, 6, 3, '#d8c8a0');
-
-	//the glass of the case, and on it the underground lines, with larger stations where two lines meet, the legend and the frame
-	paintCase(context, width, height);
-	paintLines(context, lines, 'ABC');
-	for (const [x, y] of interchanges) {
-		rect(context, x - 3, y - 3, 6, 6, '#2a2a2a');
-		rect(context, x - 2, y - 2, 4, 4, '#f0f0f0');
+	//the Vltava in its embankments, the upper left one in shade and the lower right one in the light, with the lamp glinting
+	//on the water, its islands and bridges
+	track(context, shifted(river, -1, -1), '#8a8470', 7);
+	track(context, shifted(river, 1, 1), '#dcd4b4', 7);
+	track(context, river, '#4a729e', 7);
+	track(context, shifted(river, 1, 1), '#5882ae', 4);
+	track(context, shifted(river, 1, 1), '#6a92bc', 2);
+	const random = seeded(11);
+	for (let glint = 0; glint < 24; glint++) {
+		const [x, y] = pointAt(river, random());
+		rect(context, Math.round(x) - 1, Math.round(y), 1 + Math.floor(random() * 3), 1, '#9cbcd8');
 	}
 
+	ellipse(context, 127, 131, 2, 5, '#6a8a58');
+	ellipse(context, 127, 130, 2, 5, '#8cac6a');
+	ellipse(context, 132, 109, 2, 4, '#6a8a58');
+	ellipse(context, 132, 108, 2, 4, '#8cac6a');
+	ellipse(context, 194, 65, 7, 2, '#6a8a58');
+	ellipse(context, 194, 64, 7, 2, '#8cac6a');
+	for (const [x1, y1, x2, y2] of [[135, 95, 147, 99], [130, 112, 141, 116], [124, 128, 134, 131], [120, 150, 130, 152], [136, 80, 146, 82],
+		[148, 55, 151, 66], [166, 57, 164, 68], [182, 61, 180, 72], [206, 57, 207, 68], [236, 51, 244, 60], [176, 17, 180, 28]]) {
+		track(context, [[x1 + 1, y1 + 1], [x2 + 1, y2 + 1]], '#38587c', 2);
+		track(context, [[x1, y1], [x2, y2]], '#e0d8c0', 2);
+	}
+
+	//the castle with the cathedral on its hill, the tower on Petřín, the roofs and the twin spires of the Old Town,
+	//and Vyšehrad on its rock, lit from the upper left
+	ellipse(context, 129, 80, 11, 4, fade('#2a2014', 0.3));
+	ellipse(context, 128, 78, 11, 4, '#a8a078');
+	ellipse(context, 127, 77, 8, 2, '#bcb48c');
+	upright(context, 119, 75, 18, 3, '#e0d0a8');
+	rect(context, 119, 74, 18, 1, '#a05a3a');
+	upright(context, 125, 67, 2, 7, '#5a5a60');
+	upright(context, 128, 65, 2, 9, '#5a5a60');
+	upright(context, 131, 70, 1, 4, '#5a5a60');
+	rect(context, 125, 67, 1, 7, '#7a7a80');
+	rect(context, 128, 65, 1, 9, '#7a7a80');
+	upright(context, 112, 99, 1, 8, '#4a4a4a');
+	upright(context, 111, 105, 3, 1, '#4a4a4a');
+	paintRoofs(context, 147, 82, 34, 28, 34, 8);
+	upright(context, 157, 84, 1, 6, '#4a4a50');
+	upright(context, 160, 84, 1, 6, '#4a4a50');
+	upright(context, 156, 90, 6, 3, '#d8c8a0');
+	polygon(context, [131, 166, 134, 156, 147, 154, 151, 166], fade('#2a2014', 0.3));
+	paintShaded(context, [129, 164, 132, 154, 145, 152, 149, 164], ['#aaa890', '#86866e', '#646452'], 8);
+	track(context, [[130, 163], [132, 155], [145, 153]], '#c8c4a4', 1);
+	upright(context, 137, 146, 1, 6, '#4a4a50');
+	upright(context, 140, 146, 1, 6, '#4a4a50');
+	upright(context, 136, 150, 6, 3, '#d8c8a0');
+
+	//the pool of light of the lamp
+	glow(context, 110, 64, 210, 150, '#fff2cc', 0.5, 16);
+
+	//the glass of the case with the lamp mirrored in it, and on it the underground lines, with larger stations where two lines meet,
+	//and the legend, all of them casting their shadows on the city below
+	paintCase(context, width, height);
+	paintLines(context, lines, 'ABC', interchanges);
 	paintLegend(context, 48, 174, 'PRAHA 1994', lines, 'ABC');
 	paintFrame(context, width, height);
+	finish(context, width, height, { light: '#fff0c8', shade: '#2a2030', tone: 0.15, vignette: 0.35, colors: 192 });
+}
+
+//a park seen from above, its trees lit on the upper left and casting their shadow on the ground to the lower right
+function paintPark(context, x, y, rx, ry) {
+	ellipse(context, x + 1, y + 2, rx, ry, fade('#2a2014', 0.3));
+	ellipse(context, x, y, rx, ry, '#6a9048');
+	ellipse(context, x - 1, y - 1, rx - 2, ry - 2, '#7ca254');
+	ellipse(context, x - 2, y - 2, Math.round(rx / 2), Math.round(ry / 2), '#92b468');
+}
+
+//something standing up out of the model, with its shadow to the right
+function upright(context, x, y, width, height, color) {
+	rect(context, x + width, y + 1, 1, height, fade('#2a2014', 0.35));
+	rect(context, x, y, width, height, color);
+}
+
+//the points moved by so many pixels
+function shifted(points, dx, dy) {
+	return points.map(([x, y]) => [x + dx, y + dy]);
 }
 
 //what moves on the map: a boat on the river, a tram along the embankment, a train on one line after another,

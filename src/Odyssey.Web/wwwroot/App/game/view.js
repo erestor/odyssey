@@ -1,4 +1,4 @@
-import { ellipse, fade, paintDots, polygon, rect, seeded } from '../engine/paint.js';
+import { blend, ellipse, fade, paintDots, polygon, rect, seeded } from '../engine/paint.js';
 import { getGlyph } from '../engine/font.js';
 
 const lastSteps = new Map(); //of those who step aside, see stepAside
@@ -23,9 +23,14 @@ export function leaning(left, right, foot, top, rise = 200, middle = 160) {
 	};
 }
 
+//the corners of a rectangle on a surface, between two places along it and two heights, as a flat list for polygon and paintShaded
+export function outline(surface, from, to, low, high) {
+	return [...surface(from, high), ...surface(to, high), ...surface(to, low), ...surface(from, low)];
+}
+
 //a rectangle on a surface, between two places along it and two heights
 export function paintOn(context, surface, from, to, low, high, color, ditherColor, amount) {
-	polygon(context, [...surface(from, high), ...surface(to, high), ...surface(to, low), ...surface(from, low)], color, ditherColor, amount);
+	polygon(context, outline(surface, from, to, low, high), color, ditherColor, amount);
 }
 
 //the rectangle of the screen that such a piece of a surface takes up, for a hotspot
@@ -37,6 +42,34 @@ export function area(surface, from, to, low, high) {
 		y = Math.round(Math.min(...ys));
 
 	return { x, y, width: Math.round(Math.max(...xs)) - x, height: Math.round(Math.max(...ys)) - y };
+}
+
+//a polygon given as a flat coordinate list, shaded with blend through the colors from its top down, or from its left to its right when across
+export function paintShaded(context, flat, colors, count, across = false) {
+	const xs = flat.filter((_, i) => i % 2 === 0),
+		ys = flat.filter((_, i) => i % 2 === 1),
+		left = Math.floor(Math.min(...xs)),
+		top = Math.floor(Math.min(...ys)),
+		width = Math.ceil(Math.max(...xs)) - left,
+		height = Math.ceil(Math.max(...ys)) - top;
+
+	polygon(context, flat, colors[0]);
+	context.save();
+	context.beginPath();
+	for (let i = 0; i < flat.length; i += 2)
+		context.lineTo(flat[i], flat[i + 1]);
+
+	context.clip();
+	if (across) {
+		//turned a quarter round, the rows of blend run from left to right
+		context.translate(left, top + height);
+		context.rotate(-Math.PI / 2);
+		blend(context, 0, 0, height, width, colors, count);
+	}
+	else
+		blend(context, left, top, width, height, colors, count);
+
+	context.restore();
 }
 
 //a room seen from the front, as from its door: the back wall is a rectangle of the screen (left, top, right, bottom), and the ceiling,

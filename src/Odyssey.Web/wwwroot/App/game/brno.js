@@ -1,4 +1,4 @@
-import { ellipse, gradient, paintDots, polygon, rect } from '../engine/paint.js';
+import { ellipse, fade, gradient, paintDots, polygon, rect } from '../engine/paint.js';
 
 //shared parts of the Brno street screens: the pavement, the exits at the sides and the hotline booth
 export const streetFloor = 156;
@@ -45,10 +45,12 @@ export function hotlineBooth(x, y = 90) {
 	};
 }
 
-//the booth itself, 28 by 66: the phone and its handset behind the glass, and a plate with a handset over it
-export function paintBooth(context, x, y = 90) {
+//The booth itself, 28 by 66: the phone and its handset behind the glass, and a plate with a handset over it. The light comes from
+//the side given (-1 from the left, 1 from the right): the edge facing it is lit, the other side is in shade, and the glass mirrors the sky.
+export function paintBooth(context, x, y = 90, light = -1) {
 	rect(context, x, y, 28, 66, '#c02020');
-	rect(context, x, y, 2, 66, '#901818');
+	rect(context, light < 0 ? x : x + 26, y, 2, 66, '#e05038');
+	rect(context, light < 0 ? x + 2 : x + 25, y, 1, 66, '#f08868');
 	rect(context, x + 4, y + 12, 20, 34, '#8ab0d0');
 	rect(context, x + 10, y + 22, 9, 16, '#2a2a2a');
 	rect(context, x + 12, y + 25, 5, 4, '#c8c8c8');
@@ -61,7 +63,10 @@ export function paintBooth(context, x, y = 90) {
 	rect(context, x + 9, y + 5, 2, 4, '#202020');
 	rect(context, x + 17, y + 5, 2, 4, '#202020');
 	rect(context, x + 22, y + 34, 2, 4, '#f0d890');
+	rect(context, x + 4, y + 12, 20, 6, fade('#f8e0c0', 0.3));
+	rect(context, light < 0 ? x + 22 : x, y, 6, 66, fade('#1a0818', 0.3));
 	rect(context, x, y + 62, 28, 4, '#901818');
+	rect(context, x, y + 62, 28, 4, fade('#1a0818', 0.25));
 }
 
 //the rain that starts at four o'clock, drawn over everything on the open-air screens until Shadow's disk is wiped.
