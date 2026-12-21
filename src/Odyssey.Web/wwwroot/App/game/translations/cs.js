@@ -107,8 +107,8 @@ export default {
 	'A fridge. It hums in Czech.': 'Lednice. Bručí česky.',
 	'Empty, apart from a light that works.': 'Prázdná, až na světlo, které funguje.',
 	'Phone booth': { text: 'Telefonní budka', acc: 'Telefonní budku' },
-	'A Macrospore hotline booth, right here in the house. It connects to the booths of the places I know.':
-		'Budka horké linky Macrospore, přímo tady v domě. Spojí mě s budkami míst, která znám.',
+	'A red telephone, the Macrospore hotline, right here in the house. It connects to the booths of the places I know.':
+		'Červený telefon, horká linka Macrospore, přímo tady v domě. Spojí mě s budkami míst, která znám.',
 	'Mouse hole': { text: 'Myší díra', acc: 'Myší díru' },
 	'Thirty years ago, there\'d have been something in here.': 'Před třiceti lety by tu něco bylo.',
 	'I\'d rather not put my hand in there.': 'Tam bych ruku radši nestrkal.',

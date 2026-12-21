@@ -32,27 +32,48 @@ const games = [
 ];
 
 //Macrospore's safe house in Prague, left by the previous agent. Marinel sleeps, calls the hotline and goes out from here.
-//the room is seen from its near right corner: the left wall and the back wall meet in the far corner, and the door is in the near
-//wall, seen from behind. A place on a wall is given by how far along it is from the far corner (0-1) and how high up the wall (0-1).
-const corner = 160,
-	leftWall = (along, up = 0) => [corner * (1 - along), 100 + 50 * along - up * (86 + 74 * along)],
-	backWall = (along, up = 0) => [corner + 160 * along, 100 + 40 * along - up * (86 + 64 * along)],
-	radio = [48, 118], //on the crate by the bed
-	mug = [169, 79]; //on the desk, with the pencils in it
+//the room is drawn in one-point perspective, as the rooms of the LucasArts adventures are: the back wall faces the camera, the left wall
+//with the window and the bed runs towards the camera, and the door to the stairs is in the right wall, seen at an angle. A point in the
+//room is given where it would be on the back wall, in its pixels, and by how far out of the back wall it is towards the camera, 0 at the
+//wall and 1 at the near end of the left wall; project gives its place on the screen. The walls are 1.75 times Marinel's height, about 3 m.
+const eye = [192, 44], //the vanishing point, at the height of the camera
+	floorY = 116,
+	ceilingY = 28,
+	leftX = 96,
+	rightX = 288,
+	project = (x, y, out = 0) => [eye[0] + (x - eye[0]) * (1 + out), eye[1] + (y - eye[1]) * (1 + out)],
+	wallY = up => floorY - (floorY - ceilingY) * up,
+	leftWall = (along, up = 0) => project(leftX, wallY(up), along),
+	backWall = (along, up = 0) => project(leftX + (rightX - leftX) * along, wallY(up)),
+	rightWall = (along, up = 0) => project(rightX, wallY(up), along),
+	//the furniture as boxes: from left to right and top to bottom on the back wall, and from how far out to how far out
+	sink = { left: leftX, right: 110, top: 92, bottom: floorY, from: 0.03, to: 0.13 },
+	bed = { left: leftX, right: 122, top: 102, bottom: floorY, from: 0.25, to: 0.66 },
+	pillow = { left: 99, right: 119, top: 97, bottom: 102, from: 0.26, to: 0.34 },
+	crate = { left: leftX, right: 115, top: 103, bottom: floorY, from: 0.7, to: 0.86 },
+	wardrobe = { left: leftX, right: 114, top: 58, bottom: floorY, from: 0.9, to: 1.3 },
+	desk = { left: 112, right: 160, top: 95, bottom: floorY, from: 0, to: 0.12 },
+	monitor = { left: 124, right: 146, top: 74, bottom: 95, from: 0.01, to: 0.06 },
+	fridge = { left: 164, right: 188, top: 67, bottom: floorY, from: 0, to: 0.08 },
+	zephyr = { left: 168, right: 182, top: 59, bottom: 67, from: 0.01, to: 0.06 },
+	table = { left: 244, right: 272, top: 94, bottom: floorY, from: 0, to: 0.08 },
+	phone = { left: 252, right: 264, top: 89, bottom: 94, from: 0.02, to: 0.06 },
+	radio = [46, 149], //on the crate by the bed
+	mug = [114, 92]; //on the desk, with the pencils in it
 
 export default {
 	name: 'Safe house',
 	music: 'indoors',
 	background: paintBackground,
-	walkArea: [8, 172, corner, 120, 312, 166, 316, 199, 4, 199],
-	scaling: { top: 120, topScale: 0.8, bottom: 199, bottomScale: 1.1 },
+	walkArea: [104, 130, 300, 130, 316, 142, 316, 168, 84, 168],
+	scaling: { top: 130, topScale: 1.25, bottom: 168, bottomScale: 1.65 },
 	entries: {
-		arrival: { x: 84, y: 188, dir: 'N' },
-		door: { x: 84, y: 188, dir: 'N', sound: 'door' },
-		booth: front(backWall, 0.86, 'S'),
-		lab: { ...front(backWall, 0.66, 'S'), sound: 'door' },
-		bed: front(leftWall, 0.5, 'S'),
-		morning: front(leftWall, 0.5, 'S')
+		arrival: { x: 300, y: 142, dir: 'W' },
+		door: { x: 300, y: 142, dir: 'W', sound: 'door' },
+		booth: { x: 258, y: 132, dir: 'S' },
+		lab: { x: 214, y: 131, dir: 'S', sound: 'door' },
+		bed: { x: 100, y: 152, dir: 'S' },
+		morning: { x: 100, y: 152, dir: 'S' }
 	},
 	onEnter: async (g, { firstVisit, entry }) => {
 		if (entry === 'morning' && !g.flag('woke'))
@@ -65,7 +86,7 @@ export default {
 			return;
 
 		await g.cutscene(async () => {
-			await g.walk(150, 176);
+			await g.walk(176, 150);
 			await g.say('So this is the safe house. The last agent took early retirement. Right.');
 			await g.narrate('Left click to walk and interact. Right click to look. Your things are in the bag in the corner.');
 		});
@@ -74,65 +95,45 @@ export default {
 		{
 			id: 'door',
 			name: 'Door',
-			x: 58,
-			y: 170,
-			width: 54,
-			height: 30,
-			baseline: 900, //in the near wall, so in front of everybody
-			draw: context => {
-				//the foot of the near wall, the door in it and the coat stand beside it, all seen from behind
-				rect(context, 0, 197, 320, 3, '#2a1c10');
-				rect(context, 58, 170, 54, 30, '#1a1008');
-				rect(context, 62, 174, 46, 26, '#3a2414');
-				rect(context, 66, 178, 16, 22, '#33200f');
-				rect(context, 88, 178, 16, 22, '#33200f');
-				rect(context, 100, 186, 3, 3, '#c8a848');
-				rect(context, 44, 150, 2, 50, '#3a2414');
-				rect(context, 39, 152, 12, 1, '#3a2414');
-				polygon(context, [38, 155, 51, 155, 54, 197, 35, 197], '#3e3e32');
-				polygon(context, [50, 155, 51, 155, 54, 197, 53, 197], fade('#f8d8a0', 0.3));
-				rect(context, 44, 160, 1, 36, '#2e2e26');
-				rect(context, 39, 147, 12, 3, '#2a2a2a');
-				rect(context, 42, 143, 6, 4, '#2a2a2a');
-			},
-			walkTo: { x: 84, y: 188, dir: 'S' },
+			...area(rightWall, 0.04, 0.24, 0, 0.7),
+			walkTo: { x: 300, y: 142, dir: 'E' },
 			look: g => g.say('The way out to Prague.'),
 			exit: { room: 'pragueMap', sound: 'door' }
 		},
 		{
 			id: 'bed',
 			name: 'Bed',
-			...area(leftWall, 0.28, 0.72, -0.12, 0.16),
-			walkTo: front(leftWall, 0.5, 'W'),
+			...blockArea(bed),
+			walkTo: { x: 100, y: 152, dir: 'W' },
 			look: g => g.say('A bed with a brass bedpost. The previous agent\'s, I suppose.'),
 			interact: sleep
 		},
 		{
 			id: 'pillow',
 			name: 'Pillow',
-			...area(leftWall, 0.28, 0.38, 0.1, 0.24),
-			walkTo: front(leftWall, 0.34, 'W'),
+			...blockArea(pillow),
+			walkTo: { x: 106, y: 140, dir: 'W' },
 			look: g => g.say(g.flag('rippedPillow') ? 'A pillow, ripped open. Feathers now, only feathers.' : 'A lumpy pillow. It rustles.'),
 			interact: ripPillow
 		},
 		{
 			id: 'computer',
 			name: 'Computer',
-			...area(backWall, 0.12, 0.28, 0.28, 0.54),
-			walkTo: front(backWall, 0.2, 'N'),
+			...blockArea(monitor),
+			walkTo: { x: 135, y: 132, dir: 'N' },
 			look: g => g.say('A PC with a disk drive. It could run anything Macrospore ever made.'),
 			interact: g => g.flag('act2') ? flyZephyr(g) : writeReview(g)
 		},
 		{
 			id: 'zephyr',
 			name: 'Zephyr 3.0 box',
-			...area(backWall, 0.42, 0.5, 0.55, 0.64),
+			...blockArea(zephyr),
 			visible: g => g.flag('act2'),
 			draw: context => {
-				paintOn(context, backWall, 0.42, 0.5, 0.55, 0.64, '#5a8ac8');
-				paintOn(context, backWall, 0.435, 0.485, 0.59, 0.62, '#e0e0e0');
+				paintBlock(context, zephyr, { front: '#5a8ac8', side: '#3a5a88', lid: '#7aa8e0' });
+				paintFace(context, zephyr.to, 170, 180, 62, 64, '#e0e0e0');
 			},
-			walkTo: front(backWall, 0.46, 'N'),
+			walkTo: { x: 176, y: 131, dir: 'N' },
 			look: g => g.say('Zephyr 3.0 by Spectral Software, an original. The previous agent never got past the first mission.'),
 			interact: async g => {
 				if (g.flag('tookCard')) {
@@ -148,8 +149,8 @@ export default {
 		{
 			id: 'wardrobe',
 			name: 'Wardrobe',
-			...area(leftWall, 0.78, 0.96, 0, 0.72),
-			walkTo: front(leftWall, 0.87, 'W'),
+			...blockArea(wardrobe),
+			walkTo: { x: 88, y: 166, dir: 'W' },
 			look: g => g.say('A wardrobe. The previous agent\'s clothes, the previous agent\'s smell.'),
 			interact: async g => {
 				if (g.flag('tookJacket')) {
@@ -165,9 +166,9 @@ export default {
 		{
 			id: 'cassettes',
 			name: 'Cassette rack',
-			...area(leftWall, 0.3, 0.4, 0.5, 0.78),
+			...area(leftWall, 0.19, 0.245, 0.42, 0.66),
 			draw: paintCassettes,
-			walkTo: front(leftWall, 0.4, 'W'),
+			walkTo: { x: 106, y: 138, dir: 'W' },
 			look: g => g.say('A rack of cassettes. The previous agent liked music. Or at least owned some.'),
 			interact: async g => {
 				if (g.flag('tookCassette')) {
@@ -183,22 +184,22 @@ export default {
 		{
 			id: 'invitation',
 			name: 'Invitation',
-			x: 120,
-			y: 180,
-			width: 10,
+			x: 284,
+			y: 132,
+			width: 12,
 			height: 6,
 			item: 'invitation',
 			visible: g => g.flag('invitationArrived'),
-			draw: context => rect(context, 120, 181, 10, 5, '#f0e8d8'),
-			walkTo: { x: 124, y: 190, dir: 'N' },
+			draw: context => polygon(context, onFloor(262, 272, 0.1, 0.16), '#f0e8d8'),
+			walkTo: { x: 282, y: 140, dir: 'E' },
 			look: g => g.say('A letter, pushed through the letter slot.'),
 			pickUpText: '"To an elite pilot." Spectral Software invites me to tour their headquarters.'
 		},
 		{
 			id: 'fridge',
 			name: 'Fridge',
-			...area(backWall, 0.4, 0.53, 0, 0.55),
-			walkTo: front(backWall, 0.46, 'N'),
+			...blockArea(fridge),
+			walkTo: { x: 176, y: 131, dir: 'N' },
 			look: g => g.say('A fridge. It hums in Czech.'),
 			interact: openFridge,
 			useItem: {
@@ -209,8 +210,8 @@ export default {
 		{
 			id: 'tap',
 			name: 'Tap',
-			...area(leftWall, 0.06, 0.2, 0.28, 0.54),
-			walkTo: front(leftWall, 0.13, 'W'),
+			...blockArea({ ...sink, top: 84 }),
+			walkTo: { x: 112, y: 134, dir: 'W' },
 			look: g => g.say('A tap over a little sink. Prague water: it tastes of pipes, but honestly.'),
 			interact: g => g.say('I\'m not thirsty. Not for this.'),
 			useItem: {
@@ -237,23 +238,29 @@ export default {
 		{
 			id: 'lab',
 			name: 'Cellar door',
-			...area(backWall, 0.58, 0.74, 0, 0.7),
-			walkTo: front(backWall, 0.66, 'N'),
+			x: 200,
+			y: 57,
+			width: 28,
+			height: 59,
+			walkTo: { x: 214, y: 131, dir: 'N' },
 			look: g => g.say('The cellar door. The previous agent did chemistry down there. Or something like it.'),
 			exit: { room: 'lab', entry: 'house' }
 		},
 		{
 			id: 'booth',
-			name: 'Phone booth',
-			...area(backWall, 0.8, 0.97, 0, 0.8),
-			walkTo: front(backWall, 0.86, 'N'),
-			look: g => g.say('A Macrospore hotline booth, right here in the house. It connects to the booths of the places I know.'),
+			name: 'Telephone',
+			...blockArea({ ...table, top: 86 }),
+			walkTo: { x: 258, y: 132, dir: 'N' },
+			look: g => g.say('A red telephone, the Macrospore hotline, right here in the house. It connects to the booths of the places I know.'),
 			interact: callHotline
 		},
 		{
 			id: 'pencils',
 			name: 'Pencils',
-			...area(backWall, 0.06, 0.12, 0.26, 0.31),
+			x: mug[0] - 2,
+			y: mug[1] - 7,
+			width: 9,
+			height: 12,
 			item: 'pencils',
 			draw: context => {
 				const [x, y] = mug;
@@ -261,23 +268,26 @@ export default {
 				rect(context, x + 2, y - 6, 1, 6, '#e0c040');
 				rect(context, x + 4, y - 4, 1, 4, '#d06030');
 			},
-			walkTo: front(backWall, 0.1, 'N'),
+			walkTo: { x: 120, y: 132, dir: 'N' },
 			look: g => g.say('Four pencils by the computer. The previous agent wrote things down. Then took early retirement.')
 		},
 		{
 			id: 'floppy',
 			name: 'Floppy disk',
-			...area(backWall, 0.29, 0.34, 0.26, 0.31),
+			x: 146,
+			y: 94,
+			width: 10,
+			height: 6,
 			item: 'floppy',
-			draw: context => rect(context, backWall(0.3)[0] - 3, backWall(0.3, 0.27)[1] + 2, 6, 4, '#3a3a3a'),
-			walkTo: front(backWall, 0.3, 'N'),
+			draw: context => polygon(context, corners([146, desk.top, 0.03], [152, desk.top, 0.03], [152, desk.top, 0.07], [146, desk.top, 0.07]), '#3a3a3a'),
+			walkTo: { x: 150, y: 132, dir: 'N' },
 			look: g => g.say('A floppy disk the previous agent left by the computer.')
 		},
 		{
 			id: 'mouseHole',
 			name: 'Mouse hole',
-			...area(leftWall, 0.225, 0.265, 0, 0.08),
-			walkTo: front(leftWall, 0.22, 'W'),
+			...area(leftWall, 0.17, 0.2, 0, 0.06),
+			walkTo: { x: 106, y: 136, dir: 'W' },
 			look: g => g.say('Thirty years ago, there\'d have been something in here.'),
 			interact: g => g.say('I\'d rather not put my hand in there.')
 		},
@@ -292,8 +302,8 @@ export default {
 			visible: g => g.flag('night'),
 			draw: context => {
 				rect(context, 0, 0, 320, 200, 'rgba(0, 0, 24, 0.7)');
-				paintOn(context, leftWall, 0.47, 0.65, 0.47, 0.8, '#0a0a20');
-				for (const [along, up] of [[0.5, 0.52], [0.53, 0.5], [0.6, 0.53], [0.63, 0.5], [0.62, 0.55]])
+				paintOn(context, leftWall, 0.32, 0.55, 0.32, 0.78, '#0a0a20');
+				for (const [along, up] of [[0.36, 0.7], [0.4, 0.66], [0.47, 0.72], [0.5, 0.68], [0.48, 0.62]])
 					rect(context, Math.round(leftWall(along, up)[0]), Math.round(leftWall(along, up)[1]), 1, 1, '#f0d890');
 
 				rect(context, radio[0] - 7, radio[1] - 8, 14, 8, '#5a4a3a');
@@ -527,10 +537,10 @@ async function callHotline(g) {
 
 function paintCassettes(context, time, g) {
 	const spines = ['#e0c040', '#c04040', '#3a3a3a', '#4080c0', '#d0d0c0', '#40a060'];
-	paintOn(context, leftWall, 0.3, 0.4, 0.5, 0.78, '#5a3a20');
+	paintOn(context, leftWall, 0.19, 0.245, 0.42, 0.66, '#5a3a20');
 	for (let row = 0; row < 6; row++) {
-		const up = 0.74 - row * 0.04;
-		paintOn(context, leftWall, 0.31, 0.39, up - 0.028, up, row === 0 && g.flag('tookCassette') ? '#2a1a0c' : spines[row]);
+		const up = 0.645 - row * 0.037;
+		paintOn(context, leftWall, 0.195, 0.24, up - 0.026, up, row === 0 && g.flag('tookCassette') ? '#2a1a0c' : spines[row]);
 	}
 }
 
@@ -538,273 +548,302 @@ function paintCassettes(context, time, g) {
 //now and then and dust drifts in the light of the window
 function paintLife(context, time) {
 	const sway = Math.round(Math.sin(time / 900) * 2),
-		[tapX, tapY] = leftWall(0.13, 0.52),
-		[holeX, holeY] = leftWall(0.245, 0.03),
-		[screenX, screenY] = backWall(0.165, 0.48),
+		[holeX, holeY] = leftWall(0.185, 0.03),
+		[screenX, screenY] = project(130, 79, monitor.to),
 		drop = time % 1800 / 1800,
 		random = seeded(11);
 
-	polygon(context, [150, 0, 151, 0, 151 + sway, 28, 150 + sway, 28], '#2a2a2a');
-	rect(context, 149 + sway, 28, 3, 2, '#6a5a3a');
-	ellipse(context, 150 + sway, 32, 2, 3, '#fff0a0');
+	polygon(context, [192, 0, 193, 0, 193 + sway, 38, 192 + sway, 38], '#2a2a2a');
+	rect(context, 191 + sway, 38, 3, 2, '#6a5a3a');
+	ellipse(context, 192 + sway, 42, 2, 3, '#fff0a0');
 	if (drop < 0.35)
-		rect(context, Math.round(tapX) + 6, Math.round(tapY + 3 + drop * 24), 1, 2, '#b8d8f0');
+		rect(context, 95, Math.round(89 + drop * 18), 1, 2, '#b8d8f0');
 
 	rect(context, Math.round(screenX), Math.round(screenY), 2, 1, '#40e060');
 	if (Math.floor(time / 500) % 2)
 		rect(context, Math.round(screenX) + 4, Math.round(screenY) - 1, 2, 3, '#40e060');
 
 	if (time % 9000 < 1600) {
-		rect(context, Math.round(holeX) + 1, Math.round(holeY) - 1, 4, 3, '#8a8a8a');
-		rect(context, Math.round(holeX) + 2, Math.round(holeY) - 2, 1, 1, '#a89090');
-		rect(context, Math.round(holeX) + 4, Math.round(holeY) - 1, 1, 1, '#101010');
+		rect(context, Math.round(holeX), Math.round(holeY) - 1, 3, 3, '#8a8a8a');
+		rect(context, Math.round(holeX) + 1, Math.round(holeY) - 2, 1, 1, '#a89090');
+		rect(context, Math.round(holeX) + 2, Math.round(holeY) - 1, 1, 1, '#101010');
 	}
 
 	for (let mote = 0; mote < 10; mote++) {
-		const x = 62 + random() * 70 + Math.sin(time / 2000 + mote) * 3,
-			y = 62 + (random() * 80 + time / 250) % 80;
+		const x = 50 + random() * 90 + Math.sin(time / 2000 + mote) * 3,
+			y = 55 + (random() * 95 + time / 250) % 95;
 
 		rect(context, Math.round(x), Math.round(y), 1, 1, '#f0e8c080');
 	}
 }
 
-//where Marinel stands on the floor in front of a place on a wall, facing the given way
-function front(wall, along, dir) {
-	const [x, y] = wall(along);
-	return { x: Math.round(x + (wall === leftWall ? 12 : -8)), y: Math.round(y + 28), dir };
+//the screen corners of points in the room, each given as [x, y, out] (see project), as one flat list for a polygon
+function corners(...points) {
+	return points.flatMap(([x, y, out]) => project(x, y, out));
 }
 
-//a piece of furniture standing against a wall and coming out of it into the room
-function paintBox(context, wall, from, to, high, out, top, face) {
-	const shift = wall === leftWall ? [out, out * 0.8] : [-out * 0.7, out],
-		moved = (along, up) => [wall(along, up)[0] + shift[0], wall(along, up)[1] + shift[1]];
-
-	polygon(context, [...wall(from, high), ...wall(to, high), ...moved(to, high), ...moved(from, high)], top);
-	polygon(context, [...moved(from, high), ...moved(to, high), ...moved(to, 0), ...moved(from, 0)], face);
+//a rectangle facing the camera, so far out of the back wall
+function onFace(out, left, right, top, bottom) {
+	return corners([left, top, out], [right, top, out], [right, bottom, out], [left, bottom, out]);
 }
 
-//the late afternoon sun comes in through the window in the left wall: it lights a slanting shaft of dust down to the floor before the bed,
-//warms the back wall by the far corner and leaves the wall round the window, the near wall and the right end of the room in shadow
+//a rectangle on a plane running towards the camera, such as the left wall or the side of a box, at x on the back wall
+function onSide(x, from, to, top, bottom) {
+	return corners([x, top, from], [x, top, to], [x, bottom, to], [x, bottom, from]);
+}
+
+//a rectangle on the floor
+function onFloor(left, right, from, to) {
+	return corners([left, floorY, from], [right, floorY, from], [right, floorY, to], [left, floorY, to]);
+}
+
+function paintFace(context, out, left, right, top, bottom, color) {
+	polygon(context, onFace(out, left, right, top, bottom), color);
+}
+
+//a box of the room: its side turned towards the middle of the picture, its top below the eye or its bottom above it, and its front
+function paintBlock(context, { left, right, top, bottom, from, to }, { front, side, lid }) {
+	const edge = right < eye[0] ? right : left,
+		level = top > eye[1] ? top : bottom;
+
+	if (right < eye[0] || left > eye[0])
+		polygon(context, onSide(edge, from, to, top, bottom), side);
+
+	if (top > eye[1] || bottom < eye[1])
+		polygon(context, corners([left, level, from], [right, level, from], [right, level, to], [left, level, to]), lid);
+
+	if (front)
+		paintFace(context, to, left, right, top, bottom, front);
+}
+
+//the rectangle of the screen that a box takes up, for a hotspot
+function blockArea({ left, right, top, bottom, from, to }) {
+	const points = corners([left, top, from], [right, top, from], [left, bottom, from], [right, bottom, from],
+			[left, top, to], [right, top, to], [left, bottom, to], [right, bottom, to]),
+		xs = points.filter((_, i) => i % 2 === 0),
+		ys = points.filter((_, i) => i % 2 === 1),
+		x = Math.max(0, Math.round(Math.min(...xs))),
+		y = Math.max(0, Math.round(Math.min(...ys)));
+
+	return { x, y, width: Math.min(320, Math.round(Math.max(...xs))) - x, height: Math.min(200, Math.round(Math.max(...ys))) - y };
+}
+
+//an end of the iron bed: two posts and the rails between them, so far out of the back wall
+function paintBedEnd(context, out, top) {
+	for (const x of [leftX + 1, bed.right - 2])
+		paintFace(context, out, x, x + 2, top, floorY, '#3a3a40');
+
+	for (const y of [top + 2, top + 8])
+		paintFace(context, out, leftX + 1, bed.right, y, y + 1.5, '#3a3a40');
+
+	paintFace(context, out, bed.right - 2, bed.right, top - 2, top, '#c8a848');
+}
+
+//the late afternoon sun comes in through the window in the left wall: it lights a slanting shaft of dust down to the bed and the floor,
+//warms the back wall by the window and the front of what stands there, and leaves the near end of the left wall, the right wall and the
+//sides of things turned away from it in shadow
 function paintBackground(context, width, height) {
-	//the ceiling with a crack from the corner, the walls in their faded striped wallpaper and the stain where water came through
+	//the ceiling, dark towards the camera, and its beams
 	rect(context, 0, 0, width, height, '#6a5c4a');
-	for (let i = 0; i < 12; i++)
-		rect(context, corner + 2 + i * 3, 12 - Math.floor(i * 0.7) - i % 2, 3, 1, '#4a3e30');
+	paintShaded(context, [0, 0, width, 0, ...rightWall(1 / 3, 1), ...backWall(1, 1), ...backWall(0, 1), ...leftWall(1, 1)],
+		['#140e0a', '#2a2018', '#4a3c2e'], 12);
 
-	paintShaded(context, outline(leftWall, 1, 0, 0, 1), ['#3e2e22', '#5e4a36', '#7c6648', '#8e7856'], 16, true);
-	paintShaded(context, outline(backWall, 0, 1, 0, 1), ['#b89874', '#a68864', '#866c4c', '#5e4a36'], 16, true);
-	for (let band = 0; band < 4; band++) {
-		paintOn(context, leftWall, 0, 1, 0.78 + band * 0.055, 1, fade('#1a1008', 0.08));
-		paintOn(context, backWall, 0, 1, 0.78 + band * 0.055, 1, fade('#1a1008', 0.08));
+	for (const x of [116, 154, 192, 230, 268])
+		paintBlock(context, { left: x - 3, right: x + 3, top: ceilingY, bottom: ceilingY + 4, from: 0, to: 2.8 }, { side: '#241a12', lid: '#3a2c1e' });
+
+	//the walls in their faded striped wallpaper, the back wall warm in the light of the window
+	paintShaded(context, outline(backWall, 0, 1, 0, 1), ['#c8a47a', '#b08e68', '#8a6e50', '#6a543c'], 16, true);
+	paintShaded(context, outline(leftWall, 1, 0, 0, 1), ['#241a12', '#4a3a2a', '#6e5a44', '#8a7254'], 16, true);
+	paintShaded(context, outline(rightWall, 0, 1 / 3, 0, 1), ['#6a543e', '#4a3a2a'], 8, true);
+	for (const wall of [leftWall, backWall, rightWall]) {
+		for (let band = 0; band < 4; band++)
+			paintOn(context, wall, 0, 1, 0.8 + band * 0.05, 1, fade('#1a1008', 0.08));
+
+		paintOn(context, wall, 0, 1, 0, 0.05, '#3e2a1c');
+		paintOn(context, wall, 0, 1, 0.045, 0.05, '#7a5a40');
 	}
 
-	for (let stripe = 1; stripe < 20; stripe++) {
-		const along = stripe * 0.05,
+	for (let stripe = 1; stripe < 16; stripe++) {
+		const along = stripe / 16,
+			depth = stripe * 0.035 / (1 - stripe * 0.035), //the stripes of the left wall are as far apart, so closer together far away
 			up = stripe % 2 ? 0.3 : 0.42;
 
-		paintOn(context, leftWall, along, along + 0.008, 0.05, 1, fade('#2a1a0c', 0.16));
-		paintOn(context, backWall, along, along + 0.008, 0.05, 1, fade('#2a1a0c', 0.16));
-		for (const high of [up, up + 0.25, up + 0.5]) {
-			rect(context, Math.round(leftWall(along - 0.025, high)[0]), Math.round(leftWall(along - 0.025, high)[1]), 1, 2, fade('#f0d8a8', 0.22));
-			rect(context, Math.round(backWall(along - 0.025, high)[0]), Math.round(backWall(along - 0.025, high)[1]), 1, 2, fade('#f0d8a8', 0.3));
+		paintOn(context, backWall, along, along + 0.005, 0.05, 0.8, fade('#2a1a0c', 0.16));
+		paintOn(context, leftWall, depth, depth + 0.006, 0.05, 0.8, fade('#2a1a0c', 0.2));
+		for (const high of [up, up + 0.25]) {
+			const [x, y] = backWall(along - 1 / 32, high),
+				[sideX, sideY] = leftWall(depth - 0.015, high);
+
+			rect(context, Math.round(x), Math.round(y), 1, 2, fade('#f0d8a8', 0.3));
+			rect(context, Math.round(sideX), Math.round(sideY), 1, 2, fade('#f0d8a8', 0.15));
 		}
 	}
 
-	ellipse(context, 222, 26, 16, 9, fade('#4a3820', 0.22));
-	ellipse(context, 226, 30, 9, 8, fade('#4a3820', 0.22));
-	rect(context, 228, 36, 1, 14, fade('#4a3820', 0.35));
+	//the stain where water came through, and the light of the window and of the bulb on the walls
+	ellipse(context, 252, 34, 12, 5, fade('#4a3820', 0.25));
+	ellipse(context, 255, 37, 6, 4, fade('#4a3820', 0.25));
+	rect(context, 256, 41, 1, 10, fade('#4a3820', 0.35));
+	glow(context, 116, 72, 44, 40, '#f8dca8', 0.5);
+	glow(context, 192, 42, 34, 26, '#f8e8b8', 0.4);
 
-	//the bare bulb and the window throw a little light on the walls round them
-	glow(context, 150, 30, 34, 26, '#f8e8b8', 0.45);
-	glow(context, 70, 50, 46, 40, '#f8dca8', 0.6);
+	//the worn parquet, its boards running towards the camera, darker there, and the threadbare rug
+	paintShaded(context, [...leftWall(1), ...leftWall(0), ...backWall(1), ...rightWall(1 / 3), width, height, 0, height],
+		['#8a6644', '#74522f', '#523620', '#2a1a10'], 24);
 
-	//the worn parquet, darker towards the camera, the threadbare rug and the mats by the booth and the door
-	paintShaded(context, [...leftWall(1), ...leftWall(0), ...backWall(1), width, height, 0, height], ['#8a6644', '#74522f', '#523620', '#301e12'], 24);
-	for (let board = 0.05; board < 1; board += 0.09) {
-		const [x, y] = leftWall(board),
-			[backX, backY] = backWall(board);
+	for (let x = leftX + 12; x < rightX; x += 12)
+		polygon(context, corners([x, floorY, 0], [x + 1, floorY, 0], [x + 1, floorY, 1.2], [x, floorY, 1.2]), fade('#1e1008', 0.3));
 
-		polygon(context, [x, y, x + 320, y + 80, x + 320, y + 81, x, y + 1], fade('#1e1008', 0.28));
-		polygon(context, [backX, backY, backX - 320, backY + 100, backX - 320, backY + 101, backX, backY + 1], fade('#1e1008', 0.28));
+	for (const [row, out] of [0.07, 0.16, 0.27, 0.4, 0.55, 0.73, 0.95].entries()) {
+		for (let x = leftX + (row % 2 ? 12 : 0); x < rightX; x += 24)
+			polygon(context, onFloor(x, x + 12, out, out + 0.008), fade('#1e1008', 0.3));
 	}
 
-	polygon(context, [236, 150, 262, 157, 240, 164, 214, 157], '#6a4c32');
-	polygon(context, [236, 151, 258, 157, 240, 163, 218, 157], '#5e432c');
-	polygon(context, [20, 176, 40, 181, 24, 186, 4, 181], '#4a3424');
-	paintOn(context, leftWall, 0, 1, 0, 0.05, '#3e2a1c');
-	paintOn(context, backWall, 0, 1, 0, 0.05, '#4e3624');
-	paintOn(context, leftWall, 0, 1, 0.045, 0.05, '#5a4030');
-	paintOn(context, backWall, 0, 1, 0.045, 0.05, '#8a6a48');
-	polygon(context, [198, 184, 242, 171, 142, 146, 98, 159], '#4e2222');
-	paintShaded(context, [194, 181, 232, 170, 146, 149, 108, 160], ['#8a4a3c', '#74382e', '#5a2a24'], 12);
-	polygon(context, [181, 173, 201, 167, 159, 157, 139, 163], '#5a2824');
-	polygon(context, [177, 171, 193, 167, 161, 159, 145, 163], fade('#a06050', 0.3));
+	polygon(context, onFloor(140, 236, 0.24, 0.5), '#4e2222');
+	paintShaded(context, onFloor(144, 232, 0.25, 0.49), ['#7a3e32', '#8a4a3c', '#74382e'], 12);
+	polygon(context, onFloor(170, 206, 0.31, 0.43), '#5a2824');
+	polygon(context, onFloor(174, 202, 0.33, 0.41), fade('#a06050', 0.3));
 
-	//the sunlight on the floor in front of the window, and a line of light under the cellar door
-	glow(context, 104, 154, 50, 16, '#f8d098', 0.7);
-	polygon(context, [64, 152, 100, 141, 140, 153, 104, 166], fade('#f8d8a0', 0.22));
-	polygon(context, [72, 152, 100, 144, 130, 153, 104, 162], fade('#f8e0b0', 0.14));
-	glow(context, Math.round(backWall(0.66)[0]), Math.round(backWall(0.66)[1]) + 2, 18, 5, '#f0c870', 0.7);
-	polygon(context, [60, 166, 110, 166, 112, 170, 58, 170], '#4a3c28');
-	polygon(context, [60, 166, 110, 166, 110, 167, 60, 167], '#5e4c32');
+	//the door to the stairs in the right wall, a mat in front of it
+	paintOn(context, rightWall, 0.03, 0.25, 0, 0.74, '#2a1a0e');
+	paintShaded(context, outline(rightWall, 0.045, 0.235, 0, 0.7), ['#6a4a2c', '#3e2a18'], 8, true);
+	for (const [from, to] of [[0.07, 0.13], [0.16, 0.21]]) {
+		paintOn(context, rightWall, from, to, 0.38, 0.62, fade('#1a0c04', 0.35));
+		paintOn(context, rightWall, from, to, 0.08, 0.32, fade('#1a0c04', 0.35));
+	}
 
-	//on the left wall the sink with its tap under a mirror and a shelf, and the mouse hole
-	paintBox(context, leftWall, 0.06, 0.2, 0.36, 8, '#d0ccc0', '#8a8884');
-	ellipse(context, Math.round(leftWall(0.13, 0.36)[0]) + 4, Math.round(leftWall(0.13, 0.36)[1]) + 3, 6, 2, '#6a6a70');
-	rect(context, Math.round(leftWall(0.13)[0]), Math.round(leftWall(0.13, 0.52)[1]), 2, 10, '#9a9aa2');
-	rect(context, Math.round(leftWall(0.13)[0]), Math.round(leftWall(0.13, 0.52)[1]), 7, 2, '#b8b8c0');
-	paintOn(context, leftWall, 0.07, 0.19, 0.555, 0.57, '#5a3e22');
-	rect(context, Math.round(leftWall(0.1, 0.57)[0]) - 1, Math.round(leftWall(0.1, 0.57)[1]) - 4, 3, 4, '#d8d8d0');
-	rect(context, Math.round(leftWall(0.1, 0.57)[0]), Math.round(leftWall(0.1, 0.57)[1]) - 7, 1, 3, '#40a0c0');
-	paintOn(context, leftWall, 0.08, 0.18, 0.6, 0.84, '#4a3424');
-	paintShaded(context, outline(leftWall, 0.09, 0.17, 0.62, 0.82), ['#d8dcd0', '#98aeb4', '#6a8088'], 10, true);
-	paintOn(context, leftWall, 0.1, 0.11, 0.66, 0.8, fade('#f8f8f0', 0.5));
-	ellipse(context, Math.round(leftWall(0.245)[0]), Math.round(leftWall(0.245, 0.03)[1]), 3, 3, '#140c06');
+	paintOn(context, rightWall, 0.1, 0.16, 0.34, 0.355, '#1a1008');
+	paintOn(context, rightWall, 0.2, 0.212, 0.32, 0.35, '#c8a848');
+	paintOn(context, rightWall, 0.045, 0.055, 0, 0.7, fade('#f8d8a0', 0.25));
+	polygon(context, onFloor(266, 286, 0.05, 0.23), '#4a3424');
 
-	//the window on the roofs of Prague behind net curtains, with a radiator under it in the shadow of the sill
-	paintOn(context, leftWall, 0.46, 0.66, 0.45, 0.82, '#c8baa0');
-	paintShaded(context, outline(leftWall, 0.47, 0.65, 0.47, 0.8), ['#a4c0dc', '#d4dcdc', '#f8e8c0'], 12);
-	paintShaded(context, outline(leftWall, 0.47, 0.65, 0.47, 0.56), ['#c87048', '#a05232'], 6);
-	paintOn(context, leftWall, 0.5, 0.56, 0.56, 0.6, '#b8603a');
-	paintOn(context, leftWall, 0.5, 0.56, 0.56, 0.565, '#e8a070');
-	paintOn(context, leftWall, 0.6, 0.63, 0.56, 0.64, '#7a7a84');
-	paintOn(context, leftWall, 0.61, 0.62, 0.64, 0.74, '#5a6a5a');
-	for (const along of [0.48, 0.52, 0.57, 0.64])
-		rect(context, Math.round(leftWall(along, 0.52)[0]), Math.round(leftWall(along, 0.52)[1]), 1, 2, '#4a2a1c');
+	//above the desk a calendar, and the cellar door with its iron bands and bolt, light coming from under it
+	paintFace(context, 0, 136, 152, 42, 62, '#e8e0d0');
+	paintFace(context, 0, 136, 152, 42, 47, '#c04040');
+	for (let y = 50; y < 61; y += 3)
+		paintFace(context, 0, 138, 150, y, y + 1, fade('#5a5040', 0.4));
 
-	paintOn(context, leftWall, 0.555, 0.565, 0.47, 0.8, '#d8ccb4');
-	paintOn(context, leftWall, 0.47, 0.65, 0.66, 0.672, '#d8ccb4');
-	paintOn(context, leftWall, 0.47, 0.505, 0.47, 0.8, fade('#fff8e8', 0.5));
-	paintOn(context, leftWall, 0.615, 0.65, 0.47, 0.8, fade('#fff8e8', 0.5));
-	paintOn(context, leftWall, 0.47, 0.65, 0.75, 0.8, fade('#fff8e8', 0.5));
-	paintOn(context, leftWall, 0.45, 0.67, 0.43, 0.45, '#a89a80');
-	paintOn(context, leftWall, 0.45, 0.67, 0.44, 0.45, '#f0e0c0');
-	paintOn(context, leftWall, 0.45, 0.67, 0.39, 0.43, fade('#1a1008', 0.3));
-	paintShaded(context, outline(leftWall, 0.48, 0.64, 0.2, 0.4), ['#a8a294', '#7a7468', '#5a554c'], 8);
-	for (let rib = 0.49; rib < 0.64; rib += 0.02)
-		paintOn(context, leftWall, rib, rib + 0.006, 0.2, 0.4, fade('#2a2418', 0.4));
+	paintFace(context, 0, 198, 230, 55, floorY, '#2e1c0e');
+	paintShaded(context, onFace(0, 200, 228, 57, floorY), ['#664626', '#5e3e22', '#4a3018'], 10, true);
+	for (const x of [207, 214, 221])
+		paintFace(context, 0, x, x + 1, 57, floorY, fade('#1a0c04', 0.4));
 
-	//the iron bed with its crumpled blanket and the pillow in the sun, a crate with an alarm clock beside it
-	paintBed(context, 0.275);
-	paintBox(context, leftWall, 0.28, 0.66, 0.14, 14, '#b04a44', '#6a2424');
-	polygon(context, [...leftWall(0.42, 0.14), ...leftWall(0.5, 0.14), leftWall(0.52, 0.14)[0] + 12, leftWall(0.52, 0.14)[1] + 10,
-		leftWall(0.44, 0.14)[0] + 9, leftWall(0.44, 0.14)[1] + 9], '#cc6458');
-	polygon(context, [...leftWall(0.56, 0.14), ...leftWall(0.62, 0.14), leftWall(0.6, 0.14)[0] + 13, leftWall(0.6, 0.14)[1] + 10,
-		leftWall(0.57, 0.14)[0] + 6, leftWall(0.57, 0.14)[1] + 7], '#8a3030');
-	paintBox(context, leftWall, 0.29, 0.38, 0.18, 9, '#f0e6d0', '#b0a898');
-	paintBed(context, 0.665);
-	paintBox(context, leftWall, 0.68, 0.77, 0.16, 9, '#8a6a40', '#4a321c');
-	rect(context, 41, 116, 4, 4, '#b8b8b8');
-	rect(context, 42, 117, 2, 2, '#f0f0e0');
-	rect(context, 41, 115, 1, 1, '#c8a848');
-	rect(context, 44, 115, 1, 1, '#c8a848');
+	for (const y of [66, 104]) {
+		paintFace(context, 0, 200, 228, y, y + 3, '#2e2e34');
+		paintFace(context, 0, 200, 228, y + 2, y + 3, '#5a5a62');
+	}
 
-	//the wardrobe by the camera, in shadow but for the edge towards the window, with a mirror in one door and the other ajar
-	paintOn(context, leftWall, 0.78, 0.96, 0, 0.72, '#4a3220');
-	paintShaded(context, outline(leftWall, 0.79, 0.865, 0.06, 0.68), ['#a8bcc0', '#6a7e86', '#3e4c54'], 12);
-	paintOn(context, leftWall, 0.8, 0.81, 0.12, 0.62, fade('#e0ecec', 0.45));
-	paintOn(context, leftWall, 0.866, 0.878, 0.02, 0.7, '#1a1006');
-	paintOn(context, leftWall, 0.878, 0.955, 0.03, 0.69, '#5a3e24');
-	paintOn(context, leftWall, 0.884, 0.892, 0.34, 0.38, '#b09040');
-	paintOn(context, leftWall, 0.78, 0.786, 0, 0.72, fade('#f8d8a0', 0.45));
-	paintOn(context, leftWall, 0.81, 0.93, 0.72, 0.81, '#6a3024');
-	paintOn(context, leftWall, 0.81, 0.93, 0.8, 0.81, '#9a4c34');
-	paintOn(context, leftWall, 0.84, 0.848, 0.72, 0.81, '#3a1a12');
-	paintOn(context, leftWall, 0.895, 0.903, 0.72, 0.81, '#3a1a12');
-	paintOn(context, leftWall, 0.855, 0.885, 0.81, 0.825, '#3a1a12');
+	paintFace(context, 0, 212, 224, 86, 88, '#7a7a82');
+	paintFace(context, 0, 216, 217, 84, 90, '#7a7a82');
+	paintFace(context, 0, 222, 224, 79, 83, '#b09040');
+	paintFace(context, 0, 200, 228, floorY - 1, floorY, '#f8e0a0');
+	glow(context, 214, 118, 18, 5, '#f0c870', 0.7);
 
-	//on the back wall the desk with the computer, its keyboard, the mug and the lamp, and the swivel chair
-	glow(context, Math.round(backWall(0.2)[0]), Math.round(backWall(0.2, 0.45)[1]), 18, 14, '#80d0b0', 0.35);
-	paintBox(context, backWall, 0.06, 0.34, 0.26, 10, '#8a6440', '#44301c');
-	paintOn(context, backWall, 0.12, 0.28, 0.28, 0.35, '#c0b8a6');
-	paintOn(context, backWall, 0.21, 0.265, 0.305, 0.32, '#3a3a3a');
-	paintOn(context, backWall, 0.13, 0.14, 0.3, 0.32, '#40c040');
-	paintOn(context, backWall, 0.14, 0.26, 0.35, 0.55, '#c8c0ae');
-	paintOn(context, backWall, 0.14, 0.15, 0.35, 0.55, '#e0d8c4');
-	paintShaded(context, outline(backWall, 0.15, 0.25, 0.37, 0.53), ['#0c1a28', '#163040'], 6);
-	paintOn(context, backWall, 0.155, 0.17, 0.5, 0.52, '#28405a');
-	rect(context, 180, 84, 16, 3, '#d0c8b4');
-	rect(context, 181, 85, 14, 1, '#8a8274');
+	//the red hotline telephone on a little cabinet, its side towards the window lit, under a picture of Prague
+	paintFace(context, 0, 247, 269, 50, 68, '#3a2414');
+	paintShaded(context, onFace(0, 249, 267, 52, 66), ['#a8b8c8', '#d8c8a8'], 6);
+	polygon(context, [249, 66, 249, 61, 253, 59, 255, 56, 257, 59, 261, 58, 264, 61, 267, 60, 267, 66], '#5a5a6a');
+	polygon(context, [272, 96, 277, 98, 277, floorY, 272, floorY], fade('#1a1008', 0.3));
+	paintBlock(context, table, { front: '#6a4a2e', side: '#9a7450', lid: '#8a6644' });
+	paintFace(context, table.to, 247, 269, 98, 104, '#5a3e24');
+	paintFace(context, table.to, 256, 260, 100, 101, '#c8a848');
+	paintBlock(context, phone, { front: '#b02420', side: '#d84a3a', lid: '#c83a30' });
+	paintBlock(context, { left: 250, right: 266, top: 87, bottom: 89, from: 0.025, to: 0.045 }, { front: '#7a1410', side: '#a02018', lid: '#9a1c16' });
+	paintFace(context, phone.to, 256, 260, 90, 93, '#e8dcc8');
+	paintFace(context, phone.to, 257, 259, 91, 92, '#3a3a3a');
+	polygon(context, corners([264, 92, 0.04], [267, 96, 0.06], [266, 100, 0.08], [265, 100, 0.08], [266, 96, 0.06], [263, 92, 0.04]), '#5a1410');
+
+	//the old fridge, lit from the window, with its chrome handles and magnets on the door, and its shadow on the wall
+	polygon(context, [188, 70, 196, 72, 196, floorY, 188, floorY], fade('#1a1008', 0.3));
+	paintBlock(context, fridge, { front: '#ece8dc', side: '#8a867c', lid: '#fffcf0' });
+	paintFace(context, fridge.to, 164, 188, 84, 85, '#9a9890');
+	paintFace(context, fridge.to, 164, 188, 112, floorY, '#6a6864');
+	paintFace(context, fridge.to, 164, 165, 67, 112, '#fffcf0');
+	paintFace(context, fridge.to, 183, 185, 72, 82, '#a0a0aa');
+	paintFace(context, fridge.to, 183, 185, 88, 100, '#a0a0aa');
+	paintFace(context, fridge.to, 168, 172, 74, 76, '#c02020');
+	paintFace(context, fridge.to, 172, 174, 92, 95, '#e0c040');
+	paintFace(context, fridge.to, 176, 178, 98, 101, '#40a060');
+	paintFace(context, fridge.to, 169, 171, 104, 107, '#c04040');
+
+	//the desk with the computer, its keyboard and the lamp, and the swivel chair pushed under it
+	paintBlock(context, desk, { front: '#7a5634', side: '#3e2a18', lid: '#9a7450' });
+	paintFace(context, desk.to, 146, 158, 99, 107, '#5e4226');
+	paintFace(context, desk.to, 146, 158, 108, 116, '#5e4226');
+	paintFace(context, desk.to, 151, 153, 102, 103, '#c8a848');
+	paintFace(context, desk.to, 151, 153, 111, 112, '#c8a848');
+	paintFace(context, desk.to, 112, 113, 95, floorY, fade('#f8d8a0', 0.4));
+	glow(context, ...project(135, 82, 0.06).map(Math.round), 18, 14, '#80d0b0', 0.35);
+	paintBlock(context, { left: 124, right: 146, top: 89, bottom: 95, from: 0.01, to: 0.06 }, { front: '#c0b8a6', side: '#7a7466', lid: '#d8d0bc' });
+	paintFace(context, 0.06, 128, 134, 91, 92, '#3a3a3a');
+	paintFace(context, 0.06, 140, 141, 91, 92, '#40c040');
+	paintBlock(context, { left: 126, right: 144, top: 74, bottom: 89, from: 0.015, to: 0.055 }, { front: '#c8c0ae', side: '#7a7466', lid: '#d8d0bc' });
+	paintShaded(context, onFace(0.055, 128, 142, 76, 87), ['#163040', '#0c1a28'], 6);
+	polygon(context, corners([126, 95, 0.075], [144, 95, 0.075], [144, 95, 0.1], [126, 95, 0.1]), '#d0c8b4');
 	rect(context, mug[0] - 1, mug[1], 7, 5, '#4a6a8a');
 	rect(context, mug[0] - 1, mug[1], 1, 5, '#7a9aba');
-	glow(context, 206, 88, 12, 5, '#fff0b0', 0.8);
-	rect(context, 207, 90, 5, 1, '#2a2a2a');
-	rect(context, 209, 81, 1, 9, '#2a2a2a');
-	polygon(context, [203, 81, 210, 78, 212, 81, 205, 84], '#3a6a4a');
-	rect(context, 204, 84, 2, 1, '#fff0a0');
-	rect(context, 196, 124, 9, 1, '#1e1e22');
-	rect(context, 200, 118, 1, 6, '#3a3a40');
-	ellipse(context, 200, 117, 6, 2, '#2e2e38');
-	rect(context, 196, 105, 9, 10, '#3a3a46');
-	rect(context, 196, 105, 1, 10, '#5a5a68');
-	rect(context, 196, 105, 9, 1, '#6a6a74');
+	glow(context, 152, 95, 12, 5, '#fff0b0', 0.8);
+	rect(context, 152, 96, 5, 1, '#2a2a2a');
+	rect(context, 154, 88, 1, 8, '#2a2a2a');
+	polygon(context, [149, 88, 155, 85, 158, 88, 151, 91], '#3a6a4a');
+	rect(context, 150, 91, 2, 1, '#fff0a0');
+	paintBlock(context, { left: 128, right: 142, top: 102, bottom: 104, from: 0.13, to: 0.19 }, { front: '#2e2e38', side: '#22222a', lid: '#4a4a58' });
+	paintFace(context, 0.16, 134, 136, 104, 113, '#3a3a40');
+	paintFace(context, 0.16, 128, 142, 113, 114, '#1e1e22');
+	paintBlock(context, { left: 128, right: 142, top: 86, bottom: 101, from: 0.19, to: 0.2 }, { front: '#3a3a46', side: '#22222a', lid: '#5a5a68' });
+	paintFace(context, 0.2, 128, 129, 86, 101, '#6a6a74');
 
-	//the old fridge, a box standing out from the wall, lit from the left, with its chrome handles and magnets on the door
-	paintOn(context, backWall, 0.4, 0.53, 0, 0.55, '#7e7c78');
-	paintBox(context, backWall, 0.4, 0.53, 0.55, 8, '#f4f0e4', '#dcd8cc');
-	context.save();
-	context.translate(-6, 8);
-	paintOn(context, backWall, 0.46, 0.53, 0, 0.55, fade('#4a4a60', 0.1));
-	paintOn(context, backWall, 0.5, 0.53, 0, 0.55, fade('#4a4a60', 0.1));
-	paintOn(context, backWall, 0.4, 0.53, 0, 0.2, fade('#4a4a60', 0.1));
-	paintOn(context, backWall, 0.4, 0.53, 0.37, 0.38, '#9a9890');
-	paintOn(context, backWall, 0.4, 0.53, 0, 0.03, '#6a6864');
-	paintOn(context, backWall, 0.4, 0.408, 0.03, 0.55, '#fffcf0');
-	paintOn(context, backWall, 0.5, 0.512, 0.18, 0.34, '#a0a0aa');
-	paintOn(context, backWall, 0.5, 0.512, 0.4, 0.5, '#a0a0aa');
-	paintOn(context, backWall, 0.42, 0.46, 0.5, 0.52, '#c02020');
-	paintOn(context, backWall, 0.42, 0.44, 0.28, 0.31, '#e0c040');
-	paintOn(context, backWall, 0.45, 0.47, 0.22, 0.25, '#40a060');
-	paintOn(context, backWall, 0.43, 0.45, 0.14, 0.17, '#c04040');
-	context.restore();
+	//on the left wall the sink with its tap under a mirror and a shelf, and the mouse hole
+	paintOn(context, leftWall, 0.04, 0.12, 0.46, 0.7, '#4a3424');
+	paintShaded(context, outline(leftWall, 0.05, 0.11, 0.48, 0.68), ['#d8dcd0', '#98aeb4', '#6a8088'], 8, true);
+	paintOn(context, leftWall, 0.04, 0.12, 0.42, 0.44, '#5a3e22');
+	paintBlock(context, sink, { front: '#d8d4c8', side: '#8a8884', lid: '#e8e4d8' });
+	ellipse(context, ...project(103, 92, 0.08).map(Math.round), 5, 1, '#6a6a70');
+	rect(context, 88, 85, 2, 8, '#9a9aa2');
+	rect(context, 88, 85, 8, 2, '#b8b8c0');
+	ellipse(context, ...leftWall(0.185, 0.02).map(Math.round), 2, 3, '#140c06');
 
-	//the heavy cellar door with its iron bands and bolt, light coming from under it
-	paintOn(context, backWall, 0.57, 0.75, 0, 0.72, '#2e1c0e');
-	paintShaded(context, outline(backWall, 0.58, 0.74, 0, 0.7), ['#4a3018', '#5e3e22', '#664626'], 10);
-	for (const plank of [0.62, 0.66, 0.7])
-		paintOn(context, backWall, plank, plank + 0.004, 0, 0.7, fade('#1a0c04', 0.4));
+	//the window on the roofs of Prague behind net curtains, with a radiator under it in the shadow of the sill
+	paintOn(context, leftWall, 0.3, 0.57, 0.3, 0.8, '#c8baa0');
+	paintShaded(context, outline(leftWall, 0.32, 0.55, 0.32, 0.78), ['#a4c0dc', '#d4dcdc', '#f8e8c0'], 12);
+	paintShaded(context, outline(leftWall, 0.32, 0.55, 0.32, 0.42), ['#c87048', '#a05232'], 6);
+	paintOn(context, leftWall, 0.425, 0.44, 0.32, 0.78, '#d8ccb4');
+	paintOn(context, leftWall, 0.32, 0.55, 0.6, 0.615, '#d8ccb4');
+	paintOn(context, leftWall, 0.32, 0.36, 0.32, 0.78, fade('#fff8e8', 0.5));
+	paintOn(context, leftWall, 0.51, 0.55, 0.32, 0.78, fade('#fff8e8', 0.5));
+	paintOn(context, leftWall, 0.32, 0.55, 0.73, 0.78, fade('#fff8e8', 0.5));
+	paintOn(context, leftWall, 0.3, 0.57, 0.29, 0.32, '#f0e0c0');
+	paintOn(context, leftWall, 0.3, 0.57, 0.25, 0.29, fade('#1a1008', 0.3));
+	paintShaded(context, outline(leftWall, 0.35, 0.52, 0.1, 0.25), ['#a8a294', '#7a7468', '#5a554c'], 8);
+	for (let rib = 0.36; rib < 0.52; rib += 0.02)
+		paintOn(context, leftWall, rib, rib + 0.006, 0.1, 0.25, fade('#2a2418', 0.4));
 
-	paintOn(context, backWall, 0.58, 0.74, 0.14, 0.17, '#2e2e34');
-	paintOn(context, backWall, 0.58, 0.74, 0.54, 0.57, '#2e2e34');
-	paintOn(context, backWall, 0.58, 0.74, 0.165, 0.17, '#5a5a62');
-	paintOn(context, backWall, 0.58, 0.74, 0.565, 0.57, '#5a5a62');
-	paintOn(context, backWall, 0.66, 0.735, 0.4, 0.42, '#7a7a82');
-	paintOn(context, backWall, 0.69, 0.7, 0.38, 0.44, '#7a7a82');
-	paintOn(context, backWall, 0.71, 0.725, 0.3, 0.34, '#b09040');
-	paintOn(context, backWall, 0.58, 0.74, 0, 0.014, '#f8e0a0');
+	//the iron bed with its blanket and the pillow in the sun, the crate with the alarm clock beyond it
+	paintBedEnd(context, bed.from, 90);
+	paintBlock(context, bed, { front: '#a84a42', side: '#5a2020', lid: '#c05a50' });
+	polygon(context, corners([leftX, bed.top, 0.4], [bed.right, bed.top, 0.42], [bed.right, bed.top, 0.47], [leftX, bed.top, 0.45]), '#8a3030');
+	paintBlock(context, pillow, { front: '#f0e6d0', side: '#b0a898', lid: '#fff4e0' });
+	paintBedEnd(context, bed.to, 94);
+	paintBlock(context, crate, { front: '#5a4228', side: '#3a2614', lid: '#7a5a36' });
+	for (const y of [107, 111])
+		paintFace(context, crate.to, leftX, crate.right, y, y + 1, fade('#2a1a0c', 0.5));
 
-	//the phone booth at the dark end of the room, lit along its edge towards the window: the phone and its handset behind the glass,
-	//a plate with a handset over it and its little lamp
-	paintShaded(context, outline(backWall, 0.8, 0.97, 0, 0.8), ['#c42c24', '#9a1c1a', '#681212'], 12, true);
-	paintOn(context, backWall, 0.8, 0.812, 0, 0.8, '#d84a3a');
-	paintShaded(context, outline(backWall, 0.825, 0.945, 0.3, 0.7), ['#8aaac8', '#5a7a98', '#3e5670'], 12);
-	paintOn(context, backWall, 0.86, 0.92, 0.36, 0.56, '#222226');
-	paintOn(context, backWall, 0.875, 0.905, 0.48, 0.53, '#a8a8a8');
-	paintOn(context, backWall, 0.84, 0.855, 0.38, 0.56, '#0c0c0c');
-	paintOn(context, backWall, 0.855, 0.862, 0.36, 0.4, '#0c0c0c');
-	paintOn(context, backWall, 0.83, 0.836, 0.32, 0.68, fade('#e8f0f8', 0.35));
-	paintOn(context, backWall, 0.883, 0.889, 0.3, 0.7, '#a01c1a');
-	paintOn(context, backWall, 0.825, 0.945, 0.495, 0.505, '#a01c1a');
-	paintOn(context, backWall, 0.825, 0.945, 0.71, 0.785, '#e8dcc8');
-	paintOn(context, backWall, 0.86, 0.91, 0.755, 0.77, '#202020');
-	paintOn(context, backWall, 0.86, 0.872, 0.725, 0.77, '#202020');
-	paintOn(context, backWall, 0.898, 0.91, 0.725, 0.77, '#202020');
-	glow(context, Math.round(backWall(0.94)[0]), Math.round(backWall(0.94, 0.33)[1]), 7, 7, '#f8d890', 0.7);
-	paintOn(context, backWall, 0.935, 0.945, 0.3, 0.36, '#f8e0a0');
+	paintBlock(context, { left: 99, right: 105, top: 98, bottom: 103, from: 0.76, to: 0.79 }, { front: '#c8c8c8', side: '#8a8a8a', lid: '#e0e0e0' });
+	paintFace(context, 0.79, 101, 103, 99, 102, '#f0f0e0');
 
-	//the shaft of sunlight from the window down to the floor, with the dust in it painted over the background
-	polygon(context, [56, 25, 85, 27, 140, 153, 104, 166, 64, 152, 56, 70], fade('#f8e0a8', 0.1));
-	polygon(context, [62, 32, 82, 34, 128, 152, 104, 161, 72, 152, 60, 66], fade('#f8e0a8', 0.08));
+	//the sunlight through the window, on the bed and the floor
+	glow(context, 118, 148, 40, 10, '#f8d098', 0.7);
+	polygon(context, onFloor(122, 160, 0.34, 0.56), fade('#f8d8a0', 0.22));
+	polygon(context, corners([100, bed.top, 0.4], [bed.right, bed.top, 0.4], [bed.right, bed.top, 0.58], [100, bed.top, 0.58]), fade('#f8e0b0', 0.25));
+	polygon(context, [...leftWall(0.32, 0.78), ...leftWall(0.55, 0.78), ...leftWall(0.55, 0.32), ...project(122, floorY, 0.56),
+		...project(160, floorY, 0.56), ...project(160, floorY, 0.34)], fade('#f8e0a8', 0.1));
+
+	//the wardrobe by the camera, in shadow but for its top, with a mirror in one door and the other ajar
+	paintBlock(context, wardrobe, { front: '#1e140c', side: '#3a2616', lid: '#5a3e26' });
+	paintShaded(context, onSide(wardrobe.right, 0.95, 1.07, 64, 108), ['#5a6e76', '#3e4c54', '#2a343a'], 10, true);
+	polygon(context, onSide(wardrobe.right, 0.96, 0.97, 66, 106), fade('#e0ecec', 0.3));
+	polygon(context, onSide(wardrobe.right, 1.09, 1.105, 60, 114), '#0e0804');
+	polygon(context, onSide(wardrobe.right, 1.12, 1.135, 84, 88), '#b09040');
+	polygon(context, onSide(wardrobe.right, 0.9, 1.3, wardrobe.top, wardrobe.top + 1.5), fade('#f8d8a0', 0.3));
+	paintBlock(context, { left: leftX, right: 117, top: 54, bottom: 58, from: 0.88, to: 1.32 }, { front: '#2a1a0e', side: '#4a3020', lid: '#6a4a30' });
 	finish(context, width, height, { light: '#f8dca8', shade: '#1c1418', tone: 0.2, vignette: 0.45, colors: 192 });
-}
-
-//an end of the iron bed: two posts and the rail between them, at the given place along the left wall
-function paintBed(context, along) {
-	const [x, foot] = leftWall(along),
-		top = leftWall(along, 0.32)[1];
-
-	rect(context, Math.round(x) - 1, Math.round(top), 2, Math.round(foot - top), '#3a3a40');
-	rect(context, Math.round(x) + 13, Math.round(top) + 11, 2, Math.round(foot - top), '#3a3a40');
-	polygon(context, [x, top, x + 14, top + 11, x + 14, top + 13, x, top + 2], '#3a3a40');
-	polygon(context, [x, top + 8, x + 14, top + 19, x + 14, top + 20, x, top + 9], '#3a3a40');
 }

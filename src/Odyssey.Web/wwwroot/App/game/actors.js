@@ -1256,8 +1256,8 @@ export default {
 		name: 'Radio',
 		talkColor: '#ffb0e0',
 		room: 'house',
-		x: 72,
-		y: 130,
+		x: 46,
+		y: 149,
 		visible: false
 	}
 };
