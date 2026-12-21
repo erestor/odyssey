@@ -1,5 +1,5 @@
-import { clipped, ellipse, fade, polygon, rect, speckle, track } from '../../engine/paint.js';
-import { area, paintFigure, paintOn, plane, smallLettering } from '../view.js';
+import { clipped, ellipse, fade, finish, glow, polygon, rect, speckle, track } from '../../engine/paint.js';
+import { area, outline, paintFigure, paintOn, paintShaded, plane, shadeOn, smallLettering } from '../view.js';
 
 //the school corridor, seen down its length: chemistry on the left and physics on the right, the locked geography room at the end,
 //the stairs and informatics near the camera, and the way out behind it
@@ -66,21 +66,31 @@ async function tryGeography(g) {
 	await g.say('Locked. Geography is not on today.');
 }
 
+//The light: the same autumn afternoon as outside. The low sun comes in through the window of the stairs on the left, near the camera,
+//and lays a slanting shaft and a warm patch across the floor; the lamps of milk glass are on, light the ceiling round them and are
+//mirrored in the polished floor. The far end, away from the window, is dimmer and cooler, and the walls darken towards the camera.
 function paintBackground(context, width, height) {
 	//the ceiling with its lamps of milk glass, the walls with their green dado and skirting board, and the passage across the far end
 	rect(context, 0, 0, width, height, '#e4dcc6');
+	paintShaded(context, [...left(5 / 7, 1), ...right(5 / 7, 1), ...right(0, 1), ...left(0, 1)],
+		['#a49882', '#d2c8b0', '#dcd2ba', '#cac0a8'], 16);
+
 	for (const near of lamps) {
 		const [x, y] = level(0, near, true).map(Math.round);
+		glow(context, x, y, Math.round(near * 16), Math.round(near * 6), '#fff4d4', 0.55, 12);
 		ellipse(context, x, y, Math.round(near * 8), Math.max(2, Math.round(near * 3)), '#f4eed8');
 		ellipse(context, x, y, Math.round(near * 3.4), Math.max(1, Math.round(near * 1.5)), '#a89c80');
 		ellipse(context, x, y + 1, Math.round(near * 3), Math.max(2, Math.round(near * 1.6)), '#fffce8');
 	}
 
+	shadeOn(context, left, 0, 1, 0.3, 1, ['#b89c74', '#e0cca4', '#e8d8b2', '#d6c8a4'], 16, true);
+	shadeOn(context, right, 0, 1, 0.3, 1, ['#d6c8a4', '#e8d8b2', '#e0cca4', '#b89c74'], 16, true);
+	shadeOn(context, left, 0, 1, 0, 0.3, ['#46664a', '#6a946a', '#749a70', '#668a64'], 16, true);
+	shadeOn(context, right, 0, 1, 0, 0.3, ['#668a64', '#749a70', '#6a946a', '#46664a'], 16, true);
+	paintShaded(context, outline(end, 0, 1, 0.3, 1), ['#ccc4a8', '#bab29a'], 8);
+	paintOn(context, end, 0, 1, 0, 0.3, '#62806a');
 	for (const wall of [left, right, end]) {
-		const far = wall === end;
-		paintOn(context, wall, 0, 1, 0, 1, far ? '#ccc4a6' : '#dcd4b6', far ? '#c2ba9c' : '#d0c8a8', 0.25);
-		paintOn(context, wall, 0, 1, 0.94, 1, '#ece6d0');
-		paintOn(context, wall, 0, 1, 0, 0.3, far ? '#6c8c6c' : '#7a9c7a', '#6c8e6c', 0.2);
+		paintOn(context, wall, 0, 1, 0.94, 1, fade('#f8f0dc', 0.6));
 		paintOn(context, wall, 0, 1, 0.3, 0.315, '#3c5c44');
 		paintOn(context, wall, 0, 1, 0, 0.035, '#5c4030');
 	}
@@ -104,11 +114,33 @@ function paintBackground(context, width, height) {
 	paintSign(context, 'CHEMIE', 71, 39, 1);
 	paintSign(context, 'FYZIKA', 249, 39, -1);
 	paintSign(context, 'INFORMATIKA', 285, 24, -1);
+	paintSunlight(context);
+	finish(context, width, height, { light: '#f8dca8', shade: '#1c1418', tone: 0.2, vignette: 0.42, colors: 192 });
+}
+
+//the sun through the window of the stairs: a faint shaft of dust, and its patch on the floor crossed by the shadows of the window's bars
+function paintSunlight(context) {
+	const corners = [[66, 160], [108, 151], [170, 175], [122, 188]],
+		//a point of the patch: along runs down its long sides, across goes from the one on the left to the one on the right
+		at = (along, across) => [0, 1].map(axis => {
+			const near = corners[0][axis] + (corners[3][axis] - corners[0][axis]) * along,
+				far = corners[1][axis] + (corners[2][axis] - corners[1][axis]) * along;
+
+			return near + (far - near) * across;
+		});
+
+	polygon(context, [44, 38, 108, 151, 170, 175, 122, 188, 66, 160, 44, 89], fade('#f8e4b8', 0.1));
+	for (const [from, to] of [[0, 0.46], [0.54, 1]]) {
+		for (const [near, far] of [[0, 0.6], [0.66, 1]])
+			polygon(context, [...at(from, near), ...at(from, far), ...at(to, far), ...at(to, near)], fade('#ffdc98', 0.5));
+	}
 }
 
 //polished terrazzo in squares with a darker border along the walls, which mirrors the lamps and the doors
 function paintFloor(context, width, height) {
-	polygon(context, [...left(0), ...right(0), ...right(1), width, height, 0, height, ...left(1)], '#7c6a5a');
+	paintShaded(context, [...left(0), ...right(0), ...right(1), width, height, 0, height, ...left(1)],
+		['#967a60', '#866a54', '#6a5040', '#4e3a32'], 24);
+
 	const rows = Array.from({ length: 12 }, (_, row) => 6.6 / (1 + (11 - row) * 0.51));
 	for (let row = 0; row < 11; row++) {
 		for (let column = 0; column < 8; column++) {
@@ -117,7 +149,7 @@ function paintFloor(context, width, height) {
 				odd = (row + column) % 2;
 
 			polygon(context, [...level(from, rows[row]), ...level(to, rows[row]), ...level(to, rows[row + 1]), ...level(from, rows[row + 1])],
-				odd ? '#b4a68e' : '#a2947e', odd ? '#aa9c84' : '#988a74', 0.25);
+				odd ? fade('#f8e4c0', 0.42) : fade('#ecd4b0', 0.3));
 		}
 	}
 
@@ -128,8 +160,7 @@ function paintFloor(context, width, height) {
 
 	for (const near of lamps) {
 		const [x, y] = level(0, near).map(Math.round);
-		ellipse(context, x, y, Math.round(near * 14), Math.round(near * 4), '#fff4d018');
-		ellipse(context, x, y, Math.round(near * 7), Math.round(near * 2), '#fff8dc30');
+		glow(context, x, y, Math.round(near * 12), Math.round(near * 3), '#fff4d0', 0.45);
 	}
 
 	for (const [wall, from, to, deep] of [[left, 0.26, 0.46, 24], [right, 0.26, 0.46, 24], [right, 0.7, 0.9, 34], [end, 0.3, 0.7, 14]]) {
@@ -146,10 +177,10 @@ function paintDoor(context, wall, from, to) {
 		part = (left, right, low, high, color) => paintOn(context, wall, from + wide * left, from + wide * right, low, high, color);
 
 	part(-0.1, 1.1, 0, 0.75, '#4c2e18');
-	part(-0.04, 1.04, 0, 0.735, '#8c5c34');
+	paintShaded(context, outline(wall, from - wide * 0.04, to + wide * 0.04, 0, 0.735), ['#9c6a3c', '#8c5c34', '#70462a'], 8);
 	part(0.04, 0.96, 0.61, 0.71, '#8c9c98');
 	part(0.48, 0.52, 0.61, 0.71, '#8c5c34');
-	part(0.04, 0.96, 0, 0.58, '#7c4c28');
+	paintShaded(context, outline(wall, from + wide * 0.04, to - wide * 0.04, 0, 0.58), ['#8a5630', '#7a4a28', '#5c361e'], 8);
 	part(0.04, 0.96, 0.565, 0.58, '#3c2412');
 	part(0.16, 0.84, 0.31, 0.54, '#4c2e18');
 	part(0.2, 0.8, 0.32, 0.53, '#b4c0b4');
@@ -169,6 +200,7 @@ function paintSign(context, text, x, y, dir) {
 		start = dir > 0 ? x + 2 : x - 2 - wide;
 
 	rect(context, Math.min(x, x + dir * 8), y - 2, 9, 1, '#4c4c4c');
+	rect(context, start + 1, y + 9, wide, 2, fade('#3a2a20', 0.2));
 	rect(context, start, y - 1, wide, 10, '#3c4c44');
 	rect(context, start + 1, y, wide - 2, 8, '#f4f0e0');
 	smallLettering(context, text, start + 2, y + 1, '#203028');
@@ -203,8 +235,9 @@ function paintStairs(context) {
 	paintOn(context, left, from - 0.02, to + 0.02, 0, 0.82, '#b8ac8c');
 	paintOn(context, left, from, to, 0, 0.8, '#9c967e');
 	paintOn(context, left, from, to, 0, 0.3, '#64805f');
+	glow(context, ...left(at(0.39), 0.61), 30, 44, '#f8e0b0', 0.7, 12);
 	paintOn(context, left, at(0.16), at(0.62), 0.44, 0.78, '#f0ece0');
-	paintOn(context, left, at(0.2), at(0.58), 0.46, 0.76, '#b4d4ec');
+	paintShaded(context, outline(left, at(0.2), at(0.58), 0.46, 0.76), ['#a8c8e8', '#d8e4ec', '#fff0d0'], 10);
 	paintOn(context, left, at(0.37), at(0.41), 0.46, 0.76, '#f0ece0');
 	paintOn(context, left, at(0.2), at(0.58), 0.62, 0.64, '#f0ece0');
 	for (let step = 0; step < steps; step++) {

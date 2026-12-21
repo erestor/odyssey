@@ -1,5 +1,5 @@
-import { ellipse, polygon, rect, track } from '../../engine/paint.js';
-import { lettering } from '../view.js';
+import { ellipse, fade, polygon, rect, track } from '../../engine/paint.js';
+import { lettering, paintShaded } from '../view.js';
 import { classroom } from './classroom.js';
 
 //the model of the planets over the cupboard: how far each is from the sun, its size, its colour and its year in milliseconds
@@ -52,11 +52,15 @@ export async function lecture(g) {
 
 //Newton, Galileo and Einstein between the windows, and the cupboard with the apparatus
 function paintCabinet(context) {
+	//the cabinet stands out from the wall against the light, so it throws its shadow on the floor towards the camera
+	polygon(context, [148, 100, 198, 100, 212, 108, 160, 108], fade('#1a1c16', 0.3));
 	for (const [index, x] of [49, 69, 89].entries()) {
 		rect(context, x - 1, 33, 18, 23, '#00000028');
-		rect(context, x - 2, 31, 18, 23, '#5c3c1c');
-		rect(context, x - 1, 32, 16, 21, '#b89048');
-		rect(context, x, 33, 14, 19, ['#4c4438', '#5c4c3c', '#8c9498'][index]);
+		rect(context, x - 2, 31, 18, 23, '#4a2e16');
+		rect(context, x - 1, 32, 16, 21, '#a07c3c');
+		rect(context, x - 2, 31, 18, 1, '#e8c888');
+		rect(context, x - 2, 31, 1, 23, '#c8a060');
+		rect(context, x, 33, 14, 19, ['#3c3630', '#4a3e32', '#6c7478'][index]);
 		polygon(context, [x + 1, 52, x + 3, 47, x + 11, 47, x + 13, 52], ['#703830', '#282420', '#6c6050'][index]);
 		ellipse(context, x + 7, 42, 4, 6, '#e0b494');
 		rect(context, x + 5, 41, 1, 1, '#202020');
@@ -75,13 +79,15 @@ function paintCabinet(context) {
 		rect(context, x, y, wide, tall, '#f0f0ec');
 	rect(context, 94, 44, 5, 2, '#d0ccc4');
 
-	rect(context, 148, 46, 50, 54, '#8c5c34');
-	rect(context, 148, 46, 50, 2, '#b47c48');
+	paintShaded(context, [148, 46, 198, 46, 198, 100, 148, 100], ['#86583a', '#664226', '#4a2e1a'], 10, true);
+	rect(context, 148, 46, 50, 2, '#c08a54');
+	rect(context, 148, 46, 1, 54, '#c08a54');
 	for (const x of [150, 174]) {
-		rect(context, x, 50, 22, 30, '#4c5c58');
-		rect(context, x, 65, 22, 1, '#b47c48');
-		rect(context, x, 83, 22, 14, '#7c4c28');
-		rect(context, x + 2, 85, 18, 10, '#8c5830');
+		rect(context, x, 50, 22, 30, '#30403c');
+		rect(context, x, 65, 22, 1, '#a07040');
+		rect(context, x, 83, 22, 14, '#5c3820');
+		rect(context, x + 2, 85, 18, 10, '#6c4428');
+		rect(context, x + 2, 85, 18, 1, '#94643a');
 	}
 
 	rect(context, 170, 88, 1, 3, '#e8c860');
@@ -108,6 +114,10 @@ function paintCabinet(context) {
 	rect(context, 180, 78, 3, 2, '#8c5c34');
 	rect(context, 190, 70, 1, 10, '#a0a4a0');
 	ellipse(context, 190, 69, 3, 4, '#b8dce8');
+
+	//the windows in the glass of the cabinet
+	for (const x of [150, 174])
+		polygon(context, [x, 57, x + 6, 50, x + 10, 50, x, 62], fade('#e8f0e0', 0.2));
 }
 
 //the law, what somebody has drawn under it, and the planets that hang from the ceiling

@@ -1,6 +1,6 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded } from '../../engine/paint.js';
 import { hotlineBooth, paintBooth } from '../brno.js';
-import { area, outline, plane, paintChimneySmoke, paintDuskCloud, paintOn, paintShaded } from '../view.js';
+import { area, plane, paintChimneySmoke, paintDuskCloud, paintOn, shadeOn } from '../view.js';
 
 //the house is seen at three quarters from the pavement: its front runs away to the right, where the street goes on past the booth
 const front = plane(16, 156, 152, 250, 146, 98);
@@ -95,13 +95,13 @@ function paintBackground(context, width, height) {
 
 	//the neighbours down the street, smaller and hazier, one with a shop, and a car parked at the far kerb
 	blend(context, 0, 140, width, 16, ['#a09ca4', '#8a8690'], 8);
-	shadeOn(context, 1, 1.14, 0, 1.02, ['#dcc49c', '#c8b49a'], 8);
-	shadeOn(context, 1, 1.14, 0.96, 1.08, ['#8a6052', '#7a5a54'], 6);
-	shadeOn(context, 1.14, 1.32, 0, 0.92, ['#c4c8b8', '#b8b8b0'], 8);
+	shadeOn(context, front, 1, 1.14, 0, 1.02, ['#dcc49c', '#c8b49a'], 8, true);
+	shadeOn(context, front, 1, 1.14, 0.96, 1.08, ['#8a6052', '#7a5a54'], 6, true);
+	shadeOn(context, front, 1.14, 1.32, 0, 0.92, ['#c4c8b8', '#b8b8b0'], 8, true);
 	paintOn(context, front, 1.14, 1.32, 0.88, 0.98, '#7a7884');
 	for (const along of [1.03, 1.09, 1.17, 1.24]) {
 		for (const low of [0.56, 0.18]) {
-			shadeOn(context, along, along + 0.035, low, low + 0.22, ['#a4acc4', '#6a7894'], 6, false);
+			shadeOn(context, front, along, along + 0.035, low, low + 0.22, ['#a4acc4', '#6a7894'], 6);
 			paintOn(context, front, along - 0.006, along, low, low + 0.22, fade('#3a3040', 0.25));
 		}
 	}
@@ -120,10 +120,10 @@ function paintBackground(context, width, height) {
 
 	//the house: plaster over a stone base, a band between the floors, the cornice under the shadow of the eaves,
 	//and the tiled roof with a dormer and a chimney, which cast their shadows to the right
-	shadeOn(context, 0, 1, 0, 1, ['#f4cc94', '#dcb284', '#b09078'], 16);
+	shadeOn(context, front, 0, 1, 0, 1, ['#f4cc94', '#dcb284', '#b09078'], 16, true);
 	glow(context, 40, 30, 150, 90, '#f8d8a0', 0.35);
 	paintOn(context, front, 0, 1, 0.1, 0.3, fade('#2a2234', 0.06));
-	shadeOn(context, 0, 1, 0, 0.1, ['#ac9e88', '#8e8478'], 8);
+	shadeOn(context, front, 0, 1, 0, 0.1, ['#ac9e88', '#8e8478'], 8, true);
 	for (let block = 0.04; block < 1; block += 0.06)
 		paintOn(context, front, block, block + 0.004, 0, 0.1, fade('#3a3028', 0.45));
 
@@ -132,22 +132,22 @@ function paintBackground(context, width, height) {
 	paintOn(context, front, 0, 1, 0.47, 0.5, '#f4e0b8');
 	paintOn(context, front, 0, 1, 0.465, 0.47, '#a08868');
 	paintOn(context, front, 0, 1, 0.44, 0.465, fade('#4a3028', 0.14));
-	shadeOn(context, 0, 1, 1, 1.12, ['#c0603e', '#9a4834', '#743a32'], 12);
+	shadeOn(context, front, 0, 1, 1, 1.12, ['#c0603e', '#9a4834', '#743a32'], 12, true);
 	for (const row of [1.03, 1.06, 1.09]) {
 		paintOn(context, front, 0, 1, row, row + 0.006, fade('#3a1410', 0.5));
 		paintOn(context, front, 0, 1, row + 0.006, row + 0.012, fade('#f8b080', 0.2));
 	}
 
-	shadeOn(context, -0.01, 1.01, 0.9, 1, ['#f8e8c8', '#e8d4b0', '#ccb898'], 12);
+	shadeOn(context, front, -0.01, 1.01, 0.9, 1, ['#f8e8c8', '#e8d4b0', '#ccb898'], 12, true);
 	paintOn(context, front, -0.01, 1.01, 0.9, 0.915, '#a89070');
 	paintOn(context, front, 0, 1, 0.85, 0.9, fade('#3a2838', 0.16));
 	paintOn(context, front, -0.01, 1.01, 0.985, 1, fade('#5a3a30', 0.3));
-	shadeOn(context, 0.6, 0.68, 1, 1.1, ['#f0d8b0', '#d0b490'], 6);
+	shadeOn(context, front, 0.6, 0.68, 1, 1.1, ['#f0d8b0', '#d0b490'], 6, true);
 	paintOn(context, front, 0.68, 0.71, 1.0, 1.1, fade('#2a1018', 0.35));
 	paintOn(context, front, 0.59, 0.69, 1.1, 1.13, '#6a3024');
 	paintOn(context, front, 0.59, 0.69, 1.125, 1.13, '#c87050');
-	shadeOn(context, 0.62, 0.66, 1.02, 1.08, ['#a4b4d0', '#4a5a7a'], 6, false);
-	shadeOn(context, 0.84, 0.89, 1.08, 1.24, ['#b0745a', '#8a5a4a', '#5e443c'], 6);
+	shadeOn(context, front, 0.62, 0.66, 1.02, 1.08, ['#a4b4d0', '#4a5a7a'], 6);
+	shadeOn(context, front, 0.84, 0.89, 1.08, 1.24, ['#b0745a', '#8a5a4a', '#5e443c'], 6, true);
 	paintOn(context, front, 0.835, 0.895, 1.22, 1.25, '#5a4034');
 	paintOn(context, front, 0.835, 0.895, 1.245, 1.25, '#a07058');
 	paintOn(context, front, 0.89, 0.93, 1.06, 1.12, fade('#2a1018', 0.35));
@@ -166,8 +166,8 @@ function paintBackground(context, width, height) {
 
 	paintFlowers(context, 0.08, 0.16);
 	paintFlowers(context, 0.48, 0.56);
-	shadeOn(context, 0.52, 0.555, 0.17, 0.25, ['#f8f4e8', '#b8b4b0'], 6);
-	shadeOn(context, 0.527, 0.548, 0.25, 0.3, ['#f8f4e8', '#b8b4b0'], 6);
+	shadeOn(context, front, 0.52, 0.555, 0.17, 0.25, ['#f8f4e8', '#b8b4b0'], 6, true);
+	shadeOn(context, front, 0.527, 0.548, 0.25, 0.3, ['#f8f4e8', '#b8b4b0'], 6, true);
 	paintOn(context, front, 0.515, 0.56, 0.3, 0.32, '#2a2a34');
 	paintOn(context, front, 0.515, 0.56, 0.315, 0.32, '#5a5a6a');
 	paintOn(context, front, 0.527, 0.548, 0.32, 0.335, '#2a2a34');
@@ -177,10 +177,10 @@ function paintBackground(context, width, height) {
 
 	//the double door under its fanlight with the letter box, the number of the house, the bell on its plate with a name card,
 	//the two steps and the boot scraper
-	shadeOn(context, 0.645, 0.795, 0, 0.56, ['#f8e8c8', '#e0caa8'], 8);
-	shadeOn(context, 0.66, 0.78, 0, 0.5, ['#7a5232', '#5e3c22', '#422816'], 10);
+	shadeOn(context, front, 0.645, 0.795, 0, 0.56, ['#f8e8c8', '#e0caa8'], 8, true);
+	shadeOn(context, front, 0.66, 0.78, 0, 0.5, ['#7a5232', '#5e3c22', '#422816'], 10, true);
 	paintOn(context, front, 0.66, 0.78, 0.4, 0.5, '#3a2414');
-	shadeOn(context, 0.67, 0.77, 0.41, 0.49, ['#a8b8d4', '#5a6a8c'], 6, false);
+	shadeOn(context, front, 0.67, 0.77, 0.41, 0.49, ['#a8b8d4', '#5a6a8c'], 6);
 	paintOn(context, front, 0.718, 0.722, 0, 0.5, '#2e1c10');
 	paintOn(context, front, 0.7, 0.704, 0.41, 0.49, '#3a2414');
 	paintOn(context, front, 0.736, 0.74, 0.41, 0.49, '#3a2414');
@@ -290,11 +290,6 @@ function paintBackground(context, width, height) {
 	finish(context, width, height, { light: '#f8d8a8', shade: '#221e3a', tone: 0.18, vignette: 0.38, colors: 192 });
 }
 
-//a rectangle on the front shaded through the colors from its left to its right, or from its top down when not across
-function shadeOn(context, from, to, low, high, colors, count = 12, across = true) {
-	paintShaded(context, outline(front, from, to, low, high), colors, count, across);
-}
-
 //a window of the front: its surround and sill, the glass with the sky in it (or lit from inside) behind a cross bar and lace curtains,
 //and the shadows the surround throws into the recess and onto the plaster to its right
 function paintWindow(context, along, low, high, lit) {
@@ -302,7 +297,7 @@ function paintWindow(context, along, low, high, lit) {
 	paintOn(context, front, along + 0.122, along + 0.134, low - 0.035, high + 0.02, fade('#4a3028', 0.2));
 	paintOn(context, front, along - 0.018, along + 0.128, low - 0.035, low - 0.02, '#bcb4a4');
 	paintOn(context, front, along - 0.018, along + 0.128, low - 0.06, low - 0.035, fade('#4a3028', 0.18));
-	shadeOn(context, along, along + 0.11, low, high, lit ? ['#fff4c0', '#f8d080', '#e8a850'] : ['#aab8d4', '#5e6e94', '#38425e'], 10, false);
+	shadeOn(context, front, along, along + 0.11, low, high, lit ? ['#fff4c0', '#f8d080', '#e8a850'] : ['#aab8d4', '#5e6e94', '#38425e'], 10);
 	paintOn(context, front, along, along + 0.028, low, high, fade(lit ? '#fff8e0' : '#f8f8f0', 0.55));
 	paintOn(context, front, along + 0.082, along + 0.11, low, high, fade(lit ? '#fff8e0' : '#f8f8f0', 0.55));
 	paintOn(context, front, along, along + 0.11, high - 0.05, high, fade(lit ? '#fff8e0' : '#f8f8f0', 0.55));

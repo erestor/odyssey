@@ -1,9 +1,15 @@
-import { dither, ellipse, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
-import { smallLettering } from '../view.js';
+import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
+import { paintShaded, smallLettering } from '../view.js';
 
 //the light of the corridor is on a timer: it goes out for a while in every round, and somebody presses the button again
 const lightRound = 26000,
 	darkTime = 4500;
+
+//a weak bare bulb hangs from the ceiling above the door, a little to the left of its middle; what stands out of the wall casts a
+//short shadow below it and away from the bulb
+const bulb = 150,
+	shadow = fade('#140c0c', 0.4),
+	lamplight = '#f8d890';
 
 //Silver's door, a close-up: he opens only when Ted comes along
 export default {
@@ -82,28 +88,46 @@ function paintBackground(context, width, height) {
 	paintStickers(context);
 	paintBell(context);
 	paintDoorstep(context);
+	paintLamplight(context);
+	finish(context, width, height, { light: '#f8dca0', shade: '#16141c', tone: 0.2, vignette: 0.5, colors: 192 });
 }
 
-//ochre plaster above glossy green paint that reaches up to the shoulder, with a dark line where they meet
+//the shadow of a thing standing out of the wall, painted before the thing itself
+function castShadow(context, x, y, width, height) {
+	rect(context, x + Math.sign(x + width / 2 - bulb), y + 2, width, height, shadow);
+}
+
+//the bulb lights the top of the door and the wall round it, and leaves a pool on the floor before the mat
+function paintLamplight(context) {
+	glow(context, bulb, -12, 190, 150, lamplight, 0.45, 14);
+	glow(context, bulb + 8, 184, 110, 16, lamplight, 0.3, 12);
+}
+
+//ochre plaster above glossy green paint that reaches up to the shoulder, with a dark line where they meet; both are lightest
+//under the bulb and fall into gloom towards the floor
 function paintWall(context, width) {
-	dither(context, 0, 0, width, 84, '#b8a888', '#aa9a7a', 0.3);
-	dither(context, 0, 84, width, 78, '#5e7a62', '#567058', 0.3);
+	blend(context, 0, 0, width, 84, ['#c4b08a', '#ac9a76', '#8e7c5c'], 16);
+	blend(context, 0, 84, width, 78, ['#5e8264', '#4c6a52', '#36503e'], 16);
 	for (let x = 4; x < width; x += 37) {
-		rect(context, x, 86, 2, 74, '#6c8a70');
-		rect(context, x + 3, 88, 1, 70, '#6c8a70');
+		rect(context, x, 86, 2, 74, fade('#a8d0ac', 0.18));
+		rect(context, x + 3, 88, 1, 70, fade('#a8d0ac', 0.18));
 	}
 
-	rect(context, 0, 82, width, 2, '#3a4a3c');
-	rect(context, 0, 162, width, 8, '#4a4640');
-	rect(context, 0, 162, width, 1, '#6a665e');
+	//the gloss of the paint shows the bulb as a soft streak beside the door
+	glow(context, bulb, 90, 150, 6, '#e0ecc8', 0.35, 8);
+	rect(context, 0, 82, width, 2, '#2c3a2e');
+	rect(context, 0, 84, width, 1, fade('#c8dcb8', 0.3));
+	blend(context, 0, 162, width, 8, ['#4a463e', '#34302a'], 4);
+	rect(context, 0, 162, width, 1, '#7a766a');
 
 	//plaster that fell off beside the frame, down to the bricks, and a crack running from it to the ceiling
-	polygon(context, [226, 30, 238, 26, 246, 34, 242, 46, 232, 50, 226, 44], '#d0c8b4');
+	polygon(context, [226, 30, 238, 26, 246, 34, 242, 46, 232, 50, 226, 44], '#d8ccb0');
 	polygon(context, [227, 33, 236, 29, 242, 35, 239, 44, 231, 47, 227, 42], '#9a5a42', '#8a4e38', 0.3);
 	rect(context, 227, 37, 14, 1, '#b8a48c');
 	rect(context, 233, 31, 1, 6, '#b8a48c');
 	rect(context, 230, 38, 1, 8, '#b8a48c');
-	track(context, [[240, 28], [246, 18], [243, 10], [249, 0]], '#8a7c60', 1);
+	track(context, [[227, 34], [236, 30], [241, 35]], fade('#2a140c', 0.5), 1);
+	track(context, [[240, 28], [246, 18], [243, 10], [249, 0]], '#7a6c50', 1);
 	polygon(context, [52, 112, 58, 110, 60, 116, 54, 119], '#c8c0a8');
 	polygon(context, [262, 148, 268, 146, 270, 154, 264, 156], '#c8c0a8');
 
@@ -125,38 +149,46 @@ function paintWall(context, width) {
 		rect(context, 84 + dx, 127 + dy, 1, 1, '#e8d060');
 
 	//the button of the light beside the door
+	castShadow(context, 80, 92, 9, 11);
 	rect(context, 80, 92, 9, 11, '#d0ccbc');
+	rect(context, 80, 92, 9, 1, '#ece8d8');
 	rect(context, 82, 94, 5, 7, '#b4b0a0');
 }
 
-//terrazzo in big tiles
+//terrazzo in big tiles, darkest at the foot of the wall and towards the camera
 function paintFloor(context, width, height) {
-	dither(context, 0, 170, width, height - 170, '#6a6258', '#5e564c', 0.35);
-	speckle(context, 0, 170, width, 30, '#9a9282', 150, 4);
-	speckle(context, 0, 170, width, 30, '#3e3a34', 130, 9);
-	rect(context, 0, 170, width, 1, '#3a362e');
-	rect(context, 0, 181, width, 1, '#4a443c');
+	blend(context, 0, 170, width, height - 170, ['#3e3832', '#5e564a', '#585044', '#3a342e'], 12);
+	speckle(context, 0, 170, width, 30, '#8a8272', 150, 4);
+	speckle(context, 0, 170, width, 30, '#2e2a24', 130, 9);
+	rect(context, 0, 170, width, 1, '#24201a');
+	rect(context, 0, 181, width, 1, fade('#24201a', 0.45));
 	for (let x = -60; x <= 60; x += 15)
-		track(context, [[160 + x * 3, 170], [160 + x * 4, 199]], '#4a443c', 1);
+		track(context, [[160 + x * 3, 170], [160 + x * 4, 199]], fade('#24201a', 0.45), 1);
 }
 
 //the frame of the neighbour's door on the left, and the pram parked in front of it
 function paintNeighbour(context) {
-	rect(context, 0, 20, 42, 150, '#6e7874');
+	blend(context, 0, 20, 42, 150, ['#7a8480', '#5a6460', '#3e4644'], 10);
 	rect(context, 40, 20, 2, 150, '#8e9894');
-	rect(context, 0, 26, 35, 144, '#b89c6c');
+	blend(context, 0, 26, 35, 144, ['#ac9064', '#8c7048', '#5e4a30'], 12);
 	for (let x = 3; x < 34; x += 6)
-		rect(context, x, 27, 1, 143, '#a88c5e');
+		rect(context, x, 27, 1, 143, fade('#3a2814', 0.3));
 
-	rect(context, 34, 26, 1, 144, '#3e4442');
-	rect(context, 24, 98, 7, 24, '#c0c4c8');
-	rect(context, 18, 103, 11, 3, '#9aa0a6');
+	rect(context, 34, 26, 1, 144, '#2e3432');
+	castShadow(context, 24, 98, 7, 24);
+	castShadow(context, 18, 103, 11, 3);
+	rect(context, 24, 98, 7, 24, '#b0b4b8');
+	rect(context, 30, 98, 1, 24, '#d8dce0');
+	rect(context, 18, 103, 11, 3, '#8a9096');
+	rect(context, 18, 103, 11, 1, '#c8ccd0');
 
-	//the pram: a deep navy body, its hood up at the left, and the handle at the right
-	polygon(context, [4, 148, 4, 136, 10, 126, 20, 121, 27, 122, 27, 148], '#2c3a68');
-	track(context, [[27, 147], [18, 136], [10, 127]], '#1e2848', 1);
-	track(context, [[27, 147], [23, 133], [21, 122]], '#1e2848', 1);
-	polygon(context, [2, 146, 54, 146, 49, 162, 8, 162], '#34447a', '#2c3a68', 0.3);
+	//the pram: a deep navy body, its hood up at the left, and the handle at the right; it stands in its own shadow
+	ellipse(context, 26, 185, 32, 5, shadow);
+	paintShaded(context, [4, 148, 4, 136, 10, 126, 20, 121, 27, 122, 27, 148], ['#18203c', '#2c3a68', '#41538e'], 8, true);
+	track(context, [[27, 147], [18, 136], [10, 127]], '#1a2240', 1);
+	track(context, [[27, 147], [23, 133], [21, 122]], '#1a2240', 1);
+	track(context, [[10, 126], [20, 121], [27, 122]], '#5a6ca8', 1);
+	paintShaded(context, [2, 146, 54, 146, 49, 162, 8, 162], ['#44569a', '#2c3a68', '#18203c'], 8);
 	rect(context, 2, 145, 52, 2, '#c8ccd0');
 	rect(context, 28, 141, 20, 5, '#e8c8d0');
 	rect(context, 28, 141, 20, 1, '#f4e0e4');
@@ -174,23 +206,31 @@ function paintNeighbour(context) {
 
 //the lift on the right with its narrow window and the call button, and the railing of the stairs that lead down in front of it
 function paintLift(context) {
-	rect(context, 276, 24, 44, 146, '#565e66');
-	rect(context, 280, 28, 40, 142, '#8a949c');
+	blend(context, 276, 24, 44, 146, ['#5e666e', '#4a525a', '#363c44'], 8);
+	blend(context, 280, 28, 40, 142, ['#8a949c', '#6e7880', '#4e565e'], 12);
 	rect(context, 280, 28, 1, 142, '#a8b2ba');
-	rect(context, 296, 50, 12, 62, '#4a5258');
+	rect(context, 296, 50, 12, 62, '#3e464c');
 	paintLiftWindow(context, '#20262c');
+	castShadow(context, 284, 100, 4, 18);
 	rect(context, 284, 100, 4, 18, '#c8ccd0');
-	rect(context, 285, 117, 4, 1, '#5a6268');
+	rect(context, 287, 100, 1, 18, '#8a9096');
+	castShadow(context, 262, 92, 10, 16);
 	rect(context, 262, 92, 10, 16, '#b8bcc0');
 	rect(context, 263, 93, 8, 14, '#a0a4a8');
 
-	track(context, [[274, 132], [319, 132]], '#6a4426', 4);
-	rect(context, 274, 131, 46, 1, '#9a6a40');
-	for (let x = 282; x < 320; x += 9)
-		rect(context, x, 135, 2, 50, '#3a4448');
+	//the railing is nearest to the camera, dark against the lift, with the light of the bulb along its edges
+	track(context, [[274, 132], [319, 132]], '#4e321a', 4);
+	rect(context, 274, 131, 46, 1, '#a87648');
+	rect(context, 274, 134, 46, 1, fade('#0c0806', 0.5));
+	for (let x = 282; x < 320; x += 9) {
+		rect(context, x, 135, 2, 50, '#262e32');
+		rect(context, x, 135, 1, 50, fade('#a8b4b4', 0.3));
+	}
 
-	rect(context, 274, 134, 4, 56, '#2e383c');
-	rect(context, 274, 180, 46, 2, '#3a4448');
+	rect(context, 274, 134, 4, 56, '#1e2629');
+	rect(context, 274, 134, 1, 56, fade('#a8b4b4', 0.35));
+	rect(context, 274, 180, 46, 2, '#262e32');
+	rect(context, 278, 180, 42, 1, fade('#a8b4b4', 0.3));
 }
 
 //the glass of the lift door with the wire in it
@@ -206,46 +246,57 @@ function paintLiftWindow(context, color) {
 function paintDoor(context) {
 	const random = seeded(38);
 
-	rect(context, 96, 16, 128, 154, '#7c8884');
-	rect(context, 96, 16, 128, 2, '#9ca8a4');
+	//the frame stands out of the wall and throws a narrow shadow on either side
+	rect(context, 93, 18, 3, 152, shadow);
+	rect(context, 224, 18, 3, 152, shadow);
+	blend(context, 96, 16, 128, 154, ['#a0aca8', '#7a8682', '#525c58'], 12);
+	rect(context, 96, 16, 128, 2, '#c0ccc4');
 	rect(context, 96, 16, 2, 154, '#9ca8a4');
-	rect(context, 222, 16, 2, 154, '#56605c');
+	rect(context, 222, 16, 2, 154, '#48524e');
 	rect(context, 103, 23, 114, 147, '#2a2420');
-	dither(context, 104, 24, 112, 143, '#7a5434', '#70492c', 0.3);
+	blend(context, 104, 24, 112, 143, ['#8c6442', '#704b2d', '#4c3020'], 16);
 	for (let x = 105; x < 215; x += 3) {
 		//the grain runs down in broken lines that bend a little
-		for (let y = 24; y < 160; y += 14 + Math.floor(random() * 20))
-			rect(context, x + Math.floor(random() * 3), y, 1, Math.min(167 - y, 8 + Math.floor(random() * 22)), random() < 0.5 ? '#653f24' : '#8a6240');
+		for (let y = 24; y < 160; y += 14 + Math.floor(random() * 20)) {
+			rect(context, x + Math.floor(random() * 3), y, 1, Math.min(167 - y, 8 + Math.floor(random() * 22)),
+				random() < 0.5 ? fade('#2e1808', 0.35) : fade('#c09468', 0.25));
+		}
 	}
 
 	for (const [x, y] of [[130, 120], [186, 40]]) {
 		for (const size of [7, 5, 3])
-			ellipse(context, x, y, Math.ceil(size / 2), size, size === 5 ? '#7a5434' : '#5c381f');
+			ellipse(context, x, y, Math.ceil(size / 2), size, size === 5 ? fade('#b08458', 0.3) : fade('#2e1808', 0.4));
 	}
 
+	//the head of the frame shades the top of the door set back in it
+	rect(context, 104, 24, 112, 3, fade('#140a04', 0.45));
 	for (const hinge of [38, 92, 146]) {
+		castShadow(context, 101, hinge, 4, 10);
 		rect(context, 101, hinge, 4, 10, '#b0b8b8');
+		rect(context, 101, hinge, 4, 1, '#e0e8e4');
 		rect(context, 101, hinge + 5, 4, 1, '#5a6462');
 	}
 
-	dither(context, 188, 92, 10, 34, '#8a6240', '#a88258', 0.4);
-	speckle(context, 106, 150, 108, 16, '#a88258', 70, 7);
-	speckle(context, 106, 154, 108, 12, '#3a2414', 60, 8);
+	rect(context, 188, 92, 10, 34, fade('#c09464', 0.35));
+	speckle(context, 106, 150, 108, 16, '#9a7450', 70, 7);
+	speckle(context, 106, 154, 108, 12, '#2e1c10', 60, 8);
 	for (const [x, y, wide] of [[122, 158, 9], [150, 161, 14], [172, 156, 7], [190, 162, 10]])
-		track(context, [[x, y], [x + wide, y - 2]], '#2e1c10', 1);
+		track(context, [[x, y], [x + wide, y - 2]], '#2a180c', 1);
 
-	//the number of the flat in brass
-	for (const [color, shift] of [['#3a2414', 1], ['#d8b458', 0]]) {
+	//the number of the flat in brass, catching the bulb along its top edges
+	for (const [color, shift, edge] of [[fade('#140a04', 0.6), 1, false], ['#d8b458', 0, false], ['#f8e8a8', 0, true]]) {
 		for (const [x, y, wide, tall] of [
 			[151, 36, 7, 2], [156, 36, 2, 13], [152, 42, 5, 2], [151, 47, 7, 2],
 			[162, 36, 7, 2], [162, 36, 2, 13], [167, 36, 2, 13], [162, 42, 7, 2], [162, 47, 7, 2]
 		])
-			rect(context, x + shift, y + shift, wide, tall, color);
+			rect(context, x + shift, y + shift, wide, edge ? 1 : tall, color);
 	}
 
 	//the peephole in its brass ring, with the light of the flat in the lens
+	ellipse(context, 161, 68, 13, 9, shadow);
 	ellipse(context, 160, 66, 13, 9, '#8a6a28');
-	ellipse(context, 160, 66, 12, 8, '#d8b458');
+	ellipse(context, 160, 66, 12, 8, '#b08a38');
+	ellipse(context, 160, 65, 11, 7, '#ecd080');
 	ellipse(context, 160, 66, 10, 6, '#1a1a1a');
 	paintLens(context, '#e8c878');
 }
@@ -257,6 +308,10 @@ function paintLens(context, color) {
 
 //the handle on its plate, and the three locks Silver added: a round one, one with bolts, and one with a number to set
 function paintLocks(context) {
+	for (const [x, y, wide, tall] of [[198, 94, 13, 36], [197, 104, 18, 6], [194, 54, 22, 13], [193, 137, 23, 11]])
+		castShadow(context, x, y, wide, tall);
+
+	ellipse(context, 206, 82, 6, 6, shadow);
 	rect(context, 198, 94, 13, 36, '#8a7434');
 	rect(context, 199, 95, 11, 34, '#c8b060');
 	rect(context, 199, 95, 1, 34, '#e8d488');
@@ -313,6 +368,7 @@ function paintStickers(context) {
 
 //a yellowed button, and Silver's name punched into label tape that does not quite cover whoever lived here before
 function paintBell(context) {
+	castShadow(context, 232, 79, 12, 15);
 	rect(context, 232, 79, 13, 16, '#8a8468');
 	rect(context, 232, 79, 12, 15, '#d8cc9c');
 	rect(context, 232, 79, 12, 1, '#ece4c0');
@@ -328,19 +384,22 @@ function paintBell(context) {
 
 //the mat with its slippers, and the boxes of floppy disks he has used up
 function paintDoorstep(context) {
-	polygon(context, [116, 173, 198, 173, 206, 190, 108, 190], '#4e4234', '#62543e', 0.4);
-	polygon(context, [121, 175, 193, 175, 199, 187, 115, 187], '#7a6848', '#6a5a3e', 0.4);
-	dither(context, 140, 178, 34, 6, '#62543e', '#7a6848', 0.5);
+	paintShaded(context, [116, 173, 198, 173, 206, 190, 108, 190], ['#5e5040', '#544836', '#40362a'], 8);
+	paintShaded(context, [121, 175, 193, 175, 199, 187, 115, 187], ['#8a7650', '#74623f', '#5e5034'], 8);
+	rect(context, 140, 178, 34, 6, fade('#3e3222', 0.3));
 	for (let x = 109; x < 206; x += 3)
-		rect(context, x, 190, 1, 2, '#62543e');
+		rect(context, x, 190, 1, 2, '#544836');
 
 	for (const [x, y] of [[124, 182], [135, 185]]) {
+		ellipse(context, x - 1, y + 2, 4, 6, shadow);
 		ellipse(context, x, y, 4, 6, '#2e2a3a');
 		ellipse(context, x, y + 1, 3, 4, '#b89878');
 		polygon(context, [x - 4, y - 1, x + 4, y - 1, x + 3, y - 6, x - 3, y - 6], '#7a3848');
 		rect(context, x - 3, y - 5, 6, 1, '#9a5064');
 	}
 
+	//the stack throws its shadow to the right, on the floor and up the wall
+	polygon(context, [256, 187, 265, 187, 264, 170, 262, 142, 259, 142], shadow);
 	for (const [index, [shift, color, side]] of [
 		[0, '#2a4a8a', '#1c3260'], [2, '#d8d4c8', '#a8a498'], [-1, '#a03030', '#702020'], [1, '#2a2a30', '#18181c'], [4, '#d89830', '#a06c1c']
 	].entries()) {
@@ -367,8 +426,10 @@ function paintLife(context, time) {
 
 	paintFly(context, time);
 	if (dark) {
-		rect(context, 0, 0, 320, 200, '#0a0c1ca8');
-		rect(context, 83, 96, 3, 3, '#ff9030');	//the glowing button, by which the light is found in the dark
+		//only the button glows, by which the light is found in the dark
+		rect(context, 0, 0, 320, 200, fade('#06081a', 0.74));
+		glow(context, 84.5, 97.5, 7, 7, '#ff9030', 0.6, 10);
+		rect(context, 83, 96, 3, 3, '#ff9030');
 	}
 
 	//the light of the cabin rises through the window, and its shine falls on the floor
@@ -378,16 +439,23 @@ function paintLife(context, time) {
 			bottom = Math.min(110, y + 40);
 
 		if (bottom > top) {
+			if (dark)
+				glow(context, 302, (top + bottom) / 2, 12, (bottom - top) / 2 + 8, '#f0e0a0', 0.45, 12);
+
 			rect(context, 298, top, 8, bottom - top, '#f0e0a0');
 			rect(context, 301, top, 1, bottom - top, '#a89868');
+			glow(context, 302, 176, 20, 4, '#f0e0a0', dark ? 0.6 : 0.3, 10);
 		}
 	}
 
 	rect(context, 265, 97, 4, 4, lift > 14000 || passing ? '#ff5030' : '#5a2420');
 
-	//the gap under the door, with the shadow of two feet that come to it and go again
+	//the gap under the door, with the shadow of two feet that come to it and go again; in the dark its light spills over the mat
 	const step = time % 13000,
 		feet = step < 7000 ? Math.min(150, 110 + step / 40) : Math.min(214, 150 + (step - 7000) / 40);
+
+	if (dark)
+		glow(context, 160, 175, 72, 10, '#e8c060', 0.55, 16);
 
 	rect(context, 105, 167, 110, 2, '#e8c060');
 	rect(context, 105, 169, 110, 1, '#a88038');
@@ -409,8 +477,13 @@ function paintLife(context, time) {
 			rect(context, look, 65, 1, 2, '#101014');
 		}
 	}
-	else
+	else {
+		//the light of the flat shines out through the lens
+		if (dark)
+			glow(context, 160, 66, 18, 12, '#e8c878', 0.45, 12);
+
 		paintLens(context, '#e8c878');
+	}
 }
 
 //the fly sits down at one place after another and buzzes in loops between them

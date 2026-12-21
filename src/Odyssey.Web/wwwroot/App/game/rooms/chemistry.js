@@ -1,5 +1,5 @@
-import { ellipse, fade, polygon, rect, track } from '../../engine/paint.js';
-import { paintOn, smallLettering } from '../view.js';
+import { blend, ellipse, fade, polygon, rect, track } from '../../engine/paint.js';
+import { paintOn, paintShaded, smallLettering } from '../view.js';
 import { classroom, frontWall } from './classroom.js';
 
 const flames = [['LI', '#e83850', '#ff98a0'], ['CU', '#38c060', '#a8f8b0'], ['NA', '#f0c830', '#fff8a8'], ['K', '#a858d8', '#e0b8ff']],
@@ -43,8 +43,11 @@ async function dryCell(g) {
 
 //the periodic table between the windows, the fume hood and the cupboard with the chemicals
 function paintLaboratory(context) {
-	rect(context, 47, 25, 60, 42, '#6c4c2c');
-	rect(context, 48, 27, 58, 38, '#f8f4e8');
+	//the hood and the cupboard stand out from the wall against the light, so they throw their shadow on the floor towards the camera
+	polygon(context, [145, 100, 199, 100, 213, 108, 157, 108], fade('#1a1c16', 0.3));
+	rect(context, 47, 25, 60, 42, '#4e3420');
+	rect(context, 47, 25, 60, 1, '#a07850');
+	blend(context, 48, 27, 58, 38, ['#ece2cc', '#dcd0b6'], 8);
 	for (const [column, start] of columns.entries()) {
 		for (let row = start; row < 7; row++)
 			rect(context, 50 + column * 3, 30 + row * 4, 2, 3, groups[column < 2 ? column : column < 12 ? 2 : column < 17 ? 3 : 4]);
@@ -56,26 +59,30 @@ function paintLaboratory(context) {
 	}
 
 	//the hood with its pipe and the glass pulled half down
-	rect(context, 153, 20, 6, 20, '#a0a4a4');
-	rect(context, 153, 20, 2, 20, '#c8ccc8');
-	rect(context, 145, 38, 24, 62, '#d8d8cc');
-	rect(context, 145, 38, 24, 5, '#a8a89c');
-	rect(context, 147, 45, 20, 32, '#303c3c');
-	rect(context, 147, 45, 20, 15, '#7c9c9c');
-	polygon(context, [147, 45, 157, 45, 147, 57], '#a0bcbc');
-	rect(context, 147, 59, 20, 2, '#e8e8dc');
-	rect(context, 150, 70, 4, 7, '#70b878');
-	rect(context, 157, 72, 6, 5, '#c0d8d8');
-	rect(context, 145, 77, 24, 2, '#a8a89c');
-	rect(context, 147, 81, 9, 17, '#c4c4b8');
-	rect(context, 158, 81, 9, 17, '#c4c4b8');
+	rect(context, 153, 20, 6, 20, '#7c807c');
+	rect(context, 153, 20, 2, 20, '#c8c8bc');
+	paintShaded(context, [145, 38, 169, 38, 169, 100, 145, 100], ['#d0ccbc', '#b0ac9c', '#8c897c'], 8, true);
+	rect(context, 145, 38, 24, 5, '#8a887c');
+	rect(context, 145, 38, 24, 1, '#ece4cc');
+	rect(context, 147, 45, 20, 32, '#26302e');
+	blend(context, 147, 45, 20, 15, ['#8cacaa', '#5c7a78'], 6);
+	polygon(context, [147, 45, 157, 45, 147, 57], fade('#e0ecdc', 0.4));
+	rect(context, 147, 59, 20, 2, '#d0ccbc');
+	rect(context, 150, 70, 4, 7, '#5ca064');
+	rect(context, 157, 72, 6, 5, '#a0b8b4');
+	rect(context, 145, 77, 24, 2, '#7c7a6e');
+	rect(context, 147, 81, 9, 17, '#a8a598');
+	rect(context, 158, 81, 9, 17, '#9a978a');
+	rect(context, 145, 38, 1, 62, '#f4e8cc');
 
 	//the cupboard: bottles behind glass, and what is locked away below
-	rect(context, 171, 34, 28, 66, '#8c5c34');
-	rect(context, 171, 34, 28, 2, '#b47c48');
+	paintShaded(context, [171, 34, 199, 34, 199, 100, 171, 100], ['#86583a', '#664226', '#4a2e1a'], 8, true);
+	rect(context, 171, 34, 28, 2, '#c08a54');
+	rect(context, 171, 34, 1, 66, '#c08a54');
 	for (const x of [173, 186]) {
-		rect(context, x, 38, 11, 35, '#4c5c58');
-		rect(context, x, 76, 11, 21, '#7c4c28');
+		rect(context, x, 38, 11, 35, '#30403c');
+		rect(context, x, 76, 11, 21, '#5c3820');
+		rect(context, x, 76, 1, 21, '#8a5c34');
 	}
 
 	const colors = ['#b87030', '#58a0c8', '#c8c8c0', '#58a060', '#c85050', '#d8b848'];
@@ -88,9 +95,13 @@ function paintLaboratory(context) {
 			rect(context, x, y - tall - 1, 2, 1, '#e8e8e0');
 		}
 
-		rect(context, 173, 48 + shelf * 12, 11, 1, '#b47c48');
-		rect(context, 186, 48 + shelf * 12, 11, 1, '#b47c48');
+		rect(context, 173, 48 + shelf * 12, 11, 1, '#a07040');
+		rect(context, 186, 48 + shelf * 12, 11, 1, '#a07040');
 	}
+
+	//the windows in the glass of the cupboard
+	for (const x of [173, 186])
+		polygon(context, [x, 44, x + 4, 38, x + 7, 38, x, 49], fade('#e8f0e0', 0.25));
 
 	rect(context, 187, 80, 9, 10, '#f0c830');
 	rect(context, 189, 82, 5, 4, '#202020');

@@ -1,6 +1,5 @@
 import { forgeLetter, watchingSea } from '../elba.js';
-import { paintShaded } from '../view.js';
-import { createCanvas } from '../../engine/canvas.js';
+import { paintShaded, paintShadows } from '../view.js';
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 
 //the dream of Elba: the terrace where Colonel Campbell watches the door of the study, and now and then the sea
@@ -284,20 +283,6 @@ function paintLit(context, x, y, rx, ry, lit, body, offset = 1) {
 function paintRimmed(context, flat, rim, body) {
 	polygon(context, flat, rim);
 	polygon(context, flat.map((value, i) => i % 2 ? value + 1 : value), body);
-}
-
-//the shapes darkened together by the alpha of the color, so that where they overlap the shadow is no deeper
-function paintShadows(context, width, height, shapes, color, alpha) {
-	const layer = createCanvas(width, height),
-		shadow = layer.getContext('2d');
-
-	for (const shape of shapes)
-		polygon(shadow, shape, color);
-
-	context.save();
-	context.globalAlpha = alpha;
-	context.drawImage(layer, 0, 0);
-	context.restore();
 }
 
 //the brig at anchor, rocking on the swell: three masts with furled sails, a flag at the stern and a rowing boat alongside

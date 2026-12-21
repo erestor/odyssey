@@ -1,4 +1,5 @@
 import { blend, ellipse, fade, paintDots, polygon, rect, seeded } from '../engine/paint.js';
+import { createCanvas } from '../engine/canvas.js';
 import { getGlyph } from '../engine/font.js';
 
 const lastSteps = new Map(); //of those who step aside, see stepAside
@@ -26,6 +27,25 @@ export function leaning(left, right, foot, top, rise = 200, middle = 160) {
 //the corners of a rectangle on a surface, between two places along it and two heights, as a flat list for polygon and paintShaded
 export function outline(surface, from, to, low, high) {
 	return [...surface(from, high), ...surface(to, high), ...surface(to, low), ...surface(from, low)];
+}
+
+//a rectangle on a surface (see outline) shaded through the colors from its top down, or from its left to its right when across
+export function shadeOn(context, surface, from, to, low, high, colors, count = 12, across = false) {
+	paintShaded(context, outline(surface, from, to, low, high), colors, count, across);
+}
+
+//the shapes darkened together by the alpha of the color, so that where they overlap the shadow is no deeper
+export function paintShadows(context, width, height, shapes, color, alpha) {
+	const layer = createCanvas(width, height),
+		shadow = layer.getContext('2d');
+
+	for (const shape of shapes)
+		polygon(shadow, shape, color);
+
+	context.save();
+	context.globalAlpha = alpha;
+	context.drawImage(layer, 0, 0);
+	context.restore();
 }
 
 //a rectangle on a surface, between two places along it and two heights
