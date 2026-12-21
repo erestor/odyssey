@@ -1,5 +1,5 @@
-import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { lettering, nearExit, paintLinoleum, smallLettering } from '../view.js';
+import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { lettering, nearExit, paintShaded, paintShadows, smallLettering } from '../view.js';
 
 const ink = '#2c2420',
 	wood = ['#4c3020', '#7c5434', '#a87848'],
@@ -86,16 +86,27 @@ export async function buyMask(g) {
 }
 
 //seen from the door: the counter on the left with the shelves behind it, the stockroom in the middle, and on the right the masks over
-//the customers' things
+//the customers' things. The two tubes in the ceiling light the back wall from above, and the floor and the side walls grow darker
+//towards the door, where the late afternoon comes in warm through the shop window behind the camera
 function paintBackground(context, width, height) {
-	paintLinoleum(context, [150, 155, 161, 169, 180, 200], 160);
+	paintFloor(context, [150, 155, 161, 169, 180, 200], 160);
+	paintFalloff(context, 0, 150, width, height - 150, '#1c2030', 0, 0.3);
 	paintWear(context);
 	polygon(context, daylight, '#fcecb838');
+	glow(context, 287, 153, 22, 5, '#d8f4f8', 0.35, 12);
+	paintShadows(context, width, height, [
+		[140, 164, 142, 164, 128, 200, 124, 200],
+		[178, 164, 180, 164, 196, 200, 192, 200],
+		[20, 157, 156, 157, 158, 161, 18, 161],
+		[186, 150, 212, 150, 214, 154, 184, 154],
+		[217, 150, 255, 150, 257, 154, 215, 154],
+		[270, 150, 305, 150, 307, 154, 268, 154]
+	], '#1c2030', 0.3);
 
-	polygon(context, [0, 0, width, 0, 306, 14, 14, 14], '#ece8d4');
-	polygon(context, [0, 0, 14, 14, 14, 150, 0, height], '#c4c0a0', '#b8b494', 0.3);
-	polygon(context, [width, 0, 306, 14, 306, 150, width, height], '#b8b494', '#aca888', 0.3);
-	dither(context, 14, 14, 292, 136, '#dcd4b0', '#d0c8a4', 0.3);
+	paintShaded(context, [0, 0, width, 0, 306, 14, 14, 14], ['#c4c0aa', '#e8e4cc'], 6);
+	paintShaded(context, [0, 0, 14, 14, 14, 150, 0, height], ['#8a866c', '#bcb894'], 8, true);
+	paintShaded(context, [width, 0, 306, 14, 306, 150, width, height], ['#b4b090', '#86826a'], 8, true);
+	blend(context, 14, 14, 292, 78, ['#ece0b0', '#dfd2a2', '#cfc294'], 12);
 	rect(context, 14, 14, 292, 1, '#a8a488');
 
 	paintTiles(context);
@@ -103,6 +114,30 @@ function paintBackground(context, width, height) {
 	paintStockroom(context);
 	paintMasks(context);
 	paintCustomersSide(context);
+
+	for (const x of [101, 221])
+		glow(context, x, 9, 70, 24, '#f8fcf0', 0.45, 14);
+
+	finish(context, width, height, { light: '#f0f4e4', shade: '#1c2030', tone: 0.18, vignette: 0.32, colors: 192 });
+}
+
+//linoleum squares between the given heights of the screen, which run away from the camera towards the middle; a smooth version of
+//paintLinoleum in view.js, which dithers
+function paintFloor(context, rows, middle) {
+	const across = (column, y) => [middle + column * (y - 30) * 0.21, y];
+	rect(context, 0, rows[0], 320, 200 - rows[0], '#848874');
+	for (let row = 0; row < rows.length - 1; row++) {
+		for (let column = -11; column < 10; column++) {
+			polygon(context, [...across(column, rows[row]), ...across(column + 1, rows[row]), ...across(column + 1, rows[row + 1]),
+				...across(column, rows[row + 1])], (row + column) % 2 ? '#8a8e78' : '#7a7e6a');
+		}
+	}
+}
+
+//the color laid over a rectangle in strips, from the alpha from at the top to the alpha to at the bottom
+function paintFalloff(context, x, y, width, height, color, from, to) {
+	for (let row = 0; row < height; row++)
+		rect(context, x, y + row, width, 1, fade(color, from + (to - from) * row / Math.max(1, height - 1)));
 }
 
 //two tubes in the ceiling, of which the right one is on its way out
@@ -148,15 +183,18 @@ function paintTiles(context) {
 		}
 	}
 	rect(context, 190, 117, 7, 7, '#8c7c68');
+	paintFalloff(context, 14, 93, 292, 54, '#2c3830', 0, 0.2);
 	rect(context, 14, 91, 292, 2, '#4c7c60');
 	rect(context, 14, 147, 292, 3, '#5c5c50');
 }
 
 function paintShelves(context) {
+	//the back of each compartment in the shadow of the board above it
 	rect(context, 21, 22, 132, 72, '#8c6440');
-	rect(context, 23, 24, 128, 68, '#b89468');
+	for (const [top, bottom] of [[24, 49], [52, 70], [73, 91]])
+		blend(context, 23, top, 128, bottom - top, ['#7c5838', '#ae8a5e', '#bc9a6c'], 8);
+
 	for (const y of shelves) {
-		rect(context, 23, y - 20, 128, 2, '#94704a');
 		rect(context, 21, y, 132, 3, wood[1]);
 		rect(context, 21, y, 132, 1, wood[2]);
 	}
@@ -230,7 +268,7 @@ function paintTin(context, x, y) {
 //strips of plastic instead of a door
 function paintStockroom(context) {
 	rect(context, 157, 61, 26, 89, '#6c7468');
-	rect(context, 159, 63, 22, 87, '#181c20');
+	blend(context, 159, 63, 22, 87, ['#0c1014', '#181c20', '#262824'], 8);
 	rect(context, 161, 118, 12, 32, '#4c3c2c');
 	rect(context, 161, 130, 12, 1, '#2c2018');
 	for (let x = 159; x < 181; x += 4) {

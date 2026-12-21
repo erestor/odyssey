@@ -1,10 +1,11 @@
-import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { groundRoom, jungleExit, paintEarth, paintForest, paintPalm, paintSky } from '../brazil.js';
+import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { castShadow, groundRoom, jungleExit, paintForest, paintHaze, paintHazySky, paintPalm, paintTrodden } from '../brazil.js';
 import { pointAt } from '../maps.js';
-import { partPainter, passers } from '../view.js';
+import { paintShadows, partPainter, passers } from '../view.js';
 
 const far = 80, //the foot of the forest behind the town
 	wood = '#8c6438',
+	shadow = '#1c3040', //the cool blue-green of the shade under the low sun
 	//the ropes with the paper flags; the monkey comes and goes on the first one
 	ropes = [[[-4, 58], [12, 72], [28, 79]], [[128, 80], [162, 92], [198, 80]], [[292, 79], [308, 70], [324, 56]]];
 
@@ -87,19 +88,33 @@ function stall(id, name, x, look, buy, draw) {
 	};
 }
 
+//the hot afternoon of the station: the sun low on the left, golden haze over the town, the cloths lit from above and dark under them,
+//and the shadows of the stalls falling to the right
 function paintBackground(context, width, height) {
 	//the stalls face us across the market place, the path to the jungle leaves between them
-	paintSky(context, width, far);
+	const stalls = [[20, '#e8a428', '#f8ecc8', '#4878b0'], [80, '#48984c', '#f0ecd0', '#c8843c'], [196, '#3c80b4', '#f0f0e4', '#c04848'],
+		[250, '#c03c3c', '#f4e8d0', '#587c48']];
+
+	paintHazySky(context, width, far);
+	paintHaze(context, width, 30, far);
 	paintForest(context, width, far, 17);
+	rect(context, 0, far, width, 96 - far, '#c8a878');
 	paintTown(context);
+	paintHaze(context, width, 60, 96, 0.2);
+	glow(context, 0, far - 20, 130, 34, '#ffe0a0', 0.4, 14);
 	paintPlace(context, width, height);
 	paintPath(context);
-	for (const [x, cloth, stripe, patch] of [[20, '#e8a428', '#f8ecc8', '#4878b0'], [80, '#48984c', '#f0ecd0', '#c8843c'],
-		[196, '#3c80b4', '#f0f0e4', '#c04848'], [250, '#c03c3c', '#f4e8d0', '#587c48']])
+	paintShadows(context, width, height, [castShadow(186, 190, 104, 2, 60), ...stalls.map(([x]) => castShadow(x + 2, x + 48, 152, 6, 60))],
+		shadow, 0.4);
+
+	for (const [x, cloth, stripe, patch] of stalls)
 		paintStall(context, x, cloth, stripe, patch);
 
 	for (const [from, middle, to] of ropes)
 		track(context, [from, middle, to], '#6c5840', 1);
+
+	glow(context, 0, 110, 150, 110, '#ffd890', 0.3, 14);
+	finish(context, width, height, { light: '#f8d8a0', shade: shadow, tone: 0.2, vignette: 0.3, colors: 192 });
 }
 
 //the houses under rusty tin, with the little white church among them
@@ -114,9 +129,15 @@ function paintTown(context) {
 			rect(context, window + 5, top + 12, 1, 7, '#487858');
 		}
 
+		//the sun from the left catches the left edge of a wall, the eaves throw a band of shade under them
+		rect(context, x, top + 8, 1, 40, fade('#fff0c8', 0.5));
+		rect(context, x + wide - 3, top + 8, 3, 40, fade(shadow, 0.25));
+		rect(context, x, top + 10, wide, 3, fade(shadow, 0.3));
 		polygon(context, [x + 3, top, x + wide - 3, top, x + wide + 2, top + 9, x - 2, top + 9], roof);
 		for (let line = x + 4; line < x + wide - 2; line += 4)
 			rect(context, line, top + 1, 1, 8, rib);
+		polygon(context, [x + 3, top, x + 8, top, x + 3, top + 9, x - 2, top + 9], fade('#ffe8b0', 0.3));
+		rect(context, x + 3, top, wide - 6, 1, fade('#ffe8b0', 0.5));
 		rect(context, x - 2, top + 9, wide + 4, 1, '#4c3428');
 	}
 
@@ -137,7 +158,7 @@ function paintTown(context) {
 //trodden earth with straw and peel
 function paintPlace(context, width, height) {
 	const random = seeded(29);
-	paintEarth(context, width, height, 96, random, [[58, 184, 22, 4], [236, 190, 27, 4], [286, 168, 13, 2]]);
+	paintTrodden(context, width, height, 96, random, [[58, 184, 22, 4], [236, 190, 27, 4], [286, 168, 13, 2]]);
 	for (let straw = 0; straw < 90; straw++) {
 		const x = random() * width,
 			y = 154 + random() * 45;
@@ -160,6 +181,7 @@ function paintPath(context) {
 	polygon(context, [149, 80, 155, 73, 165, 73, 171, 80, 172, 103, 148, 103], '#0c1c18');
 	polygon(context, [154, 84, 158, 79, 162, 79, 166, 84, 166, 98, 154, 98], '#2c5c40');
 	rect(context, 157, 84, 6, 12, '#78a868');
+	glow(context, 160, 90, 9, 11, '#e0f0a0', 0.5, 10);
 	//trodden lighter than the rest, and lost in it before it reaches us
 	for (let y = 95; y < 168; y++) {
 		const near = (y - 95) / 73,
@@ -189,26 +211,32 @@ function paintPath(context) {
 	paintPalm(context, 186, 104, 64, 6, '#7c6040', '#2c6c34', '#58a048');
 }
 
-//the sagging cloth on its crooked poles, and the dark under it
+//the sagging cloth on its crooked poles, lit from above and to the left, and the dark under it
 function paintStall(context, x, cloth, stripe, patch) {
-	ellipse(context, x + 25, 153, 31, 4, '#5c3c2450');
-	rect(context, x + 2, 96, 46, 54, '#4c3828');
-	dither(context, x + 2, 96, 46, 14, '#34261c', '#4c3828', 0.5);
-	for (const [top, foot] of [[4, 1], [44, 47]])
+	blend(context, x + 2, 96, 46, 54, ['#1c1814', '#2c2219', '#3c2c20', '#4c3828'], 12);
+	for (const [top, foot] of [[4, 1], [44, 47]]) {
 		track(context, [[x + top, 86], [x + foot, 152]], wood, 2);
+		track(context, [[x + top - 1, 86], [x + foot - 1, 152]], '#c09058', 1);
+	}
 
 	const sag = part => Math.sin(part * Math.PI) * 3;
 	for (let strip = 0; strip < 8; strip++) {
 		const from = strip / 8,
 			to = (strip + 1) / 8,
-			color = strip % 2 ? stripe : cloth;
+			color = strip % 2 ? stripe : cloth,
+			light = strip < 4 ? fade('#fff4d0', (3.5 - strip) / 3.5 * 0.15) : fade(shadow, (strip - 3.5) / 3.5 * 0.25),
+			slope = [x + 6 + from * 38, 78 + sag(from), x + 6 + to * 38, 78 + sag(to),
+				x - 4 + to * 58, 94 + sag(to), x - 4 + from * 58, 94 + sag(from)];
 
-		polygon(context, [x + 6 + from * 38, 78 + sag(from), x + 6 + to * 38, 78 + sag(to),
-			x - 4 + to * 58, 94 + sag(to), x - 4 + from * 58, 94 + sag(from)], color);
+		polygon(context, slope, color);
+		polygon(context, slope, light);
 		rect(context, x - 4 + from * 58, 94 + sag(from + 0.06), 7, 5, color);
 		rect(context, x - 3 + from * 58, 99 + sag(from + 0.06), 5, 1, color);
-		rect(context, x - 4 + from * 58, 94 + sag(from + 0.06), 7, 1, '#00000038');
+		rect(context, x - 4 + from * 58, 94 + sag(from + 0.06), 7, 6, fade(shadow, 0.15));
+		rect(context, x - 4 + from * 58, 94 + sag(from + 0.06), 7, 1, fade(shadow, 0.35));
 	}
+
+	track(context, [[x + 6, 78], [x + 25, 81], [x + 44, 78]], fade('#fff8e0', 0.6), 1);
 
 	polygon(context, [x + 31, 84, x + 39, 85, x + 40, 92, x + 32, 91], patch);
 	for (const [dx, y] of [[30, 85], [39, 87], [33, 92], [38, 92]])
@@ -223,7 +251,9 @@ function paintBoards(context, x, shade) {
 		rect(context, x + board + 3, 133 + board * 3 % 11, 1, 6, '#b08450');
 	}
 
-	rect(context, x, 129, 50, 2, '#00000040');
+	for (let part = 1; part < 5; part++)
+		rect(context, x + 10 + part * 8, 129, 8, 22, fade(shadow, part * 0.06));
+	rect(context, x, 129, 50, 2, fade(shadow, 0.4));
 	rect(context, x, 149, 50, 2, '#4c3420');
 	rect(context, x - 2, 126, 54, 3, shade);
 	rect(context, x - 2, 126, 54, 1, '#ecd8a4');

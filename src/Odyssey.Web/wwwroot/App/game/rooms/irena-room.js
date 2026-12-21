@@ -1,6 +1,6 @@
 import { createCanvas } from '../../engine/canvas.js';
-import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { flatWall, paintCornerRoom, plane } from '../view.js';
+import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { flatWall, paintShaded, plane, shadeOn } from '../view.js';
 
 const warning = 'Irena, it\'s Olda. A man with a Macrospore briefcase is coming. Tell him nothing.';
 
@@ -95,10 +95,12 @@ async function opening(g) {
 	irena.attend(null);
 }
 
+//The light: the clear autumn morning of the street outside, with the sun still low beyond the window. It shines in pale over
+//the desk and lays a patch of light, crossed by the shadow of the window's bars, on the floor in front of it; it brightens the wall and
+//the ceiling round the window, puts a rim on what stands on the desk against it, and leaves the near end of the room, with the door and
+//the bed, in the shade. The desk lamp is on.
 function paintBackground(context, width, height) {
-	paintCornerRoom(context, width, height, long, short, { ceiling: '#f8f0e8', wall: '#f0dccc', wallDither: '#ecd4c4', side: '#e0c8b8',
-		sideDither: '#d8bcac', floor: '#b8844c', floorDither: '#ac7844' });
-	paintShell(context);
+	paintShell(context, width, height);
 
 	hang(context, 5, 96, 26, 71, paintDoor);
 	paintCoat(context);
@@ -114,10 +116,10 @@ function paintBackground(context, width, height) {
 	paintDesk(context);
 	paintScreen(context, 400); //for the credits, which show the room without its objects
 
-	//a ficus in the corner
+	//a ficus in the corner, its leaves lighter on the side of the window
 	rect(context, 291, 152, 14, 13, '#e8e0d4');
 	rect(context, 291, 152, 14, 2, '#ffffff');
-	rect(context, 302, 154, 3, 11, '#ccc0b4');
+	rect(context, 302, 154, 3, 11, '#bcaea2');
 	track(context, [[297, 152], [298, 128], [296, 112]], '#7c5c3c', 2);
 	const random = seeded(51);
 	for (let leaf = 0; leaf < 46; leaf++) {
@@ -125,18 +127,36 @@ function paintBackground(context, width, height) {
 			out = Math.sqrt(random()) * 15;
 
 		ellipse(context, Math.round(297 + Math.cos(angle) * out), Math.round(115 + Math.sin(angle) * out), 3, 2,
-			['#3c7040', '#4c8848', '#70ac60'][leaf % 3]);
+			(Math.cos(angle) < 0 ? ['#4c8848', '#70ac60', '#9cc878'] : ['#2c5434', '#3c7040', '#4c8848'])[leaf % 3]);
 	}
 
 	//the round rug
 	for (const [wide, high, color] of [[58, 10, '#b87088'], [55, 9, '#f4e4dc'], [46, 7, '#d8a0b0'], [38, 6, '#f4e4dc'], [22, 3, '#b87088']])
 		ellipse(context, 118, 188, wide, high, color);
 
-	//a ball of paper for a lamp
+	//a ball of paper for a lamp, switched off, lit from below by the window
 	rect(context, 214, 0, 1, 10, '#b8a8a0');
-	ellipse(context, 214, 18, 12, 10, '#fff8e4', '#f8e8c8', 0.3);
+	ellipse(context, 214, 18, 12, 10, '#e8d8c4');
+	ellipse(context, 216, 20, 9, 7, '#fcf0dc');
 	for (const [y, half] of [[12, 9], [16, 11], [20, 11], [24, 8]])
-		rect(context, 214 - half, y, half * 2, 1, '#ecdcc0');
+		rect(context, 214 - half, y, half * 2, 1, fade('#a88868', 0.3));
+
+	paintLight(context);
+	finish(context, width, height, { light: '#f8f0dc', shade: '#22203a', tone: 0.15, vignette: 0.4, colors: 192 });
+}
+
+//the near end of the room in the shade, a glow round the window, the shaft of the sun over the desk and its patch on the floor with
+//the shadow of the window's cross in it, and the pool of the desk lamp
+function paintLight(context) {
+	glow(context, 0, 120, 190, 160, '#262446', 0.4, 14);
+	glow(context, 258, 62, 46, 40, '#fff8e8', 0.4, 12);
+	polygon(context, [240, 46, 282, 40, 218, 164, 156, 168], fade('#f8f8f0', 0.07));
+	glow(context, 172, 182, 46, 16, '#fcecd0', 0.45, 12);
+	polygon(context, [156, 168, 218, 164, 198, 194, 126, 198], fade('#fcecd0', 0.32));
+	polygon(context, [162, 170, 212, 167, 196, 190, 134, 194], fade('#fffcf0', 0.2));
+	polygon(context, [186, 166, 188, 166, 163, 196, 161, 196], fade('#2c2438', 0.2));
+	polygon(context, [145, 181, 210, 177, 210, 178, 144, 182], fade('#2c2438', 0.2));
+	glow(context, 235, 124, 14, 6, '#fff0b0', 0.6, 12);
 }
 
 //a picture painted flat and hung on the long wall with its upper left corner at x, y: its columns follow the perspective
@@ -152,24 +172,31 @@ function hang(context, x, y, width, height, paint) {
 		context.drawImage(flat, column, 0, 1, height, x + column, Math.round(y + column * slope), 1, height);
 }
 
-//striped wallpaper, white skirting boards and floorboards along the wall
-function paintShell(context) {
+//the ceiling, the striped wallpaper, lighter towards the window and darker on the short wall beside it, white skirting boards,
+//and the floorboards along the wall, lighter in the back
+function paintShell(context, width, height) {
+	blend(context, 0, 0, width, 40, ['#d4c8cc', '#ece4e0'], 8);
+	shadeOn(context, short, 0, 1, 0, 1, ['#ecccc4', '#d0aaa8'], 8, true);
+	shadeOn(context, long, 0, 1, 0, 1, ['#d4a4a4', '#e8bab4', '#f4cac0', '#fcd8cc'], 16, true);
+	paintShaded(context, [0, 168, 290, 138, 320, 150, width, height, 0, height], ['#cc985c', '#b07c48', '#8c6038', '#6c4828'], 16);
 	for (let x = 4; x < 320; x += 12) {
-		wall.paint(context, x, 0, 5, 150, '#e8c8bc');
-		wall.paint(context, x + 2, 0, 1, 150, '#f4e0d4');
+		wall.paint(context, x, 0, 5, 150, fade('#c88c84', 0.16));
+		wall.paint(context, x + 2, 0, 1, 150, fade('#fff4e8', 0.3));
 	}
 
-	wall.paint(context, 0, 145, 320, 5, '#f8f4ec');
-	wall.paint(context, 0, 144, 320, 1, '#c8b0a0');
-	wall.paint(context, 0, 0, 320, 3, '#f8f4ec');
-	polygon(context, [...short(0, 0.04), ...short(1, 0.04), ...short(1), ...short(0)], '#ece0d4');
+	wall.paint(context, 0, 145, 320, 5, '#f8ecdc');
+	wall.paint(context, 0, 144, 320, 1, fade('#5a3a30', 0.25));
+	wall.paint(context, 0, 0, 320, 3, '#f8ece0');
+	wall.paint(context, 0, 3, 320, 2, fade('#5a3a30', 0.12));
+	polygon(context, [...short(0, 0.04), ...short(1, 0.04), ...short(1), ...short(0)], '#dcc8b8');
 	for (const [index, down] of [5, 11, 18, 26, 35, 45, 56].entries()) {
 		const end = Math.min(320, 290 + down * 2),
 			line = x => 168 + down - x * 0.1034;
 
-		track(context, [[0, line(0)], [end, line(end)]], '#94643c', 1);
+		track(context, [[0, line(0)], [end, line(end)]], fade('#4a2a14', 0.4), 1);
+		track(context, [[0, line(0) + 1], [end, line(end) + 1]], fade('#f8e8cc', 0.12), 1);
 		for (let x = 20 + index * 37 % 70; x < end; x += 84)
-			rect(context, x, Math.round(line(x)), 1, 5 + index, '#94643c');
+			rect(context, x, Math.round(line(x)), 1, 5 + index, fade('#4a2a14', 0.4));
 	}
 }
 
@@ -221,7 +248,7 @@ function paintPoster(context, width, height, sky, title) {
 
 function paintShip(context, width, height) {
 	paintPoster(context, width, height, '#1c2c64', '#f0c048');
-	dither(context, 1, 12, width - 2, 8, '#1c2c64', '#40508c', 0.4);
+	blend(context, 1, 1, width - 2, 20, ['#141c48', '#1c2c64', '#40508c'], 8);
 	ellipse(context, 16, 7, 4, 4, '#f8f0b8');
 	for (const [x, y] of [[3, 4], [8, 2], [5, 10], [20, 14]])
 		rect(context, x, y, 1, 1, '#f8f8f0');
@@ -242,7 +269,7 @@ function paintShip(context, width, height) {
 
 function paintCastle(context, width, height) {
 	paintPoster(context, width, height, '#e88c70', '#f8e8c0');
-	dither(context, 1, 1, width - 2, 9, '#985c90', '#e88c70', 0.35);
+	blend(context, 1, 1, width - 2, 12, ['#985c90', '#e88c70'], 6);
 	polygon(context, [1, 27, 1, 23, 7, 18, 17, 18, 22, 22, 22, 27], '#386048');
 	rect(context, 7, 12, 10, 8, '#80809c');
 	for (const [x, top] of [[5, 9], [15, 8], [10, 5]]) {
@@ -338,7 +365,7 @@ function paintShelf(context, width) {
 //the cutting about the Pirate with his photograph, a photo of friends, a postcard of the sea and her map of a maze
 function paintCorkboard(context, width, height) {
 	rect(context, 0, 0, width, height, '#fffaf0');
-	dither(context, 1, 1, width - 2, height - 2, '#d0a068', '#c09058', 0.3);
+	blend(context, 1, 1, width - 2, height - 2, ['#d8a870', '#c09058'], 6);
 	rect(context, 3, 3, 10, 13, '#f0ece0');
 	rect(context, 4, 4, 8, 2, '#282828');
 	rect(context, 4, 7, 4, 5, '#707070');
@@ -361,21 +388,28 @@ function paintCorkboard(context, width, height) {
 		rect(context, x, y, 2, 2, color);
 }
 
-//the neighbour's roof and the flats of Skalka between lilac curtains, tied back with ribbons, and pots on the sill
+//the neighbour's roof and the flats of Skalka in the morning mist between lilac curtains, lit from behind and tied back with ribbons,
+//and pots on the sill
 function paintWindow(context) {
 	rect(context, 4, 2, 38, 42, '#fffaf0');
-	dither(context, 6, 4, 34, 36, '#a8c0d8', '#c0d0dc', 0.4);
+	blend(context, 6, 4, 34, 36, ['#88acdc', '#bcd0e4', '#eceee8'], 12);
 	for (const [x, y, wide] of [[7, 14, 10], [27, 11, 12]]) {
-		rect(context, x, y, wide, 26, '#b4bcc8');
+		rect(context, x, y, wide, 26, '#c4c4cc');
+		rect(context, x + wide - 1, y, 1, 26, '#f8f0e0');
 		for (let row = y + 2; row < 34; row += 4) {
 			for (let column = x + 1; column < x + wide - 1; column += 3)
-				rect(context, column, row, 1, 2, '#98a4b4');
+				rect(context, column, row, 1, 2, '#9ca4b8');
 		}
 	}
 
-	polygon(context, [12, 33, 18, 25, 33, 25, 39, 33], '#a05040');
+	for (let y = 18; y < 34; y++)
+		rect(context, 6, y, 34, 1, fade('#eef0f4', (y - 18) / 16 * 0.55));
+
+	polygon(context, [12, 33, 18, 25, 33, 25, 39, 33], '#b85c44');
+	track(context, [[33, 25], [39, 33]], '#f0a070', 1);
 	rect(context, 28, 21, 3, 6, '#8c5c4c');
-	rect(context, 14, 33, 24, 7, '#d8ccb0');
+	rect(context, 30, 21, 1, 6, '#e0a080');
+	rect(context, 14, 33, 24, 7, '#e8d4b0');
 	rect(context, 6, 37, 34, 3, '#6c8050');
 	rect(context, 22, 4, 2, 36, '#fffaf0');
 	rect(context, 6, 15, 34, 1, '#fffaf0');
@@ -384,6 +418,7 @@ function paintWindow(context) {
 		for (let y = 1; y < 46; y++) {
 			const wide = y < 28 ? Math.round(10 - y * 0.2) : Math.round(4 + (y - 28) * 0.12);
 			rect(context, right ? 45 - wide : 1, y, wide, 1, '#c8a0d0');
+			rect(context, right ? 45 - wide : wide, y, 1, 1, '#f0dcf0');
 			rect(context, right ? 43 : 2, y, 1, 1, '#e0c4e4');
 			if (wide > 5)
 				rect(context, right ? 40 : 5, y, 1, 1, '#b088bc');
@@ -405,16 +440,16 @@ function paintWindow(context) {
 function paintRadiator(context) {
 	for (let x = 244; x < 278; x += 4) {
 		const y = Math.round(100 - (x - 244) * 0.03);
-		rect(context, x, y, 3, 34, '#fffaf0');
-		rect(context, x + 2, y + 1, 1, 33, '#d4c4b4');
+		rect(context, x, y, 3, 34, '#f0e4d8');
+		rect(context, x + 2, y + 1, 1, 33, '#bca898');
 	}
 }
 
 //the bed is made: a cover with roses, two pillows and a cushion, a plush tentacle, and the magazine she reads before she sleeps
 function paintBed(context) {
 	polygon(context, [46, 148, 106, 142, 106, 157, 46, 163], '#f8f0f0');
-	polygon(context, [62, 146, 106, 142, 106, 157, 62, 161], '#e8b0c0', '#f0c0cc', 0.4);
-	polygon(context, [46, 163, 106, 157, 106, 170, 46, 176], '#d898ac', '#cc88a0', 0.3);
+	paintShaded(context, [62, 146, 106, 142, 106, 157, 62, 161], ['#f4c8d0', '#e4aabb'], 6);
+	paintShaded(context, [46, 163, 106, 157, 106, 170, 46, 176], ['#e0a0b4', '#c47c96'], 6);
 	polygon(context, [46, 163, 62, 161, 62, 164, 46, 166], '#ffffff');
 	polygon(context, [62, 146, 67, 145, 67, 161, 62, 161], '#fff4f4');
 	for (const [x, y] of [[72, 149], [80, 154], [101, 146], [73, 157], [102, 153],
@@ -459,7 +494,8 @@ function paintBed(context) {
 //the white chest of drawers: the telephone and the answering machine, flowers, and what belongs in front of a mirror
 function paintDrawers(context) {
 	ellipse(context, 168, 110, 9, 13, '#d8a850');
-	ellipse(context, 168, 110, 7, 11, '#c8dce4', '#dcecf0', 0.4);
+	ellipse(context, 168, 110, 7, 11, '#c8dce4');
+	ellipse(context, 166, 107, 4, 6, '#e0eef2');
 	track(context, [[164, 112], [170, 103]], '#ffffff', 1);
 	rect(context, 174, 100, 5, 6, '#ffffff');
 	rect(context, 175, 101, 3, 4, '#88b0c8');
@@ -511,27 +547,31 @@ function paintDrawers(context) {
 	rect(context, 177, 123, 6, 1, '#609050');
 }
 
-//the desk: its top with everything in its place, and the end that the camera sees
+//the desk: its top with everything in its place, in the sun from the window behind it, and the end that the camera sees, in its shade
 function paintDesk(context) {
-	polygon(context, [222, 126, 264, 121, 268, 157, 219, 157], '#e0b078', '#d8a46c', 0.3);
+	paintShaded(context, [222, 126, 264, 121, 268, 157, 219, 157], ['#f4d4a8', '#e0b888', '#d0a474'], 10);
 	rect(context, 219, 157, 49, 3, '#c08850');
-	rect(context, 221, 160, 45, 19, '#d09c60');
-	dither(context, 224, 162, 39, 15, '#c89458', '#c08c50', 0.3);
-	rect(context, 219, 160, 2, 19, '#a87040');
-	rect(context, 266, 160, 2, 19, '#a87040');
+	rect(context, 219, 157, 49, 1, '#ecbc84');
+	rect(context, 221, 160, 45, 19, '#b88450');
+	blend(context, 224, 162, 39, 15, ['#a87444', '#946438'], 6);
+	rect(context, 219, 160, 2, 19, '#8c5a30');
+	rect(context, 266, 160, 2, 19, '#8c5a30');
+	rect(context, 219, 179, 49, 2, fade('#2a1410', 0.3));
 
 	//the lamp from the window
 	ellipse(context, 230, 130, 4, 2, '#901c28');
 	track(context, [[230, 129], [226, 118], [232, 110]], '#504850', 1);
 	polygon(context, [229, 108, 235, 106, 240, 115, 230, 117], '#d83040');
 	polygon(context, [229, 108, 231, 107, 232, 117, 230, 117], '#f06068');
+	track(context, [[230, 107], [235, 105]], '#fff0c8', 1);
 	rect(context, 231, 117, 8, 1, '#fff0a0');
 
-	//the monitor, turned to her chair
+	//the monitor, turned to her chair, with the sun along its top
 	polygon(context, [240, 145, 262, 142, 264, 148, 242, 151], '#b8ac98');
-	polygon(context, [237, 120, 247, 117, 266, 121, 256, 125], '#f0e8d8');
-	polygon(context, [256, 125, 266, 121, 266, 142, 256, 148], '#b8ac98');
-	polygon(context, [237, 120, 256, 125, 256, 148, 237, 142], '#dcd0bc');
+	polygon(context, [237, 120, 247, 117, 266, 121, 256, 125], '#f8f0e0');
+	polygon(context, [256, 125, 266, 121, 266, 142, 256, 148], '#a89c88');
+	polygon(context, [237, 120, 256, 125, 256, 148, 237, 142], '#cfc2ac');
+	track(context, [[237, 120], [247, 117], [266, 121]], '#fffcf0', 1);
 	polygon(context, [239, 123, 254, 127, 254, 144, 239, 139], '#142c58');
 	for (const y of [128, 131, 134, 137])
 		rect(context, 259, y, 5, 1, '#988c78');
@@ -567,12 +607,13 @@ function paintDesk(context) {
 	rect(context, 278, 170, 1, 1, '#40e060');
 }
 
-//the swivel chair turns with her
+//the swivel chair turns with her, and throws its shadow towards the camera in the sun from the window
 function paintChair(context, time, g) {
 	const { dir } = g.actor('irena'),
 		pad = '#b05880',
 		shade = '#883c60';
 
+	ellipse(context, 202, 181, 10, 3, fade('#2c2438', 0.25));
 	ellipse(context, 210, 176, 9, 2, '#504850');
 	rect(context, 209, 167, 2, 9, '#504850');
 	ellipse(context, 210, 166, 9, 3, shade);

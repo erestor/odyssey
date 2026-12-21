@@ -1,6 +1,6 @@
-import { clipped, dither, ellipse, fade, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { blend, clipped, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
 import { hallRoom, paintVisitor, sideExit, visitorLooks } from '../invex.js';
-import { lettering, paintOn, plane } from '../view.js';
+import { lettering, paintOn, paintShaded, plane, shadeOn } from '../view.js';
 
 //the hall is seen along the queue: the arches of pavilion A run away to the stand at the far end, where the man in the goggles gropes about.
 //everything gets smaller towards this point; what is as near as the front of the hall has a size of 1
@@ -106,12 +106,18 @@ function inside(points, size) {
 	return points.map(([x, y]) => [x + (x < far.x ? 2 : -2) * size, y + 2 * size]);
 }
 
+//Daylight falls in through the glass between the arches, cool and from above: the far end of the hall is pale with haze, the arches
+//near us are darker and stand out against the glass. Down on the floor the stand is a dark box lit by its neon, its spotlights and
+//the monitor, and its glow spills over the carpet in front.
 function paintBackground(context, width, height) {
 	paintArches(context);
-	polygon(context, [far.x - 42, 112, far.x + 42, 112, width, 150, width, height, 0, height, 0, 150], '#8a8478', '#7a7468', 0.35);
+	paintShaded(context, [far.x - 42, 112, far.x + 42, 112, width, 150, width, height, 0, height, 0, 150],
+		['#b0aca2', '#928c80', '#6e685e', '#4c4842'], 16);
+
 	paintCarpet(context, height);
 	paintNeighbours(context);
 	paintStage(context);
+	finish(context, width, height, { light: '#e8f0f8', shade: '#1c1830', tone: 0.18, vignette: 0.4, colors: 192 });
 }
 
 //what stands before the neon of the stage
@@ -121,30 +127,40 @@ function paintFront(context) {
 	paintBin(context);
 }
 
-//concrete arches with glass between them, each seen through the one before it
+//concrete arches with glass between them, each seen through the one before it: every bay further away is hazier, and the arches
+//turn from darker concrete with a lit rim near us to the pale grey of the haze far away
 function paintArches(context) {
-	const bars = [-0.92, -0.8, -0.65, -0.45, -0.2, 0.2, 0.45, 0.65, 0.8, 0.92];
+	const bars = [-0.92, -0.8, -0.65, -0.45, -0.2, 0.2, 0.45, 0.65, 0.8, 0.92],
+		faces = ramp(['#c8c0b0', '#dcdcd8', '#e4eaee'], arches.length),
+		shades = ramp(['#6a665e', '#98a0a4', '#c0ccd4'], arches.length);
 
-	rect(context, 0, 0, 320, 160, '#86a6c0');
+	blend(context, 0, 0, 320, 160, ['#5e82a6', '#82a6c4', '#b0cade', '#dce8f0'], 32);
 	for (const [index, size] of arches.entries()) {
 		const points = archLine(size),
 			next = arches[index + 1];
 
-		polygon(context, points.flat(), index % 2 ? '#9cbcd2' : '#8eb0c8', '#b4d0e0', 0.2 + index * 0.06);
+		polygon(context, points.flat(), fade('#e4eef4', index % 2 ? 0.16 : 0.1));
 		if (next) {
 			for (const along of bars)
-				track(context, [archPoint(size, along), archPoint(next, along)], '#6c8698', 1);
+				track(context, [archPoint(size, along), archPoint(next, along)], fade('#2c4458', 0.5 - index * 0.05), 1);
 		}
 
-		track(context, inside(points, size), '#a8a498', Math.max(1, Math.round(7 * size)));
-		track(context, points, '#f0ece0', Math.max(1, Math.round(6 * size)));
+		track(context, inside(points, size), shades[index], Math.max(1, Math.round(7 * size)));
+		track(context, points, faces[index], Math.max(1, Math.round(6 * size)));
+
+		//the edge that faces the glass catches the daylight; a negative size pushes the line outwards
+		track(context, inside(points, -1.3 * size), fade('#fffcf0', 0.8 - index * 0.08), 1);
 	}
 }
 
 //a carpet down the middle, worn where everybody walks, with leaflets nobody wanted
 function paintCarpet(context, height) {
-	polygon(context, [118, 128, 202, 128, 276, height, 44, height], '#34406c', '#2c365e', 0.4);
-	polygon(context, [146, 128, 174, 128, 200, height, 120, height], '#46527c', '#34406c', 0.5);
+	paintShaded(context, [118, 128, 202, 128, 276, height, 44, height], ['#48528a', '#343f6c', '#222a4a'], 12);
+	paintShaded(context, [146, 128, 174, 128, 200, height, 120, height], ['#5c6898', '#46527c', '#2e385c'], 12);
+
+	//the neon of the stand on the carpet before it
+	glow(context, 160, 132, 76, 16, '#b060e0', 0.6, 14);
+	glow(context, 160, 129, 84, 5, '#40e0f0', 0.35, 12);
 	track(context, [[118, 128], [44, height]], '#c0a040', 1);
 	track(context, [[202, 128], [276, height]], '#c0a040', 1);
 	const random = seeded(21);
@@ -159,35 +175,54 @@ function paintCarpet(context, height) {
 	}
 }
 
-//stands along the right wall
+//stands along the right wall, paler the further they are, their monitors glowing
 function paintNeighbours(context) {
 	const stands = [[0.6, 0.44, '#3a8a6a', '#60c0a0'], [0.84, 0.64, '#c06030', '#f0c060'], [1.25, 0.9, '#7040a0', '#80c0f0']];
 	for (const [near, back, color, light] of stands) {
-		const side = plane(far.x + 152 * back, far.y + 52 * back, 62 * back, far.x + 152 * near, far.y + 52 * near, 62 * near);
-		paintOn(context, side, 0, 1, 0, 1, '#d8d8e0', '#c8c8d2', 0.3);
+		const side = plane(far.x + 152 * back, far.y + 52 * back, 62 * back, far.x + 152 * near, far.y + 52 * near, 62 * near),
+			haze = fade('#e0e8f0', 0.4 - near * 0.3);
+
+		track(context, [side(0), side(1)].map(([x, y]) => [x - 2, y + 1]), fade('#141420', 0.35), Math.max(2, Math.round(3 * near)));
+		shadeOn(context, side, 0, 1, 0.3, 0.8, ['#e4e4ec', '#c4c4d0', '#a0a0b0'], 12, true);
 		paintOn(context, side, 0, 1, 0.8, 1, color);
-		paintOn(context, side, 0, 1, 0, 0.3, '#8a8a98');
+		paintOn(context, side, 0, 1, 0.97, 1, fade('#ffffff', 0.3));
+		shadeOn(context, side, 0, 1, 0, 0.3, ['#8e8e9c', '#6c6c7a', '#545462'], 8, true);
 		for (const from of [0.12, 0.56]) {
+			const [x, y] = side(from + 0.16, 0.55);
+			glow(context, x, y, 16 * near, 9 * near, light, 0.4, 12);
 			paintOn(context, side, from, from + 0.32, 0.4, 0.7, '#24242c');
 			paintOn(context, side, from + 0.05, from + 0.27, 0.45, 0.65, light);
+			paintOn(context, side, from + 0.05, from + 0.27, 0.6, 0.65, fade('#ffffff', 0.3));
 		}
+
+		paintOn(context, side, 0, 1, 0, 1, haze);
 	}
 }
 
 //the dark stand with its stage, the ring for the player and the monitor
 function paintStage(context) {
-	dither(context, 102, 40, 116, 80, '#16121f', '#221a34', 0.35);
+	//the neon tubes (drawn in paintLife) light the glass round the stand
+	glow(context, 160, 40, 76, 10, '#ff50c0', 0.35, 14);
+	glow(context, 102, 80, 8, 44, '#ff50c0', 0.35, 12);
+	glow(context, 217, 80, 8, 44, '#ff50c0', 0.35, 12);
+	blend(context, 102, 40, 116, 80, ['#241c38', '#18121f', '#0e0a14'], 16);
 	rect(context, 107, 45, 106, 12, '#08060c');
 	lettering(context, 'VIRTUAL REALITY', 118, 47, '#f0f0ff');
+
+	//the monitor lights the back of the stand
+	glow(context, monitor.x + monitor.width / 2, monitor.y + monitor.height / 2, 34, 24, '#8898b8', 0.4, 14);
 
 	//the light of the spotlights
 	polygon(context, [player.x - 3, 60, player.x + 3, 60, player.x + 20, 121, player.x - 20, 121], '#c0a0ff33');
 	for (const x of [113, player.x, 163, 205]) {
+		glow(context, x, 61, 7, 4, '#f0e8ff', 0.7, 10);
 		rect(context, x - 2, 57, 5, 3, '#3a3a44');
+		rect(context, x - 2, 57, 5, 1, '#5a5a66');
 		rect(context, x - 1, 60, 3, 1, '#f0e8ff');
 	}
 
-	polygon(context, [100, 117, 220, 117, 230, 127, 90, 127], '#3c3454', '#4a4068', 0.4);
+	paintShaded(context, [100, 117, 220, 117, 230, 127, 90, 127], ['#2c2640', '#3c3456', '#544a74'], 8);
+	glow(context, player.x, player.y + 1, 26, 6, '#d0b0ff', 0.5, 12);
 	rect(context, 90, 127, 140, 6, '#1c1628');
 	for (let x = 94; x < 228; x += 8)
 		rect(context, x, 129, 4, 2, '#3c3454');
@@ -196,10 +231,12 @@ function paintStage(context) {
 	rect(context, monitor.x - 3, monitor.y - 3, monitor.width + 6, 1, '#4a4a54');
 	rect(context, monitor.x + 14, monitor.y + monitor.height + 3, 8, 8, '#0c0c10');
 
-	//the computers that do all this, and their cables
+	//the computers that do all this, lit from the spotlights above, and their cables
 	rect(context, 172, 98, 38, 20, '#4a4a58');
 	for (const x of [172, 185, 198]) {
 		rect(context, x, 98, 12, 20, '#686878');
+		rect(context, x, 98, 12, 1, '#9898a8');
+		rect(context, x + 10, 99, 2, 19, fade('#101018', 0.35));
 		rect(context, x + 2, 101, 8, 1, '#2a2a34');
 		rect(context, x + 2, 104, 8, 1, '#2a2a34');
 		rect(context, x + 2, 112, 8, 4, '#4a4a58');
@@ -208,6 +245,7 @@ function paintStage(context) {
 	track(context, [[player.x + 12, 121], [158, 124], [166, 119], [173, 117]], '#0c0c10', 1);
 	ellipse(context, player.x, player.y, 15, 4, '#14101e');
 	ellipse(context, player.x, player.y, 13, 3, '#4a4068');
+	ellipse(context, player.x - 2, player.y - 1, 9, 1, '#6a5c90');
 }
 
 //how long it takes to get there
@@ -232,11 +270,16 @@ function paintDiskStand(context) {
 	lettering(context, 'CHEAPEST', 223, 73, '#c01818');
 	lettering(context, 'AT THE FAIR', 215, 82, '#c01818');
 
+	polygon(context, [218, 146, 272, 146, 276, 151, 216, 151], fade('#141018', 0.35));
 	polygon(context, [220, 126, 226, 119, 272, 119, 270, 126], '#b08a5c');
 	rect(context, 220, 126, 50, 22, '#7a5432');
 	rect(context, 220, 126, 50, 1, '#c8a070');
 	for (let x = 230; x < 270; x += 10)
 		rect(context, x, 128, 1, 20, '#64442a');
+
+	//the front of the table is turned away from the light above
+	rect(context, 220, 136, 50, 6, fade('#1a1010', 0.15));
+	rect(context, 220, 142, 50, 6, fade('#1a1010', 0.3));
 
 	//the taller piles stand at the back
 	for (const [column, boxes] of [5, 6, 4, 5].entries()) {
@@ -263,7 +306,9 @@ function paintDiskStand(context) {
 
 //a litter bin that has had enough
 function paintBin(context) {
+	ellipse(context, 205, 149, 8, 2, fade('#141018', 0.35));
 	polygon(context, [198, 136, 211, 136, 209, 149, 200, 149], '#4a6050');
+	polygon(context, [206, 137, 211, 137, 209, 149, 205, 149], fade('#101818', 0.3));
 	rect(context, 197, 135, 15, 2, '#6a8070');
 	const rubbish = [[198, 132, '#f0f0e8'], [202, 130, '#e8d870'], [206, 132, '#e0a0b0'], [204, 133, '#f0f0e8'], [194, 147, '#f0f0e8'], [212, 148, '#e8d870']];
 	for (const [x, y, color] of rubbish)

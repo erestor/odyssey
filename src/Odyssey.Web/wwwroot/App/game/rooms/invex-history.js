@@ -1,6 +1,6 @@
-import { ellipse, fade, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { hallFloor, hallRoom, paintDome, paintVisitor, sideExit, visitorLooks } from '../invex.js';
-import { lettering } from '../view.js';
+import { lettering, paintShaded } from '../view.js';
 
 //pavilion Sigma: the history of computers, one long hall of glass cases from the 1970s to just after the time of the story.
 //it has no effect on the game, and stays open in Act 2
@@ -131,19 +131,23 @@ async function readFuture(g) {
 	await g.say('Some people can\'t do that either.');
 }
 
+//the light: the hall is kept dark, so that a warm spotlight over every case picks out its exhibit, lights the wall behind it and
+//leaves a pool on the polished floor in front; the screens of the old machines and the case of The Future add their cool glow
 function paintBackground(context, roomWidth, height) {
 	paintDome(context, roomWidth, 50);
-	rect(context, 0, 0, roomWidth, 50, '#10142899');
-	gradient(context, 0, 50, roomWidth, hallFloor - 50, ['#22263e', '#2c3150', '#383e60']);
-	rect(context, 0, 50, roomWidth, 2, '#161a2c');
-	rect(context, 0, 57, roomWidth, 1, '#0c0e18');
-	for (let x = 0; x < roomWidth; x += 46)
-		rect(context, x, 52, 1, hallFloor - 52, '#1e2238');
+	for (let y = 0; y < 50; y++)
+		rect(context, 0, y, roomWidth, 1, fade('#0c1024', 0.8 - y / 50 * 0.3));
 
-	rect(context, 0, hallFloor - 3, roomWidth, 3, '#14182a');
-	gradient(context, 0, hallFloor, roomWidth, height - hallFloor, ['#2e3048', '#3c3e58', '#4a4c66']);
+	blend(context, 0, 50, roomWidth, hallFloor - 50, ['#181c30', '#242a46', '#2e3656'], 16);
+	rect(context, 0, 50, roomWidth, 2, '#12162a');
+	rect(context, 0, 57, roomWidth, 1, '#0a0c16');
+	for (let x = 0; x < roomWidth; x += 46)
+		rect(context, x, 52, 1, hallFloor - 52, fade('#0c0e1c', 0.5));
+
+	rect(context, 0, hallFloor - 3, roomWidth, 3, '#10142a');
+	blend(context, 0, hallFloor, roomWidth, height - hallFloor, ['#262840', '#30324c', '#24263a'], 16);
 	for (let y = hallFloor + 5; y < height; y += 5 + (y - hallFloor) / 5)
-		rect(context, 0, Math.round(y), roomWidth, 1, '#34364e');
+		rect(context, 0, Math.round(y), roomWidth, 1, fade('#14162a', 0.4));
 
 	for (const [id, place] of Object.entries(places))
 		paintPlace(context, id, ...place);
@@ -159,6 +163,7 @@ function paintBackground(context, roomWidth, height) {
 	paintWeb(context);
 	paintDoom(context);
 	paintFuture(context);
+	paintScreenLight(context);
 	for (const [id, [x, wide]] of Object.entries(places)) {
 		if (!cabinets.includes(id))
 			paintGlass(context, x, wide, id === 'future');
@@ -167,6 +172,15 @@ function paintBackground(context, roomWidth, height) {
 	}
 
 	paintFurniture(context);
+	finish(context, roomWidth, height, { light: '#fff0c8', shade: '#0c0e20', tone: 0.18, vignette: 0.25, colors: 192 });
+}
+
+//the screens light up what stands round them: where each one is in its place, and the colour of its light
+function paintScreenLight(context) {
+	for (const [id, x, y, color] of [['pong', 15, 108, '#c8d0ff'], ['tetris', 15, 108, '#b0a8ff'], ['apple', 14, 105, '#70f090'],
+		['apple', 42, 104, '#70e080'], ['spectrum', 16, 106, '#a090ff'], ['macintosh', 16, 101, '#e0ecff'], ['amiga', 21, 103, '#d0a0ff'],
+		['web', 20, 105, '#e0e4ff'], ['doom', 15, 102, '#ffa070']])
+		glow(context, places[id][0] + x, y, 18, 14, color, 0.3, 12);
 }
 
 //the light of an exhibit, its piece of the line of years, its plinth and its reflection on the floor
@@ -176,11 +190,14 @@ function paintPlace(context, id, x, wide, years, color) {
 		next = places[ids[ids.indexOf(id) + 1]],
 		until = next ? next[0] + next[1] / 2 : width;
 
+	glow(context, middle, 98, wide * 0.75 + 6, 36, '#ffe8b8', 0.35, 12);
 	polygon(context, [middle - 3, 60, middle + 3, 60, x + wide + 4, hallFloor, x - 4, hallFloor], '#fff0c01f');
 	polygon(context, [middle - 2, 60, middle + 2, 60, x + wide - 5, hallFloor, x + 5, hallFloor], '#fff0c01f');
+	glow(context, middle, hallFloor + 10, wide * 0.7 + 4, 10, '#e8d8b8', 0.35, 12);
 	for (let line = 0; line < 30; line++)
 		rect(context, x + line % 2, hallFloor + 2 + line, wide - line % 2 * 2, 1, fade('#e0d8c8', 0.2 * (1 - line / 30)));
 	rect(context, middle - 3, 56, 6, 4, '#0c0e18');
+	glow(context, middle, 61, 7, 4, '#fff4d0', 0.9, 10);
 	rect(context, middle - 2, 60, 4, 1, '#fffbe0');
 
 	rect(context, middle, 80, until - middle, 2, color);
@@ -190,10 +207,12 @@ function paintPlace(context, id, x, wide, years, color) {
 	if (cabinets.includes(id))
 		return;
 
-	//the plinth with its plaque
-	rect(context, x, foot, wide, hallFloor - foot, id === 'future' ? '#a8b0bc' : '#5a4434');
-	rect(context, x, foot, wide, 2, id === 'future' ? '#e8f0f8' : '#8a6c50');
-	rect(context, x + wide - 3, foot + 2, 3, hallFloor - foot - 2, id === 'future' ? '#7c8490' : '#423024');
+	//the plinth with its plaque, lit from above
+	paintShaded(context, [x, foot, x + wide, foot, x + wide, hallFloor, x, hallFloor],
+		id === 'future' ? ['#c4ccd8', '#9aa2ae', '#646c7a'] : ['#7c5e44', '#54402e', '#30221a'], 10);
+
+	rect(context, x, foot, wide, 2, id === 'future' ? '#f0f6fc' : '#a07c5a');
+	rect(context, x + wide - 3, foot + 2, 3, hallFloor - foot - 2, fade('#100808', 0.4));
 }
 
 function paintPlaque(context, x, y, wide, high) {
@@ -232,7 +251,9 @@ function paintIntel(context) {
 
 //a cabinet to be played, its screen is left to paintLife
 function paintCabinet(context, x, color, shade, name, letters) {
-	polygon(context, [x + 2, 88, x + 28, 88, x + 28, 118, x + 30, 124, x + 30, hallFloor, x, hallFloor, x, 124, x + 2, 118], color);
+	paintShaded(context, [x + 2, 88, x + 28, 88, x + 28, 118, x + 30, 124, x + 30, hallFloor, x, hallFloor, x, 124, x + 2, 118],
+		[color, color, shade], 12);
+
 	rect(context, x + 26, 88, 2, 30, shade);
 	rect(context, x + 28, 124, 2, hallFloor - 124, shade);
 	//the sign over the screen is as wide as its name
@@ -383,7 +404,8 @@ function paintDoom(context) {
 //nothing to show but a question mark, a board of Go and the five plaques with the predictions
 function paintFuture(context) {
 	const [x, wide] = places.future;
-	gradient(context, x + 1, 90, wide - 2, foot - 90, ['#103858', '#1c6890', '#48b0d8']);
+	glow(context, x + wide / 2, 108, wide, 34, '#60d0ff', 0.35, 14);
+	blend(context, x + 1, 90, wide - 2, foot - 90, ['#103858', '#1c6890', '#48b0d8'], 16);
 	rect(context, x + 24, 103, 23, 23, '#d8a850');
 	rect(context, x + 46, 103, 1, 23, '#8a6020');
 	rect(context, x + 22, 126, 27, 2, '#5a4020');

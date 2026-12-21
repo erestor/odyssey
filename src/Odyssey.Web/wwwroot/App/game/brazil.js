@@ -1,4 +1,5 @@
-import { dither, ellipse, gradient, polygon, rect, seeded, track } from '../engine/paint.js';
+import { blend, dither, ellipse, fade, glow, gradient, polygon, rect, seeded, track } from '../engine/paint.js';
+import { paintShaded } from './view.js';
 import { sideExit, streetFloor, streetRoom } from './brno.js';
 
 //shared parts of the Brazil screens: the ground, the exits at the sides, which lead to the jungle map by default, and the jungle behind
@@ -29,21 +30,6 @@ export function paintClearing(context, width, far, light = '#a8885a', dark = '#9
 		ellipse(context, x + 12, far - 8, 16, 14, '#2a6a2a', '#3a8a3a', 0.4);
 
 	dither(context, 0, far, width, groundFloor - far, light, dark, 0.4);
-}
-
-//tall clouds over two ridges of blue hills, for a forest whose foot is at far
-export function paintSky(context, width, far) {
-	gradient(context, 0, 0, width, far, ['#3888d0', '#78b8e0', '#c4e0dc', '#f0ecc8']);
-	for (const [x, y, size] of [[64, 34, 13], [176, 26, 16], [288, 38, 10]]) {
-		for (const [dx, dy, part, color] of [[0, 2, 1.1, '#c0d4dc'], [-0.9, 4, 0.8, '#c8dce4'], [1, 4, 0.9, '#b8ccd8'], [-0.4, -4, 0.9, '#f0f6f4'],
-			[0.5, -7, 0.8, '#ffffff'], [0.1, -13, 0.6, '#ffffff'], [-0.9, 0, 0.6, '#f4f8f4']])
-			ellipse(context, Math.round(x + dx * size), y + dy, Math.round(size * part), Math.round(size * part * 0.7), color);
-		rect(context, x - size * 2, y + size * 0.7, size * 4, 3, '#a8c4d060');
-	}
-
-	polygon(context, [0, 56, 34, 44, 66, 54, 104, 38, 140, 52, 178, 46, 214, 34, 250, 50, 290, 42, width, 52, width, far, 0, far],
-		'#7ca4b8', '#88b0c0', 0.3);
-	polygon(context, [0, 62, 46, 54, 92, 60, 150, 52, 200, 58, 262, 50, width, 60, width, far, 0, far], '#648c90', '#6c9894', 0.3);
 }
 
 //the rainforest from its edge: two hazy rows of crowns, and in front of them the tall trees on pale trunks, with lianas between them,
@@ -183,7 +169,7 @@ export function paintTufts(context, random, width, count, farY, { every = 3, nea
 
 //trodden earth from the row at far down, with puddles given as x, y and the two radii
 export function paintEarth(context, width, height, far, random, puddles) {
-	dither(context, 0, far, width, height - far, '#b88c58', '#a87c4c', 0.35);
+	blend(context, 0, far, width, height - far, ['#a8845c', '#b88c58', '#ac7c4c'], 24);
 	for (let patch = 0; patch < 46; patch++) {
 		const y = far + 14 + random() * (height - far - 14);
 		ellipse(context, Math.round(random() * width), Math.round(y), Math.round(8 + random() * 22), Math.round(1 + random() * 4),
@@ -195,4 +181,104 @@ export function paintEarth(context, width, height, far, random, puddles) {
 		ellipse(context, x, y, wide, tall, '#7ca8b8');
 		ellipse(context, x - wide * 0.2 | 0, y - 1, wide * 0.6 | 0, Math.max(1, tall - 2), '#b4d4d8');
 	}
+}
+
+//the sun of the Brazil screens, low on the left in the late afternoon, just past the edge of the screen
+export const sun = { x: -8, y: 44 };
+
+//the sky of the Brazil screens: a hot blue that turns golden in the haze towards the horizon, the sun low on the left,
+//tall clouds lit from its side and two ridges of hills fading into the haze, for a forest whose foot is at far
+export function paintHotSky(context, width, far) {
+	blend(context, 0, 0, width, far, ['#1c5cc0', '#3c88d4', '#80b8d8', '#c8d8c4', '#f8dc9c'], 40);
+	glow(context, sun.x, sun.y + 6, 230, 90, '#ffe0a0', 0.9, 16);
+	glow(context, sun.x, sun.y, 110, 70, '#fff0c4', 1, 16);
+	for (const [x, y, size] of [[64, 34, 13], [176, 26, 16], [288, 38, 10]])
+		paintHotCloud(context, x, y, size);
+
+	paintShaded(context, [0, 56, 34, 44, 66, 54, 104, 38, 140, 52, 178, 46, 214, 34, 250, 50, 290, 42, width, 52, width, far, 0, far],
+		['#e0d0a8', '#b8c0b8', '#98b0c0', '#88a4bc'], 24, true);
+
+	paintShaded(context, [0, 62, 46, 54, 92, 60, 150, 52, 200, 58, 262, 50, width, 60, width, far, 0, far],
+		['#b8b490', '#8ca498', '#7494a0', '#6c8c9c'], 24, true);
+
+	for (const [y, alpha] of [[0, 0.1], [3, 0.16], [6, 0.24]])
+		rect(context, 0, Math.max(52, far - 30) + y, width, 3, fade('#f0dcb0', alpha));
+}
+
+//a cloud piled high, its side towards the sun warm and the other one in a cool shade, with the haze under its flat foot
+function paintHotCloud(context, x, y, size) {
+	for (const [dx, dy, part, color] of [[0, 2, 1.1, '#a8a8c0'], [1, 4, 0.9, '#9c9cb8'], [-0.9, 4, 0.8, '#e0ccb4'],
+		[0.5, -7, 0.8, '#d4d4dc'], [-0.4, -4, 0.9, '#f0e8e0'], [0.1, -13, 0.6, '#fff4e4'], [-0.9, 0, 0.6, '#fff0d4'], [-1.1, -2, 0.35, '#fff8e8']])
+		ellipse(context, Math.round(x + dx * size), y + dy, Math.round(size * part), Math.round(size * part * 0.7), color);
+
+	rect(context, x - size * 2, y + size * 0.7, size * 4, 3, fade('#a8b4c8', 0.4));
+}
+
+//the golden haze over the forest on the side of the sun, and the cool shade under its roof of leaves
+export function lightForest(context, width, far) {
+	for (const [y, alpha] of [[24, 0.22], [20, 0.14], [16, 0.08]])
+		rect(context, 0, far - y, width, 4, fade('#e8e0b8', alpha));
+	glow(context, sun.x, far - 26, 150, 34, '#ffd890', 0.5, 14);
+	for (const [y, alpha] of [[12, 0.12], [8, 0.2], [4, 0.28]])
+		rect(context, 0, far - y, width, 4, fade('#0c2438', alpha));
+}
+
+//a hazier sky for the Brazil screens than paintHotSky: deep blue above, golden in the haze over the forest and
+//round the sun low on the left, tall clouds lit from the sun's side, and two ridges of hills for a forest whose foot is at far
+export function paintHazySky(context, width, far) {
+	blend(context, 0, 0, width, far, ['#286ccc', '#5c9ad8', '#a0c4d8', '#e0dcb8', '#f8d8a0'], 40);
+	glow(context, -10, far - 34, 190, 70, '#fff0c0', 0.8, 16);
+	for (const [x, y, size] of [[64, 34, 13], [176, 26, 16], [288, 38, 10]])
+		paintCloud(context, x, y, size);
+
+	polygon(context, [0, 56, 34, 44, 66, 54, 104, 38, 140, 52, 178, 46, 214, 34, 250, 50, 290, 42, width, 52, width, far, 0, far], '#90acb8');
+	polygon(context, [0, 62, 46, 54, 92, 60, 150, 52, 200, 58, 262, 50, width, 60, width, far, 0, far], '#76989c');
+}
+
+//the humid haze that pales what is far towards the colour of the sky over the horizon, more the lower it is
+export function paintHaze(context, width, top, bottom, strength = 0.45) {
+	for (let y = top; y < bottom; y++)
+		rect(context, 0, y, width, 1, fade('#f4dcac', (y - top) / (bottom - top) * strength));
+}
+
+//a tall cloud: blue-grey in its own shade at the lower right, its lobes lit warm from the sun on the left
+function paintCloud(context, x, y, size) {
+	for (const [dx, dy, part, color] of [[0, 2, 1.1, '#a8b4c8'], [-0.9, 4, 0.8, '#c4c0c4'], [1, 4, 0.9, '#9caabf'], [-0.4, -4, 0.9, '#ece4dc'],
+		[0.5, -7, 0.8, '#dcdcdc'], [0.1, -13, 0.6, '#f8f0e0'], [-0.9, 0, 0.6, '#f4e8d8']]) {
+		const cx = Math.round(x + dx * size),
+			wide = Math.round(size * part),
+			tall = Math.round(size * part * 0.7);
+
+		ellipse(context, cx - 1, y + dy - 1, wide, tall, '#fff4d8');
+		ellipse(context, cx, y + dy, wide, tall, color);
+	}
+
+	rect(context, x - size * 2, y + size * 0.7, size * 4, 3, fade('#c8bcb0', 0.4));
+}
+
+//trodden earth from the row at far down, golden in the low sun: pale in the haze at the back, warmer and
+//darker near us, with puddles that mirror the golden sky, given as x, y and the two radii
+export function paintTrodden(context, width, height, far, random, puddles) {
+	blend(context, 0, far, width, height - far, ['#e4bc84', '#d09c5c', '#b87c44', '#985c34'], 24);
+	glow(context, 0, far + 30, 170, 50, '#ffe0a0', 0.3, 14);
+	for (let patch = 0; patch < 46; patch++) {
+		const y = far + 14 + random() * (height - far - 14);
+		ellipse(context, Math.round(random() * width), Math.round(y), Math.round(8 + random() * 22), Math.round(1 + random() * 4),
+			patch % 2 ? fade('#7c5434', 0.2) : fade('#e8bc80', 0.22));
+	}
+
+	for (const [x, y, wide, tall] of puddles) {
+		ellipse(context, x, y, wide + 2, tall + 1, '#6c4c30');
+		ellipse(context, x, y, wide, tall, '#8cacb8');
+		ellipse(context, x - wide * 0.2 | 0, y - 1, wide * 0.6 | 0, Math.max(1, tall - 2), '#f0dcac');
+	}
+}
+
+//the shadow of something standing on the ground between x0 and x1, from its front at foot to deep pixels behind it and tall pixels high:
+//the low sun throws it to the right and a little towards us
+export function castShadow(x0, x1, foot, deep, tall) {
+	const long = tall * 0.85,
+		down = long * 0.12;
+
+	return [x0, foot - deep, x1, foot - deep, x1 + long, foot - deep + down, x1 + long, foot + down, x0 + long, foot + down, x0, foot];
 }

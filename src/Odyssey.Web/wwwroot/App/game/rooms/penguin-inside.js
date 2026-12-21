@@ -1,6 +1,6 @@
-import { dither, ellipse, gradient, polygon, rect, track } from '../../engine/paint.js';
-import { lettering, smallLettering } from '../view.js';
-import { paintAirliner, paintBiplane, paintFighter, paintSpitfire } from './penguin-house.js';
+import { blend, ellipse, fade, finish, glow, polygon, rect, track } from '../../engine/paint.js';
+import { lettering, paintShaded, paintShadows, smallLettering } from '../view.js';
+import { lawn, paintAirliner, paintBiplane, paintFighter, paintSpitfire, sky } from './penguin-house.js';
 
 //how long Penguin admires the box before he reaches for the computer
 const patience = 7000,
@@ -8,7 +8,8 @@ const patience = 7000,
 	cockpit = { x: 184, y: 161, dir: 'N', sitting: true }, //where Penguin flies
 	models = [{ x: 72, y: 24, paint: paintBiplane }, { x: 136, y: 46, paint: paintSpitfire }, { x: 168, y: 28, paint: paintAirliner },
 		{ x: 206, y: 60, paint: paintFighter }],
-	clocks = [[63, 'PRG', 2], [83, 'NYC', 8], [103, 'TYO', 10]]; //where each hangs, its city and the hour there
+	clocks = [[63, 'PRG', 2], [83, 'NYC', 8], [103, 'TYO', 10]], //where each hangs, its city and the hour there
+	shadow = '#2a2030'; //what the shadows lean towards
 
 //Penguin's house in cross-section: the stairs to the first floor, the door, and Penguin at his computer
 export default {
@@ -146,6 +147,9 @@ function half(y) {
 	return Math.round(150 * Math.sqrt(1 - up * up));
 }
 
+//The light: the same late afternoon as outside. The low sun falls in from the left through the cut, so the plaster is warm on the left
+//and cools to grey on the right, where the stairs keep the light from the wall beneath them; the beams of the hangar floor leave the top
+//in shadow. The lit case and the screen of the computer glow in the middle, and the round window lets in the cool light of the sky.
 function paintBackground(context, width, height) {
 	paintShell(context, width, height);
 	paintDoor(context);
@@ -153,13 +157,27 @@ function paintBackground(context, width, height) {
 	paintWorkbench(context);
 	paintStairs(context);
 	paintFloor(context, width, height);
+	finish(context, width, height, { light: '#f8d8a8', shade: '#1e1824', tone: 0.18, vignette: 0.4, colors: 192 });
+}
+
+//the outline of the room's wall between two heights, row by row, as a flat list
+function wall(top, bottom) {
+	const left = [],
+		right = [];
+
+	for (let y = top; y < bottom; y++) {
+		left.push(160 - half(y), y, 160 - half(y), y + 1);
+		right.unshift(160 + half(y), y + 1, 160 + half(y), y);
+	}
+	return [...left, ...right];
 }
 
 //the garden outside, the cut through the tiled wall, and the plaster of the room with its ceiling of beams
 function paintShell(context, width, height) {
-	gradient(context, 0, 0, width, 112, ['#6c9cd4', '#98bce4', '#d4e0e8']);
-	gradient(context, 0, 112, width, floor - 112, ['#7ca45c', '#5c8c40']);
-	rect(context, 0, floor, width, height - floor, '#74604c');
+	blend(context, 0, 0, width, 112, sky, 40);
+	glow(context, 0, 100, 150, 70, '#f8dcb0', 0.6, 12);
+	blend(context, 0, 112, width, floor - 112, lawn, 12);
+	blend(context, 0, floor, width, height - floor, ['#7c6450', '#5c4838'], 8);
 	for (let y = 0; y < floor; y++) {
 		const wide = half(y),
 			row = Math.floor(y / 4);
@@ -168,50 +186,77 @@ function paintShell(context, width, height) {
 		rect(context, 160 - wide - 4, y, wide * 2 + 8, 1, '#8c5c44');
 		if (y % 4 === 0)
 			rect(context, 160 - wide - 4, y, wide * 2 + 8, 1, '#b89078');
-
-		dither(context, 160 - wide, y, wide * 2, 1, y < 112 ? '#e0d8c4' : '#a8b8c8',
-			y < 112 ? '#d4cab4' : '#9cacc0', y < 112 ? 0.15 + y / 220 : 0.3);
-		rect(context, 160 - wide, y, 3, 1, '#00000028');
-		rect(context, 160 + wide - 8, y, 8, 1, '#00000018');
 	}
 
-	rect(context, 160 - half(111), 110, half(111) * 2, 1, '#f4f0e4');
+	//the plaster and the blue below the rail, warm where the sun comes in, the shadow under the beams, and the light round the window
+	paintShaded(context, wall(0, 112), ['#fce4bc', '#f0d8b8', '#d4c8bc', '#aca8b4'], 16, true);
+	paintShaded(context, wall(112, floor), ['#bcccd8', '#a4b4c8', '#7c88a4'], 12, true);
+	glow(context, 30, 70, 130, 90, '#f8d8a0', 0.4, 12);
+	glow(context, 288, 132, 30, 26, '#d8e4f0', 0.4, 12);
+	glow(context, 132, 84, 34, 30, '#fff0c0', 0.35, 12);
+	glow(context, 184, 104, 46, 34, '#a8d4f8', 0.35, 12);
+	for (let y = 9; y < 40; y++)
+		rect(context, 160 - half(y), y, half(y) * 2, 1, fade(shadow, (40 - y) / 31 * 0.4));
+
+	for (let y = 0; y < floor; y++) {
+		const stairs = Math.round(236 + (floor - y) * 60 / (floor - 9));
+		if (y >= 9 && stairs < 160 + half(y))
+			rect(context, stairs, y, 160 + half(y) - stairs, 1, fade(shadow, 0.22));
+
+		rect(context, 160 - half(y), y, 3, 1, fade(shadow, 0.2));
+		rect(context, 160 + half(y) - 8, y, 8, 1, fade(shadow, 0.12));
+	}
+
+	rect(context, 160 - half(111), 110, half(111) * 2, 1, '#f8f0e0');
 	rect(context, 160 - half(111), 111, half(111) * 2, 2, '#28305c');
-	rect(context, 160 - half(floor), floor - 4, half(floor) * 2, 4, '#f0ece0');
+	rect(context, 160 - half(floor), floor - 4, half(floor) * 2, 4, '#f0e8dc');
+	rect(context, 160 - half(floor), floor - 4, half(floor) * 2, 1, '#fcf4e4');
 	rect(context, 160 - half(floor), floor - 1, half(floor) * 2, 1, '#988c78');
 
-	//the floor of the hangar above
+	//the floor of the hangar above, its joists casting their shadows to the right
 	rect(context, 160 - half(0) - 3, 0, half(0) * 2 + 6, 3, '#5c4028');
 	rect(context, 160 - half(0) - 3, 3, half(0) * 2 + 6, 5, '#8c6440');
+	rect(context, 160 - half(0) - 3, 3, half(0) * 2 + 6, 1, '#b08458');
 	rect(context, 160 - half(0) - 3, 8, half(0) * 2 + 6, 1, '#4c3420');
+	rect(context, 160 - half(0), 9, half(0) * 2, 1, fade(shadow, 0.3));
 	for (let x = 48; x < 260; x += 30) {
 		rect(context, x, 6, 7, 5, '#70502f');
+		rect(context, x, 6, 1, 5, '#a07850');
 		rect(context, x, 10, 7, 1, '#4c3420');
+		rect(context, x + 7, 9, 3, 4, fade(shadow, 0.25));
 	}
 
 	//a round window under the stairs, with the garden in it
-	ellipse(context, 288, 132, 11, 11, '#c8a848');
-	ellipse(context, 288, 132, 9, 9, '#98bce4');
+	ellipse(context, 288, 132, 11, 11, '#d0a848');
+	ellipse(context, 288, 132, 9, 9, '#b8c0d4');
+	for (let y = 123; y < 130; y++) {
+		const wide = Math.round(Math.sqrt(81 - (y - 131.5) ** 2));
+		rect(context, 288 - wide, y, wide * 2, 1, y < 126 ? '#9cacc8' : '#a8b4cc');
+	}
 	for (let y = 134; y < 141; y++) {
 		const wide = Math.round(Math.sqrt(81 - (y - 131.5) ** 2));
-		rect(context, 288 - wide, y, wide * 2, 1, '#68984c');
+		rect(context, 288 - wide, y, wide * 2, 1, y < 136 ? '#86a05a' : '#669040');
 	}
 	rect(context, 287, 123, 1, 18, '#c8a848');
+	rect(context, 280, 125, 1, 3, '#f8f4ec');
 }
 
 //the navy door from inside, with its porthole, a coat hook with a pilot's cap, and the mat
 function paintDoor(context) {
-	rect(context, 17, 101, 30, 55, '#f0ece0');
-	rect(context, 20, 104, 24, 52, '#28305c');
+	rect(context, 17, 101, 30, 55, '#f8ecdc');
+	rect(context, 44, 101, 3, 55, '#c8bcb4');
+	blend(context, 20, 104, 24, 52, ['#3c4884', '#2c3464', '#222850'], 10);
 	rect(context, 20, 104, 24, 1, '#141830');
 	rect(context, 43, 104, 1, 52, '#141830');
-	rect(context, 23, 137, 18, 15, '#303a6c');
+	rect(context, 20, 105, 1, 51, '#4c5890');
+	rect(context, 23, 137, 18, 15, '#2e3868');
 	rect(context, 23, 137, 18, 1, '#1c2248');
-	ellipse(context, 32, 118, 8, 8, '#c8a848');
-	ellipse(context, 32, 118, 6, 6, '#98bce4');
-	rect(context, 27, 119, 10, 2, '#7ca45c');
-	rect(context, 28, 121, 8, 2, '#68984c');
-	rect(context, 24, 131, 4, 2, '#e0c060');
+	ellipse(context, 32, 118, 8, 8, '#d0a848');
+	ellipse(context, 32, 118, 6, 6, '#b8c0d4');
+	rect(context, 27, 119, 10, 2, '#86a05a');
+	rect(context, 28, 121, 8, 2, '#669040');
+	rect(context, 29, 114, 2, 2, '#f8f0e0');
+	rect(context, 24, 131, 4, 2, '#f0d070');
 }
 
 //a map of the world with the flights Penguin has flown from his chair: pins joined by red threads
@@ -221,13 +266,18 @@ function paintMap(context) {
 		[88, 69, 104, 67, 109, 71, 105, 77, 102, 82, 98, 79, 95, 83, 92, 78], [102, 88, 108, 87, 109, 92, 104, 93]];
 
 	rect(context, 52, 61, 62, 39, '#70502f');
-	rect(context, 54, 63, 58, 35, '#88b4cc');
+	rect(context, 52, 61, 62, 1, '#a88058');
+	rect(context, 52, 61, 1, 39, '#a07850');
+	rect(context, 114, 63, 2, 38, fade(shadow, 0.3));
+	rect(context, 54, 101, 62, 2, fade(shadow, 0.3));
+	blend(context, 54, 63, 58, 35, ['#9cc4d4', '#80acc4'], 8);
 	for (const shape of land)
-		polygon(context, shape, '#c8b878', '#a8a860', 0.35);
+		polygon(context, shape, '#d0bc7c');
 	for (let x = 64; x < 112; x += 10)
-		rect(context, x, 63, 1, 35, '#ffffff30');
+		rect(context, x, 63, 1, 35, fade('#ffffff', 0.18));
 
-	rect(context, 54, 80, 58, 1, '#ffffff40');
+	rect(context, 54, 80, 58, 1, fade('#ffffff', 0.25));
+	polygon(context, [56, 98, 70, 63, 76, 63, 62, 98], fade('#fff8e8', 0.2));
 	const home = [86, 73];
 	for (const pin of [[69, 75], [71, 88], [86, 89], [104, 77], [106, 89], [62, 72]]) {
 		const high = [(home[0] + pin[0]) / 2, Math.min(home[1], pin[1]) - 4];
@@ -240,14 +290,18 @@ function paintMap(context) {
 
 //a half-built airliner on a newspaper, with its other wing, the glue and the paints
 function paintWorkbench(context) {
+	polygon(context, [110, 134, 116, 134, 116, 156, 110, 156], fade(shadow, 0.2));
+	rect(context, 54, 134, 56, 4, fade(shadow, 0.25));
 	rect(context, 56, 134, 4, 25, '#6c4a2c');
+	rect(context, 56, 134, 1, 25, '#94683c');
 	rect(context, 102, 134, 4, 25, '#5c3c24');
 	rect(context, 60, 146, 42, 2, '#5c3c24');
 	for (const [x, wide, high, color] of [[63, 14, 7, '#b83c30'], [79, 18, 5, '#2c6c9c'], [81, 14, 4, '#d8b040']])
 		rect(context, x, 146 - high - (color === '#d8b040' ? 5 : 0), wide, high, color);
 
 	rect(context, 52, 130, 58, 4, '#a87848');
-	rect(context, 52, 130, 58, 1, '#c89860');
+	rect(context, 52, 130, 58, 1, '#e0b078');
+	rect(context, 52, 133, 58, 1, '#7c5434');
 	polygon(context, [58, 130, 62, 126, 96, 126, 94, 130], '#e8e4d4');
 	for (let x = 62; x < 92; x += 4)
 		rect(context, x, 128, 3, 1, '#a8a498');
@@ -280,16 +334,20 @@ function paintStairs(context) {
 		[251, 133, 19, '#d0a038', '#a07820']]) {
 		rect(context, x, y, wide, 8, color);
 		rect(context, x, y + 6, wide, 2, shade);
+		rect(context, x + wide - 3, y, 3, 6, fade(shadow, 0.25));
 		rect(context, x + 3, y + 2, 8, 2, '#f4f0e0');
 	}
+	rect(context, 251, 133, 19, 1, '#f0c868');
 
-	polygon(context, [222, floor, 230, floor, 290, 9, 282, 9], '#6c4828');
-	polygon(context, [230, floor, 236, floor, 296, 9, 290, 9], '#543620');
+	polygon(context, [222, floor, 230, floor, 290, 9, 282, 9], '#7c5430');
+	track(context, [[222, floor - 1], [282, 9]], '#a87848', 1);
+	polygon(context, [230, floor, 236, floor, 296, 9, 290, 9], '#4c3020');
 	for (let step = 1; step < 12; step++) {
 		const [x, y] = at(step);
 		rect(context, x, y, 17, 3, '#b08050');
-		rect(context, x, y, 17, 1, '#d0a470');
-		rect(context, x, y + 3, 17, 2, '#00000030');
+		rect(context, x, y, 17, 1, '#e8b880');
+		rect(context, x + 12, y + 1, 5, 2, fade(shadow, 0.2));
+		rect(context, x, y + 3, 17, 2, fade(shadow, 0.3));
 	}
 	for (let step = 1; step < 10; step += 2) {
 		const [x, y] = at(step);
@@ -314,8 +372,17 @@ function paintFloor(context, width, height) {
 
 	rect(context, left - 7, floor, right - left + 14, height - floor, '#262a38');
 	rect(context, left - 4, floor, right - left + 8, height - floor, '#8c5c44');
-	gradient(context, left, floor, right - left, height - floor, ['#50586c', '#5c6478', '#687088']);
-	track(context, [[32, 159], [34, 172], [46, 181], [66, 184], [214, 184], [232, 180], [238, 170], [238, 159]], '#e0b830', 2);
+	blend(context, left, floor, right - left, height - floor, ['#444a60', '#545c72', '#646c84'], 12);
+	glow(context, 40, 184, 130, 36, '#f8d8a0', 0.35, 12);
+	glow(context, 132, 162, 30, 8, '#fff0c0', 0.4, 12);
+	glow(context, 184, 162, 34, 8, '#a8d0f0', 0.25, 12);
+	paintShadows(context, width, height, [
+		[56, floor, 110, floor, 118, 162, 64, 162],
+		[150, floor, 158, floor, 166, 160, 156, 160],
+		[212, floor, 222, floor, 240, 162, 226, 162],
+		[236, floor, 300, floor, 300, 164, 248, 164]
+	], shadow, 0.3);
+	track(context,[[32, 159], [34, 172], [46, 181], [66, 184], [214, 184], [232, 180], [238, 170], [238, 159]], '#e0b830', 2);
 	track(context, [[160, 184], [174, 181], [183, 174], [184, 166]], '#e0b830', 2);
 	for (let y = 188; y < 197; y += 2)
 		rect(context, 112, y, 8, 1, '#f0f0e8');
@@ -332,10 +399,15 @@ function paintCase(context, time, g) {
 		colors = ['#b83c30', '#2c7c54', '#d8a030', '#6c3c90', '#303844', '#c86828', '#2c6c9c'];
 
 	rect(context, 114, 66, 36, 92, '#4c3420');
-	rect(context, 114, 66, 36, 2, '#8c6440');
+	rect(context, 114, 66, 36, 2, '#a07850');
+	rect(context, 114, 66, 1, 92, '#8c6440');
+	rect(context, 147, 68, 3, 90, '#3a2818');
 	rect(context, 116, 70, 32, 84, '#30405c');
 	rect(context, 116, 69, 32, 1, '#fff4c8');
-	dither(context, 116, 70, 32, 18, '#8c94a0', '#d8d0b0', 0.5);
+	rect(context, 116, 70, 32, 18, '#9c9ca0');
+	for (let y = 0; y < 18; y++)
+		rect(context, 116, 70 + y, 32, 1, fade('#f8ecc0', 0.6 - y * 0.03));
+
 	for (let shelf = 0; shelf < 4; shelf++) {
 		const y = 90 + shelf * 21;
 		rect(context, 116, y, 32, 1, '#c0d8e0');
@@ -375,6 +447,8 @@ function paintComputer(context, time, g) {
 
 	//the console with its wings
 	polygon(context, [158, 158, 160, 126, 210, 126, 212, 158], '#707a88');
+	polygon(context, [196, 158, 196, 126, 210, 126, 212, 158], fade(shadow, 0.3));
+	rect(context, 159, 128, 1, 30, '#9ca2b0');
 	rect(context, 154, 126, 62, 4, '#808894');
 	rect(context, 154, 126, 62, 1, '#a8b0bc');
 	rect(context, 166, 152, 36, 6, '#20242c');
@@ -382,7 +456,8 @@ function paintComputer(context, time, g) {
 	rect(context, 188, 151, 7, 4, '#a0a8b0');
 
 	rect(context, 161, 87, 47, 36, '#c8c0b0');
-	rect(context, 161, 87, 47, 1, '#e8e4d8');
+	rect(context, 161, 87, 47, 1, '#f4ecdc');
+	rect(context, 161, 88, 1, 35, '#ece4d4');
 	rect(context, 206, 87, 2, 36, '#989080');
 	rect(context, 176, 123, 16, 3, '#989080');
 	rect(context, 164, 90, 41, 29, '#101820');

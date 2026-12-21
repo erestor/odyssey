@@ -1,6 +1,9 @@
-import { ellipse, gradient, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
+import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
-import { area, lettering, paintFigure, paintOn, partPainter, smallLettering, stepAside } from '../view.js';
+import {
+	area, lettering, outline, paintDuskCloud, paintFigure, paintOn, paintShaded, paintShadows, partPainter, shadeOn, smallLettering,
+	stepAside
+} from '../view.js';
 
 //The bar stands on a corner: its front runs away to the right, a lane to the left, up to the street with the trams. Places are given
 //from the foot of the corner: how far along the front, how far down the lane (less than 0 is out on the pavement) and how high up.
@@ -81,15 +84,24 @@ export default {
 	]
 };
 
-//a piece of the ground between two places along the front and two down the lane
-function onGround(context, from, to, near, far, color, ditherColor, amount) {
-	polygon(context, [...at(from, near), ...at(to, near), ...at(to, far), ...at(from, far)], color, ditherColor, amount);
+//a piece of the ground between two places along the front and two down the lane, as a flat list of its corners
+function ground(from, to, near, far) {
+	return [...at(from, near), ...at(to, near), ...at(to, far), ...at(from, far)];
 }
 
+function onGround(context, from, to, near, far, color) {
+	polygon(context, ground(from, to, near, far), color);
+}
+
+//The light: a clear autumn afternoon, with the sun low on the left behind the camera. It falls full on the side of the bar's house
+//along the lane and more aslant on its front, leaves the houses across the lane in shade, which throw their shadow over the far end
+//of the lane, and the street with the church at the end of the lane is warm and hazy. What stands on the pavement casts its shadow
+//to the right, and the windows of the bar glow warm from inside.
 function paintBackground(context, width, height) {
-	gradient(context, 0, 0, width, 130, ['#8a9ab8', '#a8b4c8', '#d0d0cc']);
-	for (const [x, y, wide] of [[22, 22, 26], [58, 38, 20], [304, 10, 22]])
-		ellipse(context, x, y, wide, 3, '#c4ccd8', '#a8b4c8', 0.4);
+	blend(context, 0, 0, width, 132, ['#4a5c8c', '#7a8cb4', '#b4b4c4', '#e8c8a4', '#f4d8b0'], 40);
+	glow(context, 44, 122, 80, 30, '#f8e0b8', 0.6, 12);
+	for (const [x, y, length] of [[-4, 22, 52], [38, 38, 40], [282, 10, 44]])
+		paintDuskCloud(context, x, y, length, -60);
 
 	paintStreet(context);
 	paintGround(context, width, height);
@@ -97,42 +109,78 @@ function paintBackground(context, width, height) {
 	paintNeighbour(context);
 	paintHouse(context);
 	paintBar(context);
+	paintCastShadows(context, width, height);
 	paintHatch(context);
 	paintThings(context);
+	finish(context, width, height, { light: '#f8d8a8', shade: '#221e3a', tone: 0.18, vignette: 0.36, colors: 192 });
 }
 
-//the street at the end of the lane: a church with two towers in the haze, a row of houses, and the rails of the tram
+//the shadows the low sun throws: of the houses across the lane over its far end and the foot of the houses on this side, and of the
+//board, the barrel, the crates and the sign against parking over the pavement
+function paintCastShadows(context, width, height) {
+	//where the things stand, how wide and how tall they are
+	const things = [[57, -27, 20, 31], [85, -14, 14, 25], [160, -12, 12, 30], [175, -12, 12, 20], [204, -47, 2, 58]],
+		shapes = [
+			[...at(-128, 200), ...at(0, 293), ...at(0, laneEnd), ...at(-128, laneEnd)],
+			[...side(293, 0), ...side(293, 27), ...side(563, 27), ...side(563, 45), ...side(laneEnd, 45), ...side(laneEnd, 0)],
+			...things.flatMap(([along, down, wide, tall]) => castShadow(along, down, wide, tall))
+		];
+
+	paintShadows(context, width, height, shapes, '#2a2440', 0.4);
+}
+
+//the shadow of a thing standing on the pavement at along, down, so wide along the front and so tall: it falls away from the sun over the
+//stones, and where it reaches the front of the bar it climbs it
+function castShadow(along, down, wide, tall) {
+	const length = tall * 1.3,
+		reach = Math.min(length, -down / 0.58),
+		left = along - wide / 2 + reach * 0.8,
+		right = along + wide / 2 + reach * 0.8,
+		end = down + reach * 0.58,
+		shapes = [[...at(along - wide / 2, down), ...at(along + wide / 2, down), ...at(right, end), ...at(left, end)]];
+
+	if (reach < length)
+		shapes.push(outline(front, left, right, 0, tall - reach / 1.3));
+
+	return shapes;
+}
+
+//the street at the end of the lane in the warm haze: a church with two towers lit on the side of the sun, a row of houses,
+//and the rails of the tram
 function paintStreet(context) {
 	for (const x of [34, 48]) {
-		polygon(context, [x, 60, x + 3.5, 42, x + 7, 60], '#8c9cb4');
-		rect(context, x, 60, 7, 30, '#a0acc0');
-		rect(context, x + 5, 60, 2, 30, '#94a0b8');
-		rect(context, x + 3, 64, 1, 5, '#7c8ca8');
-		rect(context, x + 2, 73, 3, 3, '#c4ccd4');
-		rect(context, x + 3, 38, 1, 4, '#8c9cb4');
+		polygon(context, [x, 60, x + 3.5, 42, x + 3.5, 60], '#c4bcc0');
+		polygon(context, [x + 3.5, 42, x + 7, 60, x + 3.5, 60], '#9ca4bc');
+		rect(context, x, 60, 7, 30, '#b4b6c4');
+		rect(context, x, 60, 2, 30, '#d4c8c4');
+		rect(context, x + 5, 60, 2, 30, '#a0a6bc');
+		rect(context, x + 3, 64, 1, 5, '#8c96b0');
+		rect(context, x + 2, 73, 3, 3, '#dcd8dc');
+		rect(context, x + 3, 38, 1, 4, '#9ca4bc');
 	}
-	polygon(context, [41, 72, 44.5, 66, 48, 72], '#8c9cb4');
-	rect(context, 41, 72, 7, 18, '#a0acc0');
+	polygon(context, [41, 72, 44.5, 66, 48, 72], '#a4aabc');
+	rect(context, 41, 72, 7, 18, '#b4b6c4');
+	rect(context, 41, 72, 1, 18, '#d4c8c4');
 
-	for (const [from, to, tall, wall, roof] of [
-		[-260, -120, 190, '#b4a898', '#94706c'],
-		[-120, -44, 168, '#c4b490', '#946458'],
-		[-44, 60, 204, '#b0a0a0', '#886c70']
+	for (const [from, to, tall, walls, roof] of [
+		[-260, -120, 190, ['#d8c8b4', '#c4b4a4'], '#a8807a'],
+		[-120, -44, 168, ['#e4d0a8', '#ccb898'], '#a87866'],
+		[-44, 60, 204, ['#d4c0bc', '#bcaaac'], '#987c80']
 	]) {
-		paintOn(context, acrossStreet, from, to, tall, tall + 16, roof);
-		paintOn(context, acrossStreet, from, to, 0, tall, wall);
-		paintOn(context, acrossStreet, from, to, 40, 44, '#d4ccbc');
+		shadeOn(context, acrossStreet, from, to, tall, tall + 16, [roof, '#806064'], 4);
+		shadeOn(context, acrossStreet, from, to, 0, tall, walls, 8);
+		paintOn(context, acrossStreet, from, to, 40, 44, '#ece0cc');
 		for (let floor = 54; floor < tall - 30; floor += 44) {
 			for (let window = from + 10; window < to - 10; window += 26)
-				paintOn(context, acrossStreet, window, window + 12, floor, floor + 25, '#64708c');
+				shadeOn(context, acrossStreet, window, window + 12, floor, floor + 25, ['#a8b4c8', '#7c88a4'], 4);
 		}
 		for (let window = from + 8; window < to - 14; window += 32)
-			paintOn(context, acrossStreet, window, window + 20, 6, 34, '#54546c');
+			paintOn(context, acrossStreet, window, window + 20, 6, 34, '#706c84');
 	}
 
-	polygon(context, [0, 125, 70, 125, 70, 134, 0, 134], '#84848c');
+	polygon(context, [0, 125, 70, 125, 70, 134, 0, 134], '#a49ea0');
 	for (const down of [770, 800, 850, 885])
-		track(context, [at(-160, down), at(30, down)], down === 770 ? '#c8c4b8' : '#54545c', 1);
+		track(context, [at(-160, down), at(30, down)], down === 770 ? '#e4d8c4' : '#6c6874', 1);
 
 	for (const up of [128, 134])
 		track(context, [at(-160, 800, up), at(30, 840, up)], '#505868', 1);
@@ -140,25 +188,33 @@ function paintStreet(context) {
 
 //cobbles all over the road, and the pavement of little dark and light cubes laid in patterns, as everywhere in Prague
 function paintGround(context, width, height) {
-	const random = seeded(52);
-	polygon(context, [0, 128, 64, 128, 320, 138, 320, height, 0, height], '#6c6864');
+	const random = seeded(52),
+		//the four tones of the cobbles, each from far off, where the sun warms them, to near, where they are cooler and darker
+		cobbles = [['#aca290', '#88807c', '#64606c'], ['#a09884', '#7c7674', '#5a5864'], ['#b4aa98', '#908886', '#6c6874'],
+			['#a89c8c', '#847c7a', '#605e6a']].map(colors => ramp(colors, 10));
+
+	paintShaded(context, [0, 128, 64, 128, 320, 138, 320, height, 0, height], ['#8a8278', '#5a5660', '#484656'], 10);
 	for (let y = 129; y < height;) {
 		const size = 1.5 + (y - 116) / 17,
-			tall = Math.max(1, Math.round(size * 0.65));
+			tall = Math.max(1, Math.round(size * 0.65)),
+			depth = Math.min(9, Math.floor((y - 129) / (height - 129) * 10));
 
 		for (let x = random() * -size; x < width; x += size) {
 			if (y > 137 || x < 66)
 				rect(context, Math.round(x), Math.round(y), Math.max(1, Math.round(size) - 1), Math.max(1, tall - 1),
-					['#8c8880', '#7e7a74', '#96928a', '#848078'][Math.floor(random() * 4)]);
+					cobbles[Math.floor(random() * 4)][depth]);
 		}
 		y += tall;
 	}
 
-	//the kerb in three stripes: its shadow, its edge and the pavement within
-	for (const [out, color] of [[0, '#4c4a4c'], [2, '#c8c4bc'], [7, '#a8a49c']]) {
+	//the kerb in three stripes: its shadow, its edge and the pavement within, which the sun warms far off
+	for (const [out, color] of [[0, '#3c3a48'], [2, '#e4d8c0']]) {
 		onGround(context, out - 30, 400, out - 79, 0, color);
 		onGround(context, out - 30, 0, out - 79, laneEnd, color);
 	}
+
+	paintShaded(context, ground(-23, 400, -72, 0), ['#d0c2a8', '#b4aa9c', '#9c968e'], 10);
+	paintShaded(context, ground(-23, 0, -72, laneEnd), ['#d4c6ac', '#c0b4a0', '#a49c92'], 10);
 
 	for (let along = -22; along < 400; along += 4) {
 		for (let down = -69; down < (along < 0 ? 120 : 0); down += 4) {
@@ -169,7 +225,8 @@ function paintGround(context, width, height) {
 				dark = u < 4 || v < 4 || u > 20 && u < 33 && v > 20 && v < 33;
 
 			if (x < width)
-				rect(context, x, y, random() < 0.5 ? 2 : 1, 1, dark ? '#78747c' : random() < 0.5 ? '#bcb8b0' : '#b0a49c');
+				rect(context, x, y, random() < 0.5 ? 2 : 1, 1,
+					dark ? fade('#3a3448', 0.3) : random() < 0.5 ? fade('#fff4dc', 0.2) : fade('#8a6c58', 0.15));
 		}
 	}
 
@@ -181,56 +238,68 @@ function paintGround(context, width, height) {
 	for (let along = 98; along < 118; along += 5)
 		onGround(context, along, along + 2, -91, -83, '#6c6c70');
 
-	ellipse(context, 66, 180, 13, 4, '#48484c');
-	ellipse(context, 66, 179, 12, 3, '#74747a', '#5c5c62', 0.5);
-	ellipse(context, 66, 179, 5, 1, '#8c8c92');
+	ellipse(context, 66, 180, 13, 4, '#3c3a48');
+	ellipse(context, 66, 179, 12, 3, '#66646e');
+	ellipse(context, 63, 178, 8, 1, fade('#e8d8c0', 0.25));
+	ellipse(context, 66, 179, 5, 1, '#84828a');
 }
 
-//the old houses on both sides of the lane, the farthest first
+//the old houses on both sides of the lane, the farthest first: those across it are in shade, those on this side in the sun, and all
+//of them get hazier towards the end of the lane (the colours run from the screen's left to its right)
 function paintLane(context) {
-	for (const [surface, from, to, tall, wall, shade, floors, columns] of [
-		[otherSide, 470, laneEnd, 168, '#a89484', '#9c8878', 3, 5],
-		[otherSide, 200, 470, 150, '#a4a890', '#969a84', 3, 5],
-		[side, 450, laneEnd, 176, '#98887c', '#8c7c70', 3, 5],
-		[side, 205, 450, 160, '#8c9484', '#808878', 3, 4]
+	for (const [surface, from, to, tall, walls, floors, columns] of [
+		[otherSide, 470, laneEnd, 168, ['#a49084', '#b8aca8'], 3, 5],
+		[otherSide, 200, 470, 150, ['#949882', '#a4a898'], 3, 5],
+		[side, 450, laneEnd, 176, ['#d4c4b8', '#dcbc9c'], 3, 5],
+		[side, 205, 450, 160, ['#c8c8b0', '#c0c49c'], 3, 4]
 	]) {
-		paintOn(context, surface, from, to, 0, tall, wall, shade, 0.4);
-		paintOn(context, surface, from, to, tall - 6, tall, '#c8bca4');
-		paintOn(context, surface, from, to, tall, tall + 3, '#84504c');
-		paintOn(context, surface, from, to, 0, 12, '#6c6460');
+		shadeOn(context, surface, from, to, 0, tall, walls, 8, true);
+		paintOn(context, surface, from, to, tall - 6, tall, '#ece0c4');
+		paintOn(context, surface, from, to, tall - 9, tall - 6, fade('#3a2838', 0.18));
+		paintOn(context, surface, from, to, tall, tall + 3, '#a05c50');
+		paintOn(context, surface, from, to, 0, 12, '#8c8078');
 		for (let floor = 0; floor < floors; floor++) {
 			const low = 20 + floor * (tall - 18) / floors;
 			for (let column = 0; column < columns; column++) {
 				const start = from + (to - from) * (column + 0.28) / columns,
 					end = start + (to - from) * 0.45 / columns;
 
-				paintOn(context, surface, start - 3, end + 3, low - 2, low + 33, '#c4b8a0');
-				paintOn(context, surface, start, end, low, low + 30, '#465068');
+				paintOn(context, surface, start - 3, end + 3, low - 2, low + 33, '#e8dcc0');
+				shadeOn(context, surface, start, end, low, low + 30, ['#a8b4cc', '#5e6c8c', '#424c68'], 4);
 			}
 		}
+
+		if (surface === otherSide)
+			paintOn(context, surface, from, to, 0, tall + 3, fade('#2a2c50', 0.42));
 	}
 
-	//the side of the bar's own house: plaster that has not been painted for years, two rows of windows and a drainpipe
-	paintOn(context, side, 0, 205, 0, 152, '#a88c5c', '#9a7e54', 0.45);
-	paintOn(context, side, 0, 205, 0, 14, '#6c6258', '#605850', 0.4);
-	paintOn(context, side, 0, 205, 96, 100, '#c4ac78');
-	paintOn(context, side, 0, 205, 143, 152, '#c4ac78');
-	paintOn(context, side, 0, 205, 141, 143, '#7c6848');
+	//the side of the bar's own house, full in the sun: plaster that has not been painted for years, two rows of windows and a drainpipe
+	shadeOn(context, side, 0, 205, 0, 152, ['#d4ac70', '#e4bc7c', '#ecc484'], 12, true);
+	shadeOn(context, side, 0, 205, 0, 14, ['#8c8070', '#a09080'], 8, true);
+	paintOn(context, side, 0, 205, 14, 15, fade('#fff0d0', 0.3));
+	paintOn(context, side, 0, 205, 96, 100, '#f4dca4');
+	paintOn(context, side, 0, 205, 94, 96, fade('#4a3028', 0.18));
+	paintOn(context, side, 0, 205, 143, 152, '#f4dca4');
+	paintOn(context, side, 0, 205, 141, 143, fade('#4a3028', 0.35));
+	paintOn(context, side, 0, 205, 136, 141, fade('#4a3028', 0.12));
 	for (const start of [32, 92, 152]) {
 		for (const low of [34, 105]) {
-			paintOn(context, side, start - 5, start + 33, low - 3, low + 36, '#c4ac78');
-			paintOn(context, side, start, start + 28, low, low + 32, '#3c4660');
-			paintOn(context, side, start + 12, start + 16, low, low + 32, '#c4b898');
-			paintOn(context, side, start, start + 28, low + 20, low + 22, '#c4b898');
+			paintOn(context, side, start - 5, start + 33, low - 3, low + 36, '#f4dca4');
+			shadeOn(context, side, start, start + 28, low, low + 32, ['#b0bcd4', '#62708e', '#3c4660'], 8);
+			paintOn(context, side, start + 12, start + 16, low, low + 32, '#f0e4c4');
+			paintOn(context, side, start, start + 28, low + 20, low + 22, '#f0e4c4');
+			paintOn(context, side, start, start + 28, low + 29, low + 32, fade('#1a1428', 0.3));
 			paintOn(context, side, start + 2, start + 8, low - 18, low - 3, '#00000018');
 		}
 	}
 	paintOn(context, side, 197, 204, 0, 148, '#5c6c64');
+	paintOn(context, side, 202, 204, 0, 148, '#8ca494');
 
 	//patches where the plaster has fallen off the bricks
-	paintOn(context, side, 4, 26, 18, 30, '#a05c44', '#8c4c38', 0.4);
-	paintOn(context, side, 8, 20, 30, 35, '#a05c44');
-	paintOn(context, side, 68, 88, 74, 84, '#a05c44', '#8c4c38', 0.4);
+	for (const [from, to, low, high] of [[4, 26, 18, 30], [8, 20, 30, 35], [68, 88, 74, 84]]) {
+		paintOn(context, side, from, to, low, high, '#b8664a');
+		paintOn(context, side, from, to, low, low + 2, fade('#3a1810', 0.3));
+	}
 
 	//a lantern on a bracket over the lane
 	const [x, y] = at(-20, 8, 92).map(Math.round),
@@ -249,19 +318,23 @@ function paintNeighbour(context) {
 	const from = frontEnd,
 		to = 400;
 
-	polygon(context, [...at(from, 45, 176), ...at(to, 45, 176), ...front(to, 132), ...front(from, 132)], '#9c5440', '#84443a', 0.4);
-	paintOn(context, front, from, to, 0, 132, '#b09890', '#a48c86', 0.4);
-	paintOn(context, front, from, to, 0, 12, '#78706c');
-	paintOn(context, front, from, to, 124, 132, '#d4c4b8');
+	paintShaded(context, [...at(from, 45, 176), ...at(to, 45, 176), ...front(to, 132), ...front(from, 132)],
+		['#b86450', '#9a4c3c', '#7c4034'], 8);
+
+	shadeOn(context, front, from, to, 0, 132, ['#d4b4a4', '#c0a49a', '#a89088'], 10, true);
+	paintOn(context, front, from, to, 0, 12, '#8c8480');
+	paintOn(context, front, from, to, 124, 132, '#ecdccc');
 	paintOn(context, front, from, to, 122, 124, '#806c68');
-	paintOn(context, front, from, to, 70, 75, '#d4c4b8');
+	paintOn(context, front, from, to, 118, 122, fade('#3a2838', 0.14));
+	paintOn(context, front, from, to, 70, 75, '#ecdccc');
 	for (const start of [264, 300, 336]) {
 		for (const [low, tall] of [[24, 36], [84, 28]]) {
-			paintOn(context, front, start - 3, start + 23, low - 3, low + tall + 3, '#d4c4b8');
-			paintOn(context, front, start, start + 20, low, low + tall, '#465068');
-			paintOn(context, front, start, start + 7, low, low + tall, '#8c98ac', '#5c6880', 0.5);
-			paintOn(context, front, start + 9, start + 11, low, low + tall, '#e0d4c8');
-			paintOn(context, front, start - 4, start + 24, low - 5, low - 3, '#84706c');
+			paintOn(context, front, start - 3, start + 23, low - 3, low + tall + 3, '#ecdccc');
+			paintOn(context, front, start + 23, start + 25, low - 3, low + tall + 1, fade('#3a2838', 0.2));
+			shadeOn(context, front, start, start + 20, low, low + tall, ['#b0bcd4', '#62708e', '#3c4660'], 8);
+			paintOn(context, front, start, start + 7, low, low + tall, fade('#f8f4ec', 0.55));
+			paintOn(context, front, start + 9, start + 11, low, low + tall, '#ece0d4');
+			paintOn(context, front, start - 4, start + 24, low - 5, low - 3, '#94807c');
 		}
 	}
 }
@@ -272,30 +345,36 @@ function paintHouse(context) {
 	for (const along of [84, 196]) {
 		const [x, y] = at(along, 50, 196).map(Math.round);
 		rect(context, x, y - 12, 15, 24, '#90543e');
+		rect(context, x, y - 12, 3, 24, '#b87058');
 		rect(context, x + 11, y - 12, 4, 24, '#744434');
-		rect(context, x - 1, y - 13, 17, 3, '#b4a894');
+		rect(context, x - 1, y - 13, 17, 3, '#d4c4a8');
 	}
 
-	polygon(context, [...at(50, 50, 197), ...at(frontEnd, 50, 197), ...front(frontEnd, 152), ...front(0, 152)], '#a4583c', '#8c4634', 0.4);
-	for (let tile = 5; tile < 50; tile += 7)
-		track(context, [at(tile, tile, 152 + tile * 0.9), at(frontEnd, tile, 152 + tile * 0.9)], '#7c3e30', 1);
+	paintShaded(context, [...at(50, 50, 197), ...at(frontEnd, 50, 197), ...front(frontEnd, 152), ...front(0, 152)],
+		['#c46a4a', '#a4583c', '#7e4434'], 10);
 
-	paintOn(context, front, 0, frontEnd, 0, 152, '#cca868', '#bc985c', 0.4);
-	paintOn(context, front, 0, frontEnd, 143, 152, '#e4cc94');
-	paintOn(context, front, 0, frontEnd, 141, 143, '#8c7448');
+	for (let tile = 5; tile < 50; tile += 7)
+		track(context, [at(tile, tile, 152 + tile * 0.9), at(frontEnd, tile, 152 + tile * 0.9)], fade('#5a2820', 0.5), 1);
+
+	shadeOn(context, front, 0, frontEnd, 0, 152, ['#e4bc78', '#d8b070', '#c49c64'], 12, true);
+	paintOn(context, front, 0, frontEnd, 143, 152, '#f4dca4');
+	paintOn(context, front, 0, frontEnd, 141, 143, fade('#4a3028', 0.35));
+	paintOn(context, front, 0, frontEnd, 136, 141, fade('#4a3028', 0.12));
 	for (let along = 4; along < frontEnd; along += 9)
-		paintOn(context, front, along, along + 4, 143, 146, '#a88c58');
+		paintOn(context, front, along, along + 4, 143, 146, '#c4a46c');
 
 	for (const start of [18, 64, 110, 156, 202]) {
-		paintOn(context, front, start - 4, start + 28, 101, 104, '#e4cc94');
-		paintOn(context, front, start - 4, start + 28, 99.5, 101, '#8c7448');
-		paintOn(context, front, start - 3, start + 27, 104, 135, '#e4cc94');
-		paintOn(context, front, start - 5, start + 29, 135, 138, '#f0dca8');
-		paintOn(context, front, start, start + 24, 104, 132, '#3c4660');
-		paintOn(context, front, start + 1, start + 8, 104, 132, '#a4a8ac', '#6c7488', 0.4);
-		paintOn(context, front, start + 16, start + 23, 104, 132, '#a4a8ac', '#6c7488', 0.4);
-		paintOn(context, front, start + 11, start + 13, 104, 132, '#ece0c8');
-		paintOn(context, front, start, start + 24, 122, 124, '#ece0c8');
+		paintOn(context, front, start - 4, start + 28, 101, 104, '#f4dca4');
+		paintOn(context, front, start - 4, start + 28, 99.5, 101, fade('#4a3028', 0.35));
+		paintOn(context, front, start - 3, start + 27, 104, 135, '#f4dca4');
+		paintOn(context, front, start + 27, start + 30, 102, 133, fade('#4a3028', 0.18));
+		paintOn(context, front, start - 5, start + 29, 135, 138, '#fce8b8');
+		shadeOn(context, front, start, start + 24, 104, 132, ['#b0bcd4', '#62708e', '#3c4660'], 8);
+		paintOn(context, front, start + 1, start + 8, 104, 132, fade('#f8f4ec', 0.55));
+		paintOn(context, front, start + 16, start + 23, 104, 132, fade('#f8f4ec', 0.55));
+		paintOn(context, front, start + 11, start + 13, 104, 132, '#f4e8d0');
+		paintOn(context, front, start, start + 24, 122, 124, '#f4e8d0');
+		paintOn(context, front, start, start + 24, 130, 132, fade('#1a1428', 0.3));
 	}
 
 	//soot between the windows
@@ -312,13 +391,16 @@ function paintBar(context) {
 		dark = '#16302a',
 		brass = '#c8a050';
 
-	paintOn(context, front, 0, frontEnd, 0, 96, green, '#1e3e34', 0.4);
-	paintOn(context, front, 0, frontEnd, 0, 7, '#746c64', '#645c56', 0.4);
+	shadeOn(context, front, 0, frontEnd, 0, 96, ['#2e5a48', green, '#1c3c32'], 10, true);
+	shadeOn(context, front, 0, frontEnd, 0, 7, ['#8c8278', '#6c645e'], 8, true);
+	paintOn(context, front, 0, frontEnd, 7, 8, fade('#fff0d0', 0.2));
 	paintOn(context, front, 0, frontEnd, 95, 99, light);
+	paintOn(context, front, 0, frontEnd, 98, 99, fade('#f8e0b0', 0.3));
 	paintOn(context, front, 0, frontEnd, 94, 95, dark);
 	for (const along of [2, 92, 141, 228]) {
 		paintOn(context, front, along, along + 9, 8, 69, light);
 		paintOn(context, front, along + 2, along + 7, 12, 64, green);
+		paintOn(context, front, along + 7, along + 9, 8, 64, fade('#0a1a14', 0.3));
 		paintOn(context, front, along - 1, along + 10, 64, 69, light);
 	}
 	for (const [from, to] of [[14, 50], [54, 90], [154, 188], [192, 226]]) {
@@ -335,14 +417,17 @@ function paintBar(context) {
 
 	//the door: planks, a round window, a brass handle and plate, and the stickers of three breweries
 	paintOn(context, front, 102, 139, 0, 69, dark);
-	paintOn(context, front, 104, 136, 3, 66, '#6c3424', '#602c20', 0.4);
+	shadeOn(context, front, 104, 136, 3, 66, ['#7c4028', '#6c3424', '#56281c'], 8, true);
 	for (const along of [112, 120, 128])
 		paintOn(context, front, along, along + 1, 3, 66, '#4c2018');
 
-	paintOn(context, front, 104, 136, 3, 10, brass, '#94723c', 0.4);
+	paintOn(context, front, 104, 136, 3, 10, brass);
+	paintOn(context, front, 104, 136, 3, 5, fade('#3a2010', 0.3));
+	paintOn(context, front, 104, 136, 9, 10, '#f0d088');
 	const [x, y] = front(120, 47).map(Math.round);
 	ellipse(context, x, y, 8, 8, brass);
-	ellipse(context, x, y, 6, 6, '#f0b450', '#f8d078', 0.4);
+	ellipse(context, x, y, 6, 6, '#f0b450');
+	ellipse(context, x - 1, y - 1, 4, 4, '#f8d078');
 	rect(context, x - 6, y, 12, 1, brass);
 	rect(context, x, y - 6, 1, 12, brass);
 	paintOn(context, front, 130, 133, 24, 38, brass);
@@ -370,7 +455,7 @@ function paintBar(context) {
 function paintPane(context, from, to) {
 	paintOn(context, front, from - 2, to + 2, 29, 69, '#3c6854');
 	paintOn(context, front, from, to, 31, 67, '#b87830');
-	paintOn(context, front, from, to, 40, 58, '#f0b450', '#e49c40', 0.35);
+	shadeOn(context, front, from, to, 40, 58, ['#f8d480', '#f0b450', '#e49c40'], 8);
 	for (let along = from + 5; along < to; along += 9) {
 		const [x, y] = front(along, 62.5).map(Math.round);
 		ellipse(context, x, y, 4, 4, along % 2 ? '#88a850' : '#c89840');
@@ -389,7 +474,7 @@ function paintPane(context, from, to) {
 		paintOn(context, front, along + 1, along + 2, 48 + tall * 0.7, 48 + tall, color);
 	}
 
-	paintOn(context, front, from, to, 31, 42, '#b83c38', '#a03030', 0.3);
+	shadeOn(context, front, from, to, 31, 42, ['#b83c38', '#a03030'], 6);
 	for (let along = from; along < to; along += 6) {
 		paintOn(context, front, along, along + 2, 31, 42, '#e8d8c0');
 		paintOn(context, front, along + 4, along + 5, 31, 42, '#802424');
@@ -408,8 +493,8 @@ function paintHatch(context) {
 	for (const [down, color] of [[-20, '#2c2826'], [-28, '#3c3632'], [-36, '#544c44']])
 		onGround(context, 14, 38, down - 5, down, color);
 
-	polygon(context, [...at(9, -13), ...at(43, -13), ...at(43, -9, 18), ...at(9, -9, 18)], '#6c7074', '#5c6064', 0.4);
-	track(context, [at(9, -9, 18), at(43, -9, 18)], '#a0a4a8', 1);
+	paintShaded(context, [...at(9, -13), ...at(43, -13), ...at(43, -9, 18), ...at(9, -9, 18)], ['#848890', '#64686e'], 6, true);
+	track(context, [at(9, -9, 18), at(43, -9, 18)], '#d0ccc4', 1);
 	const [x, y] = at(26, -11, 10).map(Math.round);
 	rect(context, x - 2, y, 4, 1, '#2c2c30');
 }
@@ -436,7 +521,9 @@ function paintThings(context) {
 
 	[x, y] = at(85, -14).map(Math.round);
 	ellipse(context, x + 1, y, 9, 2, '#00000040');
-	polygon(context, [x - 6, y, x - 8, y - 12, x - 6, y - 24, x + 6, y - 24, x + 8, y - 12, x + 6, y], '#946034', '#80502c', 0.4);
+	paintShaded(context, [x - 6, y, x - 8, y - 12, x - 6, y - 24, x + 6, y - 24, x + 8, y - 12, x + 6, y],
+		['#c08048', '#946034', '#6c4428'], 8, true);
+
 	for (const stave of [-4, 0, 4])
 		rect(context, x + stave, y - 23, 1, 23, '#70442494');
 

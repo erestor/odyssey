@@ -1,6 +1,6 @@
-import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { groundRoom, jungleExit, paintForest, paintPalm, paintPalms, paintSky } from '../brazil.js';
-import { smallLettering } from '../view.js';
+import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { groundRoom, jungleExit, lightForest, paintForest, paintHotSky, paintPalm, paintPalms } from '../brazil.js';
+import { paintShaded, paintShadows, smallLettering } from '../view.js';
 
 const far = 78,
 	//where the runway vanishes, and how far its edges move to the side with every row down the screen
@@ -88,11 +88,15 @@ async function flyHome(g) {
 function paintBackground(context, width, height) {
 	//seen from above: the runway runs from under our feet into the jungle, the plane stands at its edge.
 	//The credits show the background alone, so everything that does not move is here.
-	paintSky(context, width, far);
+	//A hot late afternoon: the sun hangs low on the left over the jungle, the haze is golden, and everything casts a long shadow
+	//to the right.
+	paintHotSky(context, width, far);
 	paintForest(context, width, far);
+	lightForest(context, width, far);
 	paintPalms(context, far);
 	paintGround(context, width, height);
 	paintRunway(context, height);
+	paintCastShadows(context, width, height);
 	paintEdges(context, width);
 	paintHut(context);
 	paintClutter(context);
@@ -100,12 +104,14 @@ function paintBackground(context, width, height) {
 	paintSigns(context);
 	for (const [x, y, size] of stones)
 		paintStone(context, x, y, size);
+	finish(context, width, height, { light: '#ffe0a0', shade: '#1c2448', tone: 0.18, vignette: 0.3, colors: 192 });
 }
 
-//red dust with dry grass
+//red dust with dry grass, pale in the haze far off and deeper near us
 function paintGround(context, width, height) {
 	const random = seeded(52);
-	dither(context, 0, far, width, height - far, '#cca068', '#bc8c54', 0.35);
+	blend(context, 0, far, width, height - far, ['#d8ac78', '#cc9a62', '#c0864e', '#a86c3c'], 24);
+	glow(context, 0, far + 30, 160, 60, '#ffd8a0', 0.35, 14);
 	for (let patch = 0; patch < 60; patch++) {
 		const y = far + 4 + random() * (height - far),
 			near = (y - far) / 120;
@@ -139,12 +145,12 @@ function paintRunway(context, height) {
 		{ left, middle, right } = edges,
 		across = (from, y) => [onRunway(from, y), onRunway(right, y + (y - vanishing.y) * 0.12)];
 
-	polygon(context, [...onRunway(left, far), ...onRunway(right, far), ...onRunway(right, height), ...onRunway(left, height)],
-		'#b4aca0', '#a49c90', 0.35);
+	paintShaded(context, [...onRunway(left, far), ...onRunway(right, far), ...onRunway(right, height), ...onRunway(left, height)],
+		['#e0d4bc', '#ccbea8', '#b4a896', '#9c9284'], 20);
 	for (let slab = 0; slab < 9; slab++)
-		track(context, across(left, 82 + slab * slab * 1.7), '#7c7468', 1);
+		track(context, across(left, 82 + slab * slab * 1.7), fade('#5c5044', 0.45), 1);
 	for (const slope of [-1.82, -1.22])
-		track(context, [onRunway(slope, far), onRunway(slope, height)], '#8c8478', 1);
+		track(context, [onRunway(slope, far), onRunway(slope, height)], fade('#6c6052', 0.35), 1);
 
 	for (const slope of [-1.68, -1.61, -1.36, -1.3]) {
 		for (let y = 92; y < height; y++) {
@@ -159,7 +165,7 @@ function paintRunway(context, height) {
 
 		polygon(context, [onRunway(middle, y)[0] - half, y, onRunway(middle, y)[0] + half, y, onRunway(middle, foot)[0] + half,
 			foot, onRunway(middle, foot)[0] - half, foot],
-			'#e8e4d4', '#b4aca0', 0.4);
+			fade('#f4ecd8', 0.7));
 	}
 
 	for (const slope of [left, right]) {
@@ -168,7 +174,7 @@ function paintRunway(context, height) {
 			if (random() < 0.4)
 				paintTuft(context, Math.round(x + random() * 5 - 2), y, y > 130 ? 5 : 2, random() < 0.5 ? '#5c8038' : '#7c9040');
 			if (random() < 0.5)
-				rect(context, x - 2 + random() * 3, y, 2 + (y - far) / 20, 1, '#cca068');
+				rect(context, x - 2 + random() * 3, y, 2 + (y - far) / 20, 1, fade('#d0a470', 0.8));
 		}
 	}
 
@@ -179,6 +185,20 @@ function paintRunway(context, height) {
 	}
 }
 
+//the long shadows of the low sun, all to the right: the jungle at the left edge, the hut with
+//the sleeping man in its shade, the pole of the windsock, the crates, the drums and the plane with its wings
+function paintCastShadows(context, width, height) {
+	paintShadows(context, width, height, [
+		[0, 74, 20, 80, 34, 102, 36, 130, 32, 150, 20, 162, 0, 166],
+		[40, 146, 80, 140, 130, 141, 136, 155, 80, 154],
+		[120, 109, 140, 104, 162, 106, 158, 111, 124, 112],
+		[92, 151, 168, 158, 168, 160, 92, 154],
+		[12, 152, 36, 146, 52, 150, 44, 156, 20, 158],
+		[146, 154, 172, 150, 232, 150, 290, 146, 316, 150, 300, 158, 244, 162, 204, 166, 164, 162],
+		[176, 160, 214, 158, 236, 166, 196, 168]
+	], '#241c40', 0.42);
+}
+
 //some of them have kept the paint of the planes
 function paintStone(context, x, y, size) {
 	if (size < 3) {
@@ -187,7 +207,7 @@ function paintStone(context, x, y, size) {
 		return;
 	}
 
-	ellipse(context, x + 1, y, size + 1, Math.ceil(size / 3), '#4c443830');
+	ellipse(context, x + size, y, size * 2, Math.ceil(size / 3), fade('#2c2440', 0.35));
 	polygon(context, [x - size, y, x - size * 0.8, y - size * 0.7, x - size * 0.1, y - size * 1.1, x + size * 0.7, y - size * 0.8,
 		x + size, y - size * 0.2, x + size * 0.8, y + 1], '#8c8478');
 	polygon(context, [x - size * 0.7, y - size * 0.6, x - size * 0.1, y - size, x + size * 0.5, y - size * 0.8,
@@ -200,25 +220,27 @@ function paintStone(context, x, y, size) {
 //the jungle comes up to the airfield at both sides, where the path and the road leave it
 function paintEdges(context, width) {
 	const random = seeded(71);
-	polygon(context, [0, 164, 22, 160, 46, 164, 56, 172, 40, 184, 0, 192], '#a87848', '#b88854', 0.4);
-	polygon(context, [width, 160, 296, 158, 262, 166, 250, 176, 280, 190, width, 196], '#b4844c', '#c4945c', 0.4);
+	polygon(context, [0, 164, 22, 160, 46, 164, 56, 172, 40, 184, 0, 192], '#9c6c44');
+	polygon(context, [width, 160, 296, 158, 262, 166, 250, 176, 280, 190, width, 196], '#c89658');
 	for (const rut of [[[320, 168], [292, 167], [258, 172]], [[320, 184], [290, 181], [264, 178]]])
 		track(context, rut, '#8c6038', 2);
 
-	paintEdge(context, random, x => x);
-	paintEdge(context, random, x => width - x);
-	paintPalm(context, 8, 158, 92, 10, '#7c6040', '#2c6c34', '#58a048');
-	paintPalm(context, 314, 156, 96, -9, '#7c6040', '#2c6c34', '#58a048');
+	//the jungle on the left stands against the sun, the one on the right faces it
+	paintEdge(context, random, x => x, ['#244c30', '#2c5c38']);
+	polygon(context, [0, 70, 14, 78, 22, 100, 18, 128, 24, 150, 12, 160, 0, 162], fade('#0c1830', 0.3));
+	paintEdge(context, random, x => width - x, ['#98c050', '#c0d060']);
+	paintPalm(context, 8, 158, 92, 10, '#5c4434', '#1c4c2c', '#e0b860');
+	paintPalm(context, 314, 156, 96, -9, '#8c6c44', '#2c6c34', '#d8d070');
 }
 
-//one side, with the distance from the edge of the screen turned into x
-function paintEdge(context, random, at) {
+//one side, with the distance from the edge of the screen turned into x, and the colours of the leaves the light catches
+function paintEdge(context, random, at, lit) {
 	polygon(context, [at(0), 70, at(14), 78, at(22), 100, at(18), 128, at(24), 150, at(12), 160, at(0), 162], '#14301c');
 	for (const [x, y, size, color] of [[4, 78, 15, '#1c4828'], [14, 92, 12, '#2c6434'], [5, 108, 14, '#205030'],
 		[15, 120, 10, '#34743a'], [4, 136, 13, '#1c4828'], [14, 146, 10, '#2c6434']]) {
 		ellipse(context, at(x), y, size, Math.round(size * 0.8), color);
 		for (let leaf = 0; leaf < 12; leaf++)
-			rect(context, at(x) + (random() - 0.5) * size * 1.5, y + (random() - 0.6) * size, 3, 1, leaf % 2 ? '#489048' : '#3c8040');
+			rect(context, at(x) + (random() - 0.5) * size * 1.5, y + (random() - 0.6) * size, 3, 1, lit[leaf % 2]);
 	}
 
 	for (const [x, y, long] of [[10, 84, 22], [17, 98, 17], [5, 94, 30]])
@@ -234,18 +256,20 @@ function paintEdge(context, random, at) {
 //boards under rusty tin, with everything a tower needs apart from height
 function paintHut(context) {
 	ellipse(context, 62, 151, 28, 4, '#6c482840');
-	rect(context, 40, 112, 40, 38, '#8c7450');
+	paintShaded(context, [40, 112, 80, 112, 80, 150, 40, 150], ['#b89464', '#8c7450', '#6c5c48'], 12, true);
 	for (let x = 40; x < 80; x += 5) {
-		rect(context, x, 112, 1, 38, '#5c482c');
-		rect(context, x + 2, 114 + x * 7 % 30, 1, 5, '#a48c64');
+		rect(context, x, 112, 1, 38, fade('#3c2c18', 0.6));
+		rect(context, x + 2, 114 + x * 7 % 30, 1, 5, fade('#e0c08c', 0.45));
 	}
 
 	rect(context, 76, 112, 4, 38, '#00000028');
+	rect(context, 40, 112, 1, 38, fade('#ffd890', 0.6));
 	rect(context, 40, 147, 40, 3, '#4c3820');
 
-	polygon(context, [34, 113, 46, 97, 80, 97, 88, 113], '#9c5c38');
+	paintShaded(context, [34, 113, 46, 97, 80, 97, 88, 113], ['#c87c48', '#9c5c38', '#7c4c3c'], 12, true);
 	for (let rib = 0; rib < 12; rib++)
-		track(context, [[46 + rib * 3.1, 97], [34 + rib * 4.9, 112]], rib % 2 ? '#7c4428' : '#b87c54', 1);
+		track(context, [[46 + rib * 3.1, 97], [34 + rib * 4.9, 112]], rib % 2 ? fade('#5c3020', 0.6) : fade('#e8a470', 0.5), 1);
+	track(context, [[34, 112], [46, 97]], '#f0b070', 1);
 	polygon(context, [58, 99, 68, 99, 70, 106, 57, 106], '#a0a4a0');
 	rect(context, 34, 112, 54, 2, '#5c3420');
 
@@ -312,14 +336,19 @@ function paintPlane(context) {
 	polygon(context, [186, 102, 208, 100, 210, 106, 188, 109], '#b8b8b0');
 	rect(context, 184, 92, 2, 24, '#504438');
 
-	polygon(context, [252, 114, 268, 78, 284, 77, 284, 110], '#c8c8c0');
-	polygon(context, [252, 114, 268, 78, 271, 78, 258, 113], '#e8e8e0');
+	paintShaded(context, [252, 114, 268, 78, 284, 77, 284, 110], ['#e0d8c8', '#b8bcc0', '#9ca4b4'], 10, true);
+	polygon(context, [252, 114, 268, 78, 271, 78, 258, 113], '#fff0d8');
 	polygon(context, [262, 93, 284, 91, 284, 97, 259, 99], '#3a5a8a');
 
-	polygon(context, [140, 129, 145, 123, 154, 119, 164, 113, 250, 111, 288, 104, 290, 109, 256, 132, 232, 139, 168, 141, 148, 138,
-		141, 134], '#e0e0d8');
-	polygon(context, [141, 133, 250, 126, 284, 112, 256, 132, 232, 139, 168, 141, 148, 138], '#b4b4ac');
-	polygon(context, [164, 113, 250, 111, 288, 104, 288, 106, 250, 114, 160, 116], '#f8f8f0');
+	//the body is warm towards the sun at its nose and cool towards its tail
+	paintShaded(context, [140, 129, 145, 123, 154, 119, 164, 113, 250, 111, 288, 104, 290, 109, 256, 132, 232, 139, 168, 141, 148, 138,
+		141, 134], ['#fff0d4', '#ece4d4', '#d0d0cc', '#b4b8c0'], 24, true);
+
+	paintShaded(context, [141, 133, 250, 126, 284, 112, 256, 132, 232, 139, 168, 141, 148, 138], ['#c8b8a0', '#a4a0a0', '#8c90a0'], 16,
+		true);
+
+	polygon(context, [164, 113, 250, 111, 288, 104, 288, 106, 250, 114, 160, 116], '#fffaec');
+	track(context, [[141, 133], [140, 129], [145, 123], [154, 119], [164, 113]], '#fff4d8', 1);
 	polygon(context, [141, 127, 160, 126, 250, 123, 288, 108, 288, 111, 250, 126, 160, 129, 140, 130], '#3a5a8a');
 	polygon(context, [151, 121, 161, 115, 169, 115, 167, 122], '#2c4454');
 	track(context, [[160, 116], [159, 122]], '#e0e0d8', 1);
@@ -362,11 +391,13 @@ function paintPlane(context) {
 		ellipse(context, x + 1, foot, 2, 2, '#989890');
 	}
 
-	polygon(context, [170, 130, 208, 130, 202, 158, 184, 158], '#d4d4cc');
-	polygon(context, [170, 130, 175, 130, 187, 158, 184, 158], '#f8f8f0');
-	polygon(context, [202, 131, 208, 130, 202, 158, 199, 158], '#a4a49c');
-	polygon(context, [164, 141, 172, 138, 200, 139, 204, 143, 200, 149, 170, 150, 164, 147], '#c0c0b8');
-	polygon(context, [164, 141, 172, 138, 200, 139, 201, 141, 170, 141], '#f0f0e8');
+	paintShaded(context, [170, 130, 208, 130, 202, 158, 184, 158], ['#f0e4cc', '#d0ccc4', '#a8acb4'], 10, true);
+	polygon(context, [170, 130, 175, 130, 187, 158, 184, 158], '#fff6e0');
+	polygon(context, [202, 131, 208, 130, 202, 158, 199, 158], '#8c90a0');
+	paintShaded(context, [164, 141, 172, 138, 200, 139, 204, 143, 200, 149, 170, 150, 164, 147], ['#e0d4c0', '#bcbcb8', '#9ca0ac'], 10,
+		true);
+
+	polygon(context, [164, 141, 172, 138, 200, 139, 201, 141, 170, 141], '#fff4e0');
 	rect(context, 176, 146, 14, 2, '#504840');
 	track(context, [[192, 148], [206, 152]], '#504840', 1);
 	polygon(context, [164, 129, 166, 129, 165, 144, 163, 144], '#504438');

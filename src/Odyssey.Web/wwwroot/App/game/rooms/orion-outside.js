@@ -1,7 +1,7 @@
 import { getGlyph } from '../../engine/font.js';
-import { ellipse, gradient, paintDots, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { blend, ellipse, fade, finish, glow, paintDots, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
-import { area, lettering, paintOn, partPainter, stepAside } from '../view.js';
+import { area, lettering, paintDuskCloud, paintOn, paintShaded, paintShadows, partPainter, shadeOn, stepAside } from '../view.js';
 import { prices } from './exchange.js';
 
 //The two glass buildings stand along the street, which runs away to the right. Places are given from the left foot of the first one:
@@ -18,7 +18,7 @@ const scaleAt = (along, back) => 264 / (264 + 0.246 * along + 0.969 * back),
 	exchangeFrom = 205,
 	exchangeEnd = 378,
 	visitEvery = 32000,
-	steel = '#c4ccd4';
+	steel = '#d0d0cc';
 
 //two single-storey glass buildings by Náměstí Republiky: Orion Systems and the stock exchange
 export default {
@@ -82,105 +82,151 @@ function onGround(context, from, to, near, far, color, ditherColor, amount) {
 	polygon(context, [...at(from, near), ...at(to, near), ...at(to, far), ...at(from, far)], color, ditherColor, amount);
 }
 
+//The light: a clear autumn afternoon going to evening, with the sun low on the left behind the camera. It lights both fronts and the side
+//of the exchange that is turned to it, its glare shows in the mirror glass of Orion, and the trees, the bench, the stand and the pole
+//throw their shadows to the right across the pavement. The old town behind the roofs is hazy against the warm sky.
 function paintBackground(context, width, height) {
-	gradient(context, 0, 0, width, 130, ['#7ca4d0', '#a8c4e0', '#d0dce0']);
+	rect(context, 0, 60, width, 80, '#f0d0a8');
+	blend(context, 0, 0, width, 62, ['#4a5c8c', '#6c80b0', '#a4a8c0', '#dcc0a8', '#f0d0a8'], 36);
+	glow(context, 0, 58, 150, 60, '#f8e0b8', 0.6, 14);
 	for (const [x, y, wide] of [[40, 16, 26], [62, 20, 18], [142, 10, 22], [292, 18, 26]])
-		ellipse(context, x, y, wide, 4, '#dce4ec', '#b8d0e8', 0.35);
+		paintDuskCloud(context, x - wide, y, wide * 2, -60);
 
 	paintOldTown(context);
 	paintGround(context, width, height);
 	paintExchange(context);
 	paintOrion(context);
-	paintThings(context);
+	paintThings(context, width, height);
+	finish(context, width, height, { light: '#f8d8a8', shade: '#221e3a', tone: 0.18, vignette: 0.36, colors: 192 });
 }
 
-//behind the low roofs: the black Powder Tower and the green dome of the Municipal House beside it
+//the corners of an ellipse, as a flat list for paintShaded
+function ellipseOutline(cx, cy, rx, ry) {
+	return Array.from({ length: 32 }, (_, i) => [cx + Math.cos(i * Math.PI / 16) * rx, cy + Math.sin(i * Math.PI / 16) * ry]).flat();
+}
+
+//behind the low roofs: the black Powder Tower and the green dome of the Municipal House beside it, all of it lit from the left
+//and paler for the haze in between
 function paintOldTown(context) {
-	for (const [x, y, wide, wall, roof] of [[0, 50, 24, '#c8b490', '#a06048'], [150, 56, 30, '#c0a890', '#985c48'],
-		[290, 46, 30, '#c4b8a0', '#a06450']]) {
-		rect(context, x, y, wide, 100, wall);
+	for (const [x, y, wide, wall, roof] of [[0, 50, 24, '#e8c494', '#b86c50'], [150, 56, 30, '#dcbc9c', '#b06850'],
+		[290, 46, 30, '#e0c8a4', '#b87058']]) {
+		paintShaded(context, [x, y, x + wide, y, x + wide, y + 100, x, y + 100], [wall, '#b49c94'], 8, true);
 		rect(context, x, y - 6, wide, 6, roof);
-		for (let window = x + 3; window < x + wide - 4; window += 7)
-			rect(context, window, y + 5, 3, 6, '#5c6884');
+		rect(context, x, y - 6, wide, 1, '#e8a888');
+		rect(context, x, y, wide, 2, fade('#4a3040', 0.18));
+		rect(context, x, y - 6, 1, 106, fade('#fff0d0', 0.4));
+		for (let window = x + 3; window < x + wide - 4; window += 7) {
+			rect(context, window, y + 5, 3, 6, '#8088a4');
+			rect(context, window + 2, y + 5, 1, 6, fade('#3a3450', 0.25));
+		}
 	}
 
 	//the dome in its ribs, with the lantern on it, over the curved gable
-	rect(context, 218, 44, 72, 50, '#d8c8a0');
-	rect(context, 218, 42, 72, 3, '#ece0bc');
+	paintShaded(context, [218, 44, 290, 44, 290, 94, 218, 94], ['#f0d4a4', '#d4b890', '#ac9488'], 10, true);
+	rect(context, 218, 42, 72, 3, '#f8ecc8');
+	rect(context, 218, 45, 72, 1, fade('#4a3040', 0.2));
 	for (let window = 222; window < 288; window += 9) {
-		rect(context, window, 50, 5, 9, '#606c84');
-		rect(context, window, 49, 5, 1, '#ece0bc');
+		rect(context, window, 50, 5, 9, '#6a7494');
+		rect(context, window + 3, 50, 2, 9, fade('#2a2840', 0.25));
+		rect(context, window, 49, 5, 1, '#f8ecc8');
 	}
-	ellipse(context, 254, 44, 22, 23, '#6ca890', '#5c9880', 0.4);
+	paintShaded(context, ellipseOutline(254, 44, 22, 23), ['#b8e0b8', '#80b89c', '#5c9884', '#3c6c64'], 14, true);
 	for (const offset of [-14, -7, 0, 7, 14])
-		track(context, [[254 + offset * 0.3, 22], [254 + offset * 0.8, 30], [254 + offset, 43]], '#4c8470', 1);
+		track(context, [[254 + offset * 0.3, 22], [254 + offset * 0.8, 30], [254 + offset, 43]], fade('#24483c', 0.45), 1);
 
-	rect(context, 251, 14, 7, 8, '#d8c890');
-	rect(context, 252, 16, 1, 5, '#5c6884');
-	rect(context, 255, 16, 1, 5, '#5c6884');
+	ellipse(context, 241, 30, 3, 6, fade('#f0f8d8', 0.35));
+	paintShaded(context, [251, 14, 258, 14, 258, 22, 251, 22], ['#f8e8b0', '#d8c890', '#a89c78'], 6, true);
+	rect(context, 252, 16, 1, 5, '#6c7490');
+	rect(context, 255, 16, 1, 5, '#5c6480');
 	ellipse(context, 254.5, 14, 4, 3, '#6ca890');
-	rect(context, 254, 7, 1, 5, '#d8b050');
-	ellipse(context, 254, 44, 17, 9, '#ece0bc');
-	ellipse(context, 254, 45, 14, 7, '#8ca0b4', '#c09858', 0.4);
-	rect(context, 230, 44, 48, 3, '#ece0bc');
+	rect(context, 251, 13, 3, 1, '#b0dcb0');
+	rect(context, 254, 7, 1, 5, '#e8c060');
+	ellipse(context, 254, 44, 17, 9, '#f4e4c0');
+	ellipse(context, 254, 45, 14, 7, '#a0a4b0');
+	ellipse(context, 254, 46, 10, 4, '#c8a464');
+	rect(context, 230, 44, 48, 3, '#f4e4c0');
+	rect(context, 230, 47, 48, 1, fade('#4a3040', 0.2));
 
-	//the tower: sooty Gothic stone, four turrets and the steep roof
-	rect(context, 181, 30, 24, 70, '#5c544c');
-	rect(context, 198, 30, 7, 70, '#4c4640');
-	polygon(context, [183, 30, 190, 4, 197, 4, 203, 30], '#3c4454', '#4c5464', 0.35);
-	rect(context, 190, 3, 7, 1, '#c8a850');
-	rect(context, 190, 0, 1, 3, '#c8a850');
+	//the tower: sooty Gothic stone, four turrets and the steep roof, their left faces in the sun
+	paintShaded(context, [181, 30, 205, 30, 205, 100, 181, 100], ['#a8927a', '#7a6c62', '#4e4450'], 12, true);
+	rect(context, 181, 30, 1, 70, fade('#f8d8a8', 0.5));
+	paintShaded(context, [183, 30, 190, 4, 197, 4, 203, 30], ['#7c8498', '#545c74', '#363c52'], 10, true);
+	track(context, [[183, 30], [190, 4]], fade('#f8d8a8', 0.45), 1);
+	rect(context, 190, 3, 7, 1, '#e0b858');
+	rect(context, 190, 0, 1, 3, '#e0b858');
 	rect(context, 196, 0, 1, 3, '#c8a850');
-	for (const x of [178, 203]) {
-		rect(context, x, 24, 5, 14, '#544c44');
-		polygon(context, [x, 24, x + 2.5, 9, x + 5, 24], '#3c4454');
+	for (const [x, wall, roof] of [[178, '#9c8874', '#6a7288'], [203, '#4c4450', '#343a50']]) {
+		rect(context, x, 24, 5, 14, wall);
+		polygon(context, [x, 24, x + 2.5, 9, x + 5, 24], roof);
+		rect(context, x, 24, 1, 14, fade('#f8d8a8', 0.35));
 	}
-	rect(context, 180, 30, 26, 2, '#8c8070');
-	rect(context, 180, 50, 26, 2, '#8c8070');
-	rect(context, 190, 36, 6, 11, '#2c2c34');
-	polygon(context, [190, 36, 193, 32, 196, 36], '#2c2c34');
+	for (const y of [30, 50]) {
+		rect(context, 180, y, 26, 2, '#a89478');
+		rect(context, 180, y, 13, 1, '#d8bc94');
+		rect(context, 181, y + 2, 24, 1, fade('#1c1424', 0.3));
+	}
+	rect(context, 190, 36, 6, 11, '#2a2632');
+	polygon(context, [190, 36, 193, 32, 196, 36], '#2a2632');
 	for (const x of [184, 200])
-		rect(context, x, 36, 2, 9, '#8c8070');
+		rect(context, x, 36, 2, 9, x < 190 ? '#b09a7c' : '#6c6058');
 
-	ellipse(context, 193, 58, 3, 3, '#d8c070');
+	ellipse(context, 193, 58, 3, 3, '#e8cc78');
+	rect(context, 192, 56, 1, 2, '#fff0b0');
 }
 
-//pale slabs up to the kerb, and the asphalt of the street with its white line
+//pale slabs up to the kerb, and the asphalt of the street with its white line, darker nearer the camera
 function paintGround(context, width, height) {
-	const random = seeded(53);
-	rect(context, 0, 138, width, height - 138, '#5c5c62');
-	for (let patch = 0; patch < 900; patch++)
-		rect(context, Math.floor(random() * width), Math.floor(156 + random() * 44), 2, 1, patch % 2 ? '#66666c' : '#545459');
+	const random = seeded(53),
+		slabs = ['#dccdb4', '#d4c6ae', '#cdbfa8'];
+
+	blend(context, 0, 138, width, height - 138, ['#7c7680', '#625e6c', '#46434f'], 16);
+	for (let patch = 0; patch < 900; patch++) {
+		const x = Math.floor(random() * width),
+			y = Math.floor(156 + random() * 44);
+
+		if (patch % 3 === 0)
+			rect(context, x, y, 2, 1, fade(patch % 2 ? '#e0ccb0' : '#1a1828', 0.2));
+	}
 
 	for (let along = -30; along < 500; along += 44)
-		onGround(context, along, along + 24, -122, -119, '#b8b8b4');
+		onGround(context, along, along + 24, -122, -119, '#d8d0c0');
 
-	onGround(context, -40, 520, -82, 220, '#46464a');
-	onGround(context, -40, 520, -80, 220, '#dcd8d0');
+	onGround(context, -40, 520, -84, -82, '#34303e');
+	onGround(context, -40, 520, -82, 220, '#b0a494');
+	onGround(context, -40, 520, -82, -80, '#e4d8c0');
 	for (let back = -74; back < 60; back += 13) {
 		for (let along = -40; along < 440; along += 20)
-			onGround(context, along + 0.8, along + 20, back + 0.8, back + 13, ['#bcb8ac', '#c4c0b4', '#b4b0a6'][Math.floor(random() * 3)]);
+			onGround(context, along + 0.8, along + 20, back + 0.8, back + 13, slabs[Math.floor(random() * 3)]);
 	}
+	glow(context, 30, 166, 170, 26, '#f8e4b8', 0.35, 14);
+
 	//a drain at the kerb, and a puddle of sky that the window cleaner left
-	onGround(context, 90, 108, -92, -84, '#2c2c30');
+	onGround(context, 90, 108, -92, -84, '#2a2832');
 	for (let along = 92; along < 108; along += 4)
-		onGround(context, along, along + 1.5, -91, -85, '#6c6c70');
+		onGround(context, along, along + 1.5, -91, -85, '#6c6870');
 
 	const [x, y] = at(36, -22).map(Math.round);
-	ellipse(context, x, y, 11, 2, '#a8c4dc');
-	ellipse(context, x - 2, y, 6, 1, '#dce8f0');
+	ellipse(context, x, y, 11, 2, '#a8acc4');
+	ellipse(context, x - 2, y, 6, 1, '#f0dcc0');
 }
 
-//mirror glass in thin frames: the sky in its upper half, and through the lower one a little of the people who want no visitors
+//mirror glass in thin frames: the sky and the low sun in its upper half, and through the lower one a little of the people
+//who want no visitors
 function paintOrion(context) {
-	paintOn(context, front, 0, orionEnd, 0, 100, '#34506c');
-	paintOn(context, front, 0, orionEnd, 62, 100, '#7cacd4', '#a4c8e4', 0.4);
-	paintOn(context, front, 0, orionEnd, 0, 6, '#a8a8a4');
+	shadeOn(context, front, 0, orionEnd, 0, 62, ['#1c2638', '#2a3c54', '#3a526a'], 12);
+	shadeOn(context, front, 0, orionEnd, 62, 100, ['#5068a0', '#7c8cb8', '#bcb4bc', '#ecc8a4'], 16);
+	glow(context, ...front(26, 84), 46, 20, '#fff0d0', 0.8, 14);
+	shadeOn(context, front, 0, orionEnd, 0, 6, ['#d0c4b0', '#a89c8c'], 4);
 
-	//the houses across the street, mirrored in the glass
+	//the houses across the street, mirrored in the glass: their fronts in shade, only the roofs catch the sun
 	const random = seeded(11);
-	for (let along = 0; along < orionEnd; along += 15)
-		paintOn(context, front, along, Math.min(orionEnd, along + 15), 62, 67 + random() * 9, random() < 0.5 ? '#6c90b0' : '#7898b0');
+	for (let along = 0; along < orionEnd; along += 15) {
+		const to = Math.min(orionEnd, along + 15),
+			top = 67 + random() * 9;
+
+		paintOn(context, front, along, to, 62, top, random() < 0.5 ? '#4e5a78' : '#586282');
+		paintOn(context, front, along, to, top - 1, top, fade('#f8c898', 0.45));
+	}
 
 	for (let index = 0; index < 8; index++) {
 		const start = index * pane;
@@ -189,24 +235,24 @@ function paintOrion(context) {
 
 		if (index === 0 || index === 2) {
 			for (let up = index ? 27 : 9; up < 60; up += 3)
-				paintOn(context, front, start + 1, start + pane, up, up + 1.6, '#b8c8d0');
+				paintOn(context, front, start + 1, start + pane, up, up + 1.6, '#a8b4bc');
 		}
 		else if (index !== 6) {
 			//a monitor with a horizon on it, and the back of a programmer's head
-			paintOn(context, front, start + 2, start + pane - 1, 8, 24, '#4c5c6c');
-			paintOn(context, front, start + 4, start + 17, 24, 38, '#c8c4b4');
+			paintOn(context, front, start + 2, start + pane - 1, 8, 24, '#3c4a5a');
+			paintOn(context, front, start + 4, start + 17, 24, 38, '#b8b2a0');
 			paintOn(context, front, start + 5.5, start + 15.5, 26, 36.5, '#48a0e0');
 			paintOn(context, front, start + 5.5, start + 15.5, 26, 30, '#58a048');
 			paintOn(context, front, start + 1, start + 20, 38, 52, '#5890b840');
 		}
 		//a streak of light across the glass
-		polygon(context, [...front(start + 3, 60), ...front(start + 7, 60), ...front(start + 17, 8), ...front(start + 13, 8)], '#ffffff18');
+		polygon(context, [...front(start + 3, 60), ...front(start + 7, 60), ...front(start + 17, 8), ...front(start + 13, 8)], '#fff0d81c');
 	}
 
 	//the poster of Strike Captain: a jet climbing out of an orange sky
 	const poster = 6 * pane;
-	paintOn(context, front, poster + 7, poster + 19.5, 16, 58, '#f0ece0');
-	paintOn(context, front, poster + 8, poster + 18.5, 18, 56.5, '#f09038', '#f8c850', 0.4);
+	paintOn(context, front, poster + 7, poster + 19.5, 16, 58, '#f0e8d8');
+	shadeOn(context, front, poster + 8, poster + 18.5, 18, 56.5, ['#3a4880', '#d06048', '#f8c050'], 10);
 	paintOn(context, front, poster + 8, poster + 18.5, 18, 25, '#283c64');
 	paintOn(context, front, poster + 9, poster + 17.5, 51, 54, '#a02828');
 	const [x, y] = front(poster + 8.5, 46).map(Math.round);
@@ -215,10 +261,12 @@ function paintOrion(context) {
 
 	//the glass doors with their handles and the sign that says no to everybody
 	const door = 4 * pane;
-	paintOn(context, front, door, door + 2 * pane, 2, 62, '#5c8cac', '#74a4c4', 0.4);
-	polygon(context, [...front(door + 5, 60), ...front(door + 11, 60), ...front(door + 18, 8), ...front(door + 12, 8)], '#ffffff30');
-	paintOn(context, front, door + pane - 5, door + pane - 3.5, 22, 38, '#f0f4f8');
-	paintOn(context, front, door + pane + 3.5, door + pane + 5, 22, 38, '#f0f4f8');
+	shadeOn(context, front, door, door + 2 * pane, 2, 62, ['#6c8cac', '#4a6c8c', '#36506c'], 10);
+	polygon(context, [...front(door + 5, 60), ...front(door + 11, 60), ...front(door + 18, 8), ...front(door + 12, 8)], '#fff0d838');
+	paintOn(context, front, door + pane - 5, door + pane - 3.5, 22, 38, '#f8f4ec');
+	paintOn(context, front, door + pane + 3.5, door + pane + 5, 22, 38, '#f8f4ec');
+	paintOn(context, front, door + pane - 3.5, door + pane - 2.5, 22, 38, fade('#141828', 0.4));
+	paintOn(context, front, door + pane + 5, door + pane + 6, 22, 38, fade('#141828', 0.4));
 	const [signX, signY] = front(door + 1.55 * pane, 44).map(Math.round);
 	ellipse(context, signX, signY, 6, 6, '#d03030');
 	ellipse(context, signX, signY, 4, 4, '#f8f8f4');
@@ -227,134 +275,184 @@ function paintOrion(context) {
 	for (let step = -4; step < 5; step++)
 		rect(context, signX + step, signY + step, 1, 1, '#d03030');
 
-	paintOn(context, front, door - 3, door + 2 * pane + 3, 0, 3, '#7c8088');
+	paintOn(context, front, door - 3, door + 2 * pane + 3, 0, 3, '#8c8890');
+	paintOn(context, front, door - 3, door + 2 * pane + 3, 2.4, 3, '#d8d0c4');
 	paintFrames(context);
-	paintOn(context, front, -2, orionEnd + 2, 99, 106, '#dce0e4');
-	paintOn(context, front, -2, orionEnd + 2, 98, 99.5, '#8c98a4');
+	shadeOn(context, front, -2, orionEnd + 2, 99, 106, ['#fff4e0', '#e8dcc8', '#c4bcb4'], 6);
+	paintOn(context, front, -2, orionEnd + 2, 97, 99.5, fade('#1c1830', 0.35));
 
 	//the intercom beside the door
-	paintOn(context, front, door + 2 * pane + 1, door + 2 * pane + 6, 30, 46, '#d8dce0');
+	paintOn(context, front, door + 2 * pane + 1, door + 2 * pane + 6, 30, 46, '#e4e0d8');
+	paintOn(context, front, door + 2 * pane + 4.5, door + 2 * pane + 6, 30, 46, '#b0aca8');
 	paintOn(context, front, door + 2 * pane + 2, door + 2 * pane + 5, 38, 44, '#3c444c');
 	paintOn(context, front, door + 2 * pane + 2, door + 2 * pane + 5, 32, 35, '#e04040');
 
 	//the name on the roof, after the three stars of Orion's belt
-	for (const along of [14, 60, 106, 152])
-		paintOn(context, front, along, along + 2, 106, 112, '#6c7884');
+	for (const along of [14, 60, 106, 152]) {
+		paintOn(context, front, along, along + 2, 106, 112, '#6c7480');
+		paintOn(context, front, along, along + 0.8, 106, 112, '#c8c0b4');
+	}
 
-	paintOn(context, front, 4, 160, 109, 131, '#182450');
-	paintOn(context, front, 4, 160, 130, 131, '#4c64a0');
+	shadeOn(context, front, 4, 160, 109, 131, ['#304078', '#1e2a5c', '#131a42'], 14, true);
+	paintOn(context, front, 4, 160, 130, 131, '#a8b4d8');
+	paintOn(context, front, 4, 5, 109, 131, '#6c7cb0');
 	for (const [along, up] of [[10, 115], [18, 119.5], [26, 124]]) {
 		const [starX, starY] = front(along, up).map(Math.round);
+		glow(context, starX + 0.5, starY + 0.5, 5, 5, '#f8e890', 0.5, 10);
 		rect(context, starX - 2, starY, 5, 1, '#f8e890');
 		rect(context, starX, starY - 2, 1, 5, '#f8e890');
 		rect(context, starX - 1, starY - 1, 3, 3, '#fffce0');
 	}
 	const [nameX, nameY] = front(34, 127.5).map(Math.round);
+	lettering(context, 'ORION', nameX + 1, nameY + 1 - (nameX + 1) * 0.07, '#0c1230', 0.07, 2);
 	lettering(context, 'ORION', nameX, nameY - nameX * 0.07, '#f0c840', 0.07, 2);
 	const [restX, restY] = front(105, 124).map(Math.round);
-	lettering(context, 'SYSTEMS', restX, restY - restX * 0.07, '#f0f0f0', 0.07);
+	lettering(context, 'SYSTEMS', restX, restY - restX * 0.07, '#f0ece4', 0.07);
 }
 
 //the steel between the panes, painted again over the clouds that pass in the glass
 function paintFrames(context) {
-	for (let index = 0; index <= 8; index++)
+	for (let index = 0; index <= 8; index++) {
 		paintOn(context, front, index * pane - 0.6, index * pane + 0.8, index === 5 ? 2 : 6, 100, steel);
+		paintOn(context, front, index * pane + 0.8, index * pane + 1.6, index === 5 ? 2 : 6, 100, '#1c203040');
+	}
 
 	paintOn(context, front, 0, orionEnd, 61, 63, steel);
-	paintOn(context, front, 0, orionEnd, 80, 81.2, '#a8bccc');
+	paintOn(context, front, 0, orionEnd, 60, 61, '#1c203040');
+	paintOn(context, front, 0, orionEnd, 80, 81.2, '#b0b4c0');
 }
 
 //the stock exchange: as much glass, but with columns, steps and brass, to look like old money
 function paintExchange(context) {
-	const stone = '#d4c8b0',
-		shade = '#b0a48c',
+	const stone = ['#f8ecd0', '#e4d4b4', '#b8a88c'],
+		shade = fade('#5c4c3c', 0.35),
 		gold = '#e8c050';
 
-	//its side along the alley
-	paintOn(context, side, 0, 220, 0, 100, '#38506a', '#304660', 0.4);
-	for (let back = 0; back < 220; back += 44)
-		paintOn(context, side, back, back + 5, 0, 100, '#98907c');
+	//its side along the alley, turned to the sun: the glass mirrors the bright sky behind the camera
+	shadeOn(context, side, 0, 220, 0, 100, ['#8890b0', '#b4acb8', '#e0c8ac'], 12, true);
+	for (let back = 0; back < 220; back += 44) {
+		shadeOn(context, side, back, back + 5, 0, 100, ['#c8b494', '#f0dcb8'], 4, true);
+		paintOn(context, side, back + 5, back + 7, 0, 100, fade('#2a2234', 0.2));
+	}
 
-	paintOn(context, side, 0, 220, 94, 116, '#a49a84');
-	paintOn(context, side, 0, 220, 0, 8, '#8c8470');
+	shadeOn(context, side, 0, 220, 94, 116, ['#d8c4a4', '#f0dcb8'], 8, true);
+	paintOn(context, side, 0, 220, 92, 94, fade('#2a2234', 0.25));
+	shadeOn(context, side, 0, 220, 0, 8, ['#a8987c', '#c8b494'], 6, true);
 
-	paintOn(context, front, exchangeFrom, exchangeEnd, 0, 100, '#34506c');
-	paintOn(context, front, exchangeFrom, exchangeEnd, 48, 92, '#6c9cc0', '#84b0d0', 0.4);
+	//the front: the hall in the dusk behind the lower glass, and the sky in the upper one
+	shadeOn(context, front, exchangeFrom, exchangeEnd, 0, 48, ['#1e2a3c', '#2c3e56', '#384e68'], 10);
+	shadeOn(context, front, exchangeFrom, exchangeEnd, 48, 92, ['#5870a4', '#8c98bc', '#c8bcb8'], 12);
 	for (let along = exchangeFrom + 16; along < exchangeEnd; along += 13)
-		paintOn(context, front, along, along + 1, 6, 92, '#c8a850');
+		paintOn(context, front, along, along + 1, 6, 92, '#d4b058');
 
-	paintOn(context, front, exchangeFrom, exchangeEnd, 46, 48, '#c8a850');
+	paintOn(context, front, exchangeFrom, exchangeEnd, 46, 48, '#d4b058');
+	paintOn(context, front, exchangeFrom, exchangeEnd, 47.4, 48, '#f8e0a0');
 
-	//the doors: brass, with long panes
-	paintOn(context, front, 267, 313, 0, 66, '#8c6c2c');
+	//the doors: brass, with long panes, lit from the left
+	paintOn(context, front, 267, 313, 0, 66, '#7c5c24');
 	for (const along of [270, 291]) {
-		paintOn(context, front, along, along + 19, 3, 63, '#c89c40', '#b48834', 0.4);
-		paintOn(context, front, along + 4, along + 15, 24, 58, '#3c5468', '#587890', 0.4);
+		shadeOn(context, front, along, along + 19, 3, 63, ['#ecc464', '#c49840', '#9c7430'], 10, true);
+		shadeOn(context, front, along + 4, along + 15, 24, 58, ['#6c88a4', '#465e78', '#34485c'], 8);
+		paintOn(context, front, along + 4, along + 15, 56.5, 58, fade('#1c1408', 0.4));
 		paintOn(context, front, along + 4, along + 15, 7, 19, '#a47c30');
+		paintOn(context, front, along + 4, along + 15, 18, 19, fade('#fff0b0', 0.4));
 	}
 	paintOn(context, front, 286, 287.5, 24, 38, '#f8e8a0');
 	paintOn(context, front, 293, 294.5, 24, 38, '#f8e8a0');
 
+	//the columns, round, with the light on their left, each throwing a strip of shadow on the glass to its right
 	for (const along of [206, 251, 318, 364]) {
-		paintOn(context, front, along, along + 13, 5, 94, stone);
+		shadeOn(context, front, along, along + 13, 5, 94, stone, 8, true);
+		paintOn(context, front, along + 13, Math.min(exchangeEnd, along + 17), 5, 88, fade('#141024', 0.3));
 		for (const groove of [3, 6.5, 10])
 			paintOn(context, front, along + groove, along + groove + 1.2, 10, 88, shade);
 
-		paintOn(context, front, along - 2, along + 15, 88, 94, '#ece4d0');
-		paintOn(context, front, along - 2, along + 15, 3, 10, '#c0b49c');
+		shadeOn(context, front, along - 2, along + 15, 88, 94, ['#fff4dc', '#e8d8b8'], 4, true);
+		paintOn(context, front, along - 2, along + 15, 86.5, 88, fade('#3a2c28', 0.25));
+		shadeOn(context, front, along - 2, along + 15, 3, 10, ['#e0d0b0', '#b0a084'], 4, true);
 	}
-	paintOn(context, front, exchangeFrom - 2, exchangeEnd + 4, 94, 116, stone);
-	paintOn(context, front, exchangeFrom - 4, exchangeEnd + 4, 114, 119, '#ece4d0');
-	paintOn(context, front, exchangeFrom - 2, exchangeEnd + 4, 93, 95, shade);
+	shadeOn(context, front, exchangeFrom - 2, exchangeEnd + 4, 94, 116, ['#f8ecd0', '#e8d8b8', '#c8b898'], 10);
+	shadeOn(context, front, exchangeFrom - 4, exchangeEnd + 4, 114, 119, ['#fff8e4', '#ece0c4'], 4);
+	paintOn(context, front, exchangeFrom - 2, exchangeEnd + 4, 93, 95, fade('#2a2030', 0.35));
 	const [x, y] = front(258, 112.5).map(Math.round);
-	lettering(context, 'BURZA', x + 1, y + 1 - x * 0.056, '#8c7850', 0.056, 2);
+	lettering(context, 'BURZA', x + 1, y + 1 - x * 0.056, '#8c7050', 0.056, 2);
 	lettering(context, 'BURZA', x, y - x * 0.056, gold, 0.056, 2);
 
-	//two broad steps
+	//two broad steps, their treads in the sun and their risers a little less
 	for (const [from, to, out, up] of [[258, 322, 12, 3], [262, 318, 6, 5]]) {
-		polygon(context, [...at(from, 0, up), ...at(to, 0, up), ...at(to, -out, up), ...at(from, -out, up)], '#e4dcc8');
-		polygon(context, [...at(from, -out, up), ...at(to, -out, up), ...at(to, -out, up - 3), ...at(from, -out, up - 3)], '#9c927c');
+		polygon(context, [...at(from, 0, up), ...at(to, 0, up), ...at(to, -out, up), ...at(from, -out, up)], '#f4e8d0');
+		polygon(context, [...at(from, -out, up), ...at(to, -out, up), ...at(to, -out, up - 3), ...at(from, -out, up - 3)], '#c4b498');
+		polygon(context, [...at(from, -out, up), ...at(to, -out, up), ...at(to, -out, up - 0.6), ...at(from, -out, up - 0.6)], '#fff8e8');
 	}
 	paintOn(context, front, 222, 356, 70, 84, '#141418');
+	paintOn(context, front, 222, 356, 69, 70, '#3a3028');
 }
 
-//what stands on the pavement: trees in concrete tubs, a bench, a stand with newspapers and the sign of the metro
-function paintThings(context) {
-	const random = seeded(31);
-	for (const [along, back] of [[24, -62], [182, -42]]) {
-		const [x, y] = at(along, back).map(Math.round);
-		ellipse(context, x, y, 11, 2, '#00000038');
-		rect(context, x - 1, y - 48, 2, 36, '#6c5440');
+//the outline that the sun throws on the ground from something as wide as given and as tall, standing with its middle foot at x, y
+function shadowOf(x, y, wide, tall) {
+	const reach = tall * 0.75,
+		rise = tall * 0.12;
+
+	return [x - wide / 2, y, x + wide / 2, y, x + wide / 2 + reach, y - rise, x - wide / 2 + reach, y - rise];
+}
+
+//what stands on the pavement: trees in concrete tubs, a bench, a stand with newspapers and the sign of the metro,
+//all of them throwing their shadows to the right
+function paintThings(context, width, height) {
+	const random = seeded(31),
+		trees = [[24, -62], [182, -42]].map(([along, back]) => at(along, back).map(Math.round)),
+		benchFeet = [138, 164].map(along => at(along, -38).map(Math.round)),
+		[standX, standY] = at(345, -14).map(Math.round),
+		[poleX, foot] = at(232, -30).map(Math.round),
+		poleY = foot + 16;
+
+	paintShadows(context, width, height, [
+		...trees.flatMap(([x, y]) => [shadowOf(x, y, 18, 14), shadowOf(x, y, 2, 48), ellipseOutline(x + 40, y - 7, 11, 3)]),
+		[...benchFeet[0], ...benchFeet[1], benchFeet[1][0] + 14, benchFeet[1][1] - 3, benchFeet[0][0] + 14, benchFeet[0][1] - 3],
+		shadowOf(standX, standY, 14, 30),
+		shadowOf(poleX + 1, foot, 2, 60),
+		ellipseOutline(poleX + 46, foot - 8, 6, 2)
+	], '#2a2440', 0.42);
+
+	//the trees, turning yellow: the leaves on the left lit, those on the right in their own shade
+	for (const [x, y] of trees) {
+		rect(context, x - 1, y - 48, 2, 36, '#5c4434');
+		rect(context, x - 1, y - 48, 1, 36, '#a8845c');
 		track(context, [[x, y - 34], [x - 6, y - 46]], '#6c5440', 1);
-		track(context, [[x, y - 38], [x + 6, y - 50]], '#6c5440', 1);
+		track(context, [[x, y - 38], [x + 6, y - 50]], '#5c4434', 1);
 		for (let leaf = 0; leaf < 120; leaf++) {
 			const angle = random() * 6.3,
-				out = Math.sqrt(random());
+				out = Math.sqrt(random()),
+				across = Math.cos(angle) * out - Math.sin(angle) * out * 0.4,
+				light = across < -0.25 ? 0 : across < 0.35 ? 1 : 2;
 
 			rect(context, Math.round(x + Math.cos(angle) * out * 12), Math.round(y - 54 + Math.sin(angle) * out * 14), 2, 2,
-				['#5c8c3c', '#7cac4c', '#487430', '#98b850'][leaf % 4]);
+				[['#e8d070', '#c8c058', '#f0b050'], ['#98a848', '#b0a040', '#d08a38'], ['#4c6030', '#5c5a2c', '#8c5a2c']][light][leaf % 3]);
 		}
-		polygon(context, [x - 10, y - 13, x + 10, y - 13, x + 8, y, x - 8, y], '#b8b4aa', '#a8a49a', 0.4);
-		rect(context, x - 11, y - 14, 22, 3, '#d0ccc0');
+		paintShaded(context, [x - 10, y - 13, x + 10, y - 13, x + 8, y, x - 8, y], ['#e8e0d0', '#c4bcae', '#8c8478'], 8, true);
+		rect(context, x - 11, y - 14, 22, 3, '#e0d8c8');
+		rect(context, x - 11, y - 14, 8, 1, '#fff4e0');
 		rect(context, x - 9, y - 14, 18, 1, '#5c4834');
 	}
 
 	//the bench
-	for (const along of [138, 164]) {
-		const [x, y] = at(along, -38).map(Math.round);
+	for (const [x, y] of benchFeet) {
 		rect(context, x, y - 20, 2, 20, '#34383c');
+		rect(context, x, y - 20, 1, 20, '#7c8088');
 	}
 	for (const up of [9, 14, 18]) {
 		const [x1, y1] = at(134, -38, up),
 			[x2, y2] = at(168, -38, up);
 
-		polygon(context, [x1, y1, x2, y2, x2, y2 + 2.5, x1, y1 + 2.5], up === 9 ? '#d09050' : '#b07838');
+		polygon(context, [x1, y1, x2, y2, x2, y2 + 2.5, x1, y1 + 2.5], up === 9 ? '#e0a060' : '#b87c3c');
+		polygon(context, [x1, y1 + 1.8, x2, y2 + 1.8, x2, y2 + 2.5, x1, y1 + 2.5], fade('#3a1c10', 0.4));
 	}
 
 	//the newspapers: one for money, one for scandal
-	const [x, y] = at(345, -14).map(Math.round);
-	rect(context, x - 7, y - 30, 14, 30, '#3060a0');
-	rect(context, x - 7, y - 30, 14, 4, '#f0e8d0');
+	const [x, y] = [standX, standY];
+	paintShaded(context, [x - 7, y - 30, x + 7, y - 30, x + 7, y, x - 7, y], ['#4a84c4', '#3062a0', '#204480'], 8, true);
+	rect(context, x - 7, y - 30, 14, 4, '#f8f0d8');
+	rect(context, x - 7, y - 26, 14, 1, fade('#101830', 0.35));
 	for (const [left, up, color] of [[-6, 24, '#f8d8c0'], [1, 24, '#f4f4ec'], [-6, 14, '#f4f4ec'], [1, 14, '#f8e060']]) {
 		rect(context, x + left, y - up, 5, 8, color);
 		rect(context, x + left + 1, y - up + 1, 3, 1, '#383840');
@@ -362,12 +460,11 @@ function paintThings(context) {
 	}
 
 	//the metro: the arrow with its letter, on a pole
-	const [poleX, foot] = at(232, -30).map(Math.round),
-		poleY = foot + 16;
-
-	rect(context, poleX, poleY - 60, 2, 44, '#9ca4ac');
-	rect(context, poleX - 6, poleY - 72, 14, 14, '#f4f4f4');
+	rect(context, poleX, poleY - 60, 2, 44, '#8c949c');
+	rect(context, poleX, poleY - 60, 1, 44, '#e0dcd4');
+	rect(context, poleX - 6, poleY - 72, 14, 14, '#f8f4ec');
 	rect(context, poleX - 5, poleY - 71, 12, 12, '#289048');
+	rect(context, poleX + 7, poleY - 72, 1, 14, '#b0aca8');
 	polygon(context, [poleX - 4, poleY - 70, poleX + 6, poleY - 70, poleX + 1, poleY - 60], '#f4f4f4');
 	rect(context, poleX - 1, poleY - 69, 1, 4, '#289048');
 	rect(context, poleX, poleY - 68, 1, 1, '#289048');
@@ -385,7 +482,7 @@ function paintReflections(context, time) {
 				to = Math.min(orionEnd, start + wide * (1 - inset * 0.8));
 
 			if (to > from)
-				paintOn(context, front, from, to, up + tall * low, up + tall * high, '#e4eef4');
+				paintOn(context, front, from, to, up + tall * low, up + tall * high, '#f4ece4');
 		}
 	}
 	for (const [index, start] of [pane, 3 * pane, 7 * pane].entries()) {

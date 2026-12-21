@@ -1,6 +1,6 @@
-import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { placeOfficers } from '../pirate.js';
-import { paintOn, smallLettering } from '../view.js';
+import { paintOn, paintShaded, shadeOn, smallLettering } from '../view.js';
 import { corner, drives, leftWall, monitors, paintFan, paintLair, rightWall, screens } from './lair.js';
 
 //the Pirate's lair from the prologue, from the same place and now lit, while the officers search it;
@@ -90,11 +90,18 @@ async function search(g) {
 	g.setFlag('searched');
 }
 
+//two o'clock in the afternoon, but the window is blacked out: the room is lit by the bare bulb over its middle, so the walls and the
+//floor are brightest round it and darken towards the door, the far end of the right wall and the camera, and the screens add their green
 function paintBackground(context, width, height) {
 	paintLair(context, width, height, paintShell);
 	paintRecords(context);
 	paintParcels(context);
 	paintStudent(context);
+
+	//the light of the bulb on the ceiling and the walls, and its pool on the floor and the rug below
+	glow(context, 150, 16, 210, 150, '#ffe8b0', 0.3, 16);
+	glow(context, 150, 170, 120, 28, '#f8d890', 0.3, 14);
+	finish(context, width, height, { light: '#f8e0a8', shade: '#1c1410', tone: 0.2, vignette: 0.45, colors: 192 });
 }
 
 //an ordinary rented room, now that somebody has switched on the light: a ceiling gone yellow, faded wallpaper, floorboards and a worn rug
@@ -102,39 +109,38 @@ function paintShell(context, width, height) {
 	const random = seeded(49),
 		board = (across, along) => [corner + 130 * across - 190 * along, 90 + 35 * across + 40 * along];
 
-	rect(context, 0, 0, width, 24, '#c8c0a4');
-	dither(context, 0, 0, width, 24, '#c8c0a4', '#bcb294', 0.3);
-	paintOn(context, leftWall, 0, 1, 0, 1.08, '#b0a27c', '#a89a74', 0.3);
-	paintOn(context, rightWall, 0, 1, 0, 1.08, '#988c6c', '#908464', 0.3);
-	for (const [wall, stripe, flower] of [[leftWall, '#a0926c', '#a86c58'], [rightWall, '#887c5c', '#905c4c']]) {
+	blend(context, 0, 0, width, 24, ['#a8986e', '#d0c090'], 8);
+	shadeOn(context, leftWall, 0, 1, 0, 1.08, ['#5c5046', '#907c56', '#bca470', '#c4ac74'], 16, true);
+	shadeOn(context, rightWall, 0, 1, 0, 1.08, ['#b49c68', '#927e58', '#605448'], 16, true);
+	for (const wall of [leftWall, rightWall]) {
 		for (let along = 0.02; along < 1; along += 0.05) {
-			paintOn(context, wall, along, along + 0.012, 0, 1.08, stripe);
+			paintOn(context, wall, along, along + 0.012, 0, 1.08, fade('#4a3c24', 0.14));
 			for (let up = 0.1 + random() * 0.05; up < 1.05; up += 0.13) {
 				const [x, y] = wall(along + 0.03, up).map(Math.round);
-				rect(context, x, y, 2, 1, flower);
-				rect(context, x, y + 1, 1, 1, '#788058');
+				rect(context, x, y, 2, 1, fade('#a03c30', 0.45));
+				rect(context, x, y + 1, 1, 1, fade('#3c5028', 0.45));
 			}
 		}
 
-		paintOn(context, wall, 0, 1, 1.06, 1.08, '#d8ccac');
-		paintOn(context, wall, 0, 1, 0, 0.05, '#6c5038');
+		paintOn(context, wall, 0, 1, 1.06, 1.08, fade('#f4e8c8', 0.6));
+		paintOn(context, wall, 0, 1, 0, 0.05, '#5c4230');
 	}
-	rect(context, corner, 14, 1, 76, '#7c7050');
+	rect(context, corner, 14, 1, 76, fade('#3c3020', 0.3));
 
-	//the boards run along the racks
-	polygon(context, [0, 130, corner, 90, width, 125, width, height, 0, height], '#94704a', '#8a6844', 0.35);
+	//the boards run along the racks; they are lightest under the bulb and darken towards the walls and the camera
+	paintShaded(context, [0, 130, corner, 90, width, 125, width, height, 0, height], ['#7c5834', '#926a3e', '#aa7c46', '#62442a'], 16);
 	for (let across = 0.1; across < 2.5; across += 0.1) {
-		track(context, [board(across, 0), board(across, 2.8)], '#74542f', 1);
+		track(context, [board(across, 0), board(across, 2.8)], fade('#3a2410', 0.35), 1);
 		const along = random() * 1.6;
-		track(context, [board(across, along), board(across + 0.1, along)], '#64481f', 1);
+		track(context, [board(across, along), board(across + 0.1, along)], fade('#2a1808', 0.45), 1);
 	}
 
 	const rug = half => [[1, 1], [1, -1], [-1, -1], [-1, 1]].flatMap(([a, b]) =>
 		[150 - 42 * a * half + 39 * b * half, 177 + 9 * a * half + 10 * b * half]);
-	polygon(context, rug(1), '#8c4038', '#7c382f', 0.4);
-	polygon(context, rug(0.88), '#c0a070');
-	polygon(context, rug(0.8), '#8c4038', '#7c382f', 0.4);
-	polygon(context, rug(0.4), '#a87c5c', '#9c5848', 0.5);
+	paintShaded(context, rug(1), ['#9a4a3e', '#7a3430'], 8);
+	paintShaded(context, rug(0.88), ['#d0b07a', '#a8865a'], 8);
+	paintShaded(context, rug(0.8), ['#9a4a3e', '#7a3430'], 8);
+	paintShaded(context, rug(0.4), ['#b48462', '#94503e'], 8);
 }
 
 //the card file on the desk, with one card that somebody has pulled up to read
@@ -178,7 +184,7 @@ function paintStudent(context) {
 		rect(context, 5, y, 1, 1, '#e0d8b0');
 
 	polygon(context, [276, 180, 320, 183, 320, 200, 262, 200], '#e0dcd0');
-	polygon(context, [276, 180, 300, 181.6, 296, 200, 262, 200], '#5c7ca8', '#4c6c98', 0.3);
+	paintShaded(context, [276, 180, 300, 181.6, 296, 200, 262, 200], ['#6a8ab4', '#405e8a'], 8);
 	for (const part of [0.2, 0.5, 0.8])
 		track(context, [[276 + 24 * part, 180 + 1.6 * part], [262 + 34 * part, 200]], '#d8d8d0', 1);
 
@@ -202,6 +208,7 @@ function paintStudent(context) {
 
 //the chair from the desk, on which he now sits in the middle of his room
 function paintChair(context) {
+	ellipse(context, 150, 178, 14, 3, fade('#2a140c', 0.4));
 	rect(context, 141, 146, 18, 3, '#5a5a68');
 	rect(context, 141, 149, 18, 12, '#3e3e4a');
 	rect(context, 148, 161, 4, 5, '#24242c');
@@ -214,6 +221,7 @@ function paintChair(context) {
 
 //the box for the evidence beside the officer who counts, half full of disks
 function paintEvidence(context) {
+	ellipse(context, 124, 168, 12, 2, fade('#2a140c', 0.4));
 	rect(context, 115, 157, 18, 4, '#3c3428');
 	for (let disk = 0; disk < 7; disk++)
 		rect(context, 116 + disk * 2 + disk % 2, 156 + disk % 3, 2, 5, ['#2a2a70', '#202020', '#8a2020'][disk % 3]);
@@ -228,6 +236,7 @@ function paintEvidence(context) {
 function paintLife(context, time) {
 	const sway = Math.sin(time / 800) * 2;
 	track(context, [[150, 0], [150 + sway, 11]], '#3c3830', 1);
+	ellipse(context, Math.round(150 + sway), 16, 18, 16, '#fff0a014');
 	ellipse(context, Math.round(150 + sway), 16, 12, 11, '#fff0a028');
 	ellipse(context, Math.round(150 + sway), 16, 7, 7, '#fff0a050');
 	rect(context, Math.round(149 + sway), 10, 3, 3, '#5c5444');

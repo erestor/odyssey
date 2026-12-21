@@ -1,7 +1,7 @@
-import { ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { groundFloor, groundRoom, jungleExit, paintEarth, paintForest, paintPalm, paintSky } from '../brazil.js';
+import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
+import { groundFloor, groundRoom, jungleExit, lightForest, paintForest, paintHotSky, paintPalm } from '../brazil.js';
 import { pointAt } from '../maps.js';
-import { paintOn, partPainter, plane } from '../view.js';
+import { paintOn, paintShadows, partPainter, plane, shadeOn } from '../view.js';
 
 //the street is seen along its length: the huts run away on both sides, the overturned truck lies across the near end
 const left = plane(0, groundFloor, 84, 116, 110, 24),
@@ -89,23 +89,28 @@ function paintPotato(context, x, y, size) {
 	rect(context, x + 1, y, 1, 1, '#80582c');
 }
 
+//a hot late afternoon: the sun is low on the left beyond the huts, so the fronts on the left lie in their own shade and throw it
+//across the street, while the fronts on the right look into the sun
 function paintBackground(context, width, height) {
-	paintSky(context, width, far);
+	paintHotSky(context, width, far);
 	paintChurch(context);
 	paintForest(context, width, far, 31);
+	lightForest(context, width, far);
 	for (const [x, foot, tall, lean] of [[134, 104, 52, -5], [160, 105, 44, 4]])
-		paintPalm(context, x, foot, tall, lean, '#6c5840', '#2c6c34', '#4c9440');
+		paintPalm(context, x, foot, tall, lean, '#6c5840', '#2c6c34', '#a8bc58');
 
 	paintStreet(context, width, height);
+	paintHutShadows(context, width, height);
 	for (const hut of huts)
 		paintHut(context, ...hut);
 	paintYards(context);
+	finish(context, width, height, { light: '#ffe0a0', shade: '#1c2448', tone: 0.18, vignette: 0.3, colors: 192 });
 }
 
 //the tower of the church at the market
 function paintChurch(context) {
-	rect(context, 82, 60, 9, 26, '#f8f4e8');
-	rect(context, 89, 60, 2, 26, '#d0ccc0');
+	rect(context, 82, 60, 9, 26, '#fff2dc');
+	rect(context, 89, 60, 2, 26, '#b8bcc8');
 	polygon(context, [80, 61, 86, 52, 93, 61], '#b8603c');
 	rect(context, 86, 47, 1, 5, '#4c4840');
 	rect(context, 85, 48, 3, 1, '#4c4840');
@@ -115,7 +120,7 @@ function paintChurch(context) {
 //the ruts run down the street, and the marks of the truck run out of them
 function paintStreet(context, width, height) {
 	const random = seeded(37);
-	paintEarth(context, width, height, far, random, [[66, 188, 25, 4], [242, 182, 19, 3], [140, 121, 6, 1]]);
+	paintEarth(context, width, height, random, [[66, 188, 25, 4], [242, 182, 19, 3], [140, 121, 6, 1]]);
 	for (const rut of [[[140, 108], [128, 130], [104, 162], [82, 200]], [[152, 108], [156, 130], [164, 162], [172, 200]]]) {
 		track(context, rut, '#8c6038', 3);
 		track(context, rut.map(([x, y]) => [x + 2, y]), '#cca068', 1);
@@ -142,6 +147,41 @@ function paintStreet(context, width, height) {
 		paintGrass(context, [random() * width, 186 + random() * 14], 5);
 }
 
+//trodden earth, pale in the haze far off and deeper near us, with puddles given as x, y and the two radii that mirror the sky;
+//a smooth version of paintEarth in brazil.js
+function paintEarth(context, width, height, random, puddles) {
+	blend(context, 0, far, width, height - far, ['#dcb684', '#cc9e68', '#bc8854', '#a87244'], 24);
+	glow(context, 0, far + 20, 170, 60, '#ffd8a0', 0.35, 14);
+	for (let patch = 0; patch < 46; patch++) {
+		const y = far + 14 + random() * (height - far - 14);
+		ellipse(context, Math.round(random() * width), Math.round(y), Math.round(8 + random() * 22), Math.round(1 + random() * 4),
+			patch % 2 ? '#94683c38' : '#e0b47838');
+	}
+
+	for (const [x, y, wide, tall] of puddles) {
+		ellipse(context, x, y, wide + 2, tall + 1, '#7c5834');
+		ellipse(context, x, y, wide, tall, '#5c8cb8');
+		ellipse(context, x - wide * 0.2 | 0, y - 1, wide * 0.6 | 0, Math.max(1, tall - 2), '#a8c8d8');
+		rect(context, x - wide + 3, y + tall - 1, wide, 1, fade('#f8e0a8', 0.6));
+	}
+}
+
+//the huts on the left throw their shade across the street towards us, each as far as it is tall
+function paintHutShadows(context, width, height) {
+	const shapes = huts.filter(([side]) => side === left).map(([, from, to]) => {
+		const corner = along => {
+			const [x, y] = left(along),
+				tall = y - left(along, 0.9)[1];
+
+			return [x + tall * 0.62, y + tall * 0.3];
+		};
+
+		return [...left(from - 0.03), ...left(to + 0.02), ...corner(to + 0.02), ...corner(from - 0.03)];
+	});
+
+	paintShadows(context, width, height, shapes, '#241c40', 0.4);
+}
+
 function paintGrass(context, [x, y], tall) {
 	for (const [dx, up] of [[-2, 0.6], [0, 1], [2, 0.7]])
 		track(context, [[x, y + 1], [x + dx, y - tall * up]], dx ? '#6c8c3c' : '#8ca84c', 1);
@@ -151,20 +191,24 @@ function paintGrass(context, [x, y], tall) {
 function paintHut(context, side, from, to, wall, shade, roof, thatched) {
 	const random = seeded(from * 100 + (side === left ? 1 : 2)),
 		out = side === left ? -1 : 1,
+		lit = side === right,
 		at = part => from + (to - from) * part,
 		[x, foot] = side(from),
 		[, eaves] = side(from, 0.64),
 		[, ridge] = side(from, 1),
 		tall = foot - eaves,
-		deep = tall * 0.9;
+		deep = tall * 0.9,
+		cool = color => ramp([color, '#28304c'], 4)[1];
 
-	//the end, with its gable
-	polygon(context, [x, foot, x, eaves, x + out * deep / 2, ridge + tall * 0.12, x + out * deep, eaves, x + out * deep, foot], shade);
+	//the end, with its gable, turned away from the sun
+	polygon(context, [x, foot, x, eaves, x + out * deep / 2, ridge + tall * 0.12, x + out * deep, eaves, x + out * deep, foot],
+		cool(shade));
+
 	for (let board = 4; board < deep; board += 5)
 		rect(context, Math.round(x + out * board), Math.round(eaves), 1, Math.round(tall), '#00000024');
 
-	//the front: mud that has come off in places, or boards and tin
-	paintOn(context, side, from, to, 0, 0.66, wall);
+	//the front: mud that has come off in places, or boards and tin, warm in the sun on the right and cool in the shade on the left
+	shadeOn(context, side, from, to, 0, 0.66, lit ? [ramp([wall, '#ffe0a8'], 3)[1], wall] : [cool(wall), cool(shade)], 10);
 	for (let mark = 0; mark < 16; mark++) {
 		const along = at(random() * 0.94),
 			up = random() * 0.56;
@@ -198,7 +242,9 @@ function paintHut(context, side, from, to, wall, shade, roof, thatched) {
 		[topX, topY] = side(start, up),
 		[backX, backY] = side(end, up);
 
-	polygon(context, [...side(start, 0.58), ...side(end, 0.58), backX + out * deep * 0.3, backY, topX + out * deep * 0.4, topY], roof);
+	polygon(context, [...side(start, 0.58), ...side(end, 0.58), backX + out * deep * 0.3, backY, topX + out * deep * 0.4, topY],
+		lit ? ramp([roof, '#ffd8a0'], 5)[1] : cool(roof));
+
 	track(context, [[nearX, nearY], [topX + out * deep * 0.45, topY], [nearX + out * deep * 1.1, nearY]],
 		thatched ? '#80643c' : '#6c3c28', thatched ? 4 : 2);
 	for (let line = 0; line <= 1; line += thatched ? 0.05 : 0.1) {
@@ -208,6 +254,9 @@ function paintHut(context, side, from, to, wall, shade, roof, thatched) {
 
 		track(context, [[footX, footY], [footX + out * deep * 0.33, highY + 2]], line * 100 % 20 < 5 ? '#00000038' : '#ffffff24', 1);
 	}
+
+	if (lit)
+		track(context, [[topX + out * deep * 0.4, topY], [backX + out * deep * 0.3, backY]], fade('#ffe0a0', 0.6), 1);
 }
 
 //what stands in front of the huts: a bicycle, a water barrel, a pot over a fire and a hammock

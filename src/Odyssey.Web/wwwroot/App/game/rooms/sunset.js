@@ -1,4 +1,4 @@
-import { dither, ellipse, fade, gradient, polygon, rect, seeded } from '../../engine/paint.js';
+import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded } from '../../engine/paint.js';
 import { lettering } from '../view.js';
 
 const horizon = 120,
@@ -43,39 +43,48 @@ export default {
 };
 
 function paintBackground(context, width, height) {
-	gradient(context, 0, 0, width, horizon + 8, ['#1c0c3c', '#4a1650', '#a03a50', '#f08840']);
+	//the sky from the night above down to the sun, and the haze round the sun
+	blend(context, 0, 0, width, horizon + 8, ['#0a0526', '#1e0c40', '#4a1652', '#9a3652', '#e06a44', '#ffa050'], 48);
+	glow(context, sun, horizon - 4, 150, 84, '#ffb060', 0.9, 14);
 
-	//high wisps of cloud
+	//high wisps of cloud, dark against the sky with their bellies lit from below
 	for (const [x, y, length] of [[20, 34, 60], [210, 26, 80], [96, 56, 50], [250, 62, 44]]) {
-		dither(context, x, y, length, 1, '#c05a60', '#7a2a50', 0.5);
-		dither(context, x + 8, y + 1, length - 20, 1, '#e07a58', '#a03a50', 0.5);
+		ellipse(context, x + length / 2, y + 1, length / 2, 1, y > 40 ? '#d86a5c' : '#a8485c');
+		ellipse(context, x + length / 2 - 2, y, length / 2 - 2, 1, '#3e1648');
 	}
 
-	//the sun in its halo
-	for (const [radius, alpha] of [[46, 0.1], [38, 0.14], [32, 0.2]])
-		ellipse(context, sun, horizon - 4, radius, radius, fade('#ffd070', alpha));
+	//the sun
+	ellipse(context, sun, horizon - 4, 29, 29, '#ffb858');
+	ellipse(context, sun, horizon - 4, 26, 26, '#ffd480');
+	ellipse(context, sun, horizon - 4, 21, 21, '#fff0c0');
 
-	ellipse(context, sun, horizon - 4, 26, 26, '#ffd070', '#fff0b0', 0.3);
-
-	//the bands of cloud by the horizon, their lower edges glowing, two of them across the sun
+	//the bands of cloud by the horizon, their lower edges glowing, more brightly the nearer they are to the sun, two of them across it
 	for (const [x, y, half] of [[70, 98, 56], [262, 104, 50], [150, 108, 40], [176, 114, 30], [30, 112, 36], [296, 92, 30]]) {
-		ellipse(context, x, y, half, 3, '#6a2a50', '#a03a50', 0.4);
-		rect(context, x - half + 6, y + 2, half * 2 - 12, 1, '#ffb060');
+		ellipse(context, x, y + 1, half, 3, Math.abs(x - sun) < 40 ? '#ffd890' : '#f89858');
+		ellipse(context, x - 2, y, half - 3, 3, Math.abs(x - sun) < 40 ? '#8a3650' : '#6a2650');
 	}
 
-	//the sea of clouds seen from the plane, with the tops turned to the sun in its light
-	rect(context, 0, horizon, width, height - horizon, '#c06450');
+	//the sea of clouds seen from the plane: each cloud dark on the side turned to the camera, its top lit by the sun behind it
+	//and rimmed with its light, which is brightest by the sun and far away; the sun glows on the far rows
+	blend(context, 0, horizon, width, height - horizon, sea.map(([, , shade]) => shade), 32);
 	for (const [y, size, shade, light] of sea) {
-		const random = seeded(y);
-		rect(context, 0, y, width, height - y, shade);
+		const random = seeded(y),
+			rim = ramp([light, '#ffe0a0'], 3)[1];
+
 		for (let x = -size; x < width + size; x += size * 1.3) {
 			const at = Math.round(x + random() * size * 0.6),
-				tall = Math.round(size * (0.3 + random() * 0.2));
+				tall = Math.round(size * (0.3 + random() * 0.2)),
+				lit = at + Math.round((sun - at) * 0.08);
 
+			ellipse(context, at, y - 1, size, tall, fade(rim, Math.max(0.1, 1 - Math.abs(at - sun) / 170) * (1.1 - (y - horizon) / 90)));
 			ellipse(context, at, y, size, tall, shade);
-			ellipse(context, at + Math.round((sun - at) * 0.08), y - Math.round(tall * 0.45), Math.round(size * 0.7), Math.round(tall * 0.5), light, shade, 0.5);
+			ellipse(context, lit, y - Math.round(tall * 0.45), Math.round(size * 0.7), Math.round(tall * 0.5), ramp([shade, light], 3)[1]);
+			ellipse(context, lit, y - Math.round(tall * 0.6), Math.round(size * 0.5), Math.round(tall * 0.3), light);
 		}
 	}
+
+	glow(context, sun, horizon + 2, 130, 22, '#ffb060', 0.6, 12);
+	finish(context, width, height, { light: '#ffd8a0', shade: '#100a30', tone: 0.2, vignette: 0.45, colors: 192 });
 }
 
 //the first stars high in the sky, and the light of the sun lying across the clouds

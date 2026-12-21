@@ -1,7 +1,7 @@
 import { createCanvas } from '../../engine/canvas.js';
-import { ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { groundRoom, jungleExit, paintEarth, paintForest, paintLeaf, paintPalm, paintSky, paintTufts } from '../brazil.js';
-import { smallLettering } from '../view.js';
+import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
+import { groundRoom, jungleExit, paintEarth, paintForest, paintLeaf, paintPalm, paintTufts } from '../brazil.js';
+import { paintShaded, paintShadows, smallLettering } from '../view.js';
 import { ink, paintMountains } from './village.js';
 
 //the river: a terrorist on his day off fishes with a rod and a submachine gun. With the coin "for a beer" he leaves the rod
@@ -154,20 +154,45 @@ async function fish(g) {
 	g.setFlag('caughtMagazine');
 }
 
-//seen from the high bank: the river comes down from the waterfall and crosses the screen at a slant, the path leaves to the right
+//seen from the high bank: the river comes down from the waterfall and crosses the screen at a slant, the path leaves to the right;
+//in the hot late afternoon the sun, low on the left and out of the picture, lights everything from that side in gold, the hills far
+//off are lost in the haze, and what stands on the bank throws a long shadow to the right
 function paintBackground(context, width, height) {
 	const random = seeded(43);
-	paintSky(context, width, 78);
+	paintAfternoonSky(context, width, 78);
 	paintMountains(context);
+	for (let y = 40; y < 78; y++)
+		rect(context, 0, y, width, 1, fade('#f4e4bc', (y - 40) / 38 * 0.4));
 	paintFarBank(context, width);
+	glow(context, -20, 50, 180, 40, '#f8d890', 0.5, 14);
 	paintWaterfall(context);
 	paintEarth(context, width, height, 112, random, []);
+	glow(context, -40, 180, 260, 60, '#f8d8a0', 0.3, 14);
 	paintWater(context, random, width);
 	paintSpur(context);
 	paintEdge(context, random, width);
 	paintPath(context, random);
+	paintCastShadows(context, width, height);
 	paintGear(context);
 	paintWarnings(context);
+	finish(context, width, height, { light: '#f8dca0', shade: '#16303a', tone: 0.18, vignette: 0.3, colors: 192 });
+}
+
+//the sky over the river, bluer than paintHazySky, with its clouds lit from the low sun on the left and its two ridges
+//of hills paler at their feet, where the haze lies
+function paintAfternoonSky(context, width, far) {
+	blend(context, 0, 0, width, far, ['#4890d8', '#70b0e0', '#a8d0e0', '#dce8cc', '#fce4ac'], 40);
+	glow(context, -10, far - 6, 170, 70, '#fce4a8', 0.8, 16);
+	for (const [x, y, size] of [[64, 34, 13], [176, 26, 16], [288, 38, 10]]) {
+		for (const [dx, dy, part, color] of [[0, 2, 1.1, '#b4c0d0'], [-0.9, 4, 0.8, '#e8dccc'], [1, 4, 0.9, '#a4b4c8'], [-0.4, -4, 0.9, '#f8ecd8'],
+			[0.5, -7, 0.8, '#d8dce4'], [0.1, -13, 0.6, '#fff8ec'], [-0.9, 0, 0.6, '#fcf0d8']])
+			ellipse(context, Math.round(x + dx * size), y + dy, Math.round(size * part), Math.round(size * part * 0.7), color);
+		rect(context, x - size * 2, y + size * 0.7, size * 4, 3, '#a8c4d060');
+	}
+
+	paintShaded(context, [0, 56, 34, 44, 66, 54, 104, 38, 140, 52, 178, 46, 214, 34, 250, 50, 290, 42, width, 52, width, far, 0, far],
+		['#7c9cb4', '#a4bcc4'], 10);
+	paintShaded(context, [0, 62, 46, 54, 92, 60, 150, 52, 200, 58, 262, 50, width, 60, width, far, 0, far], ['#5c8890', '#8caca4'], 8);
 }
 
 //the forest is painted level and then set down column by column along the slanting shore
@@ -184,17 +209,21 @@ function paintFarBank(context, width) {
 }
 
 function paintWaterfall(context) {
-	polygon(context, [238, 60, 244, 34, 254, 24, 268, 19, 284, 18, 296, 24, 304, 40, 312, 56], '#4c5450');
-	polygon(context, [242, 58, 247, 35, 256, 26, 268, 22, 266, 58], '#78847c');
-	polygon(context, [284, 21, 293, 26, 300, 42, 306, 54, 284, 56], '#606c68');
+	paintShaded(context, [238, 60, 244, 34, 254, 24, 268, 19, 284, 18, 296, 24, 304, 40, 312, 56],
+		['#8c8c78', '#5c6460', '#3c4448'], 12, true);
+
+	paintShaded(context, [242, 58, 247, 35, 256, 26, 268, 22, 266, 58], ['#b4ac90', '#7c847c'], 10, true);
+	polygon(context, [284, 21, 293, 26, 300, 42, 306, 54, 284, 56], fade('#2c3438', 0.35));
 	for (const [x, y, long] of [[248, 38, 12], [252, 46, 13], [246, 52, 9], [287, 30, 8], [288, 40, 11], [291, 48, 10]]) {
 		rect(context, x, y, long, 1, '#3c4440');
 		rect(context, x + 1, y - 1, long - 3, 1, '#98a49c');
 	}
 
 	rect(context, 268, 18, 16, 39, '#a8ccd8');
-	rect(context, 270, 18, 12, 39, '#d4ecf0');
+	blend(context, 270, 18, 12, 39, ['#c4dce4', '#e4f0ec', '#f8f8ec'], 8);
+	rect(context, 270, 18, 1, 39, fade('#fcecc4', 0.5));
 	rect(context, 268, 17, 16, 2, '#78a4b4');
+	glow(context, 276, 58, 28, 8, '#f4fcf8', 0.7, 12);
 	for (const [x, y, size] of [[246, 29, 7], [256, 21, 7], [294, 20, 7], [303, 32, 8], [264, 18, 4], [287, 16, 4],
 		[238, 44, 9], [243, 54, 6], [311, 46, 9], [309, 54, 6]]) {
 		ellipse(context, x, y, size, Math.round(size * 0.7), '#1c4c30');
@@ -205,14 +234,16 @@ function paintWaterfall(context) {
 
 //brown water, dark and green where the trees stand over it
 function paintWater(context, random, width) {
-	const bands = [[0.1, '#2c3420'], [0.2, '#443c24'], [0.36, '#5c482a'], [0.6, '#74582f'], [0.84, '#846436'], [1, '#70522c']];
+	const shades = ramp(['#24301e', '#463e26', '#5e4a2b', '#74582f', '#86663a', '#6c502c'], 24),
+		scatter = seeded(7);
+
 	for (let x = 0; x < width; x++) {
 		const top = shore(x),
 			tall = edge(x) - top;
 
 		for (let y = 0; y < tall; y++) {
-			const part = y / tall + ((x + y) % 2 ? 0.03 : -0.03);
-			rect(context, x, top + y, 1, 1, (bands.find(([to]) => part < to) ?? bands.at(-1))[1]);
+			const shade = Math.round(y / tall * (shades.length - 1) + (scatter() - 0.5) * 0.8);
+			rect(context, x, top + y, 1, 1, shades[Math.max(0, Math.min(shades.length - 1, shade))]);
 		}
 	}
 
@@ -229,6 +260,23 @@ function paintWater(context, random, width) {
 			long = 5 + random() * 18 * part;
 
 		track(context, [[x, onWater(x, part)], [x + long, onWater(x + long, part)]], current % 3 ? '#9c7c48' : '#5c4426', 1);
+	}
+
+	//the low sun on the left gilds the water on that side, and glitters on the ripples
+	context.save();
+	context.beginPath();
+	for (let x = 0; x <= width; x += 4)
+		context.lineTo(x, shore(x));
+	for (let x = width; x >= 0; x -= 4)
+		context.lineTo(x, edge(x));
+	context.clip();
+	glow(context, 30, onWater(30, 0.5), 160, 40, '#f8c878', 0.8, 14);
+	context.restore();
+	for (let glint = 0; glint < 40; glint++) {
+		const part = 0.15 + scatter() * 0.8,
+			x = Math.round(scatter() * 150 * (1 - scatter() * 0.5));
+
+		rect(context, x, onWater(x, part), Math.round(1 + part * 5 * (1 - x / 170)), 1, fade('#fff0c0', 0.6 + part * 0.4));
 	}
 
 	//the fall still shows in the water below it
@@ -251,8 +299,8 @@ function paintWater(context, random, width) {
 function paintRock(context, x, y, size) {
 	ellipse(context, x - 1, y + 1, size + 3, Math.round(size * 0.4), '#d8ccac');
 	ellipse(context, x, y - 1, size, Math.round(size * 0.55), '#40403c');
-	ellipse(context, x - 1, y - 2, size - 2, Math.round(size * 0.35), '#78786c');
-	rect(context, x - size + 3, y - Math.round(size * 0.4) - 1, size, 1, '#a4a490');
+	ellipse(context, x - 1, y - 2, size - 2, Math.round(size * 0.35), '#8c8470');
+	rect(context, x - size + 3, y - Math.round(size * 0.4) - 1, size, 1, '#d4c494');
 	rect(context, x - size - 7, y + 2, 8, 1, '#d8ccac');
 	rect(context, x - size - 12, y + 4, 9, 1, '#a88c5c');
 }
@@ -269,11 +317,16 @@ function paintSpur(context) {
 			rect(context, x, top + y, 1, 1, layers[Math.max(0, Math.min(5, layer))]);
 		}
 		rect(context, x, top + tall, 1, 2, x % 5 < 3 ? '#d8ccac' : '#4c3018');
+
+		//in the shade of the grass that hangs over it at the top, and turning away from the sun towards its end
+		for (let y = 0; y < 5; y++)
+			rect(context, x, top + y, 1, 1, fade('#2c1010', 0.45 - y * 0.08));
+		rect(context, x, top, 1, tall, fade('#3c1c28', x / 76 * 0.25));
 	}
 
 	polygon(context, [66, 111, 76, 112, 75, 130, 68, 136], '#4c201850');
-	polygon(context, [0, 97, 30, 98, 54, 103, 78, 111, 70, 114, 0, 109], '#5c8c3c', '#4c7c34', 0.4);
-	polygon(context, [0, 97, 30, 98, 54, 103, 42, 104, 0, 101], '#84b050');
+	paintShaded(context, [0, 97, 30, 98, 54, 103, 78, 111, 70, 114, 0, 109], ['#6c9c40', '#4c7c34', '#3c6830'], 8);
+	polygon(context, [0, 97, 30, 98, 54, 103, 42, 104, 0, 101], '#9cc058');
 	for (const [x, y] of [[8, 109], [21, 110], [33, 111], [47, 112], [60, 113], [70, 113]])
 		track(context, [[x, y], [x + 1, y + 3], [x - 1, y + 6]], '#3c6c30', 1);
 
@@ -336,6 +389,16 @@ function paintNearLeaves(context) {
 		paintLeaf(context, x, y, long, angle, ['#10301c', '#1c4c2c', '#34743c']);
 }
 
+//the long shadows to the right of the sign, the stool, the cool box with its radio, the bucket and the tin of worms
+function paintCastShadows(context, width, height) {
+	const long = 1.1,
+		cast = (left, right, foot, low, high) => [left + low * long, foot - low * long * 0.22, right + low * long, foot - low * long * 0.22,
+			right + high * long, foot - high * long * 0.22, left + high * long, foot - high * long * 0.22];
+
+	paintShadows(context, width, height, [cast(100, 104, 163, 0, 26), cast(84, 121, 163, 26, 52), cast(221, 239, 159, 0, 14),
+		cast(252, 276, 157, 0, 14), cast(256, 271, 157, 14, 23), cast(161, 175, 164, 0, 13), cast(182, 190, 167, 0, 7)], '#3c2838', 0.45);
+}
+
 //a day off: a stool, a cool box with a radio on it, worms, and a bucket for the fish
 function paintGear(context) {
 	//the fork that holds the rod
@@ -343,14 +406,12 @@ function paintGear(context) {
 	track(context, [[188, 129], [185, 124]], '#80602c', 1);
 	track(context, [[189, 129], [192, 124]], '#80602c', 1);
 
-	ellipse(context, 230, 159, 12, 2, '#5c3c2060');
 	track(context, [[223, 159], [236, 147]], '#80602c', 1);
 	track(context, [[236, 159], [223, 147]], '#5c4020', 1);
 	rect(context, 221, 145, 18, 3, ink);
 	rect(context, 221, 145, 18, 2, '#6c8040');
 	rect(context, 225, 145, 4, 2, '#c8b88c');
 
-	ellipse(context, 264, 157, 15, 2, '#5c3c2060');
 	rect(context, 252, 143, 24, 14, ink);
 	rect(context, 253, 147, 22, 9, '#3c70a0');
 	rect(context, 253, 144, 22, 3, '#f0f0e8');
@@ -363,8 +424,10 @@ function paintGear(context) {
 	rect(context, 264, 140, 2, 1, '#e8e0d0');
 	rect(context, 267, 140, 2, 1, '#e8e0d0');
 	track(context, [[269, 133], [275, 122]], '#c8ccd0', 1);
+	rect(context, 268, 144, 7, 12, fade('#1c2c48', 0.3));
+	rect(context, 266, 135, 4, 7, fade('#1c2c48', 0.3));
+	rect(context, 253, 144, 1, 12, fade('#fce8b0', 0.5));
 
-	ellipse(context, 168, 164, 9, 2, '#5c3c2060');
 	polygon(context, [160, 151, 176, 151, 174, 164, 162, 164], ink);
 	polygon(context, [161, 152, 175, 152, 173, 163, 163, 163], '#98a4a8');
 	polygon(context, [169, 152, 175, 152, 173, 163, 168, 163], '#6c787c');
@@ -381,7 +444,6 @@ function paintGear(context) {
 
 //for those who can read, for those who cannot, and for those who do not believe it
 function paintWarnings(context) {
-	ellipse(context, 102, 163, 9, 2, '#5c3c2060');
 	rect(context, 100, 136, 4, 27, '#5c4020');
 	rect(context, 100, 136, 2, 27, '#8c6c3c');
 	polygon(context, [83, 112, 121, 110, 122, 137, 84, 138], ink);

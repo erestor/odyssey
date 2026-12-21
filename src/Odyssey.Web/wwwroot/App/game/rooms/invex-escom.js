@@ -1,6 +1,6 @@
-import { dither, ellipse, fade, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { hallRoom, sideExit, visitorLooks } from '../invex.js';
-import { lettering } from '../view.js';
+import { lettering, paintShaded, paintShadows } from '../view.js';
 
 //the stand is seen from above, over the heads of the crowd, to the stage at the far side
 const far = 74,
@@ -135,54 +135,87 @@ export async function claimPrize(g) {
 	await g.say('I can\'t keep it anyway. Macrospore would call it a bribe. Now who would want a bribe...');
 }
 
+//Daylight comes in through the slanted windows of the roof from the upper left, and lamps hang under the beams; the far wall with
+//the stands of others is pale with haze. The stage is the brightest place, its backdrop lit by the lamps on the rig and its light
+//spilling over the carpet in front. What stands on the floor casts its shadow to the right.
 function paintBackground(context, width, height) {
 	paintRoof(context, width);
 	paintFloor(context, width, height);
+	paintShadows(context, width, height, [
+		[46, 142, 84, 142, 92, 146, 54, 146],
+		[96, 146, 138, 146, 146, 150, 104, 150],
+		[30, 98, 34, 98, 42, 100, 38, 100],
+		[84, 98, 88, 98, 96, 100, 92, 100]
+	], '#1a1622', 0.35);
 	paintStage(context);
 	paintPrizes(context);
 	paintCounter(context);
 	paintTable(context);
 	paintAquarium(context);
+	finish(context, width, height, { light: '#f4f0e0', shade: '#1a1a30', tone: 0.18, vignette: 0.4, colors: 192 });
 }
 
 //the saw-tooth roof with its slanted windows, over a wall with the stands of others
 function paintRoof(context, width) {
-	dither(context, 0, 30, width, far - 30, '#a8b4ac', '#98a49c', 0.25);
-	rect(context, 0, 0, width, 32, '#4a4e56');
+	blend(context, 0, 30, width, far - 30, ['#c8d0cc', '#b0bab4', '#98a29e', '#8a9290'], 16);
+	blend(context, 0, 0, width, 32, ['#2a2e36', '#3a3f48', '#4a505a'], 12);
 	for (let x = -20; x < width; x += 56) {
-		polygon(context, [x, 28, x + 22, 2, x + 56, 28], '#646a74', '#5a606a', 0.3);
-		polygon(context, [x, 28, x + 18, 2, x + 24, 2, x + 12, 28], '#c4dce8');
+		//each tooth is lit by its own window and darker the further it is from it
+		paintShaded(context, [x, 28, x + 22, 2, x + 56, 28], ['#848a92', '#5e646e', '#42474f'], 10, true);
+		paintShaded(context, [x, 28, x + 18, 2, x + 24, 2, x + 12, 28], ['#f4fafc', '#cce2ec', '#a8c6d6'], 8);
 		for (const part of [0.33, 0.66])
 			rect(context, x + 18 * (1 - part) + 1, 2 + 26 * part, 9, 1, '#7a8a94');
 
-		//the steel beams under it, and a lamp
+		glow(context, x + 12, 34, 22, 14, '#e8f0f4', 0.35, 12);
+	}
+
+	for (let x = -20; x < width; x += 56) {
+		//the steel beams under it, and a lamp with its light below
 		track(context, [[x, 34], [x + 14, 28], [x + 28, 34], [x + 42, 28], [x + 56, 34]], '#30343c', 1);
 		rect(context, x + 28, 35, 1, 7, '#30343c');
+		glow(context, x + 28, 60, 26, 18, '#ffe8b0', 0.45, 12);
+		glow(context, x + 28, 48, 14, 6, '#fff0c0', 0.9, 12);
 		polygon(context, [x + 26, 42, x + 31, 42, x + 34, 46, x + 23, 46], '#3a4048');
+		rect(context, x + 26, 42, 2, 1, '#6a7078');
 		rect(context, x + 24, 46, 9, 1, '#fff8d0');
 	}
 
 	rect(context, 0, 27, width, 2, '#383c44');
 	rect(context, 0, 34, width, 2, '#383c44');
+	rect(context, 0, 34, width, 1, '#5a606a');
+
+	//the stands of others across the hall, hazy, their monitors glowing
 	for (const [x, color] of [[2, '#c06030'], [34, '#3a8a6a'], [66, '#7040a0']]) {
 		rect(context, x, 54, 27, 22, '#d4d4da');
+		rect(context, x + 22, 59, 5, 10, fade('#4a4a5a', 0.2));
 		rect(context, x, 54, 27, 5, color);
-		rect(context, x + 3, 61, 8, 6, '#24242c');
-		rect(context, x + 15, 61, 8, 6, '#24242c');
-		rect(context, x + 4, 62, 6, 4, '#60b0c0');
-		rect(context, x + 16, 62, 6, 4, '#60b0c0');
+		for (const left of [3, 15]) {
+			glow(context, x + left + 4, 64, 8, 6, '#80d0e0', 0.5, 10);
+			rect(context, x + left, 61, 8, 6, '#24242c');
+			rect(context, x + left + 1, 62, 6, 4, '#60b0c0');
+			rect(context, x + left + 1, 62, 6, 1, '#a0e0e8');
+		}
+
 		rect(context, x + 1, 69, 25, 7, '#8a8a94');
+		rect(context, x + 1, 69, 25, 1, '#b4b4bc');
+		rect(context, x, 54, 27, 22, fade('#d0d8d4', 0.22));
 	}
 }
 
 //a carpet worn by everybody who came to the draw, tickets that missed the aquarium, and cables
 function paintFloor(context, width, height) {
-	dither(context, 0, far, width, height - far, '#8a8478', '#7a7468', 0.35);
+	blend(context, 0, far, width, height - far, ['#aaa49a', '#8e887c', '#726c62', '#58534c'], 24);
 	for (let y = far + 5; y < height; y += 4 + (y - far) / 12)
-		rect(context, 0, Math.round(y), width, 1, '#7c766a');
+		rect(context, 0, Math.round(y), width, 1, fade('#3a342c', 0.18));
 
-	polygon(context, [40, 104, 318, 104, 340, 178, 0, 178], '#3c4678', '#343c6a', 0.4);
-	polygon(context, [0, 158, 90, 146, 300, 150, width, 160, width, 172, 0, 172], '#4c568a', '#3c4678', 0.45);
+	//the lamps under the roof light the floor below them
+	for (let x = 8; x < width; x += 56)
+		glow(context, x, 90, 26, 6, '#ffe8b0', 0.4, 12);
+
+	//the carpet, lit most where the stage shines on it
+	paintShaded(context, [40, 104, 318, 104, 340, 178, 0, 178], ['#4c5690', '#3a4476', '#2c3460'], 12);
+	polygon(context, [0, 158, 90, 146, 300, 150, width, 160, width, 172, 0, 172], fade('#8a94d0', 0.16));
+	glow(context, 232, 106, 110, 18, '#f8e0b0', 0.4, 14);
 	track(context, [[40, 104], [0, 178], [width, 178]], '#d8b840', 1);
 	const random = seeded(31);
 	for (let ticket = 0; ticket < 26; ticket++) {
@@ -199,32 +232,37 @@ function paintFloor(context, width, height) {
 }
 
 function paintStage(context) {
-	//the backdrop in the colours of the company, between two curtains
-	rect(context, 160, 20, 144, 64, '#1a1a78');
-	dither(context, 160, 20, 144, 64, '#1a1a78', '#262690', 0.3);
+	//the backdrop in the colours of the company, between two curtains, brightest under the lamps of the rig
+	blend(context, 160, 20, 144, 64, ['#2c2ca8', '#1e1e88', '#16166a', '#10104e'], 16);
+	glow(context, 232, 36, 70, 20, '#5050e0', 0.5, 14);
 	polygon(context, [160, 62, 304, 48, 304, 56, 160, 72], '#f0d020');
 	polygon(context, [160, 74, 304, 58, 304, 60, 160, 77], '#f0d020');
+	polygon(context, [160, 70, 304, 54, 304, 56, 160, 72], fade('#7a5a10', 0.4));
 	lettering(context, 'ESCOM', 190, 27, '#08083c', 0, 3);
 	lettering(context, 'ESCOM', 188, 25, '#f8e040', 0, 3);
 	for (const [from, to] of [[154, 170], [294, 310]]) {
-		rect(context, from, 18, to - from, 66, '#8a1828');
+		paintShaded(context, [from, 18, to, 18, to, 84, from, 84], ['#9a2030', '#7a1624', '#4e0e18'], 10);
 		for (let x = from; x < to; x += 4)
-			rect(context, x, 18, 2, 66, '#b02438');
+			rect(context, x, 18, 2, 66, fade('#e04858', 0.4));
 		rect(context, from, 82, to - from, 2, '#e0b040');
 	}
 
 	rect(context, 150, 14, 164, 3, '#9aa0a8');
+	rect(context, 150, 14, 164, 1, '#d0d4d8');
 	for (let x = 150; x < 314; x += 6)
 		track(context, [[x, 14], [x + 3, 17], [x + 6, 14]], '#50565e', 1);
 	for (const [x, color] of lamps) {
+		glow(context, x, 23, 8, 4, color, 0.8, 10);
 		rect(context, x - 3, 17, 7, 5, '#202026');
+		rect(context, x - 3, 17, 7, 1, '#4a4a52');
 		rect(context, x - 2, 22, 5, 1, color);
 	}
 
-	polygon(context, [162, far + 4, 300, far + 4, 312, stage, 150, stage], '#a07048', '#946640', 0.3);
+	paintShaded(context, [162, far + 4, 300, far + 4, 312, stage, 150, stage], ['#7a5436', '#9a6c46', '#b4845a'], 10);
 	for (let y = 82; y < stage; y += 4)
-		rect(context, 162 - (y - 78) * 0.66, y, 138 + (y - 78) * 1.33, 1, '#7c5434');
+		rect(context, 162 - (y - 78) * 0.66, y, 138 + (y - 78) * 1.33, 1, fade('#4a2c18', 0.35));
 	rect(context, 150, stage, 162, 12, '#1a1a78');
+	rect(context, 150, stage + 8, 162, 4, fade('#060620', 0.4));
 	rect(context, 150, stage, 162, 2, '#f0d020');
 	for (let x = 156; x < 312; x += 8)
 		rect(context, x, stage + 2, 1, 10, '#101058');
@@ -238,6 +276,7 @@ function paintStage(context) {
 	for (const x of [154, 296]) {
 		rect(context, x, 62, 14, 30, '#18181c');
 		rect(context, x, 62, 14, 1, '#4a4a52');
+		rect(context, x, 62, 1, 30, '#34343c');
 		ellipse(context, x + 7, 68, 3, 3, '#3a3a42');
 		ellipse(context, x + 7, 81, 5, 5, '#3a3a42');
 		ellipse(context, x + 7, 81, 2, 2, '#6a6a74');
@@ -279,7 +318,9 @@ function paintPrizes(context) {
 
 //the board over the aquarium, its number is left to paintLife
 function paintCounter(context) {
+	glow(context, 119, 58, 38, 20, '#ff4030', 0.3, 12);
 	rect(context, 117, 68, 3, 34, '#5a5e68');
+	rect(context, 117, 68, 1, 34, '#8a8e98');
 	rect(context, 92, 46, 54, 24, '#101014');
 	rect(context, 92, 46, 54, 1, '#f0d020');
 	rect(context, 92, 69, 54, 1, '#f0d020');
@@ -291,6 +332,8 @@ function paintTable(context) {
 	polygon(context, [46, 129, 84, 129, 84, 142, 46, 142], '#2828a0');
 	for (let x = 46; x < 84; x += 6)
 		rect(context, x, 139 + x % 4, 3, 3, '#1c1c80');
+	rect(context, 46, 136, 38, 6, fade('#080830', 0.3));
+	rect(context, 78, 129, 6, 13, fade('#080830', 0.25));
 	rect(context, 46, 129, 38, 1, '#f0d020');
 	lettering(context, 'SURVEY', 47, 131, '#f8e040');
 

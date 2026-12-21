@@ -1,6 +1,7 @@
 import { createCanvas } from '../../engine/canvas.js';
-import { ellipse, fade, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { jungleExit, paintEarth, paintForest, paintLeaf, paintTufts } from '../brazil.js';
+import { paintShaded } from '../view.js';
 import { ink, paintFlames, paintSmoke, reed } from './village.js';
 
 //the terrorist camp: bullets thrown from a hiding place into the bush at the back send the guard all the way there to look, and he falls
@@ -232,12 +233,13 @@ async function throwBullets(g) {
 }
 
 //seen from the edge of the jungle at dusk: a hiding place in front, the two dark huts and the lit one, and between them the way back
-//to the trap and the bush
+//to the trap and the bush; the sun has just set on the left, behind the jungle, and its afterglow outlines the treetops, while down in
+//the clearing the evening is blue, and the only lights are the fire between the two dark huts and the lamp in the third
 function paintBackground(context, width, height) {
-	gradient(context, 0, 0, width, far, ['#28244c', '#58386c', '#b04c58', '#ec8c48', '#f8cc70']);
-	for (const [x, y, half, color] of [[60, 30, 44, '#7c4470'], [72, 33, 30, '#d8685c'], [214, 22, 52, '#5c3c70'], [200, 25, 34, '#b4546c'],
-		[270, 42, 36, '#e07c58'], [120, 46, 40, '#f09c5c']])
-		rect(context, x - half, y, half * 2, 2, color);
+	blend(context, 0, 0, width, far, ['#141838', '#2c2658', '#6c3868', '#c4585c', '#ec8c4c', '#f8c068', '#fcd078'], 48);
+	glow(context, 30, far - 12, 190, 60, '#fcc070', 0.7, 16);
+	for (const [x, y, half] of [[214, 23, 52], [60, 31, 44], [270, 42, 36], [120, 46, 40]])
+		paintEveningCloud(context, x, y, half);
 	for (const [x, y] of [[96, 8], [170, 12], [236, 6], [132, 20], [282, 14]])
 		rect(context, x, y, 1, 1, '#f4ecf8');
 
@@ -249,25 +251,50 @@ function paintBackground(context, width, height) {
 	paintForest(scene, width, far, 97);
 	paintEarth(scene, width, height, far, random, []);
 	paintTufts(scene, random, width, 80, () => far + 1 + random() * 12);
-	paintHut(scene, 52, 148, 27);
-	paintHut(scene, 118, 148, 27);
-	paintHut(scene, 250, 154, 35);
+	paintHut(scene, 52, 148, 27, 1);
+	paintHut(scene, 118, 148, 27, -1);
+	paintHut(scene, 250, 154, 35, -1);
 	paintBelongings(scene);
 	scene.globalCompositeOperation = 'source-atop';
 	rect(scene, 0, 0, width, height, '#1c144878');
 	rect(scene, 0, far - 50, width, 50, '#140c3048');
+	//what is left of the sunset still catches the treetops on the left
+	glow(scene, 20, far - 40, 190, 30, '#f8a060', 0.45, 14);
 	context.drawImage(day, 0, 0);
 
+	paintFirelight(context);
 	paintLitHut(context);
 	paintFrame(context, random);
+	finish(context, width, height, { light: '#f8c488', shade: '#141434', tone: 0.2, vignette: 0.4, colors: 192 });
 }
 
-//walls of cane, a thatched roof, and a camouflage net thrown over it, so that nobody sees the huts from the air
-function paintHut(context, x, foot, half) {
+//a thin cloud of the evening, dark above and lit from below by the sun that has set on the left
+function paintEveningCloud(context, x, y, half) {
+	const near = x < 140,
+		body = y < 30 ? '#3c2c5c' : '#5c3464';
+
+	ellipse(context, x, y, half, 3, body);
+	ellipse(context, x + Math.round(half * 0.25), y - 2, Math.round(half * 0.45), 3, body);
+	ellipse(context, x - Math.round(half * 0.1), y + 2, Math.round(half * 0.8), 2, near ? '#e8785c' : '#a44c68');
+	ellipse(context, x - Math.round(half * 0.3), y + 2, Math.round(half * 0.45), 1, near ? '#fcc078' : '#d4685c');
+}
+
+//the fire lights the ground round it and the sides of the two huts that face it
+function paintFirelight(context) {
+	const [x, y] = fire;
+	glow(context, x, y - 6, 96, 46, '#f8904c', 0.6, 14);
+	glow(context, x, y, 40, 14, '#f8b060', 0.5, 12);
+	for (const edge of [78, 91])
+		rect(context, edge, 116, 1, 32, fade('#f8b060', 0.55));
+}
+
+//walls of cane, a thatched roof, and a camouflage net thrown over it, so that nobody sees the huts from the air; toward is the side
+//of the light, 1 for the right and -1 for the left
+function paintHut(context, x, foot, half, toward) {
 	const eaves = foot - 40,
 		random = seeded(x);
 
-	ellipse(context, x + 4, foot, half + 8, 4, '#3c241860');
+	ellipse(context, x - toward * 5, foot, half + 8, 4, '#3c241860');
 	for (let cane = -half; cane < half; cane += 3) {
 		const color = reed[1 + Math.floor(random() * 3)];
 		rect(context, x + cane, eaves, 3, foot - eaves - Math.round(random() * 2), color);
@@ -302,6 +329,22 @@ function paintHut(context, x, foot, half) {
 
 		polygon(context, [px - 4, py, px - 1, py - 3, px + 4, py - 1, px + 2, py + 3, px - 2, py + 2], ['#4c6030', '#6c7c40', '#34482c'][patch % 3]);
 	}
+
+	//the side turned away from the light, and the walls under the eaves, sink into the dark
+	context.save();
+	context.beginPath();
+	context.rect(x - half, eaves, half * 2, foot - eaves);
+	context.moveTo(x - half - 12, eaves + 9);
+	for (const [along, y] of [[-0.5, top + 4], [0, top - 4], [0.5, top + 4]])
+		context.lineTo(x + half * along, y);
+	context.lineTo(x + half + 12, eaves + 9);
+	context.closePath();
+	context.clip();
+	for (let column = -half - 12; column < half + 12; column++)
+		rect(context, x + column, top - 4, 1, foot - top + 4, fade('#0c0a20', 0.08 + (1 - column * toward / (half + 12)) * 0.24));
+	for (let y = 0; y < 8; y++)
+		rect(context, x - half, eaves + 5 + y, half * 2, 1, fade('#0c0a20', 0.4 - y * 0.05));
+	context.restore();
 }
 
 //the fire has burnt a ring, the washing dries badly, and the beer has not lasted
@@ -364,13 +407,16 @@ function paintBelongings(context) {
 
 //the third hut is open at the front: a lamp, a chair and the books Dundy never travels without
 function paintLitHut(context) {
-	rect(context, 220, 113, 60, 42, '#4c3820');
-	rect(context, 222, 115, 56, 39, '#b87c38');
+	rect(context, 220, 113, 60, 42, '#3c2818');
+	blend(context, 222, 115, 56, 39, ['#6c3c20', '#8c5428', '#7c4824'], 12);
+	glow(context, 234, 126, 54, 38, '#f8b450', 1, 16);
+	glow(context, 234, 126, 18, 15, '#fff0b0', 0.8, 12);
 	for (let x = 222; x < 278; x += 4)
-		rect(context, x, 115, 1, 36, '#94602c');
-	ellipse(context, 234, 127, 12, 11, '#dca04c');
-	ellipse(context, 234, 127, 8, 7, '#f0c068');
-	polygon(context, [222, 154, 226, 149, 274, 149, 278, 154], '#8c5c30');
+		rect(context, x, 115, 1, 36, fade('#4c2810', 0.4));
+	paintShaded(context, [222, 154, 226, 149, 274, 149, 278, 154], ['#d49c58', '#a06c38'], 6);
+	rect(context, 222, 115, 56, 2, fade('#2c180c', 0.5));
+	rect(context, 221, 115, 1, 39, fade('#f8c070', 0.5));
+	rect(context, 278, 115, 1, 39, fade('#f8c070', 0.25));
 
 	//the lamp
 	rect(context, 234, 113, 1, 7, ink);
@@ -395,9 +441,16 @@ function paintLitHut(context) {
 		rect(context, 241, y, 18, 2, '#7c5428');
 	rect(context, 240, 144, 20, 3, '#7c5428');
 
-	//its light falls out of the hut
-	polygon(context, [220, 155, 280, 155, 306, 186, 194, 186], '#f0b0482c');
-	polygon(context, [224, 155, 276, 155, 290, 172, 210, 172], '#f8c86030');
+	//its light falls out of the hut, and catches the crates beside it
+	context.save();
+	context.beginPath();
+	for (const [x, y] of [[220, 155], [280, 155], [306, 186], [194, 186]])
+		context.lineTo(x, y);
+	context.clip();
+	glow(context, 250, 153, 66, 36, '#f8b450', 0.75, 16);
+	context.restore();
+	for (const [x, y, tall] of [[288, 146, 13], [292, 134, 12]])
+		rect(context, x + 1, y + 1, 1, tall - 2, fade('#f8b450', 0.35));
 }
 
 //what hides whoever looks on: leaves and lianas close by, already black against the sky
@@ -439,7 +492,7 @@ function paintTrap(context, time) {
 	ellipse(context, x, y - 1, 15, 5, '#6c4c34');
 	paintBranches(context, [[-14, -2, 12, 3], [-12, 3, 15, -3], [-6, -5, 3, 5], [6, -5, -3, 5], [-15, 0, 15, 0]]);
 	for (const [dx, dy, angle] of [[-9, 0, 0.3], [-2, -2, 2.6], [5, 2, 0.1], [9, -2, 2.9], [-4, 4, -0.2], [3, -1, 1]])
-		paintLeaf(context, x + dx, y + dy, 8, angle, ['#24482c', '#3c7040', '#5c9450']);
+		paintLeaf(context, x + dx, y + dy, 8, angle, ['#203c30', '#34583c', '#54784c']);
 }
 
 function paintBranches(context, branches) {
@@ -454,12 +507,12 @@ function paintTrapSign(context) {
 	track(context, [[165, 128], [167, 108]], ink, 3);
 	track(context, [[165, 128], [167, 109]], '#6c5038', 1);
 	polygon(context, [155, 100, 177, 104, 175, 116, 153, 112], ink);
-	polygon(context, [156, 102, 175, 105, 174, 114, 154, 111], '#b08c54');
+	polygon(context, [156, 102, 175, 105, 174, 114, 154, 111], '#947450');
 
 	//a jaguar, and an arrow that points anywhere but down
-	ellipse(context, 161, 107, 3, 3, '#e0a03c');
-	rect(context, 158, 103, 2, 2, '#e0a03c');
-	rect(context, 162, 103, 2, 2, '#e0a03c');
+	ellipse(context, 161, 107, 3, 3, '#c88c40');
+	rect(context, 158, 103, 2, 2, '#c88c40');
+	rect(context, 162, 103, 2, 2, '#c88c40');
 	rect(context, 159, 106, 1, 1, ink);
 	rect(context, 162, 106, 1, 1, ink);
 	rect(context, 160, 108, 2, 1, ink);
@@ -474,7 +527,7 @@ function paintOpenPit(context) {
 	ellipse(context, x, y, 16, 6, '#2c1c14');
 	ellipse(context, x, y + 1, 14, 4, '#08060a');
 	paintBranches(context, [[-17, -4, -9, 2], [17, -3, 8, 3], [-12, -5, -4, -1], [12, -6, 6, -2]]);
-	paintLeaf(context, x - 15, y + 3, 8, -0.8, ['#24482c', '#3c7040', '#5c9450']);
+	paintLeaf(context, x - 15, y + 3, 8, -0.8, ['#203c30', '#34583c', '#54784c']);
 }
 
 //the guard in it waves now and then, in case somebody has forgotten him too
@@ -581,18 +634,18 @@ function paintBush(context, time) {
 	ellipse(context, bushAt[0], y + 8, 19, 3, '#1c141860');
 	ellipse(context, x, y + 4, 17, 6, '#14301c');
 	for (const [dx, dy, size] of [[-10, 3, 8], [11, 3, 8], [-5, -4, 8], [6, -5, 8], [0, 1, 10]]) {
-		ellipse(context, x + dx, y + dy, size, size - 2, '#1c4428');
-		ellipse(context, x + dx - 1, y + dy - 2, size - 2, size - 5, '#2c6034');
+		ellipse(context, x + dx, y + dy, size, size - 2, '#1c3830');
+		ellipse(context, x + dx - 1, y + dy - 2, size - 2, size - 5, '#2c4c3c');
 	}
 
 	for (let leaf = 0; leaf < 44; leaf++) {
 		const angle = random() * Math.PI * 2,
 			out = Math.sqrt(random());
 
-		rect(context, x + Math.round(Math.cos(angle) * out * 17), y + Math.round(Math.sin(angle) * out * 8), 2, 1, leaf % 3 ? '#4c8444' : '#14301c');
+		rect(context, x + Math.round(Math.cos(angle) * out * 17), y + Math.round(Math.sin(angle) * out * 8), 2, 1, leaf % 3 ? '#4c6c50' : '#14301c');
 	}
 	for (const [dx, dy, lean] of [[-12, -4, -3], [-4, -10, -2], [8, -11, 2], [14, -3, 3], [2, -12, 0]])
-		track(context, [[x + dx, y + dy + 4], [x + dx + lean, y + dy]], '#7c9c5c', 1);
+		track(context, [[x + dx, y + dy + 4], [x + dx + lean, y + dy]], '#7c845c', 1);
 
 	for (let leaf = 0; leaf < 12 && shaken; leaf++) {
 		const part = (hit - leaf % bullets * bulletPause) / shaking,
@@ -601,7 +654,7 @@ function paintBush(context, time) {
 
 		if (part > 0 && part < 1)
 			rect(context, Math.round(x + side * (8 + part * 20)), Math.round(y - 4 - 4 * part * (1 - part) * high + part * 12), 2, 1,
-				leaf % 2 ? '#7cac5c' : '#4c8444');
+				leaf % 2 ? '#7c9460' : '#4c6c50');
 	}
 }
 
@@ -617,7 +670,8 @@ function paintRopes(context) {
 
 function paintCampfire(context, time) {
 	const [x, y] = fire;
-	ellipse(context, x, y + 1, 44, 13, fade('#f08c30', 0.1 + Math.sin(time / 170) * 0.027));
+	for (const [wide, tall] of [[44, 13], [28, 8]])
+		ellipse(context, x, y + 1, wide, tall, fade('#f08c30', 0.06 + Math.sin(time / 170) * 0.02));
 	paintSmoke(context, time, x, y - 34, 70, '#a898a8');
 	for (const [dx, dy, size] of [[-12, 0, 3], [-8, 3, 3], [-2, 4, 4], [6, 4, 3], [11, 1, 3]]) {
 		ellipse(context, x + dx, y + dy, size, size - 1, ink);
@@ -665,7 +719,8 @@ function paintLife(context, time) {
 	}
 
 	//the lamp flickers, and the moths cannot leave it alone
-	ellipse(context, 234, 126, 14 + Math.floor(time / 110) % 2, 12, time % 2300 < 90 ? '#fff0a010' : '#fff0a030');
+	for (const [wide, tall] of [[14, 12], [9, 8]])
+		ellipse(context, 234, 126, wide + Math.floor(time / 110) % 2, tall, time % 2300 < 90 ? '#fff0a008' : '#fff0a018');
 	for (let moth = 0; moth < 3; moth++) {
 		const angle = time / (240 + moth * 70) + moth * 2,
 			x = Math.round(234 + Math.cos(angle) * (7 + moth * 2)),

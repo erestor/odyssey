@@ -1,4 +1,5 @@
-import { clipped, dither, ellipse, fade, polygon, rect, seeded } from '../../engine/paint.js';
+import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded } from '../../engine/paint.js';
+import { paintShaded } from '../view.js';
 
 //the cabin of a jumbo is seen from its back, down to the bulkhead: ten seats across, three by each wall and four in the middle,
 //with an aisle on either side of the middle four. The rows of seats are given by the y of their feet, the windows by how far
@@ -43,7 +44,7 @@ export default {
 			height: farY,
 			draw: (context, time, g) => {
 				//on the ground a plane taxis past the windows on the left, in the air clouds go by on both sides;
-				//neither is seen through a window with its shade down
+				//neither is seen through a window with its shade down. Both are lit by the evening sun.
 				const flying = g.flag('takenOff'),
 					step = Math.floor(time / (flying ? 150 : 400)) % (windows.length + 3),
 					index = flying ? step : windows.length - 1 - step,
@@ -51,7 +52,7 @@ export default {
 
 				for (const side of flying ? [-1, 1] : [-1]) {
 					if (along !== undefined && shades[side][index] < 0.5)
-						paintOnWall(context, side, along + 0.02, along + 0.08, 0.47, 0.53, '#e8e8f0');
+						paintOnWall(context, side, along + 0.02, along + 0.08, 0.47, 0.53, flying ? '#ffe2c4' : '#e0d4d4');
 				}
 			}
 		},
@@ -144,32 +145,48 @@ async function flight(g) {
 	await g.say('I can\'t read a thing through this smoke.');
 }
 
+//The cabin by evening: the strips of light over the aisles light the ceiling, the fronts of the lockers and the tops of the seats,
+//while the walls under the lockers, their undersides and the floor stay in shadow. The windows glow with the sunset outside,
+//the screen of the film throws a faint cold light on the bulkhead, and the far rows fade into the haze of the cabin.
 function paintBackground(context, width, height) {
-	polygon(context, [0, 0, width, 0, width, 42, 200, ceiling, 120, ceiling, 0, 42], '#d8d0c0');
-	polygon(context, [0, 42, 120, ceiling, 120, farY, 0, 170], '#c8c0b0', '#b8b0a0', 0.3);
-	polygon(context, [width, 42, 200, ceiling, 200, farY, width, 170], '#c0b8a8', '#b0a898', 0.3);
-	dither(context, 120, ceiling, 80, farY - ceiling, '#b8b0a0', '#a8a090', 0.3);
-	polygon(context, [120, farY, 200, farY, width, 170, width, height, 0, height, 0, 170], '#5a5a6a');
+	paintShaded(context, [0, 0, width, 0, width, 42, 200, ceiling, 120, ceiling, 0, 42], ['#b2a48e', '#d2c4ac', '#c2b49e'], 16);
+	paintShaded(context, [0, 42, 120, ceiling, 120, farY, 0, 170], ['#806e5c', '#b4a690'], 16, true);
+	paintShaded(context, [width, 42, 200, ceiling, 200, farY, width, 170], ['#b0a28c', '#7c6a58'], 16, true);
+	blend(context, 120, ceiling, 80, farY - ceiling, ['#c4b6a0', '#968a78'], 12);
+	paintShaded(context, [120, farY, 200, farY, width, 170, width, height, 0, height, 0, 170], ['#6a6272', '#38303e', '#1e1826'], 16);
+
+	//the shadow of the lockers on the walls under them
+	for (const side of [-1, 1]) {
+		for (let step = 0; step < 4; step++)
+			paintOnWall(context, side, 0, 1, 0.71 - step * 0.04, 0.75 - step * 0.04, fade('#24180e', 0.32 - step * 0.07));
+	}
 
 	//the carpet of the aisles with its pattern, the lights along the seats, and a bag somebody left in the right aisle
 	for (const side of [-1, 1]) {
-		polygon(context, [across(2 * side, farY), farY, across(3 * side, farY), farY, across(3 * side, height), height,
-			across(2 * side, height), height], '#6a4a5a');
+		paintShaded(context, [across(2 * side, farY), farY, across(3 * side, farY), farY, across(3 * side, height), height,
+			across(2 * side, height), height], ['#7c5a66', '#4e3242', '#2a1824'], 12);
 
 		for (let y = farY + 3, step = 3; y < height; y += step, step++) {
 			const wide = seat(y);
-			rect(context, Math.round(middle + side * 2.5 * wide - wide * 0.15), y, Math.max(1, Math.round(wide * 0.3)), Math.max(1, Math.round(step / 3)), '#7c5c6c');
+			rect(context, Math.round(middle + side * 2.5 * wide - wide * 0.15), y, Math.max(1, Math.round(wide * 0.3)), Math.max(1, Math.round(step / 3)),
+				fade('#b48c9c', 0.3));
+
 			rect(context, across(2 * side, y) - (side > 0 ? 0 : 1), y, 1, Math.ceil(step / 2), '#f0e0a0');
 			rect(context, across(3 * side, y) - (side > 0 ? 1 : 0), y, 1, Math.ceil(step / 2), '#f0e0a0');
 		}
 	}
 
+	rect(context, across(2.25, 148) - 1, 147, 13, 2, fade('#100810', 0.45));
 	rect(context, across(2.25, 148), 139, 11, 9, '#7a3a2a');
+	rect(context, across(2.25, 148), 139, 11, 1, '#a85a3e');
 	rect(context, across(2.25, 148) + 3, 137, 5, 2, '#4a2218');
 	rect(context, across(2.25, 148), 142, 11, 1, '#5a2a1e');
+	rect(context, across(2.25, 148), 145, 11, 3, fade('#200a08', 0.35));
 
 	//the bulkhead: the galley behind its half drawn curtain with a trolley, the lavatory with its light on,
 	//the screen for the film and the lit signs over it
+	glow(context, 160, 92, 26, 16, '#a8c0e8', 0.45, 12);
+	glow(context, 188, 87, 6, 4, '#ff6040', 0.7, 10);
 	rect(context, 136, 84, 12, farY - 84, '#1e1e26');
 	rect(context, 142, 98, 6, farY - 98, '#b0b0b8');
 	rect(context, 142, 97, 6, 1, '#8a8a92');
@@ -196,7 +213,7 @@ function paintBackground(context, width, height) {
 	for (const side of [-1, 1])
 		polygon(context, [middle + side * 15, ceiling, middle + side * 18, ceiling, middle + side * 138, 0, middle + side * 116, 0], '#fffff0');
 
-	polygon(context, [146, 86, 174, 86, 203, 78, 117, 78], '#bcb4a4');
+	paintShaded(context, [146, 86, 174, 86, 203, 78, 117, 78], ['#a69a86', '#8a7e6c'], 4);
 	for (const far of [0.3, 0.7]) {
 		const y = Math.round(86 - 8 * far),
 			half = 14 + 29 * far;
@@ -207,34 +224,44 @@ function paintBackground(context, width, height) {
 		}
 	}
 
-	rect(context, 117, 51, 86, 27, '#e0d8c8');
-	rect(context, 117, 51, 86, 1, '#a8a090');
-	rect(context, 117, 77, 86, 1, '#a8a090');
+	blend(context, 117, 51, 86, 27, ['#e8dac2', '#b8aa94'], 12);
+	rect(context, 117, 51, 86, 1, fade('#4a3a2a', 0.4));
+	rect(context, 117, 77, 86, 1, fade('#4a3a2a', 0.4));
 	for (const x of [138, 159, 180])
-		rect(context, x, 52, 1, 25, '#a8a090');
+		rect(context, x, 52, 1, 25, fade('#4a3a2a', 0.35));
 
 	for (const x of [125, 146, 167, 188])
 		rect(context, x, 72, 6, 2, '#6a6a70');
 
 	//the lockers hang from the ceiling over the seats by the walls and run the length of the cabin: their fronts face
 	//the aisles, with a seam and a latch for each door, and the reading lights are in their undersides
+	//(their fronts are lit by the strips next to them, brightest halfway, their undersides are in shadow)
 	for (const side of [-1, 1]) {
-		polygon(context, [...overhead(side, 1, 22, 4), ...overhead(side, 1, 40, 4), ...overhead(side, 8, 40, 4), ...overhead(side, 8, 22, 4)],
-			'#b4ac9c');
-		polygon(context, [...overhead(side, 1, 22, 12), ...overhead(side, 8, 22, 12), ...overhead(side, 8, 22, 4), ...overhead(side, 1, 22, 4)],
-			'#e0d8c8');
+		paintShaded(context, [...overhead(side, 1, 22, 4), ...overhead(side, 1, 40, 4), ...overhead(side, 8, 40, 4), ...overhead(side, 8, 22, 4)],
+			fromLeft(side, ['#968a76', '#6a5e4e']), 12, true);
+		paintShaded(context, [...overhead(side, 1, 22, 12), ...overhead(side, 8, 22, 12), ...overhead(side, 8, 22, 4), ...overhead(side, 1, 22, 4)],
+			fromLeft(side, ['#cabca4', '#f0e4cc', '#d4c6ae']), 16, true);
+		polygon(context, [...overhead(side, 1, 22, 12), ...overhead(side, 8, 22, 12), ...overhead(side, 8, 22, 11.4), ...overhead(side, 1, 22, 11.4)],
+			fade('#fff8e4', 0.5));
+		polygon(context, [...overhead(side, 1, 22, 6.5), ...overhead(side, 8, 22, 6.5), ...overhead(side, 8, 22, 4), ...overhead(side, 1, 22, 4)],
+			fade('#3a2a1a', 0.16));
 		polygon(context, [...overhead(side, 1, 22, 4.5), ...overhead(side, 8, 22, 4.5), ...overhead(side, 8, 22, 4), ...overhead(side, 1, 22, 4)],
-			'#a8a090');
+			'#7a6c5a');
 
 		for (const deep of lockers) {
 			const [x, y] = overhead(side, deep, 22, 12),
 				[latchX, latchY] = overhead(side, deep * 1.17, 22, 5.8),
 				[lightX, lightY] = overhead(side, deep * 1.17, 31, 4);
 
-			rect(context, Math.round(x), Math.round(y), 1, Math.round(8 * deep), '#a8a090');
+			rect(context, Math.round(x), Math.round(y), 1, Math.round(8 * deep), fade('#5a4a38', 0.45));
 			rect(context, Math.round(latchX) - 1, Math.round(latchY), Math.max(2, Math.round(deep)), 1, '#6a6a70');
+			glow(context, Math.round(lightX), Math.round(lightY) + 1, 2 + deep, 1 + deep * 0.6, '#fff0b0', 0.5, 10);
 			rect(context, Math.round(lightX) - 1, Math.round(lightY), Math.max(2, Math.round(deep)), 1, '#fff0a0');
 		}
+
+		//the glow of the strip of light over the aisle, on the ceiling and the lockers round it
+		for (let along = 0.1; along < 1; along += 0.15)
+			glow(context, middle + side * (16.5 + 110 * along), ceiling * (1 - along), 5 + 26 * along, 3 + 12 * along, '#fff4d8', 0.35, 12);
 
 		for (let index = 0; index < windows.length; index++) {
 			paintWindow(context, side, windows[index], shades[side][index]);
@@ -253,11 +280,23 @@ function paintBackground(context, width, height) {
 
 	for (const y of rows.slice(0, -1))
 		paintRow(context, y);
+
+	finish(context, width, height, { light: '#ffe4b8', shade: '#1c1426', tone: 0.18, vignette: 0.4, colors: 192 });
 }
 
 //a rectangle on a side wall (-1 left, 1 right), between two distances from the bulkhead (0-1) and two heights (0-1)
 function paintOnWall(context, side, far, near, low, high, color) {
 	polygon(context, [...at(side, far, high), ...at(side, near, high), ...at(side, near, low), ...at(side, far, low)], color);
+}
+
+//colors given from the bulkhead towards the camera, in the order of the screen from left to right on the side (-1 left, 1 right)
+function fromLeft(side, colors) {
+	return side < 0 ? [...colors].reverse() : colors;
+}
+
+//the color (#rrggbb) moved by the part (0-1) towards the other
+function toward(color, other, part) {
+	return ramp([color, other], 33)[Math.round(part * 32)];
 }
 
 //a point of the lockers over the seats: so many times nearer than the bulkhead, where it is so far from the middle
@@ -266,29 +305,42 @@ function overhead(side, deep, across, up) {
 	return [middle + side * across * deep, 90 - up * deep];
 }
 
-//a round window on a side wall, with its shade pulled down part of the way (0-1)
+//a round window on a side wall, with its shade pulled down part of the way (0-1): the evening sky glows in the glass
+//and on the wall round it, and a shade lets a little of it through
 function paintWindow(context, side, along, shade) {
 	const [x, y] = at(side, along + 0.05, 0.52),
 		wide = 5,
-		tall = Math.round(0.1 * (farY - ceiling + 96 * along));
+		tall = Math.round(0.1 * (farY - ceiling + 96 * along)),
+		sky = ramp(['#b85a72', '#f08a5c', '#ffd494'], tall * 2),
+		pulled = Math.ceil(y - tall - 1 + (tall * 2 + 1) * shade + 1) - Math.round(y);
 
-	ellipse(context, Math.round(x), Math.round(y), wide + 1, tall + 1, '#f0e8d8');
-	ellipse(context, Math.round(x), Math.round(y), wide, tall, '#8a98a8');
-	if (shade === 0)
-		return;
+	glow(context, Math.round(x), Math.round(y), wide * 4, tall * 2.2, '#ffa060', 0.8 - shade * 0.4, 12);
+	ellipse(context, Math.round(x), Math.round(y), wide + 1, tall + 1, '#ecdcc0');
+	ellipse(context, Math.round(x), Math.round(y) - 1, wide + 1, tall, '#fff0d8');
+	for (let row = -tall; row < tall; row++) {
+		const t = (row + 0.5) / tall,
+			half = Math.round(wide * Math.sqrt(1 - t * t));
 
-	clipped(context, [[x - wide - 1, y - tall - 1, wide * 2 + 2, (tall * 2 + 1) * shade + 1]], () => {
-		ellipse(context, Math.round(x), Math.round(y), wide, tall, '#e4dccc');
-	});
+		if (shade > 0 && row < pulled)
+			rect(context, Math.round(x) - half, Math.round(y) + row, half * 2, 1, row === pulled - 1 ? '#c09070' : '#eec8a0');
+		else
+			rect(context, Math.round(x) - half, Math.round(y) + row, half * 2, 1, sky[row + tall]);
+	}
 }
 
 //a row of seat backs with their feet at the given y, and the heads of the passengers above them;
 //in Marinel's row the seat of the middle four by the left aisle is his
+//The seats are lit from above, so their backs darken towards their feet, and the far rows fade into the haze of the cabin.
+//The row painted over Marinel is drawn every frame, so it is shaded in plain rows of a ramp rather than with blend.
 function paintRow(context, y, marinels) {
 	const wide = Math.round(seat(y)) - 2,
 		tall = Math.round(seat(y) * 0.95 + 4),
 		head = Math.round(wide * 0.45),
-		random = seeded(y);
+		random = seeded(y),
+		haze = Math.max(0, 154 - y) / 100,
+		tint = color => toward(color, '#b0a28c', haze),
+		back = ramp(['#5a6ab4', '#3a4a8c', '#1c2652'].map(tint), tall),
+		edge = fade('#0c1028', 0.3);
 
 	for (const place of seats) {
 		const x = across(place, y) + 1,
@@ -297,33 +349,38 @@ function paintRow(context, y, marinels) {
 			kind = y === 154 && place === 4 ? 'child' : kinds[Math.floor(random() * 12)];
 
 		if (taken && !(marinels && place === -2))
-			paintPassenger(context, x + Math.round((wide - head) / 2), y - tall, head, hair, smokes(y, place) ? undefined : kind);
+			paintPassenger(context, x + Math.round((wide - head) / 2), y - tall, head, hair, smokes(y, place) ? undefined : kind, tint);
 
 		//the seat in two tones with a cloth over the headrest and an armrest
-		rect(context, x, y - tall, wide, tall, '#3a4a8a');
-		if (wide > 8)
-			rect(context, x + Math.floor(wide / 2) - 1, y - tall, 2, tall, '#4858a0');
+		for (let row = 0; row < tall; row++)
+			rect(context, x, y - tall + row, wide, 1, back[row]);
 
-		rect(context, x, y - Math.ceil(tall / 4), wide, Math.ceil(tall / 4), '#2a3a6a');
-		rect(context, x + 1, y - tall, wide - 2, Math.max(1, Math.round(tall / 6)), '#e8e4d8');
-		rect(context, x - 1, y - Math.round(tall * 0.5), 1, Math.ceil(tall * 0.14), '#22222c');
+		if (wide > 8)
+			rect(context, x + Math.floor(wide / 2) - 1, y - tall, 2, tall, fade('#a0b0f0', 0.14));
+
+		rect(context, x, y - tall, 1, tall, edge);
+		rect(context, x + wide - 1, y - tall, 1, tall, edge);
+		rect(context, x + 1, y - tall, wide - 2, Math.max(1, Math.round(tall / 6)), tint('#f0eadc'));
+		rect(context, x + 1, y - tall + Math.max(1, Math.round(tall / 6)), wide - 2, 1, fade('#101830', 0.4));
+		rect(context, x - 1, y - Math.round(tall * 0.5), 1, Math.ceil(tall * 0.14), tint('#22222c'));
 		if (tall <= 20)
 			continue;
 
 		//on the backs of the near rows the tray with its latch and the pocket with a magazine; one tray is down, with a cup on it
 		const tray = y - Math.round(tall * 0.68);
 		if (y === 154 && place === 3) {
-			rect(context, x + 2, y - Math.round(tall * 0.45), wide - 4, 2, '#d0c8b8');
-			rect(context, x + 2, y - Math.round(tall * 0.45) + 2, wide - 4, 1, '#22305a');
-			rect(context, x + Math.floor(wide / 2), y - Math.round(tall * 0.45) - 3, 3, 3, '#f0f0f0');
+			rect(context, x + 2, y - Math.round(tall * 0.45), wide - 4, 2, '#d0c4b0');
+			rect(context, x + 2, y - Math.round(tall * 0.45) + 2, wide - 4, 1, '#18203e');
+			rect(context, x + Math.floor(wide / 2), y - Math.round(tall * 0.45) - 3, 3, 3, '#f0ece4');
 		}
 		else {
-			rect(context, x + 3, tray, wide - 6, Math.round(tall * 0.3), '#b8b0a0');
+			rect(context, x + 3, tray, wide - 6, Math.round(tall * 0.3), '#a49884');
+			rect(context, x + 3, tray, wide - 6, 1, '#c8bca6');
 			rect(context, x + Math.floor(wide / 2) - 1, tray, 3, 1, '#4a4a50');
 		}
 
-		rect(context, x + 3, y - Math.round(tall * 0.3), wide - 6, Math.round(tall * 0.12), '#22305a');
-		rect(context, x + 5, y - Math.round(tall * 0.3) - 1, Math.round(wide / 3), 2, '#e8e4d8');
+		rect(context, x + 3, y - Math.round(tall * 0.3), wide - 6, Math.round(tall * 0.12), '#18203e');
+		rect(context, x + 5, y - Math.round(tall * 0.3) - 1, Math.round(wide / 3), 2, '#d8d2c4');
 	}
 }
 
@@ -338,40 +395,48 @@ function smokes(y, place) {
 
 //the head of a passenger over the top of a seat back, from behind: x is the left of the head.
 //Some wear a hat or headphones, are bald, hold up a newspaper or sleep leaning to the side; a child stands on the seat and looks back.
-function paintPassenger(context, x, top, head, hair, kind) {
-	const quarter = Math.ceil(head / 4);
+//The light from above catches the tops of their heads, and tint fades the colours of the far rows into the haze.
+function paintPassenger(context, x, top, head, hair, kind, tint) {
+	const quarter = Math.ceil(head / 4),
+		face = tint(skin),
+		dark = tint('#202020'),
+		lit = fade('#fff0d0', 0.3);
+
 	if (kind === 'child') {
 		const small = Math.max(3, Math.round(head * 0.8));
-		rect(context, x, top - small - 1, small, small + 1, skin);
-		rect(context, x, top - small - 1, small, Math.ceil(small / 3), hair);
-		rect(context, x + 1, top - Math.ceil(small / 2), 1, 1, '#202020');
-		rect(context, x + small - 2, top - Math.ceil(small / 2), 1, 1, '#202020');
-		rect(context, x - 2, top - 1, 2, 1, skin);
-		rect(context, x + small, top - 1, 2, 1, skin);
+		rect(context, x, top - small - 1, small, small + 1, face);
+		rect(context, x, top - small - 1, small, Math.ceil(small / 3), tint(hair));
+		rect(context, x, top - small - 1, small, 1, lit);
+		rect(context, x + 1, top - Math.ceil(small / 2), 1, 1, dark);
+		rect(context, x + small - 2, top - Math.ceil(small / 2), 1, 1, dark);
+		rect(context, x - 2, top - 1, 2, 1, face);
+		rect(context, x + small, top - 1, 2, 1, face);
 		return;
 	}
 
 	if (kind === 'paper') {
-		rect(context, x - Math.round(head / 2), top - head - 1, head * 2, head, '#e8e4d8');
+		rect(context, x - Math.round(head / 2), top - head - 1, head * 2, head, tint('#ece6d6'));
 		for (let line = 2; line < head - 1; line += 2)
-			rect(context, x - Math.round(head / 2) + 1, top - head - 1 + line, head * 2 - 2, 1, '#a8a498');
+			rect(context, x - Math.round(head / 2) + 1, top - head - 1 + line, head * 2 - 2, 1, tint('#a8a294'));
 	}
 	else if (kind === 'sleeper') {
 		x += Math.round(head * 0.6);
 		top += Math.round(head * 0.3);
 	}
 
-	rect(context, x, top - head, head, head + 1, kind === 'bald' ? skin : hair);
-	rect(context, x + 1, top - quarter, head - 2, quarter, skin);
+	rect(context, x, top - head, head, head + 1, kind === 'bald' ? face : tint(hair));
+	rect(context, x + 1, top - quarter, head - 2, quarter, face);
+	rect(context, x, top - head, head, 1, lit);
 	if (kind === 'bald')
-		rect(context, x, top - quarter * 2, head, quarter, hair);
+		rect(context, x, top - quarter * 2, head, quarter, tint(hair));
 	else if (kind === 'hat') {
-		rect(context, x, top - head - quarter, head, quarter + 1, '#4a3c28');
-		rect(context, x - 1, top - head + 1, head + 2, 1, '#3a3020');
+		rect(context, x, top - head - quarter, head, quarter + 1, tint('#4a3c28'));
+		rect(context, x, top - head - quarter, head, 1, lit);
+		rect(context, x - 1, top - head + 1, head + 2, 1, tint('#3a3020'));
 	}
 	else if (kind === 'headphones') {
-		rect(context, x, top - head - 1, head, 1, '#202020');
-		rect(context, x - 1, top - quarter * 3, 1, quarter + 1, '#202020');
-		rect(context, x + head, top - quarter * 3, 1, quarter + 1, '#202020');
+		rect(context, x, top - head - 1, head, 1, dark);
+		rect(context, x - 1, top - quarter * 3, 1, quarter + 1, dark);
+		rect(context, x + head, top - quarter * 3, 1, quarter + 1, dark);
 	}
 }

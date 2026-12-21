@@ -1,5 +1,6 @@
-import { clipped, dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { hallFloor, hallRoom, paintVisitor, sideExit, visitorLooks } from '../invex.js';
+import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { hallFloor, hallRoom, paintHaze, paintVisitor, sideExit, visitorLooks } from '../invex.js';
+import { paintShaded, paintShadows } from '../view.js';
 
 //pavilion A: the Silicon Graphics stand with the showcase render of a heroine, the most beautiful woman at Invex.
 //the supercomputer stands free on a round platform in the middle of the hall, and people walk behind it
@@ -123,57 +124,73 @@ async function copyRender(g) {
 	});
 }
 
+//the light: a bright autumn day behind the glass wall backlights everything, so the arches and the machine are darker than the sky
+//and catch a cool rim along their edges, the floor shines near the glass and darkens towards us, and the big screen of the machine
+//throws its own cool light on the desk, the chair and the platform. The roof over our heads frames the top in shadow
 function paintBackground(context, width, height) {
 	paintGlassWall(context, width);
 	paintFloor(context, width, height);
+	paintShadows(context, width, height, [
+		[116, 148, 204, 148, 218, 158, 102, 158],
+		[12, 146, 56, 146, 52, 152, 6, 152],
+		[264, 147, 310, 147, 306, 153, 258, 153]
+	], '#140a20', 0.35);
+
 	paintMachine(context);
 	paintHeroine(context);
 	paintDesk(context);
 	paintChair(context);
 	paintDemonstration(context);
 	paintCounter(context);
+	finish(context, width, height, { light: '#e4eeff', shade: '#180e2a', tone: 0.18, vignette: 0.38, colors: 192 });
 }
 
 //the long side of the pavilion: the arches rise behind the glass roof and come over our heads, the trees of the fairgrounds outside
 function paintGlassWall(context, width) {
 	const random = seeded(17);
-	gradient(context, 0, 0, width, horizon, ['#86aece', '#a4c4da', '#c8dce4']);
+	blend(context, 0, 0, width, horizon, ['#6e98c4', '#9cbcd8', '#d8e6ea'], 32);
+	glow(context, 160, horizon, 220, 40, '#f8f4e8', 0.4, 14);
 	for (let x = -4; x < width; x += 9)
-		ellipse(context, x, 112 + random() * 5, 8, 8 + random() * 5, ['#a88a50', '#8a9a58', '#b07848', '#7a8e50'][Math.floor(random() * 4)]);
+		ellipse(context, x, 112 + random() * 5, 8, 8 + random() * 5, ['#b89a60', '#98a868', '#c08858', '#8a9e60'][Math.floor(random() * 4)]);
 
-	rect(context, 0, 90, width, horizon - 90, '#c8dce459');
-	for (const [y, color] of [[16, '#7894a8'], [42, '#7894a8'], [66, '#8aa4b4'], [90, '#8aa4b4']])
+	paintHaze(context, width, 92, horizon, '#dce8ec', 0.5, true);
+	for (const [y, color] of [[16, '#5e7890'], [42, '#6a8498'], [66, '#7c96a8'], [90, '#8aa4b4']])
 		rect(context, 0, y, width, 1, color);
 
 	for (let index = -13; index <= 13; index++) {
 		const from = index * 17,
+			outside = from < 0 ? -2 : 2,
 			points = [[160 + from, horizon], [160 + from * 1.04, 80], [160 + from * 1.18, 40], [160 + from * 1.5, 0]];
 
 		if (index % 3) {
-			track(context, points, '#7894a8', 1);
+			track(context, points, '#6a86a0', 1);
 			continue;
 		}
 
-		track(context, points.map(([x, y]) => [x + (from < 0 ? 3 : -3), y]), '#a8a498', 5);
-		track(context, points, '#f0ece0', 5);
+		track(context, points.map(([x, y]) => [x - outside * 1.5, y]), '#6a7286', 5);
+		track(context, points, '#c4c8d0', 5);
+		track(context, points.map(([x, y]) => [x + outside, y]), '#f4f8ff', 1);
 	}
 
-	rect(context, 0, horizon - 4, width, 4, '#b8b4a8');
-	rect(context, 0, horizon - 4, width, 1, '#e0dcd0');
+	//the roof over our heads is in its own shadow
+	paintHaze(context, width, 0, 40, '#1a2034', 0.5);
+	rect(context, 0, horizon - 4, width, 4, '#aaa69c');
+	rect(context, 0, horizon - 4, width, 1, '#f0ece0');
 }
 
 //a purple carpet and the round platform
 function paintFloor(context, width, height) {
-	dither(context, 0, horizon, width, height - horizon, '#8a8478', '#7a7468', 0.35);
+	blend(context, 0, horizon, width, height - horizon, ['#bab4a8', '#8c8578', '#5e584e'], 24);
 	for (let y = horizon + 5; y < height; y += 4 + (y - horizon) / 6)
-		rect(context, 0, Math.round(y), width, 1, '#7c766a');
+		rect(context, 0, Math.round(y), width, 1, fade('#3a342c', 0.25));
 
-	polygon(context, [56, 130, 264, 130, 312, height, 8, height], '#5a4478', '#503c6c', 0.4);
-	track(context, [[8, height], [56, 130], [264, 130], [312, height]], '#8a6ab0', 1);
-	ellipse(context, 160, 154, 84, 13, '#241632');
-	ellipse(context, 160, 149, 84, 13, '#5c4478');
-	ellipse(context, 160, 149, 81, 11, '#7a609a');
+	paintShaded(context, [56, 130, 264, 130, 312, height, 8, height], ['#80689e', '#5a4478', '#36264e'], 16);
+	track(context, [[8, height], [56, 130], [264, 130], [312, height]], '#a68ccc', 1);
+	ellipse(context, 160, 154, 84, 13, '#1c1028');
+	ellipse(context, 160, 149, 84, 13, '#523c6e');
+	ellipse(context, 160, 149, 81, 11, '#9a80be');
 	ellipse(context, 160, 149, 78, 10, '#6a5088');
+	glow(context, 160, 146, 72, 12, '#a8c0ff', 0.4, 12);
 }
 
 //the purple cabinet with round sides
@@ -182,11 +199,21 @@ function paintMachine(context) {
 	for (const [from, to, color] of [[200, 232, '#1a1a20'], [203, 239, '#3a3a48'], [120, 88, '#1a1a20']])
 		track(context, [[from, 138], [(from + to) / 2, 151], [to, 147], [to + (to > 160 ? 14 : -12), 138]], color, 3);
 
-	ellipse(context, 160, 151, 54, 5, '#4a3466');
-	polygon(context, [118, 152, 111, 124, 108, 84, 111, 40, 121, 24, 199, 24, 209, 40, 212, 84, 209, 124, 202, 152], '#5a2e80');
-	polygon(context, [122, 152, 116, 124, 114, 84, 117, 40, 124, 26, 196, 26, 203, 40, 206, 84, 204, 124, 198, 152], '#7440a0');
-	polygon(context, [118, 152, 111, 124, 108, 84, 111, 40, 121, 24, 124, 26, 116, 40, 113, 84, 115, 124, 121, 152], '#9a68c4');
-	polygon(context, [121, 24, 199, 24, 196, 27, 124, 27], '#b488dc');
+	ellipse(context, 160, 151, 54, 5, '#3a2856');
+	paintShaded(context, [118, 152, 111, 124, 108, 84, 111, 40, 121, 24, 199, 24, 209, 40, 212, 84, 209, 124, 202, 152],
+		['#6a3a90', '#4a2470', '#2c1446'], 16);
+
+	paintShaded(context, [122, 152, 116, 124, 114, 84, 117, 40, 124, 26, 196, 26, 203, 40, 206, 84, 204, 124, 198, 152],
+		['#9060c0', '#7440a0', '#4c2676'], 16);
+
+	paintShaded(context, [118, 152, 111, 124, 108, 84, 111, 40, 121, 24, 124, 26, 116, 40, 113, 84, 115, 124, 121, 152],
+		['#c4a0ea', '#9a68c4', '#62388c'], 12);
+
+	polygon(context, [121, 24, 199, 24, 196, 27, 124, 27], '#d0b0f0');
+
+	//the light of the glass behind runs down both edges
+	track(context, [[121, 24], [111, 40], [108, 84], [111, 124], [118, 152]], fade('#e4ecff', 0.7), 1);
+	track(context, [[199, 24], [209, 40], [212, 84], [209, 124], [202, 152]], fade('#e4ecff', 0.5), 1);
 
 	//the panel of lights, left to paintLife, and the slots for cooling
 	rect(context, 124, 29, 72, 9, '#1c1228');
@@ -199,6 +226,9 @@ function paintMachine(context) {
 	rect(context, monitor.x - 4, monitor.y - 4, monitor.width + 8, monitor.height + 8, '#26262e');
 	rect(context, monitor.x - 4, monitor.y - 4, monitor.width + 8, 1, '#5a5a68');
 	rect(context, monitor.x - 1, monitor.y - 1, monitor.width + 2, monitor.height + 2, '#08080c');
+
+	//the screen lights the front of the machine under it
+	glow(context, 160, 106, 50, 26, '#b0c8ff', 0.4, 12);
 
 	//the floppy drive
 	rect(context, 140, 107, 42, 9, '#c8c4d0');
@@ -236,9 +266,10 @@ function paintHeroine(context) {
 		skin = ['#8a4a38', '#b87050', '#d89470', '#ecb490', '#f8d0b0', '#ffe8d4'],
 		onScreen = (column, row) => column >= x && column < x + width && row >= y && row < y + height;
 
-	gradient(context, x, y, width, 38, ['#2c2058', '#7a3068', '#d85840', '#f8a848']);
+	blend(context, x, y, width, 38, ['#2c2058', '#7a3068', '#d85840', '#f8a848'], 24);
+	glow(context, x + 64, y + 32, 14, 10, '#fff0a0', 0.6, 10);
 	ellipse(context, x + 64, y + 32, 8, 8, '#fff0a0');
-	gradient(context, x, y + 37, width, height - 37, ['#a04858', '#3c2858', '#1c1840']);
+	blend(context, x, y + 37, width, height - 37, ['#a04858', '#3c2858', '#1c1840'], 16);
 	for (let line = 0; line < 9; line++)
 		rect(context, x + 59 - line % 3 * 2, y + 38 + line * 2, 10 + line % 3 * 4, 1, '#f8c060');
 
@@ -281,7 +312,7 @@ function paintHeroine(context) {
 
 //the desk before the machine: a keyboard, a mouse and room for an elbow
 function paintDesk(context) {
-	polygon(context, [128, 125, 192, 125, 198, 133, 122, 133], '#c8c0d4', '#bcb4c8', 0.3);
+	paintShaded(context, [128, 125, 192, 125, 198, 133, 122, 133], ['#e0dcf0', '#b4acc4'], 8);
 	rect(context, 122, 133, 76, 3, '#8a8298');
 	rect(context, 126, 136, 3, 18, '#5a5468');
 	rect(context, 191, 136, 3, 18, '#5a5468');
@@ -308,7 +339,8 @@ function paintChair(context) {
 	ellipse(context, 118, 142, 13, 4, '#34425c');
 	rect(context, 116, 136, 3, 7, '#2a2a32');
 	polygon(context, [107, 121, 109, 119, 126, 119, 128, 121, 127, 137, 125, 139, 110, 139, 108, 137], '#2c3850');
-	polygon(context, [109, 121, 125, 121, 125, 136, 110, 136], '#3e4e6c', '#34425c', 0.3);
+	paintShaded(context, [109, 121, 125, 121, 125, 136, 110, 136], ['#46587a', '#34425c', '#26304a'], 8);
+	rect(context, 109, 119, 17, 1, '#8ca4d8');
 	for (const x of [104, 129]) {
 		rect(context, x, 134, 3, 2, '#1a1a20');
 		rect(context, x + 1, 136, 1, 6, '#4a4a54');
@@ -318,9 +350,10 @@ function paintChair(context) {
 //data storage of the future, or something: a steel drum on a base, wired to a box with a dial. Only the paper clips know what it is
 function paintDemonstration(context) {
 	polygon(context, [12, 124, 18, 117, 60, 117, 56, 124], '#d8d8de');
-	rect(context, 12, 124, 44, 22, '#50607a');
+	paintShaded(context, [12, 124, 56, 124, 56, 146, 12, 146], ['#6a7a96', '#50607a', '#36425a'], 8);
 	rect(context, 12, 124, 44, 1, '#f0f0f4');
-	polygon(context, [56, 124, 60, 117, 60, 138, 56, 146], '#38465c');
+	polygon(context, [56, 124, 60, 117, 60, 138, 56, 146], '#2c384c');
+	track(context, [[60, 117], [60, 138]], '#c8d4ec', 1);
 	rect(context, 16, 130, 36, 11, '#e8e8ec');
 	for (const [x, high] of [[20, 4], [26, 6], [32, 5], [38, 8], [44, 7]])
 		rect(context, x, 139 - high, 4, high, '#3080c0');
@@ -351,9 +384,9 @@ function paintDemonstration(context) {
 //the counter of the saleswoman: brochures, order forms nobody has touched, and flowers; ropes keep everybody off the machine
 function paintCounter(context) {
 	polygon(context, [264, 123, 270, 116, 314, 116, 310, 123], '#e0d8ec');
-	rect(context, 264, 123, 46, 24, '#6a3a8a');
+	paintShaded(context, [264, 123, 310, 123, 310, 147, 264, 147], ['#7e4ca0', '#6a3a8a', '#482462'], 8);
 	rect(context, 264, 123, 46, 1, '#f4f0fa');
-	polygon(context, [310, 123, 314, 116, 314, 139, 310, 147], '#482660');
+	polygon(context, [310, 123, 314, 116, 314, 139, 310, 147], '#3a1e50');
 	rect(context, 264, 144, 46, 3, '#3a1c50');
 	ellipse(context, 287, 134, 7, 7, '#8a5ab0');
 	ellipse(context, 287, 134, 4, 4, '#c8a0e8');
@@ -445,7 +478,7 @@ function paintVisitors(context, time) {
 
 //the floor of every render of its time
 function paintChequers(context, { x, y, width, height }) {
-	gradient(context, x, y, width, 34, ['#080818', '#202048']);
+	blend(context, x, y, width, 34, ['#080818', '#202048'], 8);
 	for (let row = 34; row < height; row++) {
 		const depth = 60 / (row - 30);
 		for (let column = 0; column < width; column += 2) {
@@ -456,7 +489,7 @@ function paintChequers(context, { x, y, width, height }) {
 }
 
 function paintMolecule(context, { x, y, width, height }, time) {
-	gradient(context, x, y, width, height, ['#04040c', '#101838']);
+	blend(context, x, y, width, height, ['#04040c', '#101838'], 8);
 	const atoms = [];
 	for (let atom = 0; atom < 6; atom++) {
 		const angle = atom * Math.PI / 3 + time / 1400;

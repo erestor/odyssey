@@ -1,6 +1,9 @@
-import { dither, ellipse, paintDots, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
+import { blend, ellipse, fade, finish, glow, paintDots, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { paintHere, paintLegend, pointAt } from '../maps.js';
-import { lettering } from '../view.js';
+import { lettering, paintShaded, paintShadows } from '../view.js';
+
+//the lamp over the map shines from the upper left; the shadows on the paper are of this ink
+const ink = '#2a2418';
 
 //the ways people walk along: the two avenues, the one from the gate, and the paths to the doors of the pavilions
 const routes = [
@@ -75,8 +78,21 @@ function pavilion(id, name, [x, y, width, height], description, exit) {
 	};
 }
 
+//The grounds drawn on paper under a lamp at the upper left: the light falls off towards the lower right corner, and whatever
+//stands up casts its shadow away from the lamp, all of them in one layer
 function paintBackground(context, width, height) {
 	paintGrounds(context, width, height);
+	paintShadows(context, width, height, [
+		oval(72, 70, 48, 17), oval(76, 62, 40, 16), [150, 94, 158, 92, 184, 98, 174, 102],
+		[178, 88, 296, 70, 302, 78, 216, 93], [154, 164, 242, 164, 248, 162, 248, 138, 240, 134],
+		[113, 120, 116, 123, 116, 142, 95, 142, 93, 140, 113, 140],
+		[306, 152, 309, 155, 309, 185, 306, 182], [254, 152, 256, 154, 256, 182, 254, 182],
+		...[[14, 124], [38, 122], [62, 125], [14, 142], [84, 144]].map(([x, y]) =>
+			[x + 2, y + 12, x + 20, y + 12, x + 23, y + 15, x + 5, y + 15]),
+		...[[40, 142], [62, 143]].map(([x, y]) => [x + 13, y + 2, x + 15, y + 4, x + 15, y + 12, x + 2, y + 12, x, y + 10, x + 13, y + 10]),
+		...[80, 88, 96, 112].map(x => [x + 6, 162, x + 8, 164, x + 8, 178, x + 1, 178, x, 177, x + 6, 177])
+	], ink, 0.3);
+
 	paintSigma(context);
 	paintTower(context);
 	paintPavilionA(context);
@@ -85,21 +101,33 @@ function paintBackground(context, width, height) {
 	paintFair(context);
 	paintGate(context, width);
 
+	//the pool of light of the lamp, and the corner it does not reach
+	glow(context, 70, 40, 240, 160, '#fff2cc', 0.35, 16);
+	glow(context, 320, 200, 210, 140, '#3a3020', 0.35, 16);
+
 	//the letters of the pavilions, and the legend
 	paintSign(context, 64, 18, '', signs[0].color);
 	paintSign(context, 191, 33, 'A', signs[1].color);
 	paintSign(context, 162, 121, 'B', signs[2].color);
 	paintLegend(context, 6, 158, 'INVEX 1994', signs, ' AB');
 	paintLetterSigma(context, 20, 171, '#3a2a1c');
+	finish(context, width, height, { light: '#f8e4b8', shade: '#2a2638', tone: 0.15, vignette: 0.38, colors: 192 });
+}
+
+//the points of an ellipse as a flat list, for a shadow
+function oval(cx, cy, rx, ry) {
+	return Array.from({ length: 24 }, (_, index) => [cx + Math.cos(index * Math.PI / 12) * rx, cy + Math.sin(index * Math.PI / 12) * ry])
+		.flat();
 }
 
 //the lawns under the wooded hill, the avenues with their trees, flower beds and benches, and the street outside the fence
 function paintGrounds(context, width, height) {
 	const random = seeded(8);
 
-	dither(context, 0, 0, width, height, '#9aae74', '#8ca068', 0.4);
-	speckle(context, 0, 20, width, 160, '#b4ba80', 200, 4);
-	rect(context, 0, 0, width, 12, '#5a6e44');
+	blend(context, 0, 0, width, height, ['#a8bc7c', '#9aae72', '#8a9e66', '#7c8e5c'], 32);
+	speckle(context, 0, 20, width, 160, '#b8c084', 200, 4);
+	speckle(context, 0, 20, width, 160, fade(ink, 0.1), 260, 5);
+	blend(context, 0, 0, width, 12, ['#4e6240', '#5a6e44', '#627848'], 6);
 	for (let x = -4; x < width + 8; x += 6) {
 		for (const y of [2, 8, 13])
 			paintTree(context, x + random() * 5, y + random() * 4, 5, random);
@@ -109,8 +137,17 @@ function paintGrounds(context, width, height) {
 	for (const [x, y, wide, tall] of avenues)
 		rect(context, x - 1, y - 1, wide + 2, tall + 2, '#a89e88');
 
-	for (const [x, y, wide, tall] of avenues)
-		dither(context, x, y, wide, tall, '#d0c8b4', '#c4bca8', 0.3);
+	//the gravel of the avenues, its edge on the side of the lamp in the shade of the lawn
+	for (const [x, y, wide, tall] of avenues) {
+		rect(context, x, y, wide, tall, '#d0c8b4');
+		speckle(context, x, y, wide, tall, '#bcb4a0', wide * tall / 6, x + y);
+		speckle(context, x, y, wide, tall, '#e0d8c4', wide * tall / 10, x * y);
+	}
+
+	for (const [x, y, wide, tall] of avenues) {
+		rect(context, x, y, wide, 1, fade(ink, 0.15));
+		rect(context, x, y, 1, tall, fade(ink, 0.15));
+	}
 
 	//a tree here and there is missing where a door or another avenue opens
 	for (let x = 6; x < width; x += 11) {
@@ -141,7 +178,7 @@ function paintGrounds(context, width, height) {
 	}
 
 	//the street with the tram lines, behind the fence
-	rect(context, 0, 184, width, 16, '#8a8880');
+	blend(context, 0, 184, width, 16, ['#94928a', '#848279', '#76746c'], 8);
 	rect(context, 0, 184, width, 3, '#b8b4a8');
 	for (const y of [191, 195])
 		rect(context, 0, y, width, 1, '#4a4a4e');
@@ -158,17 +195,18 @@ function paintGrounds(context, width, height) {
 //a tree from above, green or already turning
 function paintTree(context, x, y, size, random) {
 	const [dark, light] = [['#4a6a34', '#6a8a44'], ['#56703a', '#7c9648'], ['#8a7430', '#b89840'], ['#8a5628', '#c0803a']][Math.floor(random() * 4)];
-	ellipse(context, x + 1, y + size, size, 2, '#6e8050');
+	ellipse(context, x + 2, y + 2, size, size - 1, fade(ink, 0.25));
 	ellipse(context, x, y, size, size, dark);
 	ellipse(context, x - 1, y - 1, size - 2, size - 2, light);
+	rect(context, x - 2, y - 2, 1, 1, fade('#fff8d0', 0.5));
 }
 
 //Sigma: a round hall under a big ribbed dome with a lantern on top
 function paintSigma(context) {
-	ellipse(context, 68, 72, 48, 16, '#7a8c5c');
+	const drum = Array.from({ length: 13 }, (_, index) => index * Math.PI / 12).map(angle => [64 + Math.cos(angle) * 45, 68 + Math.sin(angle) * 15]);
+
 	ellipse(context, 64, 68, 46, 16, '#a8a498');
-	rect(context, 18, 56, 92, 12, '#e4e0d4');
-	ellipse(context, 64, 68, 45, 15, '#e4e0d4');
+	paintShaded(context, [18, 56, 110, 56, 110, 68, ...drum.flat(), 18, 68], ['#f8f4e8', '#e4e0d4', '#c8c4b8', '#a8a498'], 16, true);
 	for (let angle = 0.12; angle < Math.PI; angle += 0.16)
 		rect(context, Math.round(64 + Math.cos(angle) * 43), Math.round(59 + Math.sin(angle) * 14), 3, 8, '#4a6484');
 
@@ -176,13 +214,13 @@ function paintSigma(context) {
 	ellipse(context, 64, 55, 45, 14, '#f0ece0');
 	ellipse(context, 64, 55, 38, 11, '#8a9aa8');
 
-	//the dome, its ribs running together at the lantern
+	//the dome, lit from the upper left and its ribs running together at the lantern
 	const dome = Array.from({ length: 25 }, (_, index) => index * Math.PI / 24),
-		rim = spread => dome.map(angle => [64 + Math.cos(angle) * 36 * spread, 55 - Math.sin(angle) * 29]).flat();
+		rim = spread => dome.map(angle => [64 + Math.cos(angle) * 36 * spread, 55 - Math.sin(angle) * 29]).flat(),
+		foot = dome.map(angle => [64 - Math.cos(angle) * 36, 55 + Math.sin(angle) * 9]).flat();
 
-	polygon(context, rim(1), '#9cb4c4', '#b4c8d4', 0.4);
-	ellipse(context, 64, 55, 36, 9, '#9cb4c4', '#b4c8d4', 0.4);
-	polygon(context, [...rim(0.5).slice(24), 50, 60], '#c4d4dc', '#b4c8d4', 0.5);
+	paintShaded(context, [...rim(1), ...foot], ['#d8e6ee', '#b0c6d4', '#8ca4b6', '#6c8498'], 16, true);
+	polygon(context, [...rim(0.5).slice(24), 50, 60], fade('#f4f8fc', 0.35));
 	for (const spread of [-0.85, -0.6, -0.3, 0, 0.3, 0.6, 0.85]) {
 		track(context, Array.from({ length: 9 }, (_, index) => [
 			64 + Math.sin(spread * Math.PI / 2) * 36 * Math.cos(index * Math.PI / 16),
@@ -201,7 +239,6 @@ function paintSigma(context) {
 
 //the slim glass tower by the avenue
 function paintTower(context) {
-	polygon(context, [156, 92, 176, 96, 168, 98, 148, 94], '#7a8c5c');
 	rect(context, 150, 38, 8, 56, '#7a9ab4');
 	rect(context, 158, 40, 4, 54, '#56728a');
 	rect(context, 150, 36, 9, 2, '#e4e0d4');
@@ -225,7 +262,6 @@ function arch(x, foot, half, tall) {
 
 //pavilion A: concrete parabolic arches one behind another with glass between them, and the glazed front with the doors
 function paintPavilionA(context) {
-	polygon(context, [176, 88, 296, 70, 298, 76, 214, 90], '#7a8c5c');
 	for (let part = 80; part >= 0; part--) {
 		const x = 191 + part,
 			foot = 88 - part * 0.2,
@@ -235,7 +271,7 @@ function paintPavilionA(context) {
 	}
 
 	polygon(context, arch(191, 88, 23, 47), '#e8e4d8');
-	polygon(context, arch(191, 88, 18, 40), '#5a7a98', '#6c8ca8', 0.4);
+	paintShaded(context, arch(191, 88, 18, 40), ['#86a6c0', '#6888a4', '#4e6c88'], 12, true);
 	for (const x of [179, 185, 191, 197, 203])
 		rect(context, x, 88 - Math.round(40 * (1 - ((x - 191) / 18) ** 2)), 1, Math.round(40 * (1 - ((x - 191) / 18) ** 2)), '#e8e4d8');
 
@@ -251,7 +287,6 @@ function paintPavilionA(context) {
 
 //pavilion B: a low hall under a saw-tooth roof, with the banner of its main exhibitor over the door
 function paintPavilionB(context) {
-	polygon(context, [154, 164, 242, 164, 246, 160, 246, 136, 240, 134], '#7a8c5c');
 	for (let tooth = 0; tooth < 6; tooth++) {
 		const x = 152 + tooth * 14.6;
 		polygon(context, [x, 140, x + 4, 124, x + 14.6, 132, x + 14.6, 146, x, 146], '#b4b0a4');
@@ -275,15 +310,18 @@ function paintPavilionB(context) {
 function paintFountain(context) {
 	ellipse(context, 132, 104, 16, 9, '#b8b09c');
 	ellipse(context, 132, 104, 14, 7, '#8a8474');
-	ellipse(context, 132, 103, 13, 6, '#5c8cb4', '#78a4c8', 0.4);
+	ellipse(context, 132, 103, 13, 6, '#5a88b0');
+	ellipse(context, 130, 102, 10, 4, '#6e9cc2');
+	ellipse(context, 128, 101, 5, 2, '#8cb6d6');
+	ellipse(context, 133, 104, 4, 2, fade(ink, 0.3));
 	ellipse(context, 132, 103, 4, 2, '#c8c4b8');
 }
 
 //the tents of the companies, the sausage stands, a blown-up diskette, and the lorries and coaches on the car park
 function paintFair(context) {
 	for (const [x, y, color] of [[14, 124, '#d04040'], [38, 122, '#4070c0'], [62, 125, '#e0b030'], [14, 142, '#50a060'], [84, 144, '#d04040']]) {
-		polygon(context, [x + 2, y + 12, x + 20, y + 12, x + 22, y + 14, x + 4, y + 14], '#7a8c5c');
 		rect(context, x, y + 6, 18, 7, '#f0ece0');
+		rect(context, x + 14, y + 7, 4, 6, fade(ink, 0.15));
 		polygon(context, [x - 1, y + 7, x + 9, y - 3, x + 19, y + 7], '#f8f4e8');
 		polygon(context, [x + 3, y + 7, x + 9, y - 3, x + 8, y + 7], color);
 		polygon(context, [x + 12, y + 7, x + 9, y - 3, x + 16, y + 7], color);
@@ -308,7 +346,8 @@ function paintFair(context) {
 	rect(context, 97, 131, 11, 1, '#c03030');
 	rect(context, 97, 134, 11, 1, '#8a8a8a');
 
-	dither(context, 78, 160, 42, 19, '#7e7c78', '#74726e', 0.3);
+	rect(context, 78, 160, 42, 19, '#7a7874');
+	speckle(context, 78, 160, 42, 19, '#86847e', 90, 12);
 	for (let x = 78; x < 120; x += 8)
 		rect(context, x, 160, 1, 19, '#c8c4b8');
 
@@ -352,6 +391,7 @@ function paintGate(context, width) {
 
 //a round sign on a pole with the letter of a pavilion; without a letter it is the Sigma
 function paintSign(context, x, y, letter, color) {
+	ellipse(context, x + 3, y + 3, 8, 8, fade(ink, 0.3));
 	rect(context, x, y + 6, 1, 5, '#4a4a50');
 	ellipse(context, x, y, 8, 8, '#ffffff');
 	ellipse(context, x, y, 7, 7, color);

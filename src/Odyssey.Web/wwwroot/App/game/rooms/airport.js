@@ -1,6 +1,6 @@
-import { clipped, dither, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintBooth } from '../brno.js';
-import { passers, smallLettering } from '../view.js';
+import { paintShaded, passers, smallLettering } from '../view.js';
 import { salts } from './lab.js';
 
 //the Prague airport hall: in Act 1 the gate to Brazil, opened by Haquel's ticket or one bought with a review fee, until Dundy is free.
@@ -452,19 +452,18 @@ function paintPlane(context, x, y, tilt) {
 	track(context, [[x + 2, y - tilt + 2], [x + 22, y + tilt + 2]], '#3858a0', 1);
 }
 
-//the runway: one plane takes off in the left window, then another lands in the right one, behind what is parked there
+//the runway, whose sky and field are in the background: one plane takes off in the left window, then another lands in the right one,
+//behind what is parked there. The bars of the windows stand dark against the light
 function paintWindows(context, time, g) {
 	const round = time % 16000 / 16000,
 		landing = (round - 0.5) / 0.4;
 
 	inWindow(context, leftWindow, () => {
-		paintField(context, leftWindow);
 		if (round < 0.4)
 			paintPlane(context, Math.round(6 + round * 250), Math.round(52 - Math.max(0, round - 0.1) * 120), round > 0.1 ? -2 : 0);
 		paintTower(context, time);
 	});
 	inWindow(context, rightWindow, () => {
-		paintField(context, rightWindow);
 		if (landing > 0 && landing < 1)
 			paintPlane(context, Math.round(200 + landing * 110), Math.round(26 + Math.min(1, landing * 1.2) * 20), landing < 0.8 ? 1 : 0);
 		if (inAct2(g) && !g.flag('flewToNewYork'))
@@ -475,20 +474,28 @@ function paintWindows(context, time, g) {
 
 	for (const { x, y, height } of [leftWindow, rightWindow]) {
 		polygon(context, [x + 8, y, x + 22, y, x + 6, y + height, x, y + height, x, y + 24], '#ffffff28');
-		for (const bar of [27, 55])
-			rect(context, x + bar, y, 2, height, '#8c8c90');
+		for (const bar of [27, 55]) {
+			rect(context, x + bar, y, 2, height, '#4e4a56');
+			rect(context, x + bar + 1, y, 1, height, '#8c8078');
+		}
 	}
 }
 
-function paintField(context, { x, y, width, height }) {
-	gradient(context, x, y, width, 34, ['#78a8d8', '#a8c8e4', '#dce4e0']);
-	ellipse(context, x + 56, y + 8, 18, 3, '#ffffffa0');
-	ellipse(context, x + 20, y + 15, 14, 2, '#ffffff80');
-	polygon(context, [x, y + 31, x + 30, y + 28, x + 60, y + 31, x + width, y + 29, x + width, y + 36, x, y + 36], '#6c8468');
-	rect(context, x, y + 34, width, height - 34, '#88a068');
-	rect(context, x, y + 37, width, height - 37, '#989894');
-	for (let dash = x + 3; dash < x + width; dash += 9)
-		rect(context, dash, y + 39, 5, 1, '#e8e8e0');
+//the sky of the afternoon over the airfield in a window, bright towards the sun beyond the right one, and the field in the haze
+function paintField(context, window) {
+	const { x, y, width, height } = window;
+	inWindow(context, window, () => {
+		blend(context, x, y, width, 34, ['#5c8cc4', '#8cb0d8', '#d0d4d0', '#f0dcb4'], 20);
+		glow(context, 330, y + 30, 150, 40, '#fff0c8', 0.9, 14);
+		ellipse(context, x + 56, y + 8, 18, 3, fade('#f8f4ec', 0.6));
+		ellipse(context, x + 56, y + 9, 14, 1, fade('#f8d8a8', 0.5));
+		ellipse(context, x + 20, y + 15, 14, 2, fade('#f8f4ec', 0.5));
+		polygon(context, [x, y + 31, x + 30, y + 28, x + 60, y + 31, x + width, y + 29, x + width, y + 36, x, y + 36], '#8a9a84');
+		rect(context, x, y + 34, width, height - 34, '#94a46c');
+		blend(context, x, y + 37, width, height - 37, ['#aaa498', '#8c8882'], 8);
+		for (let dash = x + 3; dash < x + width; dash += 9)
+			rect(context, dash, y + 39, 5, 1, '#ece8dc');
+	});
 }
 
 //the control tower with its radar, a parked plane, a fuel truck, and a tractor with luggage
@@ -624,6 +631,8 @@ function paintCounter(context) {
 	rect(context, 124, 124, 70, 28, '#6a5a8a');
 	for (let x = 124; x < 194; x += 14)
 		rect(context, x, 124, 1, 26, '#54467a');
+	rect(context, 124, 140, 70, 9, fade('#1a1428', 0.3));
+	rect(context, 192, 124, 2, 25, '#8c7cb0');
 	rect(context, 124, 138, 70, 2, '#d8b858');
 	rect(context, 124, 149, 70, 3, '#2c2440');
 	rect(context, 122, 120, 74, 3, '#b08cc0');
@@ -721,79 +730,116 @@ function paintLife(context, time) {
 	}
 }
 
+//The light: the sun of the afternoon is low beyond the windows on the runway, off to the right. It comes in through them in two shafts
+//that slant down towards the camera and to the left and lie as bright panes on the floor, so that what stands in the hall is lit on its
+//top and its right and turned darker towards the camera. The round lamps under the ceiling light the travertine in pools, the signs
+//glow, and the far end of the jetty is bright with the day.
 function paintBackground(context, width, height) {
 	//square on to the counter in the middle of the hall, under the departures board
 	paintHall(context, width);
 	paintFloor(context, width, height);
 
 	for (const window of [leftWindow, rightWindow]) {
-		rect(context, window.x - 3, window.y - 3, window.width + 6, window.height + 6, '#6c6c74');
-		rect(context, window.x - 3, window.y - 3, window.width + 6, 1, '#a8a8b0');
-		rect(context, window.x - 4, window.y + window.height + 3, window.width + 8, 2, '#ece4d0');
+		rect(context, window.x - 3, window.y - 3, window.width + 6, window.height + 6, '#4e4c56');
+		rect(context, window.x - 3, window.y - 3, window.width + 6, 1, '#8c8894');
+		rect(context, window.x + window.width + 2, window.y - 3, 1, window.height + 6, '#a49c98');
+		rect(context, window.x - 4, window.y + window.height + 3, window.width + 8, 2, '#f4e8cc');
+		rect(context, window.x - 4, window.y + window.height + 5, window.width + 8, 1, fade('#3a2c24', 0.4));
+		paintField(context, window);
 	}
 
-	rect(context, 108, 18, 104, 38, '#50505c');
-	rect(context, 110, 20, 100, 34, '#202028');
+	rect(context, 108, 18, 104, 38, '#44424e');
+	rect(context, 110, 20, 100, 34, '#1a1a22');
 	rect(context, 108, 18, 104, 1, '#8c8c98');
+	rect(context, 211, 18, 1, 38, '#8c8894');
+	rect(context, 108, 56, 104, 2, fade('#3a2c24', 0.35));
 	smallLettering(context, 'ODLETY', 114, 22, '#f8f8f0');
 	smallLettering(context, 'DEPARTURES', 166, 22, '#a8a8b8');
 
 	paintDoors(context);
-	paintBooth(context, 30);
+	paintBooth(context, 30, 90, 1);
 	paintWaiting(context);
 	paintGate(context);
+	glow(context, 206, 96, 30, 12, '#f05040', 0.35, 12);
+	paintSunlight(context);
+	finish(context, width, height, { light: '#f8dcb0', shade: '#1e1a2c', tone: 0.18, vignette: 0.4, colors: 192 });
 }
 
-//travertine over a base of dark marble, under a slatted ceiling with round lamps
+//travertine over a base of dark marble, darker under the slatted ceiling and lit in pools by its round lamps
 function paintHall(context, width) {
 	const random = seeded(6);
-	rect(context, 0, 14, width, 136, '#a89c80');
+	blend(context, 0, 14, width, 124, ['#7a684e', '#9c8a6a', '#b4a27e', '#ac9a7a'], 16);
 	for (let row = 0; row < 9; row++) {
 		for (let x = -row % 2 * 12; x < width; x += 24) {
-			const y = 14 + row * 14;
-			rect(context, x, y, 23, 13, ['#d4c8a8', '#ccc09e', '#dcd0b4', '#c8ba98'][Math.floor(random() * 4)]);
+			const y = 14 + row * 14,
+				tone = random();
+
+			rect(context, x, y, 23, 13, tone < 0.5 ? fade('#fff4d8', tone * 0.3) : fade('#6a5638', (tone - 0.5) * 0.2));
+			rect(context, x + 23, y, 1, 13, fade('#5a4a34', 0.35));
+			rect(context, x, y + 13, 24, 1, fade('#5a4a34', 0.35));
+			rect(context, x, y, 23, 1, fade('#fff4d8', 0.15));
 			for (let vein = 0; vein < 3; vein++)
-				rect(context, x + random() * 15, y + 2 + random() * 10, 4 + random() * 5, 1, '#bcae8a');
+				rect(context, x + random() * 15, y + 2 + random() * 10, 4 + random() * 5, 1, fade('#8a7654', 0.35));
 		}
 	}
 
-	dither(context, 0, 138, width, 12, '#5c4840', '#6c564c', 0.25);
-	rect(context, 0, 137, width, 1, '#ece0c4');
-	rect(context, 0, 149, width, 1, '#3c2c28');
+	for (let x = 20; x < width; x += 40)
+		glow(context, x, 14, 30, 56, '#ffe8b8', 0.7, 14);
 
-	rect(context, 0, 0, width, 15, '#54381f');
+	blend(context, 0, 138, width, 12, ['#6a544a', '#4a3832', '#3a2a26'], 8);
+	for (let vein = 0; vein < 40; vein++)
+		rect(context, Math.floor(random() * width), 140 + Math.floor(random() * 8), 3 + Math.floor(random() * 6), 1, fade('#a8907c', 0.3));
+	rect(context, 0, 137, width, 1, '#f4e8cc');
+	rect(context, 0, 149, width, 1, '#2a1e1c');
+
+	blend(context, 0, 0, width, 15, ['#3a2614', '#5a3c20'], 6);
 	for (let y = 0; y < 14; y += 3)
-		rect(context, 0, y, width, 2, y % 2 ? '#946c40' : '#a07848');
-	rect(context, 0, 14, width, 1, '#3c2814');
+		rect(context, 0, y, width, 2, y % 2 ? '#86603a' : '#9c7446');
+	rect(context, 0, 14, width, 1, '#2e1e10');
 	for (let x = 20; x < width; x += 40) {
+		glow(context, x, 9, 22, 10, '#fff0c0', 1, 12);
 		ellipse(context, x, 8, 9, 3, '#6c4c2c');
-		ellipse(context, x, 8, 7, 2, '#fffce0');
+		ellipse(context, x, 8, 7, 2, '#fff4d0');
+		ellipse(context, x, 8, 4, 1, '#fffcf0');
 	}
 }
 
-//polished terrazzo, in which everything stands once more upside down
+//polished terrazzo, in which everything stands once more upside down, fading the farther below
 function paintFloor(context, width, height) {
 	const random = seeded(16);
-	gradient(context, 0, 150, width, height - 150, ['#bcb4a4', '#b0a898', '#a0988a']);
+	blend(context, 0, 150, width, height - 150, ['#c4b8a4', '#b0a492', '#988c7e', '#827868'], 16);
 	for (let chip = 0; chip < 500; chip++)
-		rect(context, random() * width, 150 + random() * 50, 1, 1, ['#d8d0c0', '#8c8478', '#a08470'][chip % 3]);
+		rect(context, random() * width, 150 + random() * 50, 1, 1, fade(['#f0e8d8', '#5c5448', '#a07858'][chip % 3], 0.5));
 	for (const y of [151, 158, 168, 182])
-		rect(context, 0, y, width, 1, '#8c8478');
+		rect(context, 0, y, width, 1, fade('#4e4438', 0.3));
 	for (let x = -80; x < 400; x += 32)
-		track(context, [[160 + (x - 160) * 0.9, 151], [160 + (x - 160) * 1.3, 200]], '#8c8478', 1);
+		track(context, [[160 + (x - 160) * 0.9, 151], [160 + (x - 160) * 1.3, 200]], fade('#4e4438', 0.3), 1);
 
-	for (const [x, wide, color, tall] of [[16, 84, '#e8f4ff', 34], [220, 84, '#e8f4ff', 34], [30, 28, '#c02020', 24], [124, 70, '#6a5a8a', 14],
+	for (const [x, wide, color, tall] of [[16, 84, '#f8f4e8', 34], [220, 84, '#fff4dc', 34], [30, 28, '#c02020', 24], [124, 70, '#6a5a8a', 14],
 		[198, 16, '#7c5c40', 20], [262, 46, '#28385c', 26]]) {
-		for (let band = 0; band < 4; band++)
-			rect(context, x, 150 + band * tall / 4, wide, tall / 4, color + ['48', '34', '20', '10'][band]);
+		for (let band = 0; band < 8; band++)
+			rect(context, x, 150 + band * tall / 8, wide, tall / 8, fade(color, 0.3 * (1 - band / 8) ** 2));
+	}
+}
+
+//the sun through the windows: a pale shaft from each, and on the floor its panes between the shadows of the bars
+function paintSunlight(context) {
+	const onFloor = (x, y) => [x - (150 - y) * 0.6, 150 + (150 - y) * 0.35];
+	for (const { x, y, width, height } of [leftWindow, rightWindow]) {
+		const right = x + width;
+		polygon(context, [x, y, right, y, right, y + height, ...onFloor(right, y + height), ...onFloor(right, y), ...onFloor(x, y)], fade('#f8e0b0', 0.12));
+		for (const [from, to] of [[0, 27], [29, 55], [57, width]]) {
+			polygon(context, [...onFloor(x + from, y + height), ...onFloor(x + to, y + height), ...onFloor(x + to, y), ...onFloor(x + from, y)],
+				fade('#ffe8b8', 0.45));
+		}
 	}
 }
 
 //glass doors in the left wall, with the bus stop behind them
 function paintDoors(context) {
-	polygon(context, [0, 44, 14, 60, 14, 150, 0, 166], '#b8ac8c');
+	paintShaded(context, [0, 44, 14, 60, 14, 150, 0, 166], ['#8a7c62', '#a49678'], 6, true);
 	polygon(context, [0, 60, 12, 73, 12, 151, 0, 166], '#50545c');
-	polygon(context, [0, 64, 10, 75, 10, 151, 0, 163], '#a8c8d8');
+	paintShaded(context, [0, 64, 10, 75, 10, 151, 0, 163], ['#d4e4ec', '#a8c4d4', '#8c9c9c'], 8);
 	polygon(context, [0, 108, 10, 109, 10, 136, 0, 141], '#c83028');
 	polygon(context, [0, 113, 10, 113, 10, 121, 0, 122], '#d8ecf4');
 	polygon(context, [0, 127, 10, 125, 10, 127, 0, 130], '#f0e8d0');
@@ -801,6 +847,8 @@ function paintDoors(context) {
 	track(context, [[5, 69], [5, 158]], '#50545c', 1);
 	rect(context, 3, 112, 1, 10, '#e8e8e8');
 	rect(context, 7, 112, 1, 9, '#e8e8e8');
+	polygon(context, [2, 80, 5, 83, 1, 120, 0, 118], fade('#ffffff', 0.3));
+	glow(context, 7, 52, 16, 10, '#a8c8ff', 0.4, 12);
 	rect(context, 0, 48, 14, 8, '#2858a0');
 	smallLettering(context, 'BUS', 1, 50, '#ffffff');
 }
@@ -841,13 +889,17 @@ function paintWaiting(context) {
 
 //a lit sign over the passage, the detector in it and the bright end of the jetty
 function paintGate(context) {
-	rect(context, 258, 80, 54, 70, '#707480');
-	rect(context, 260, 82, 50, 68, '#34446c');
-	polygon(context, [260, 82, 310, 82, 298, 96, 272, 96], '#485c88');
-	polygon(context, [260, 150, 272, 128, 298, 128, 310, 150], '#8c3844');
-	rect(context, 272, 96, 26, 32, '#5c709c');
-	rect(context, 277, 101, 16, 27, '#dcecf4');
-	rect(context, 284, 101, 1, 27, '#5c709c');
+	rect(context, 258, 80, 54, 70, '#686a78');
+	rect(context, 310, 80, 2, 70, '#9c9aa4');
+	paintShaded(context, [260, 82, 285, 82, 285, 150, 260, 150], ['#222c4c', '#3a4a74'], 6, true);
+	paintShaded(context, [285, 82, 310, 82, 310, 150, 285, 150], ['#3a4a74', '#26304e'], 6, true);
+	paintShaded(context, [260, 82, 310, 82, 298, 96, 272, 96], ['#303c64', '#5a6c98'], 6);
+	paintShaded(context, [260, 150, 272, 128, 298, 128, 310, 150], ['#b4505a', '#8c3844', '#5c2430'], 8);
+	rect(context, 272, 96, 26, 32, '#6c80aa');
+	glow(context, 285, 114, 26, 24, '#f0f4ff', 0.7, 14);
+	rect(context, 277, 101, 16, 27, '#e8f2f8');
+	rect(context, 284, 101, 1, 27, '#7c90b4');
+	polygon(context, [277, 128, 293, 128, 300, 140, 270, 140], fade('#f0f4ff', 0.25));
 
 	rect(context, 266, 87, 38, 6, '#d8dce0');
 	rect(context, 266, 92, 5, 58, '#c0c4cc');
@@ -855,8 +907,10 @@ function paintGate(context) {
 	rect(context, 270, 93, 1, 57, '#888c98');
 	rect(context, 303, 92, 1, 58, '#888c98');
 
+	glow(context, 285, 75, 36, 14, '#f8d860', 0.5, 12);
 	rect(context, 264, 70, 42, 10, '#303038');
 	rect(context, 265, 71, 40, 8, '#f4cc38');
+	rect(context, 265, 71, 40, 1, '#fce890');
 	smallLettering(context, 'GATE', 269, 73, '#202028');
 	smallLettering(context, '2', 289, 73, '#202028');
 	track(context, [[296, 75], [301, 75]], '#202028', 1);

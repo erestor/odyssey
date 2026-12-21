@@ -1,9 +1,9 @@
-import { dither, ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { pointAt } from '../maps.js';
 import { lettering } from '../view.js';
 
 const ink = '#4a3018',
-	paper = '#e6d09c',
+	paper = '#f8d894',
 	water = '#90b4b4',
 	knowsVillage = g => g.flag('knowsVillage'),
 	knowsCamp = g => g.flag('knowsCamp'),
@@ -180,26 +180,36 @@ function paintBackground(context, width, height) {
 	paintMountains(context);
 	paintForest(context);
 	paintOrnaments(context);
+
+	//the paper lies under a warm lamp above its upper left corner, and the light falls off towards the lower right
+	glow(context, 70, 40, 240, 170, '#ffeab0', 0.4, 16);
+	glow(context, width, height, 210, 140, '#4a3420', 0.35, 16);
 	paintBorder(context, width, height);
+	finish(context, width, height, { light: '#ffe4a8', shade: '#2a1c14', tone: 0.15, vignette: 0.4, colors: 192 });
 }
 
 //old paper: stained, folded twice, and used as a saucer
 function paintPaper(context, width, height) {
 	const random = seeded(3);
-	dither(context, 0, 0, width, height, paper, '#dcc48c', 0.3);
+	blend(context, 0, 0, width, height, [paper, '#eec684', '#e0ae6c', '#cc9456'], 32);
 	for (let stain = 0; stain < 26; stain++)
 		ellipse(context, Math.round(random() * width), Math.round(random() * height), Math.round(8 + random() * 30), Math.round(5 + random() * 18),
 			stain % 2 ? '#c8a86420' : '#f4e4b828');
 	for (let fibre = 0; fibre < 160; fibre++)
-		rect(context, Math.round(random() * width), Math.round(random() * height), 2, 1, '#c4a46c');
+		rect(context, Math.round(random() * width), Math.round(random() * height), 2, 1, fade('#a8844c', 0.4));
 
+	//the folds: the side towards the lamp catches its light, the crease is dark, and the paper beyond it lies in a soft shade
 	for (const x of [107, 213]) {
+		rect(context, x - 1, 0, 1, height, fade('#fff8e0', 0.5));
 		rect(context, x, 0, 1, height, '#a8844c70');
-		rect(context, x + 1, 0, 1, height, '#fff4d070');
+		for (let step = 1; step < 6; step++)
+			rect(context, x + step, 0, 1, height, fade('#6c4c24', 0.2 - step * 0.035));
 	}
 
+	rect(context, 0, 99, width, 1, fade('#fff8e0', 0.5));
 	rect(context, 0, 100, width, 1, '#a8844c70');
-	rect(context, 0, 101, width, 1, '#fff4d070');
+	for (let step = 1; step < 6; step++)
+		rect(context, 0, 100 + step, width, 1, fade('#6c4c24', 0.2 - step * 0.035));
 
 	for (let angle = 0; angle < 6.1; angle += 0.03) {
 		for (const [radius, color] of [[19, '#94602c60'], [17.5, '#94602c38']])

@@ -1,6 +1,6 @@
-import { clipped, dither, ellipse, fade, gradient, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
+import { blend, clipped, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { sideExit, streetFloor, streetRoom } from '../brno.js';
-import { area, paintOn, plane, smallLettering } from '../view.js';
+import { area, paintDuskCloud, paintOn, paintShaded, plane, shadeOn, smallLettering } from '../view.js';
 
 //the shack is seen at three quarters: the front with the door and the window, and the gable end to the left
 const front = plane(108, streetFloor, 72, 232, 150, 60),
@@ -87,33 +87,45 @@ async function showRecommendation(g) {
 	await g.goTo('bobInside', 'door');
 }
 
+//The light: an autumn late afternoon like the one in Brno, with the sun low on the left behind the camera. It warms the gable end
+//turned to it most, the front of planks a little less and less still towards its right, catches the left edges of the logs, the door
+//frame, the chimney and the poles, and throws the shadows of the shack, the rudder and the chimney to the right. The flats on the hill
+//are hazy and warm against the sky, the wooded slope gets paler with distance, and the fire and the monitor show in the window.
 function paintBackground(context, width, height) {
 	paintRadlicka(context, width, height);
 	paintShack(context);
 	paintRoof(context);
 	paintFront(context);
+	finish(context, width, height, { light: '#f8d8a8', shade: '#221e3a', tone: 0.18, vignette: 0.36, colors: 192 });
 }
 
 //the grey flats on the hill, the wooded slope, the railway on its embankment, the allotments and the dirt road
 function paintRadlicka(context, width, height) {
 	const random = seeded(57),
-		hill = x => 44 + Math.sin(x / 47) * 5 + Math.sin(x / 19) * 2;
+		hill = x => 44 + Math.sin(x / 47) * 5 + Math.sin(x / 19) * 2,
+		haze = '#b4b0a8';
 
-	gradient(context, 0, 0, width, 60, ['#8c9cb0', '#a8b4c0', '#c4ccd0']);
+	blend(context, 0, 0, width, 60, ['#5a6c94', '#8494b8', '#b8b4c4', '#e4c4a4'], 32);
+	glow(context, 0, 52, 130, 36, '#f8dcb0', 0.55, 12);
 	for (const [x, y, wide] of [[50, 12, 40], [94, 17, 26], [268, 9, 44], [236, 15, 24]])
-		ellipse(context, x, y, wide, 4, '#b8c0cc', '#a4b0bc', 0.4);
+		paintDuskCloud(context, x - wide, y, wide * 2, -60);
 
+	//the flats, lit on the left and hazy, with the sun in a few of their windows
 	for (const [x, top, wide] of [[6, 22, 30], [40, 16, 18], [118, 24, 40], [232, 20, 22], [260, 25, 46]]) {
-		rect(context, x, top, wide, 34, '#a8acb0');
-		rect(context, x + wide - 3, top, 3, 34, '#949aa2');
+		rect(context, x, top, wide, 34, '#c8bcb4');
+		rect(context, x, top, 1, 34, '#e8d4c0');
+		rect(context, x + wide - 3, top, 3, 34, '#a4a0ac');
 		for (let y = top + 3; y < 48; y += 4) {
 			for (let column = x + 2; column < x + wide - 4; column += 4)
-				rect(context, column, y, 2, 2, random() < 0.15 ? '#e8d8a0' : '#788494');
+				rect(context, column, y, 2, 2, random() < 0.15 ? '#f0dcb0' : '#9098b0');
 		}
 	}
 
-	for (let x = 0; x < width; x++)
-		rect(context, x, Math.round(hill(x)), 1, 66, '#3c5430');
+	//the wooded slope, paler towards the top; a few trees have turned already
+	const points = [];
+	for (let x = 0; x <= width; x += 4)
+		points.push(x, hill(x));
+	paintShaded(context, [...points, width, 110, 0, 110], ['#6c7c60', '#44583a', '#34482c'], 12);
 	for (let row = 0; row < 8; row++) {
 		for (let x = -6 + row % 2 * 6; x < width + 8; x += 12) {
 			const left = x + random() * 7,
@@ -121,37 +133,46 @@ function paintRadlicka(context, width, height) {
 				size = 6 + random() * 3,
 				turned = random() < 0.12;
 
-			const green = ['#4c6838', '#44602f', '#587440'][Math.floor(random() * 3)];
-			ellipse(context, left, y, size, Math.round(size * 0.8), turned ? '#907c34' : green, '#34482a', 0.3);
-			ellipse(context, left - 2, y - 2, Math.round(size / 2), 2, turned ? '#b09840' : '#6c884c');
+			const green = ['#4c6838', '#44602f', '#587440'][Math.floor(random() * 3)],
+				far = Math.max(0, 4 - row);
+
+			ellipse(context, left, y, size, Math.round(size * 0.8), ramp([turned ? '#907c34' : green, haze], 8)[far]);
+			ellipse(context, left + 2, y + 2, Math.round(size * 0.7), Math.round(size * 0.5), fade('#1e2a1c', 0.25));
+			ellipse(context, left - 2, y - 2, Math.round(size / 2), 2, ramp([turned ? '#c8a848' : '#7c9850', haze], 8)[far]);
 		}
 	}
 
 	//the railway
-	polygon(context, [0, 103, width, 103, width, 116, 0, 116], '#6c6c54', '#5c6440', 0.45);
-	rect(context, 0, 102, width, 2, '#948c80');
+	paintShaded(context, [0, 103, width, 103, width, 116, 0, 116], ['#7c7a5c', '#5c6440'], 8);
+	rect(context, 0, 102, width, 2, '#a49a8c');
 	for (let x = 1; x < width; x += 4)
 		rect(context, x, 101, 2, 1, '#5c4838');
-	rect(context, 0, 100, width, 1, '#b0b4b8');
+	rect(context, 0, 100, width, 1, '#d8d0c8');
 
-	gradient(context, 0, 115, width, streetFloor - 115, ['#648048', '#5c7c40', '#4c6c34']);
+	blend(context, 0, 115, width, streetFloor - 115, ['#6c8448', '#5c7c40', '#4a6834'], 12);
 	paintAllotments(context);
 
 	//the road, with ruts and a puddle, and flat stones to the door
-	gradient(context, 0, streetFloor, width, height - streetFloor, ['#847860', '#8c7c64', '#786a54']);
-	for (const [y, color] of [[171, '#6c5f4a'], [186, '#64573f']]) {
+	blend(context, 0, streetFloor, width, height - streetFloor, ['#968670', '#887a62', '#6a5e4c'], 16);
+	for (const [y, color] of [[171, '#4a3c2c'], [186, '#40342a']]) {
 		for (let x = 0; x < width; x += 3)
-			rect(context, x, Math.round(y + Math.sin(x / 31) * 2), 3, 3, color);
+			rect(context, x, Math.round(y + Math.sin(x / 31) * 2), 3, 3, fade(color, 0.4));
 	}
-	speckle(context, 0, 158, width, 41, '#a4967c', 130, 7);
+	speckle(context, 0, 158, width, 41, '#b0a084', 130, 7);
 	speckle(context, 0, 158, width, 41, '#5c503c', 130, 8);
+
+	//the shadow of the shack lies to the right over the grass and the road
+	polygon(context, [232, 150, 236, 153, 262, 151, 250, 148], fade('#221e3a', 0.3));
 	ellipse(context, 262, 180, 22, 4, '#5c503c');
-	ellipse(context, 262, 180, 20, 3, '#98a8b4', '#b4c0c8', 0.4);
+	ellipse(context, 262, 180, 20, 3, '#9cacc8');
+	rect(context, 246, 179, 22, 1, '#d8d0c0');
+	rect(context, 270, 181, 8, 1, '#c8c4c0');
 	for (let x = 0; x < width; x += 5)
 		rect(context, x + random() * 4, 154 + random() * 3, 1 + random() * 2, 3, '#5c7c40');
 	for (const [x, y, wide] of [[160, 160, 12], [156, 167, 9], [163, 173, 10]]) {
-		ellipse(context, x, y + 1, wide, 3, '#54483a');
-		ellipse(context, x, y, wide, 3, '#a09c90', '#8c887c', 0.3);
+		ellipse(context, x + 1, y + 1, wide, 3, '#54483a');
+		ellipse(context, x, y, wide, 3, '#a8a294');
+		ellipse(context, x - 2, y - 1, wide - 4, 1, '#d0c8b4');
 	}
 }
 
@@ -159,14 +180,15 @@ function paintRadlicka(context, width, height) {
 function paintAllotments(context) {
 	for (const [x, color, roof] of [[8, '#7c9ca8', '#8c3c30'], [246, '#b0a060', '#4c5c48'], [294, '#a86c50', '#504840']]) {
 		rect(context, x, 115, 18, 12, color);
-		rect(context, x + 14, 115, 4, 12, '#00000028');
+		rect(context, x + 14, 115, 4, 12, fade('#221e3a', 0.2));
 		polygon(context, [x - 2, 115, x + 9, 109, x + 20, 115], roof);
 		rect(context, x + 3, 118, 4, 4, '#e8e4c8');
 		rect(context, x + 9, 118, 4, 9, '#4c3c2c');
 	}
 	for (const [x, y] of [[36, 120], [56, 117], [280, 119]]) {
 		rect(context, x - 1, y, 2, 10, '#5c4430');
-		ellipse(context, x, y - 1, 7, 6, '#54783c', '#6c9048', 0.4);
+		ellipse(context, x, y - 1, 7, 6, '#54783c');
+		ellipse(context, x - 2, y - 3, 4, 3, '#749450');
 		for (const [dx, dy] of [[-3, 0], [2, -3], [4, 1], [-1, 3]])
 			rect(context, x + dx, y + dy, 1, 1, '#d84030');
 	}
@@ -191,9 +213,9 @@ function paintShack(context) {
 	const random = seeded(23),
 		woods = ['#80644a', '#8a6c4c', '#78593e', '#907454', '#84684c'];
 
-	polygon(context, [66, 152, 108, 160, 236, 153, 232, 150, 108, 156], '#00000040');
-	polygon(context, [...gable(0, 1), ...gable(1, 1), ...gable(0.5, 1.5)], '#5c4430');
-	for (const [surface, boards, shade] of [[gable, 1, '#00000030'], [front, 4, null]]) {
+	polygon(context, [66, 152, 108, 160, 236, 153, 232, 150, 108, 156], fade('#221e3a', 0.3));
+	polygon(context, [...gable(0, 1), ...gable(1, 1), ...gable(0.5, 1.5)], '#7c5c3c');
+	for (const [surface, boards] of [[gable, 1], [front, 4]]) {
 		for (let row = 0; row < 11; row++) {
 			const low = row / 11,
 				high = (row + 1) / 11;
@@ -203,7 +225,8 @@ function paintShack(context) {
 				const to = board === boards - 1 ? 1 : Math.min(0.95, from + 0.15 + random() * 0.25),
 					color = woods[Math.floor(random() * woods.length)];
 
-				paintOn(context, surface, from, to, low, high, color, '#6c5038', 0.12);
+				paintOn(context, surface, from, to, low, high, color);
+				paintOn(context, surface, from, to, low, low + 0.025, fade('#2a1c14', 0.2));
 				const [x, y] = surface(from + (to - from) * random(), low + 0.045);
 				if (random() < 0.4)
 					ellipse(context, x, y, 2, 1, '#543a26');
@@ -213,31 +236,40 @@ function paintShack(context) {
 				from = to;
 			}
 			track(context, [surface(0, low), surface(1, low)], '#4c3626', 1);
+			track(context, [surface(0, high - 0.01), surface(1, high - 0.01)], fade('#f8d0a0', 0.2), 1);
 		}
-		if (shade)
-			paintOn(context, surface, 0, 1, 0, 1, shade);
 	}
+
+	//the gable end faces the sun; the front gets less of it the farther right
+	paintOn(context, gable, 0, 1, 0, 1, fade('#f8c890', 0.24));
+	for (let strip = 0; strip < 8; strip++)
+		paintOn(context, front, strip / 8, (strip + 1) / 8, 0, 1, fade('#2a1e30', 0.04 + strip * 0.03));
 
 	//the boards of the gable under the roof stand upright
 	for (let part = 0.1; part < 1; part += 0.13)
 		track(context, [gable(part, 1), gable(part, 1.5 - Math.abs(part - 0.5))], '#443222', 1);
-	paintOn(context, gable, 0.32, 0.7, 0.55, 0.68, '#8c8c74');
+	paintOn(context, gable, 0.32, 0.7, 0.55, 0.68, '#a8a488');
+	paintOn(context, gable, 0.32, 0.7, 0.55, 0.57, fade('#2a1c14', 0.3));
 	paintOn(context, gable, 0.4, 0.62, 1.08, 1.24, '#20242c');
 
 	//patches: a board from a crate, a strip of tin and a board painted blue once
 	paintOn(context, front, 0.54, 0.69, 0.2, 0.31, '#b09468');
-	paintOn(context, front, 0.8, 0.97, 0.12, 0.24, '#8c989c', '#748084', 0.4);
+	shadeOn(context, front, 0.8, 0.97, 0.12, 0.24, ['#b0b8bc', '#7c888c'], 6);
 	paintOn(context, front, 0.03, 0.25, 0.83, 0.93, '#5c8098');
 	for (const [along, up] of [[0.55, 0.25], [0.675, 0.25], [0.81, 0.18], [0.95, 0.18], [0.04, 0.87], [0.235, 0.87]]) {
 		const [x, y] = front(along, up);
 		rect(context, x, y, 1, 1, '#282420');
 	}
-	paintOn(context, front, 0, 1, 0.94, 1, '#00000050');
+
+	//the shadow of the eaves along the top of the walls
+	paintOn(context, front, 0, 1, 0.86, 1, fade('#1e1420', 0.35));
+	paintOn(context, gable, 0, 1, 0.92, 1, fade('#1e1420', 0.25));
 
 	for (let y = 92; y < 156; y += 8) {
 		ellipse(context, 108, y, 4, 4, '#54402c');
-		ellipse(context, 108, y, 3, 3, '#b08c5c');
+		ellipse(context, 108, y, 3, 3, '#c09c68');
 		rect(context, 107, y - 1, 2, 2, '#80603c');
+		rect(context, 105, y - 2, 1, 3, '#e8c890');
 	}
 }
 
@@ -245,20 +277,25 @@ function paintShack(context) {
 function paintRoof(context) {
 	const roof = (along, up) => [100 - up * 14 + along * (138 - up * 10), 88 + along * 5 - up * (36 + along * 9)];
 
-	polygon(context, [86, 50, 89, 54, 67, 97, 62, 95], '#4c3828');
-	paintOn(context, roof, 0, 1, 0, 1, '#48423e', '#3c3632', 0.3);
+	polygon(context, [86, 50, 89, 54, 67, 97, 62, 95], '#6c5038');
+	track(context, [[86, 50], [62, 95]], '#b08860', 1);
+
+	//tar paper with a dull sheen on the side of the sun
+	shadeOn(context, roof, 0, 1, 0, 1, ['#6c625c', '#524a46', '#3c3634'], 16, true);
 	for (let strip = 1; strip < 5; strip++) {
-		track(context, [roof(0, strip / 5), roof(1, strip / 5)], '#2c2826', 1);
-		track(context, [roof(0, strip / 5 + 0.03), roof(1, strip / 5 + 0.03)], '#5c544e', 1);
+		track(context, [roof(0, strip / 5), roof(1, strip / 5)], fade('#1a1418', 0.5), 1);
+		track(context, [roof(0, strip / 5 + 0.03), roof(1, strip / 5 + 0.03)], fade('#c8b49c', 0.25), 1);
 	}
-	paintOn(context, roof, 0.44, 0.6, 0.42, 0.8, '#5c5048', '#48423e', 0.3);
-	paintOn(context, roof, 0, 1, -0.06, 0.02, '#6c5038');
-	track(context, [roof(0, 1), roof(1, 1)], '#5c5048', 2);
+	paintOn(context, roof, 0.44, 0.6, 0.42, 0.8, '#5c5048');
+	paintOn(context, roof, 0, 1, -0.06, 0.02, '#8c6c48');
+	track(context, [roof(0, 1), roof(1, 1)], '#7c6c60', 2);
+	track(context, [roof(0, 1.02), roof(0.6, 1.02)], fade('#f8d0a0', 0.4), 1);
 
 	for (const [along, up, wide] of [[0.1, 0.2, 9], [0.2, 0.75, 7], [0.66, 0.16, 10], [0.9, 0.35, 7], [0.5, 0.9, 6]]) {
 		const [x, y] = roof(along, up);
-		ellipse(context, x, y, wide, 3, '#5c7434', '#48423e', 0.35);
-		ellipse(context, x - 1, y - 1, Math.round(wide / 2), 1, '#80984c');
+		ellipse(context, x, y, wide, 3, '#5c7434');
+		ellipse(context, x + 2, y + 1, wide - 2, 2, fade('#1e2a1c', 0.25));
+		ellipse(context, x - 1, y - 1, Math.round(wide / 2), 1, '#8ca450');
 	}
 	for (const [along, up] of [[0.05, 0.5], [0.36, 0.1], [0.53, 0.14], [0.78, 0.5], [0.94, 0.1]]) {
 		const [x, y] = roof(along, up);
@@ -268,7 +305,9 @@ function paintRoof(context) {
 	}
 
 	const [x, y] = roof(0.3, 0.48);
+	ellipse(context, x + 3, y + 2, 10, 5, fade('#1a1418', 0.35));
 	ellipse(context, x, y, 10, 6, '#1c1c20');
+	ellipse(context, x - 3, y - 2, 5, 2, '#4c4c54');
 	ellipse(context, x, y - 1, 8, 4, '#34343a');
 	ellipse(context, x, y, 5, 2, '#48423e');
 
@@ -280,21 +319,31 @@ function paintRoof(context) {
 		for (const [brick, [x, wide]] of (row % 2 ? [[0, 2], [3, 4], [8, 4]] : [[0, 4], [5, 4], [10, 2]]).entries())
 			rect(context, left + x, top, wide, 2, ['#945444', '#844838', '#a4604c'][(row + brick) % 3]);
 
-		rect(context, left + 10, top, 2, 3, '#00000040');
+		rect(context, left + 10, top, 2, 3, fade('#1e1420', 0.35));
+		rect(context, left, top, 1, 2, '#d88c6c');
 	}
-	rect(context, 199, 31, 15, 3, '#6c6460');
-	rect(context, 199, 31, 15, 1, '#948c84');
+	rect(context, 199, 31, 15, 3, '#7c7470');
+	rect(context, 199, 31, 15, 1, '#c0b4a8');
+	rect(context, 212, 31, 2, 3, fade('#1e1420', 0.3));
+
+	//the chimney's shadow on the tar paper to its right
+	polygon(context, [212, 51, 215, 51, 223, 66, 212, 70], fade('#1a1418', 0.3));
 }
 
 //the door with its brace, the horseshoe and the spot worn by knocking; the frame of the window, the meter and the old rudder
 function paintFront(context) {
-	rect(context, 145, 99, 30, 3, '#54402c');
-	rect(context, 145, 100, 3, 55, '#54402c');
+	rect(context, 145, 99, 30, 3, '#6c5034');
+	rect(context, 145, 100, 3, 55, '#6c5034');
+	rect(context, 145, 100, 1, 55, '#a8845c');
 	rect(context, 172, 100, 3, 54, '#44321f');
 	for (let board = 0; board < 4; board++) {
 		rect(context, 148 + board * 6, 102, 6, 50, ['#6c4c30', '#745436', '#64462c', '#705032'][board]);
 		rect(context, 148 + board * 6, 102, 1, 50, '#38281a');
 	}
+
+	//the frame shades the top and the left of the door, which is set back in it
+	rect(context, 148, 102, 24, 3, fade('#1e1420', 0.3));
+	rect(context, 148, 105, 2, 47, fade('#1e1420', 0.25));
 	polygon(context, [150, 140, 154, 140, 171, 114, 167, 114], '#8c6a44');
 	for (const y of [109, 139]) {
 		rect(context, 149, y, 22, 5, '#8c6a44');
@@ -308,23 +357,28 @@ function paintFront(context) {
 	for (const [x, y, wide, high] of [[157, 103, 1, 4], [163, 103, 1, 4], [158, 106, 1, 2], [162, 106, 1, 2], [159, 107, 3, 1]])
 		rect(context, x, y, wide, high, '#b0b4b8');
 
+	glow(context, 210, 116, 30, 20, '#f8b060', 0.3, 12);
 	rect(context, 193, 105, 34, 3, '#a08058');
 	rect(context, 193, 105, 3, 22, '#947450');
+	rect(context, 193, 105, 1, 22, '#c8a478');
+	rect(context, 193, 105, 34, 1, '#c8a478');
 	rect(context, 224, 105, 3, 22, '#7c6040');
 	rect(context, 191, 125, 38, 3, '#a88860');
 	rect(context, 191, 128, 38, 1, '#44321f');
 
 	//the meter and its thin cable from the eaves
 	rect(context, 183, 92, 1, 20, '#181818');
+	rect(context, 189, 112, 2, 14, fade('#1e1420', 0.3));
 	rect(context, 178, 111, 11, 14, '#30343a');
 	rect(context, 179, 112, 9, 12, '#b8bcc0');
+	rect(context, 179, 112, 1, 12, '#e0e4e8');
 	rect(context, 180, 113, 7, 3, '#181818');
 	smallLettering(context, '0', 182, 119, '#b03028');
 
 	//the rudder of some plane that had no more use for it
-	polygon(context, [118, 157, 118, 110, 124, 104, 130, 106, 139, 124, 140, 146, 134, 157], '#00000040');
-	polygon(context, [116, 157, 116, 109, 121, 103, 127, 104, 136, 122, 137, 146, 131, 157], '#d8d4c8');
-	polygon(context, [130, 130, 137, 130, 137, 146, 132, 146], '#b0aca0');
+	polygon(context, [118, 157, 118, 110, 124, 104, 130, 106, 139, 124, 140, 146, 134, 157], fade('#1e1420', 0.3));
+	paintShaded(context, [116, 157, 116, 109, 121, 103, 127, 104, 136, 122, 137, 146, 131, 157], ['#f4ecdc', '#d8d0c4', '#aca8a4'], 10, true);
+	polygon(context, [130, 130, 137, 130, 137, 146, 132, 146], '#a4a09c');
 	for (const y of [124, 138, 148])
 		rect(context, 118, y, 13, 1, '#b0aca0');
 	for (const [y, color] of [[110, '#f4f4f0'], [113, '#c83c30']])
@@ -365,8 +419,9 @@ function paintTrain(context, time) {
 
 //the yard in front of the railway: the leaning pole with the only cable, the woodshed, the chopping block and the pole of the windsock
 function paintYard(context) {
+	polygon(context, [250, 152, 253, 152, 276, 146, 273, 146], fade('#221e3a', 0.3));
 	track(context, [[250, 152], [243, 42]], '#6c5440', 3);
-	track(context, [[249, 152], [242, 42]], '#94765a', 1);
+	track(context, [[249, 152], [242, 42]], '#b8946c', 1);
 	track(context, [[236, 48], [251, 46]], '#5c4634', 2);
 	rect(context, 236, 44, 2, 3, '#e8ece8');
 	rect(context, 249, 42, 2, 3, '#e8ece8');
@@ -392,6 +447,8 @@ function paintYard(context) {
 		track(context, [[264 + rib * 6.5, 103], [259 + rib * 7.8, 112]], '#6c7478', 1);
 	polygon(context, [290, 103, 298, 103, 301, 110, 291, 110], '#98603c');
 	rect(context, 256, 113, 63, 2, '#4c5458');
+	rect(context, 265, 115, 44, 4, fade('#1e1420', 0.35));
+	track(context, [[256, 113], [262, 103]], '#c8d0d0', 1);
 
 	//a bow saw hung on the post
 	track(context, [[256, 122], [254, 127], [254, 136], [256, 141]], '#d04030', 2);
@@ -400,8 +457,10 @@ function paintYard(context) {
 	track(context, [[255, 141], [260, 141]], '#d04030', 1);
 
 	//the block with the axe in it, and what it has split
-	ellipse(context, 240, 158, 10, 2, '#00000040');
+	ellipse(context, 244, 158, 11, 2, fade('#221e3a', 0.3));
 	rect(context, 232, 147, 16, 10, '#70502f');
+	rect(context, 232, 147, 2, 10, '#987048');
+	rect(context, 244, 147, 4, 10, fade('#1e1420', 0.3));
 	ellipse(context, 240, 157, 8, 2, '#5c4028');
 	ellipse(context, 240, 147, 8, 2, '#c8a06c');
 	track(context, [[239, 145], [249, 131]], '#a87c48', 2);
@@ -411,8 +470,9 @@ function paintYard(context) {
 		rect(context, x, y + 2, 7, 1, '#70502f');
 	}
 
+	polygon(context, [46, 156, 48, 156, 60, 151, 58, 151], fade('#221e3a', 0.3));
 	rect(context, 44, 84, 2, 72, '#80603c');
-	rect(context, 44, 84, 1, 72, '#a8845c');
+	rect(context, 44, 84, 1, 72, '#c8a070');
 }
 
 //smoke, the weathervane, the sock, the window and the meter
@@ -476,8 +536,7 @@ function paintWindow(context, time) {
 
 	for (let x = 0; x < 28; x++) {
 		const warm = 14 + flicker - x;
-		dither(context, 196 + x, 108, 1, 17, warm > 5 ? '#ffc868' : warm > 0 ? '#f0a860' : warm > -5 ? '#98a8c8' : '#a8d0f0',
-			warm > 0 ? '#f09848' : '#80a8d8', 0.35);
+		rect(context, 196 + x, 108, 1, 17, warm > 5 ? '#fcbc60' : warm > 0 ? '#f0a058' : warm > -5 ? '#90a4cc' : '#9cc4ec');
 	}
 
 	clipped(context, [[196, 108, 28, 17]], () => {

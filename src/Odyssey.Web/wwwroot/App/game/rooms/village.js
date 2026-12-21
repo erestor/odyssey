@@ -1,5 +1,6 @@
-import { clipped, ellipse, fade, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { groundRoom, jungleExit, paintEarth, paintForest, paintPalm, paintPalms, paintSky, paintTufts } from '../brazil.js';
+import { blend, clipped, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
+import { groundRoom, jungleExit, paintForest, paintPalm, paintPalms, paintTufts } from '../brazil.js';
+import { paintShaded, paintShadows } from '../view.js';
 import { salts } from './lab.js';
 
 //the village: fresh river fish buys ordinary wood, and a carmine red fire the wood of the rare tree. A wrong salt only colours the fire.
@@ -21,8 +22,12 @@ export const reed = ['#5c4428', '#806038', '#a07c48', '#bc985c', '#d0b074'],
 //the far edge of the clearing, and the middle of the ring of stones
 const far = 98,
 	hearth = [175, 170],
-	straw = ['#5c4420', '#7c5c2c', '#9c783c', '#b89450', '#d4b068'],
-	oldStraw = ['#4c3420', '#6c4c2c', '#8c6838', '#a88048', '#c49c5c'];
+	//the same in the low sun: violet in the shade, gold where it catches the light
+	walls = ramp(['#3a2a30', '#5c4428', '#806038', '#a88450', '#e4c07c'], 12),
+	straw = ramp(['#3c2c30', '#5c4420', '#7c5c2c', '#9c783c', '#c49c4c', '#f4d07c'], 12),
+	oldStraw = ramp(['#34262c', '#4c3420', '#6c4c2c', '#8c6838', '#b48c50', '#e4bc70'], 12),
+	//where the low sun on the left throws the shadow of a thing as high as one pixel
+	sun = [0.85, -0.12];
 
 export default {
 	name: 'Village',
@@ -135,6 +140,11 @@ export function shade(colors, light) {
 	return colors[Math.max(0, Math.min(colors.length - 1, Math.round(light)))];
 }
 
+//one of the colours for a light from 0 to 4, however many colours there are
+export function lit(colors, light) {
+	return shade(colors, light * (colors.length - 1) / 4);
+}
+
 //a round wall of woven reed between poles, lit from the left
 function paintWall(context, random, x, foot, half, tall, colors) {
 	for (let column = -half; column <= half; column++) {
@@ -146,7 +156,7 @@ function paintWall(context, random, x, foot, half, tall, colors) {
 			const weave = (column + half + Math.floor(y / 2) * 3) % 6 < 3 ? 0.5 : -0.5,
 				light = 2.2 - side * 1.5 + (pole ? 0.9 : weave) + (random() - 0.5) * 0.5 - (y < foot - tall + 9 ? 1.5 : 0);
 
-			rect(context, x + column, y, 1, 1, shade(colors, light));
+			rect(context, x + column, y, 1, 1, lit(colors, light));
 		}
 	}
 }
@@ -168,12 +178,12 @@ function paintThatch(context, random, x, top, half, tall, colors, has = () => tr
 				row = (y - top - round * down + Math.abs(column) % 3) % layer,
 				light = 2.3 - side * 1.5 + streak + (row < 1.5 ? -1.4 : row > layer - 3 ? 0.7 : 0);
 
-			rect(context, x + column, y, 1, 1, shade(colors, light));
+			rect(context, x + column, y, 1, 1, lit(colors, light));
 		}
 	}
 
 	for (const lean of [-3, 0, 3])
-		track(context, [[x, top + 4], [x + lean, top - 5]], colors[3], 1);
+		track(context, [[x, top + 4], [x + lean, top - 5]], lit(colors, 3), 1);
 	rect(context, x - 3, top + 3, 7, 2, colors[0]);
 }
 
@@ -192,26 +202,32 @@ function paintDoor(context, x, foot, wide, tall, mat) {
 }
 
 function paintBackground(context, width, height) {
-	//seen from above: the huts stand in a ring round the trodden middle of the village, the chief's hut on the right
+	//seen from above: the huts stand in a ring round the trodden middle of the village, the chief's hut on the right.
+	//A hot late afternoon: the sun is low on the left, the far hills drown in damp haze and everything throws its shadow to the right.
 	const random = seeded(58);
-	paintSky(context, width, far);
+	paintSky(context, width);
 	paintMountains(context);
+	paintHaze(context, width, 36, far - 20, 0.5);
 	paintPalms(context, far);
 	paintForest(context, width, far, 63);
-	paintEarth(context, width, height, far, random, [[268, 178, 15, 2]]);
+	paintWash(context, 0, far - 48, 170, 48, '#ffd890', 0.3);
+	paintEarth(context, width, height, random, [[268, 178, 15, 2]]);
 	paintMiddle(context, random, width);
+	paintShadows(context, width, height, castShadows(), '#2c2440', 0.42);
 	paintRareTree(context);
 
-	paintShadow(context, 144, 123, 36);
-	paintWall(context, random, 144, 120, 22, 26, reed);
+	paintShadow(context, 144, 121, 24);
+	paintWall(context, random, 144, 120, 22, 26, walls);
 	paintDoor(context, 144, 121, 12, 20, '#b0884c');
 	paintThatch(context, random, 144, 60, 31, 36, oldStraw);
 
 	paintPalm(context, 10, 134, 106, 8, '#6c5840', '#2c6c34', '#4c9440');
 	paintPalm(context, 316, 128, 98, -6, '#6c5840', '#2c6c34', '#4c9440');
+	for (const [x, foot, lean] of [[10, 134, 8], [316, 128, -6]])
+		track(context, [[x - 1, foot], [x + lean * 0.3 - 1, foot - 50]], '#c8a878', 1);
 
-	paintShadow(context, 68, 155, 50);
-	paintWall(context, random, 66, 150, 33, 40, reed);
+	paintShadow(context, 66, 151, 36);
+	paintWall(context, random, 66, 150, 33, 40, walls);
 	paintDoor(context, 66, 152, 17, 32, '#c09854');
 	paintThatch(context, random, 66, 68, 45, 46, straw);
 	paintGourds(context);
@@ -220,19 +236,135 @@ function paintBackground(context, width, height) {
 	paintRack(context);
 	paintThings(context);
 	paintStones(context, false);
+	finish(context, width, height, { light: '#ffe0a0', shade: '#1c2448', tone: 0.18, vignette: 0.3, colors: 192 });
 }
 
-//the mountains of the map, the smoking one on the left
+//a hot afternoon sky that pales into haze over the forest, the sun low on the left, and three heaps of cloud
+function paintSky(context, width) {
+	blend(context, 0, 0, width, far, ['#3068b4', '#548cc8', '#8cb4d0', '#c8d4c4', '#f0dcac'], 40);
+	glow(context, -20, 52, 190, 76, '#fff0c4', 0.9, 16);
+	for (const [x, y, size] of [[64, 34, 13], [176, 26, 16], [288, 38, 10]])
+		paintCloud(context, x, y, size);
+
+	//two ridges of hills, the farther the paler
+	for (const [points, colors] of [[[0, 56, 34, 44, 66, 54, 104, 38, 140, 52, 178, 46, 214, 34, 250, 50, 290, 42, width, 52],
+		['#9cb4c0', '#bcccc8', '#d8d8c0']],
+		[[0, 62, 46, 54, 92, 60, 150, 52, 200, 58, 262, 50, width, 60], ['#7c9c9c', '#a8bcb0', '#d0d4bc']]])
+		paintShaded(context, [...points, width, far, 0, far], colors, 12);
+}
+
+//the puffs of a cloud in three layers: grey-blue on the far side, white, and warm where the sun touches them on the left
+function paintCloud(context, x, y, size) {
+	const puffs = [[0, 2, 1.1], [-0.9, 4, 0.8], [1, 4, 0.9], [-0.4, -4, 0.9], [0.5, -7, 0.8], [0.1, -13, 0.6], [-0.9, 0, 0.6]];
+	rect(context, x - size * 2, y + size * 0.7, size * 4, 3, fade('#b8c8d0', 0.4));
+	for (const [layer, color] of [[0, '#a4b4c8'], [1, '#e0e4e0'], [2, '#fff4d8']]) {
+		for (const [dx, dy, part] of puffs) {
+			const wide = size * part * 0.82 ** layer;
+			ellipse(context, Math.round(x + dx * size - layer * size * part * 0.16), Math.round(y + dy - layer * 1.4), Math.round(wide),
+				Math.round(wide * 0.7), color);
+		}
+	}
+}
+
+//the mountains of the map, the smoking one on the left: the low sun on the left warms their left faces, and haze swallows their feet
 export function paintMountains(context) {
 	for (const [x, top, half, light, dark] of [[258, 34, 40, '#8ca8b4', '#6c8c9c'], [222, 26, 38, '#98b0b8', '#7494a4'],
 		[186, 38, 30, '#8ca8b4', '#6c8c9c'],
 		[44, 22, 46, '#8498a4', '#647c8c']]) {
-		polygon(context, [x - half, 74, x - half * 0.4, top + 18, x, top, x + half * 0.45, top + 20, x + half, 74], light);
-		polygon(context, [x, top, x + half * 0.45, top + 20, x + half, 74, x + 4, 74, x - 3, top + 26, x + 3, top + 12], dark);
+		const ridge = [[x - half * 0.4, top + 18], [x, top]];
+		paintShaded(context, [x - half, 74, x - half * 0.4, top + 18, x, top, x + half * 0.45, top + 20, x + half, 74],
+			['#c8bcac', light, '#b4c4c4'], 12);
+		paintShaded(context, [x, top, x + half * 0.45, top + 20, x + half, 74, x + 4, 74, x - 3, top + 26, x + 3, top + 12],
+			['#5c6c90', dark, '#a0b4bc'], 12);
+		track(context, [[x - half, 74], ...ridge], fade('#fff0c8', 0.55), 1);
+		for (const gully of [-0.6, -0.25])
+			track(context, [[x + half * gully, top + 30], [x + half * gully * 0.5, top + 12 - gully * 6]], fade('#5c6c88', 0.3), 1);
 	}
 
 	polygon(context, [38, 25, 44, 21, 51, 26, 46, 28, 42, 27], '#4c5c68');
+	glow(context, 45, 24, 7, 4, '#f08850', 0.8, 10);
 	rect(context, 43, 24, 4, 1, '#e8784c');
+}
+
+//damp air, thickest towards the horizon
+function paintHaze(context, width, from, to, alpha) {
+	for (let y = from; y < to; y++)
+		rect(context, 0, y, width, 1, fade('#f0e4c4', alpha * (y - from) / (to - from)));
+}
+
+//a warm glaze that fades out from the left, where the sun is
+function paintWash(context, x, y, width, height, color, alpha) {
+	for (let column = 0; column < width; column++)
+		rect(context, x + column, y, 1, height, fade(color, alpha * (1 - column / width)));
+}
+
+//trodden earth, bright where it lies far off in the sun and browner towards the camera, with puddles that hold the sky
+function paintEarth(context, width, height, random, puddles) {
+	blend(context, 0, far, width, height - far, ['#d8b07c', '#c4945c', '#a87848', '#8c5c3c'], 24);
+	for (let patch = 0; patch < 46; patch++) {
+		const y = far + 14 + random() * (height - far - 14);
+		ellipse(context, Math.round(random() * width), Math.round(y), Math.round(8 + random() * 22), Math.round(1 + random() * 4),
+			patch % 2 ? '#94683c38' : '#e0b47838');
+	}
+
+	paintWash(context, 0, far, 200, height - far, '#ffd890', 0.22);
+	for (const [x, y, wide, tall] of puddles) {
+		ellipse(context, x, y, wide + 2, tall + 1, '#6c4c30');
+		ellipse(context, x, y, wide, tall, '#8cacbc');
+		ellipse(context, x - wide * 0.2 | 0, y - 1, wide * 0.6 | 0, Math.max(1, tall - 2), '#f0e4c0');
+	}
+}
+
+//the long shadows of the huts, the palm, the rare tree and its fence, the rack, the logs and the pots, thrown to the right over the ground
+function castShadows() {
+	//each hut by its middle, its foot, the half width of its wall, the height and half width of its eaves, and its full height
+	const huts = [[144, 120, 22, 26, 31, 60], [66, 150, 33, 36, 45, 82], [238, 158, 44, 52, 44, 104]].map(hut => hutShadow(...hut)),
+		pots = [[19, 152, 6], [30, 156, 5], [10, 157, 5], [99, 157, 6]].map(([x, foot, size]) =>
+			hull([...ring(x, foot, size, 0), ...ring(x, foot, size, size * 2)])),
+		posts = [101, 109, 138, 146, ...Array.from({ length: 6 }, (_, post) => 170 + post * 6)].map(x =>
+			upright(x, x + 1, x < 160 ? 148 : 118, 0, x < 160 ? 30 : 10));
+
+	return [...huts, ...pots, ...posts, upright(101, 146, 148, 26, 28), upright(101, 146, 148, 15, 17), upright(168, 206, 118, 6, 7),
+		upright(134, 158, 157, 0, 8), upright(190, 210, 159, 0, 8), upright(9, 11, 134, 0, 100), hull(ring(18, 134, 18, 100)),
+		upright(185, 188, 115, 0, 60), hull(ring(187, 115, 16, 60))];
+}
+
+function hutShadow(x, foot, half, eaves, roof, high) {
+	return hull([...ring(x, foot, half, 0), ...ring(x, foot, roof, eaves), cast(x, foot, high)]);
+}
+
+//the shadow of a thing that stands between two x on the ground at the foot, from a height to another
+function upright(left, right, foot, low, high) {
+	return hull([cast(left, foot, low), cast(right, foot, low), cast(left, foot, high), cast(right, foot, high)]);
+}
+
+//points round a ring of the given radius as high above the ground at the foot, where the sun throws them
+function ring(x, foot, half, high) {
+	return Array.from({ length: 16 }, (_, step) => {
+		const angle = step / 16 * Math.PI * 2;
+		return cast(x + Math.cos(angle) * half, foot + Math.sin(angle) * half / 5, high);
+	});
+}
+
+function cast(x, foot, high) {
+	return [x + high * sun[0], foot + high * sun[1]];
+}
+
+//the smallest convex polygon round the points, as a flat list
+function hull(points) {
+	const sorted = [...points].sort(([ax, ay], [bx, by]) => ax - bx || ay - by),
+		turn = ([ax, ay], [bx, by], [cx, cy]) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax),
+		half = list => list.reduce((chain, point) => {
+			while (chain.length > 1 && turn(chain.at(-2), chain.at(-1), point) <= 0)
+				chain.pop();
+			chain.push(point);
+			return chain;
+		}, []);
+
+	const lower = half(sorted),
+		upper = half(sorted.reverse());
+
+	return [...lower.slice(0, -1), ...upper.slice(0, -1)].flat();
 }
 
 //bare feet have trodden the earth smooth, and left their marks on the way in
@@ -258,7 +390,7 @@ function paintMiddle(context, random, width) {
 }
 
 function paintShadow(context, x, y, half) {
-	ellipse(context, x + 4, y, half, Math.round(half / 6), '#5c3c2060');
+	ellipse(context, x + 3, y, half, Math.round(half / 6), fade('#2c2030', 0.4));
 }
 
 //the tree everybody here guards: red bark, branches like a candlestick, and a fence with a charm on it
@@ -298,7 +430,7 @@ function paintRareTree(context) {
 //on its platform, with everything a visitor should notice before he knocks
 function paintChiefHut(context, random) {
 	const x = 238;
-	paintShadow(context, x, 158, 50);
+	paintShadow(context, x, 158, 46);
 	for (let board = 0; board < 5; board++)
 		rect(context, x - 44 + board, 149 + board, 88 - board * 2, 1, board % 2 ? '#a07844' : '#b88c54');
 	rect(context, x - 41, 153, 82, 2, '#5c3c20');
@@ -307,7 +439,7 @@ function paintChiefHut(context, random) {
 		rect(context, x + leg, 153, 1, 6, '#94703c');
 	}
 
-	paintWall(context, random, x, 147, 34, 42, reed);
+	paintWall(context, random, x, 147, 34, 42, walls);
 	rect(context, x - 13, 112, 26, 39, '#4c3018');
 	for (let y = 113; y < 150; y += 3) {
 		for (const side of [-12, 9])
@@ -474,7 +606,7 @@ export function paintFlames(context, time, x, y, color) {
 //bare rafters on one side, thatch on the other, and what is left of the wood
 function paintNewHut(context) {
 	const x = 300;
-	ellipse(context, x, 157, 20, 3, '#5c3c2060');
+	ellipse(context, x + 10, 156, 26, 3, fade('#2c2440', 0.4));
 	for (const post of [-17, -9, 0, 9, 17]) {
 		const foot = 157 - Math.abs(post) / 8;
 		rect(context, x + post - 1, 122, 3, foot - 122, '#4c3018');

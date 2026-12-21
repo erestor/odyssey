@@ -1,6 +1,6 @@
-import { clipped, dither, ellipse, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
-import { hallFloor, hallRoom, paintDome, paintVisitor, sideExit, visitorLooks } from '../invex.js';
-import { area, lettering, paintOn, plane } from '../view.js';
+import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
+import { hallFloor, hallRoom, paintDome, paintHaze, paintVisitor, sideExit, visitorLooks } from '../invex.js';
+import { area, lettering, paintOn, paintShaded, paintShadows, plane, shadeOn } from '../view.js';
 
 //the stand is seen from a little above, as one of many in the hall: its back wall runs away to the right
 const back = plane(34, 146, 80, 262, 136, 60),
@@ -64,35 +64,61 @@ export default {
 	]
 };
 
+//the light: the skylights of the dome fill the hall with a cool haze that swallows its far end, and the five spotlights on the sign
+//light the white stand warm from above; the screens of the TVs and the PC glow blue, and everything stands on a small shadow of its own
 function paintBackground(context, width, height) {
 	paintDome(context, width, 74);
+	paintHaze(context, width, 26, 74, '#c8d0dc', 0.5, true);
+	paintShafts(context);
 	paintBanners(context);
-	dither(context, 0, 70, width, 30, '#a8a8b0', '#9a9aa4', 0.3);
-	dither(context, 0, 98, width, height - 98, '#8a8478', '#7a7468', 0.35);
+	blend(context, 0, 70, width, 30, ['#bcc0cc', '#aaacb8', '#9c9aa2'], 12);
+	blend(context, 0, 98, width, height - 98, ['#a29c94', '#8c8478', '#70685c', '#544c44'], 32);
 	for (let y = 108; y < height; y += 6 + (y - 100) / 5)
-		rect(context, 0, Math.round(y), width, 1, '#7c766a');
+		rect(context, 0, Math.round(y), width, 1, fade('#3a3228', 0.3));
 
 	//the neighbours, each with a name and a product nobody understands
 	paintNeighbour(context, -6, 'RAM', '#3060c0');
 	paintNeighbour(context, 262, 'FAX', '#c06030');
 	paintNeighbour(context, 294, 'CAD', '#3a8a6a');
 	paintCrowd(context);
+	paintHaze(context, width, 60, 132, '#b8bcc8', 0.35);
 	paintStand(context);
+	paintShadows(context, width, height, shadows(), '#200808', 0.4);
 	paintConsoles(context);
 	paintComputer(context);
 	paintMagazines(context);
 	paintCounter(context);
 	paintCables(context);
+	finish(context, width, height, { light: '#fff0d0', shade: '#1a1828', tone: 0.18, vignette: 0.35, colors: 192 });
 }
 
-//banners hanging from the ribs
+//the light falls from the skylights in wide pale shafts
+function paintShafts(context) {
+	for (const [top, bottom] of [[60, 20], [150, 170], [236, 290]])
+		polygon(context, [top - 10, 0, top + 10, 0, bottom + 24, 110, bottom - 24, 110], fade('#eef4ff', 0.08));
+}
+
+//the shadows of the counter, the pallet and the magazines that slid off it, on the carpet under the spotlights
+function shadows() {
+	const [left, floor] = back(0.655).map(Math.round),
+		issues = [[178, 152, 3], [196, 155, -2], [214, 149, 2], [206, 163, 4]];
+
+	return [
+		[252, 170, 305, 170, 309, 174, 248, 174],
+		[left - 2, floor + 5, left + 36, floor + 5, left + 38, floor + 8, left - 4, floor + 8],
+		...issues.map(([x, y, lean]) => [x + lean + 1, y + 1, x + 12 + lean, y + 1, x + 12, y + 7, x + 1, y + 7])
+	];
+}
+
+//banners hanging from the ribs, lit from the skylights above
 function paintBanners(context) {
-	for (const [x, color, shade] of [[14, '#c03040', '#902030'], [72, '#3060b0', '#204888'], [228, '#d09030', '#a06c20'], [288, '#3a8a5a', '#2a6a44']]) {
+	for (const [x, light, color, shade] of [[14, '#e05058', '#c03040', '#902030'], [72, '#5080d0', '#3060b0', '#204888'],
+		[228, '#f0b050', '#d09030', '#a06c20'], [288, '#5aaa78', '#3a8a5a', '#2a6a44']]) {
 		rect(context, x + 8, 0, 1, 12, '#d0d4d8');
-		rect(context, x, 12, 18, 2, '#e8e8e8');
-		rect(context, x, 14, 18, 36, color);
-		rect(context, x + 14, 14, 4, 36, shade);
-		polygon(context, [x, 50, x + 18, 50, x + 9, 56], color);
+		rect(context, x, 12, 18, 2, '#f4f4f0');
+		paintShaded(context, [x, 14, x + 18, 14, x + 18, 50, x, 50], [light, color, shade], 10);
+		rect(context, x + 14, 14, 4, 36, fade(shade, 0.7));
+		polygon(context, [x, 50, x + 18, 50, x + 9, 56], shade);
 
 		//a diskette, whatever the hall exhibits
 		rect(context, x + 4, 22, 10, 11, '#f0f0e8');
@@ -102,8 +128,9 @@ function paintBanners(context) {
 }
 
 function paintNeighbour(context, x, name, color) {
-	rect(context, x, 70, 30, 34, '#d8d8e0');
-	rect(context, x + 28, 70, 2, 34, '#a0a0ac');
+	blend(context, x, 70, 30, 34, ['#e8e8ec', '#c8c8d2', '#a8a8b4'], 8);
+	rect(context, x + 28, 70, 2, 34, '#8a8a98');
+	glow(context, x + 15, 84, 18, 9, '#80c0e8', 0.4, 10);
 	rect(context, x, 66, 30, 11, color);
 	lettering(context, name, x + 6, 67, '#ffffff');
 	rect(context, x + 3, 80, 10, 8, '#2a2a34');
@@ -129,20 +156,21 @@ function paintCrowd(context) {
 
 //white panels in frames of aluminium on a red carpet, the sign with its lamps above
 function paintStand(context) {
-	polygon(context, [24, 147, 262, 136, 312, 172, 10, 172], '#8a2a2c', '#7c2426', 0.4);
-	polygon(context, [10, 172, 312, 172, 312, 174, 10, 174], '#5c1a1c');
-	paintOn(context, back, 0, 1, 0, 1, '#ecebe4', '#e0dfd8', 0.3);
+	polygon(context, [6, 174, 316, 174, 316, 178, 6, 178], fade('#1a1410', 0.3));
+	paintShaded(context, [24, 147, 262, 136, 312, 172, 10, 172], ['#a43a36', '#8a2a2c', '#6a1c20'], 12);
+	polygon(context, [10, 172, 312, 172, 312, 174, 10, 174], '#40100f');
+	shadeOn(context, back, 0, 1, 0, 1, ['#f4f0e4', '#d8d6cc', '#aeaca6'], 12);
 	for (const along of lamps)
 		paintLight(context, along);
 
 	for (let joint = 0; joint <= 5; joint++)
 		track(context, [back(joint / 5), back(joint / 5, 1)], '#a0a6ac', joint % 5 ? 1 : 3);
 
-	paintOn(context, back, 0, 1, 0, 0.03, '#8a9096');
+	paintOn(context, back, 0, 1, 0, 0.03, '#70767e');
 	paintOn(context, back, 0, 1, 0.5, 0.515, '#b8bec4');
-	paintOn(context, back, -0.01, 1.01, 0.7, 1.08, '#701014');
-	paintOn(context, back, -0.01, 1.01, 0.73, 1.08, '#c81c20');
-	paintOn(context, back, -0.01, 1.01, 1.06, 1.08, '#f07068');
+	paintOn(context, back, -0.01, 1.01, 0.7, 1.08, '#5a0c10');
+	shadeOn(context, back, -0.01, 1.01, 0.73, 1.08, ['#e8403a', '#c81c20', '#9a1418'], 10);
+	paintOn(context, back, -0.01, 1.01, 1.06, 1.08, '#f88a7c');
 	lettering(context, 'SCORE', 109, 67, '#601014', 0.045, 2);
 	lettering(context, 'SCORE', 107, 65, '#ffffff', 0.045, 2);
 	for (const along of [0.06, 0.16, 0.76, 0.86]) {
@@ -155,21 +183,31 @@ function paintStand(context) {
 	track(context, [back(-0.01, 1.14), back(1.01, 1.14)], '#3a3e44', 1);
 	for (const along of lamps) {
 		const [x, y] = back(along, 1.12).map(Math.round);
+		glow(context, x + 0.5, y + 6, 7, 4, '#fff4c8', 0.8, 10);
 		polygon(context, [x - 3, y - 2, x + 3, y - 2, x + 4, y + 4, x - 4, y + 4], '#2a2e34');
+		rect(context, x - 3, y - 2, 6, 1, '#6a7078');
 		rect(context, x - 3, y + 4, 7, 1, '#fff8d0');
 	}
 }
 
 //the pool of light of a lamp on the panels
 function paintLight(context, along) {
+	const [x, y] = back(along, 0.5);
 	polygon(context, [...back(along - 0.04, 0.7), ...back(along + 0.04, 0.7), ...back(along + 0.075, 0.3), ...back(along, 0.2), ...back(along - 0.075, 0.3)],
-		'#fffdf0', '#ecebe4', 0.3);
+		fade('#fffcea', 0.5));
+
+	glow(context, x, y, 16, 24, '#fff6d8', 0.6, 12);
 }
 
 //a low cabinet with two TVs and the consoles
 function paintConsoles(context) {
-	paintOn(context, back, 0.08, 0.36, 0, 0.16, '#4a4e58');
-	paintOn(context, back, 0.08, 0.36, 0.14, 0.17, '#8a8e98');
+	shadeOn(context, back, 0.08, 0.36, 0, 0.16, ['#565a66', '#3a3e48', '#2a2c34'], 8);
+	paintOn(context, back, 0.08, 0.36, 0.14, 0.17, '#9a9ea8');
+	for (const along of tvs) {
+		const [x, y] = back(along + 0.055, 0.36);
+		glow(context, x, y, 22, 18, '#90b8ff', 0.5, 12);
+	}
+
 	for (const along of tvs) {
 		paintOn(context, back, along, along + 0.11, 0.17, 0.54, '#1c1c22');
 		paintOn(context, back, along + 0.004, along + 0.106, 0.5, 0.53, '#3a3a42');
@@ -190,6 +228,7 @@ function paintComputer(context) {
 		paintOn(context, back, along, along + 0.015, 0, 0.15, '#6a5440');
 
 	//the monitor, the keyboard, the tower with its drives, and the speakers
+	glow(context, left + 12, top - 16, 20, 16, '#a0c4ff', 0.45, 12);
 	rect(context, left + 1, top - 25, 22, 20, '#d8ceb4');
 	rect(context, left + 22, top - 25, 1, 20, '#a89e84');
 	rect(context, left + 3, top - 23, 17, 14, '#182030');
@@ -240,9 +279,9 @@ function paintMagazines(context) {
 //the desk for subscribers, and a T-shirt on the wall over it
 function paintCounter(context) {
 	polygon(context, [254, 141, 262, 133, 308, 133, 304, 141], '#e8e0cc');
-	rect(context, 254, 141, 50, 29, '#b81c20');
+	paintShaded(context, [254, 141, 304, 141, 304, 170, 254, 170], ['#d42a2c', '#b01c20', '#821418'], 10);
 	rect(context, 254, 141, 50, 2, '#f0ece0');
-	polygon(context, [304, 141, 308, 133, 308, 160, 304, 170], '#801418');
+	polygon(context, [304, 141, 308, 133, 308, 160, 304, 170], '#62100f');
 	rect(context, 254, 167, 50, 3, '#5a1014');
 	ellipse(context, 279, 155, 9, 9, '#f0d040');
 	polygon(context, [279, 155, 290, 149, 290, 161], '#b81c20');
@@ -292,7 +331,8 @@ function paintLife(context, time) {
 	if (time % 9000 > 7600 && Math.floor(time / 90) % 3) {
 		const [x, y] = back(lamps[tired], 1.12).map(Math.round);
 		rect(context, x - 3, y + 4, 7, 1, '#5a5648');
-		polygon(context, [...back(0.61, 0.7), ...back(0.79, 0.7), ...back(0.79, 0.31), ...back(0.61, 0.31)], '#20203029');
+		ellipse(context, x, y + 6, 6, 3, '#40101850');
+		polygon(context, [...back(0.61, 0.7), ...back(0.79, 0.7), ...back(0.79, 0.31), ...back(0.61, 0.31)], '#2020303a');
 	}
 
 	paintJumper(context, time);

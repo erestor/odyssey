@@ -1,5 +1,5 @@
-import { clipped, ellipse, gradient, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { lettering, smallLettering } from '../view.js';
+import { blend, clipped, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
+import { lettering, paintShaded, shadeOn, smallLettering } from '../view.js';
 
 const dontLook = g => g.say('receptionist', 'Please don\'t look at anything. Company policy.'),
 	//the back wall, 20 to 156 high on the screen, starts at this x; the ceiling and the floor come from it towards the eye at 172, 100
@@ -108,6 +108,9 @@ function standInTheWay(g) {
 		g.face(player.y > 184 ? 'S' : player, 'receptionist');
 }
 
+//The light: the low afternoon sun comes in through the glass front behind the camera, from the left, and lays warm slanting stripes
+//on the carpet; the strip lights in the ceiling wash the top of the back wall, and the monitors light the wall behind the programmers.
+//The left wall, turned away from the glass, is in shade.
 function paintBackground(context, width, height) {
 	paintShell(context, width, height);
 	paintDoor(context);
@@ -120,54 +123,79 @@ function paintBackground(context, width, height) {
 	paintStack(context);
 	paintReception(context);
 	paintChair(context);
+	finish(context, width, height, { light: '#f8e8c8', shade: '#1c1c2c', tone: 0.18, vignette: 0.42, colors: 192 });
 }
 
-//the ceiling of square panels with strip lights, the walls with a blue stripe, and the floor of carpet tiles
+//the ceiling of square panels with strip lights, the walls with a blue stripe, and the floor of carpet tiles with the sun on it
 function paintShell(context, width, height) {
 	const rows = [20, 14, 6, -5],
 		tiles = [156, 161, 168, 177, 189, 204],
+		lights = [],
 		panel = (from, to, far, near, color) =>
 			polygon(context, [...ceiling(from, far), ...ceiling(to, far), ...ceiling(to, near), ...ceiling(from, near)], color);
 
-	rect(context, 0, 0, width, 21, '#b8c0c8');
+	rect(context, 0, 0, width, 21, '#8c94a0');
 	for (let row = 0; row < rows.length - 1; row++) {
 		for (let column = -2; column < 13; column++) {
 			const x = corner + column * 25,
 				light = column % 4 === 1 && row !== 1;
 
-			panel(x, x + 24, rows[row], rows[row + 1] + 1, light ? '#ffffff' : (row + column) % 2 ? '#dce2e8' : '#e4e9ee');
-			if (light)
-				panel(x + 11, x + 13, rows[row], rows[row + 1] + 1, '#c8d4e0');
+			panel(x, x + 24, rows[row], rows[row + 1] + 1, light ? '#fcfcf4' : ['#b4b8c4', '#bcc0ca', '#c4c8d0'][row]);
+			if (light) {
+				panel(x + 11, x + 13, rows[row], rows[row + 1] + 1, '#d0d8e4');
+				lights.push(ceiling(x + 12, (rows[row] + rows[row + 1]) / 2));
+			}
+		}
+	}
+	for (const [x, y] of lights)
+		glow(context, x, y, 34, 10, '#f8fcff', 0.4, 12);
+
+	blend(context, corner, 20, width - corner, 136, ['#f4ece0', '#e4e0dc', '#cacad0', '#aeb2bc'], 16);
+	for (const x of [61, 161, 261])
+		glow(context, x, 21, 46, 34, '#fffcf0', 0.45, 14);
+
+	rect(context, corner, 20, width - corner, 1, '#9ca4ae');
+	rect(context, corner, 21, width - corner, 1, fade('#3a3c4c', 0.12));
+	rect(context, corner, 82, width - corner, 5, '#3060b0');
+	rect(context, corner, 82, width - corner, 1, '#5884cc');
+	rect(context, corner, 86, width - corner, 1, '#24489a');
+	rect(context, corner, 88, width - corner, 1, '#3060b0');
+	shadeOn(context, (along, up) => [corner + along * (width - corner), 156 - up * 4], 0, 1, 0, 1, ['#9ca4ac', '#7c848e'], 4);
+	paintShaded(context, [...ceiling(corner, 7), corner, 20, corner, 156, ...floor(corner, 166)], ['#7c8494', '#9aa2b0', '#acb4c0'], 12,
+		true);
+
+	polygon(context, [0, 80, corner, 82, corner, 87, 0, 85], '#1e4084');
+	polygon(context, [0, 80, corner, 82, corner, 83, 0, 81], '#3a64a8');
+
+	paintShaded(context, [corner, 156, width, 156, width, height, ...floor(corner, height)], ['#949aa4', '#7c828e', '#5e636e'], 14);
+	for (let row = 0; row < tiles.length - 1; row++) {
+		for (let column = -8; column < 20; column++) {
+			const x = corner + column * 18;
+			if ((row + column) % 2) {
+				polygon(context, [...floor(x, tiles[row]), ...floor(x + 18, tiles[row]), ...floor(x + 18, tiles[row + 1]),
+					...floor(x, tiles[row + 1])], fade('#ffffff', 0.05));
+			}
 		}
 	}
 
-	gradient(context, corner, 20, width - corner, 136, ['#dce4ec', '#e4e8ec', '#d0d6dc']);
-	rect(context, corner, 20, width - corner, 1, '#a8b0b8');
-	rect(context, corner, 82, width - corner, 5, '#3060b0');
-	rect(context, corner, 88, width - corner, 1, '#3060b0');
-	rect(context, corner, 152, width - corner, 4, '#8c949c');
-	polygon(context, [...ceiling(corner, 7), corner, 20, corner, 156, ...floor(corner, 166)], '#b4bcc4', '#a8b0b8', 0.3);
-	polygon(context, [0, 80, corner, 82, corner, 87, 0, 85], '#28509a');
-
-	rect(context, 0, 166, width, height - 166, '#7c848e');
-	for (let row = 0; row < tiles.length - 1; row++) {
-		for (let column = -8; column < 20; column++) {
-			const x = corner + column * 18,
-				odd = (row + column) % 2;
-
-			polygon(context, [...floor(x, tiles[row]), ...floor(x + 18, tiles[row]), ...floor(x + 18, tiles[row + 1]), ...floor(x, tiles[row + 1])],
-				odd ? '#828a94' : '#78808a', odd ? '#8a929c' : '#727a84', 0.3);
-		}
+	//the sun through the panes of the front, between the shadows of their frames, fading out as it reaches into the room
+	for (const left of [92, 114, 136, 158, 180]) {
+		polygon(context, [left, 199, left + 18, 199, left + 47, 170, left + 35, 170], fade('#f8d898', 0.24));
+		polygon(context, [left + 2, 199, left + 15, 199, left + 30, 184, left + 19, 184], fade('#fff0c0', 0.12));
 	}
 }
 
 //nobody has asked what is behind it, as the sign answers that
 function paintDoor(context) {
-	rect(context, 28, 90, 26, 66, '#78828c');
-	rect(context, 30, 92, 22, 64, '#a8b4c0');
-	rect(context, 30, 92, 22, 1, '#c8d0d8');
+	rect(context, 28, 90, 26, 66, '#6c7682');
+	shadeOn(context, (along, up) => [30 + along * 22, 156 - up * 64], 0, 1, 0, 1, ['#b8c4d0', '#a4b0bc', '#8c98a6'], 8, true);
+	rect(context, 30, 92, 22, 1, '#d8e0e8');
+	rect(context, 30, 93, 1, 63, fade('#2a2c3c', 0.25));
+	rect(context, 54, 90, 2, 66, fade('#2a2c3c', 0.15));
 	rect(context, 49, 122, 2, 4, '#505860');
-	rect(context, 32, 96, 18, 21, '#f0f0e8');
+	rect(context, 49, 122, 1, 1, '#c8d0d8');
+	rect(context, 32, 96, 18, 21, '#f4f0e4');
+	rect(context, 32, 117, 18, 1, fade('#2a2c3c', 0.3));
 	rect(context, 32, 96, 18, 1, '#c83030');
 	for (const [line, text] of ['DO', 'NOT', 'LOOK'].entries())
 		smallLettering(context, text, 41 - text.length * 2, 98 + line * 6, '#c83030');
@@ -175,44 +203,58 @@ function paintDoor(context) {
 
 //on wheels, with its written side to the wall; one corner of a drawing on paper hangs over the edge
 function paintWhiteboard(context) {
+	rect(context, 57, 156, 34, 2, fade('#1c1c2c', 0.3));
 	for (const x of [61, 85]) {
 		rect(context, x, 92, 2, 63, '#70787f');
+		rect(context, x, 92, 1, 63, '#a8b0b8');
 		rect(context, x - 2, 155, 6, 1, '#586068');
 		rect(context, x - 2, 156, 2, 2, '#24262a');
 		rect(context, x + 2, 156, 2, 2, '#24262a');
 	}
 
-	rect(context, 59, 94, 30, 40, '#c8ccd0');
-	rect(context, 61, 96, 26, 36, '#a8845c');
-	rect(context, 61, 108, 26, 1, '#947048');
-	rect(context, 61, 120, 26, 1, '#947048');
+	rect(context, 59, 94, 30, 40, '#d0d4d8');
+	rect(context, 59, 94, 30, 1, '#eef0f2');
+	shadeOn(context, (along, up) => [61 + along * 26, 132 - up * 36], 0, 1, 0, 1, ['#c09468', '#a8845c', '#8c6c4c'], 8);
+	rect(context, 61, 108, 26, 1, fade('#4a3020', 0.3));
+	rect(context, 61, 120, 26, 1, fade('#4a3020', 0.3));
 	rect(context, 73, 96, 2, 36, '#b8b8b8');
-	polygon(context, [78, 91, 88, 91, 88, 99, 82, 97], '#f4f4ec');
+	rect(context, 89, 95, 2, 40, fade('#2a2c3c', 0.18));
+	polygon(context, [78, 91, 88, 91, 88, 99, 82, 97], '#f8f8f0');
+	polygon(context, [82, 97, 88, 99, 88, 100, 82, 98], fade('#2a2c3c', 0.3));
 	rect(context, 83, 93, 4, 1, '#3060c0');
 	rect(context, 85, 95, 2, 1, '#3060c0');
 }
 
 //the water cooler; its bubbles are in paintLife
 function paintCooler(context) {
-	rect(context, 94, 126, 13, 32, '#e8ecf0');
-	rect(context, 104, 126, 3, 32, '#c0c8d0');
+	rect(context, 92, 157, 18, 2, fade('#1c1c2c', 0.3));
+	rect(context, 94, 126, 13, 32, '#eceff2');
+	rect(context, 94, 126, 1, 32, '#ffffff');
+	rect(context, 101, 126, 3, 32, '#d8dce2');
+	rect(context, 104, 126, 3, 32, '#b0b8c2');
 	rect(context, 96, 131, 8, 7, '#a0a8b0');
+	rect(context, 96, 131, 8, 1, '#7c848e');
 	rect(context, 97, 131, 2, 3, '#3070d0');
 	rect(context, 101, 131, 2, 3, '#d04040');
 	rect(context, 94, 157, 13, 1, '#8c949c');
 	rect(context, 98, 123, 5, 3, '#70b0e0');
 	rect(context, 95, 106, 11, 17, '#a8d4f0');
 	rect(context, 95, 110, 11, 13, '#78b8e8');
-	rect(context, 96, 107, 1, 14, '#e8f8ff');
+	rect(context, 96, 107, 1, 14, '#f0fcff');
 	rect(context, 104, 107, 2, 15, '#5c9cd0');
 }
 
 //the jet over a sunset, in a frame, with the day the game came out
 function paintPoster(context) {
+	rect(context, 132, 78, 38, 2, fade('#2a2c3c', 0.2));
+	rect(context, 168, 27, 2, 52, fade('#2a2c3c', 0.15));
 	rect(context, 130, 25, 38, 53, '#2c3038');
-	gradient(context, 132, 27, 34, 34, ['#283c78', '#c85848', '#f8b848']);
+	rect(context, 130, 25, 38, 1, '#5c6270');
+	blend(context, 132, 27, 34, 34, ['#283c78', '#6c4878', '#c85848', '#f8b848'], 16);
+	glow(context, 149, 60, 14, 6, '#f8e8a0', 0.8, 10);
 	ellipse(context, 149, 60, 9, 5, '#f8e8a0');
 	rect(context, 132, 60, 34, 16, '#18244c');
+	rect(context, 132, 60, 34, 1, '#f0a050');
 	lettering(context, 'S', 134, 28, '#f8f0d0');
 	smallLettering(context, 'TRIKE', 140, 30, '#f8f0d0');
 	smallLettering(context, 'CAPTAIN', 136, 37, '#f8d048');
@@ -222,34 +264,44 @@ function paintPoster(context) {
 	polygon(context, [145, 52, 141, 46, 144, 46, 152, 49], '#343a44');
 	polygon(context, [148, 54, 156, 59, 159, 58, 154, 50], '#343a44');
 	polygon(context, [140, 55, 136, 50, 138, 49, 143, 53], '#20242c');
+	glow(context, 136, 58, 5, 3, '#f8d070', 0.8, 8);
 	rect(context, 135, 57, 4, 2, '#f8f0a0');
 	rect(context, 154, 47, 2, 1, '#78c0f0');
 	smallLettering(context, '11', 138, 63, '#f8f0d0');
 	smallLettering(context, 'MAR', 149, 63, '#f8f0d0');
 	smallLettering(context, '1994', 141, 69, '#f8d048');
 	rect(context, 132, 27, 1, 49, '#ffffff30');
+	polygon(context, [150, 27, 158, 27, 140, 76, 132, 76], '#ffffff12');
 }
 
-//the three desks in a row, the monitors with their backs to the door; who sits behind them is in paintProgrammers
+//the three desks in a row, the monitors with their backs to the door; who sits behind them is in paintProgrammers,
+//and their screens light the wall behind them
 function paintWorkstations(context) {
-	rect(context, 112, 133, 75, 3, '#d8c8a8');
-	rect(context, 112, 136, 75, 25, '#8c949e');
-	rect(context, 112, 136, 75, 1, '#686e78');
+	for (const { x, glow: light } of programmers)
+		glow(context, x, monitorTop - 2, 22, 18, light, 0.5, 12);
+
+	rect(context, 110, 161, 79, 3, fade('#1c1c2c', 0.3));
+	rect(context, 112, 133, 75, 3, '#e0d0b0');
+	rect(context, 112, 133, 75, 1, '#f4e8cc');
+	blend(context, 112, 136, 75, 25, ['#9aa2ac', '#868e98', '#6c727c'], 8);
+	rect(context, 112, 136, 75, 1, '#585e68');
 	for (const { x } of programmers) {
-		rect(context, x + 12, 136, 1, 25, '#70767f');
-		rect(context, x - 7, 131, 14, 2, '#a8a08c');
+		rect(context, x + 12, 136, 1, 25, '#5c626c');
+		rect(context, x + 13, 136, 1, 25, '#a8b0b8');
+		rect(context, x - 7, 131, 14, 2, '#b0a894');
 		rect(context, x - 3, 129, 6, 2, '#8c8474');
 
 		//a joystick, and headphones that hang from a hook on the desk
 		rect(context, x + 8, 131, 4, 2, '#24262c');
 		rect(context, x + 9, 126, 1, 5, '#24262c');
 		rect(context, x + 9, 125, 2, 2, '#c83030');
+		rect(context, x + 9, 125, 1, 1, '#f07068');
 		rect(context, x - 5, 139, 5, 1, '#24262c');
 		rect(context, x - 6, 140, 2, 4, '#24262c');
 		rect(context, x - 1, 140, 2, 4, '#24262c');
 	}
 
-	rect(context, 112, 160, 75, 2, '#5c626c');
+	rect(context, 112, 160, 75, 2, '#4c525c');
 }
 
 //a monitor from behind, turned a little, so that one edge of its glass can be seen from the door, and nothing more
@@ -300,8 +352,10 @@ function paintShelves(context) {
 		covers = [['#182850', '#f0c040'], ['#a83028', '#f8e0b0'], ['#287048', '#d8f0a0'], ['#68307c', '#f0a0d0'], ['#e0a030', '#402010'],
 			['#3078b8', '#f8f8f8'], ['#282830', '#e05030']];
 
+	rect(context, 264, 64, 3, 98, fade('#2a2c3c', 0.2));
 	rect(context, 194, 62, 70, 100, '#6c737c');
-	rect(context, 196, 64, 66, 96, '#4c525a');
+	rect(context, 194, 62, 1, 100, '#9ca4ae');
+	blend(context, 196, 64, 66, 96, ['#343a42', '#4c525a'], 8);
 	for (let shelf = 0; shelf < 4; shelf++) {
 		const foot = 85 + shelf * 24;
 		for (let box = 0; box < 5; box++) {
@@ -310,6 +364,7 @@ function paintShelves(context) {
 				kind = Math.floor(random() * 4);
 
 			rect(context, x, foot - 17, 11, 17, color);
+			rect(context, x, foot - 17, 1, 17, '#ffffff28');
 			rect(context, x + 10, foot - 17, 1, 17, '#00000040');
 			rect(context, x + 1, foot - 15, 7 + kind % 2, 2, sign);
 			if (kind === 0)
@@ -325,23 +380,28 @@ function paintShelves(context) {
 			else
 				polygon(context, [x + 1, foot - 2, x + 4, foot - 8, x + 6, foot - 5, x + 9, foot - 2], sign);
 		}
+		//the board above throws its shadow on the tops of the boxes
+		rect(context, 196, foot - 21, 66, 5, fade('#101420', 0.35));
+		rect(context, 196, foot - 16, 66, 3, fade('#101420', 0.15));
 		rect(context, 196, foot, 66, 3, '#8c949e');
+		rect(context, 196, foot, 66, 1, '#b4bcc6');
 		rect(context, 196, foot + 2, 66, 1, '#343a42');
 	}
 
-	rect(context, 194, 62, 70, 2, '#98a0aa');
+	rect(context, 194, 62, 70, 2, '#a8b0ba');
+	rect(context, 196, 64, 66, 4, fade('#101420', 0.35));
 }
 
 //the display boxes of Strike Captain for the shops, empty and a little crooked
 function paintStack(context) {
-	polygon(context, [256, 172, 282, 172, 290, 176, 262, 177], '#00000038');
+	polygon(context, [256, 172, 282, 172, 290, 176, 262, 177], fade('#1c1c2c', 0.3));
 	for (let box = 0; box < 5; box++) {
 		const x = 259 + [0, 2, -1, 1, 3][box],
 			y = 163 - box * 11;
 
-		polygon(context, [x, y, x + 4, y - 3, x + 27, y - 3, x + 23, y], '#6890e0');
+		polygon(context, [x, y, x + 4, y - 3, x + 27, y - 3, x + 23, y], '#7098e8');
 		polygon(context, [x + 23, y, x + 27, y - 3, x + 27, y + 8, x + 23, y + 11], '#1c3c80');
-		rect(context, x, y, 23, 11, '#3060c0');
+		paintShaded(context, [x, y, x + 23, y, x + 23, y + 11, x, y + 11], ['#3c6cc8', '#2c58b0'], 4);
 		rect(context, x, y + 10, 23, 1, '#1c3c80');
 		rect(context, x + 2, y + 2, 11, 2, '#f8d048');
 		rect(context, x + 2, y + 5, 8, 1, '#f0f0f0');
@@ -351,14 +411,16 @@ function paintStack(context) {
 
 //something big under a sheet, with a tail fin and a pilot's seat by the look of it
 function paintSheet(context) {
-	polygon(context, [276, 166, 320, 164, 320, 180, 284, 178], '#00000038');
-	polygon(context, [278, 172, 280, 138, 285, 126, 291, 122, 297, 124, 300, 112, 305, 98, 312, 96, 320, 112, 320, 176, 306, 174, 292, 176],
-		'#d8c496', '#ccb684', 0.3);
+	polygon(context, [276, 166, 320, 164, 320, 180, 284, 178], fade('#1c1c2c', 0.3));
+	paintShaded(context, [278, 172, 280, 138, 285, 126, 291, 122, 297, 124, 300, 112, 305, 98, 312, 96, 320, 112, 320, 176, 306, 174,
+		292, 176],
+		['#ecd8a8', '#d8c294', '#bca478'], 10, true);
+
 	polygon(context, [300, 112, 305, 98, 308, 97, 306, 130, 302, 168, 298, 174, 296, 150], '#b09a6c');
-	polygon(context, [280, 138, 285, 126, 287, 130, 284, 172, 278, 172], '#b09a6c');
-	polygon(context, [312, 100, 320, 114, 320, 176, 315, 175], '#a48e60');
+	polygon(context, [280, 138, 285, 126, 287, 130, 284, 172, 278, 172], '#b8a274');
+	polygon(context, [312, 100, 320, 114, 320, 176, 315, 175], '#9c8458');
 	for (const [x, y, tall] of [[290, 130, 40], [310, 116, 52]])
-		rect(context, x, y, 1, tall, '#f0e0b8');
+		rect(context, x, y, 1, tall, '#f8ecc8');
 
 	rect(context, 289, 175, 5, 4, '#1c1c20');
 	rect(context, 290, 176, 2, 1, '#8c8c90');
@@ -366,32 +428,36 @@ function paintSheet(context) {
 
 //the round reception desk with the stars of Orion's belt, and on it a telephone, a visitors' book nobody has signed, and a bell
 function paintReception(context) {
+	const shades = ramp(['#4c84d0', '#3466b0', '#264c88', '#1a3464'], deskEnd);
 	for (let x = 0; x < deskEnd; x++) {
 		const foot = Math.round(deskFoot(x)),
-			top = foot - deskHeight,
-			shade = x < 26 ? '#3c70b8' : x < 50 ? '#3060a8' : x < 66 ? '#285090' : '#1e3e74';
+			top = foot - deskHeight;
 
-		rect(context, x, top, 1, deskHeight, shade);
-		rect(context, x, 157 - deskHeight, 1, top - 157 + deskHeight, '#e4d8bc');
-		rect(context, x, top, 1, 2, '#b89c6c');
-		rect(context, x, foot - 4, 1, 4, '#1c2c4c');
-		rect(context, x, foot, 1, 2, '#00000030');
+		rect(context, x, foot, 1, 2, fade('#1c1c2c', 0.3));
+		rect(context, x, top, 1, deskHeight, shades[x]);
+		rect(context, x, 157 - deskHeight, 1, top - 157 + deskHeight, '#ece0c4');
+		rect(context, x, top, 1, 2, '#c0a474');
+		rect(context, x, top, 1, 1, '#f0dcb0');
+		rect(context, x, top + 2, 1, 2, fade('#101830', 0.25));
+		rect(context, x, foot - 4, 1, 4, '#18284a');
 	}
 
 	for (const [x, y] of [[34, 160], [46, 156], [58, 151]]) {
+		glow(context, x + 0.5, y + 0.5, 5, 5, '#f8f0c0', 0.4, 8);
 		rect(context, x - 2, y, 5, 1, '#f8f0c0');
 		rect(context, x, y - 2, 1, 5, '#f8f0c0');
 		rect(context, x - 1, y - 1, 3, 3, '#ffffff');
 	}
 
-	rect(context, 5, 130, 15, 5, '#c8c8c0');
+	rect(context, 4, 136, 18, 1, fade('#2a2c3c', 0.25));
+	rect(context, 5, 130, 15, 5, '#d0d0c8');
 	rect(context, 5, 135, 15, 1, '#888880');
 	rect(context, 12, 131, 5, 3, '#70706c');
 	rect(context, 4, 127, 4, 3, '#b0b0a8');
-	rect(context, 4, 127, 17, 2, '#d8d8d0');
+	rect(context, 4, 127, 17, 2, '#e0e0d8');
 	rect(context, 17, 127, 4, 3, '#b0b0a8');
-	polygon(context, [28, 134, 30, 127, 39, 128, 39, 135], '#f8f8f0');
-	polygon(context, [39, 135, 39, 128, 48, 127, 50, 134], '#ecece4');
+	polygon(context, [28, 134, 30, 127, 39, 128, 39, 135], '#fcfcf4');
+	polygon(context, [39, 135, 39, 128, 48, 127, 50, 134], '#e4e4dc');
 	for (const y of [129, 131, 133]) {
 		rect(context, 31, y, 6, 1, '#c0c8d8');
 		rect(context, 41, y, 6, 1, '#c0c8d8');
@@ -406,15 +472,17 @@ function paintReception(context) {
 
 //for visitors, with its back to the room: it faces the wall
 function paintChair(context) {
-	rect(context, 3, 195, 24, 2, '#00000030');
+	rect(context, 3, 195, 24, 2, fade('#1c1c2c', 0.3));
 	for (const x of [5, 22]) {
 		rect(context, x, 186, 2, 10, '#50565e');
 		rect(context, x, 186, 1, 10, '#8c949e');
 	}
 
-	polygon(context, [2, 181, 22, 181, 26, 186, 4, 186], '#c84838');
+	polygon(context, [2, 181, 22, 181, 26, 186, 4, 186], '#d05040');
+	polygon(context, [2, 181, 22, 181, 23, 182, 3, 182], '#f08068');
 	rect(context, 4, 186, 22, 2, '#8c2c24');
 	polygon(context, [21, 160, 25, 159, 27, 185, 23, 185], '#c84838');
+	polygon(context, [21, 160, 22, 160, 24, 185, 23, 185], '#e8705c');
 	polygon(context, [25, 159, 27, 160, 29, 185, 27, 185], '#8c2c24');
 }
 

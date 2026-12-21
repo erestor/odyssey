@@ -1,5 +1,5 @@
-import { ellipse, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { doorColors, ink, paintFlames, paintSmoke, reed, shade, skin } from './village.js';
+import { ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
+import { doorColors, ink, lit, paintFlames, paintSmoke, skin } from './village.js';
 
 //the round hut of the village seen from its door: a wall of reed that curves round the room, a cone of thatch over it with a hole for the smoke
 //at its top, and the boards of the platform for a floor. In the middle the wall is farthest away.
@@ -12,8 +12,13 @@ const bend = x => Math.sqrt(1 - ((x - 160) / 170) ** 2),
 	//a point on one of the rings of sticks that hold the thatch, from 0 at the top to 1 at the wall
 	ring = (x, part) => [x, Math.round(apex[1] + 70 * Math.sqrt(Math.max(0, part * part - ((x - 160) / 170) ** 2)))],
 	poles = [10, 34, 76, 122, 198, 244, 286, 310],
-	thatch = ['#24180e', '#342212', '#483018', '#604220', '#7c5a2c'],
-	boards = ['#5c3c20', '#6c4826', '#7c542e', '#8c6236', '#9c7040'];
+	//lit by the fire: near black and violet in the dark, orange where the fire reaches
+	thatch = ramp(['#120a10', '#24180e', '#382612', '#54381a', '#7c5628', '#a87c3c'], 12),
+	reeds = ramp(['#22141a', '#3c2a1c', '#5c4428', '#845c34', '#ac7c44', '#d8a45c'], 12),
+	boards = ramp(['#24140e', '#3c2616', '#5c3c20', '#7c522c', '#a06c38', '#c8904c'], 12),
+	//the sun, low on the left outside, comes in through the hole in the roof and falls on the jaguar on the right wall
+	patch = [288, 104],
+	beams = [[149, 171, 28, 0.08], [155, 165, 14, 0.1]];
 
 //the chief's house: weapons, hides and a fireplace, and a chief who trusts only a man whose fire burns red
 export default {
@@ -74,17 +79,41 @@ export default {
 };
 
 function paintBackground(context, width, height) {
+	//the fire at the back lights the room, the walls darken towards the door, and a beam of the low sun falls through the hole in the roof
 	const random = seeded(29);
 	paintRoof(context, random, width);
 	paintWalls(context, random, width);
 	paintFloor(context, random, width, height);
+	glow(context, apex[0], apex[1] + 2, 48, 26, '#c8dcf0', 0.5, 12);
 	paintFrame(context);
+	glow(context, 160, 132, 130, 80, '#ff9838', 0.5, 14);
+	glow(context, 160, 176, 150, 30, '#ffa848', 0.4, 14);
+	glow(context, 160, 204, 100, 26, '#ffe4b0', 0.35, 12);
 	paintWeapons(context);
 	paintHides(context, random);
 	paintPaintedHide(context);
 	paintFireplace(context, random);
+	glow(context, 160, 136, 56, 34, '#ff9030', 0.4, 12);
 	paintThrone(context);
 	paintThings(context);
+	for (let column = 0; column < 110; column++) {
+		const dark = fade('#0c0608', 0.42 * (1 - column / 110));
+		rect(context, column, 0, 1, height, dark);
+		rect(context, width - 1 - column, 0, 1, height, dark);
+	}
+
+	paintSunbeam(context);
+	finish(context, width, height, { light: '#ffc078', shade: '#100810', tone: 0.2, vignette: 0.45, colors: 192 });
+}
+
+//the beam from the hole down to its warm patch on the jaguar, faint in the smoky air
+function paintSunbeam(context) {
+	const [x, y] = patch,
+		top = apex[1] + 2;
+
+	for (const [left, right, wide, alpha] of beams)
+		polygon(context, [left, top, right, top, x + wide / 2, y - wide / 2, x - wide / 2, y + wide / 2], fade('#fff0c8', alpha));
+	glow(context, patch[0], patch[1], 18, 26, '#ffe4a8', 0.8, 14);
 }
 
 //the cone from inside: straw that runs to the top, darker the farther it is from the hole
@@ -97,7 +126,7 @@ function paintRoof(context, random, width) {
 				strand = strands[Math.floor((angle + Math.PI) * 38) % strands.length],
 				light = 2.4 - part * 1.3 + strand * 2 + (part * 8 % 1 < 0.2 ? -0.9 : 0) + (random() - 0.5) * 0.6;
 
-			rect(context, x, y, 1, 1, shade(thatch, light));
+			rect(context, x, y, 1, 1, lit(thatch, light));
 		}
 	}
 }
@@ -115,7 +144,7 @@ function paintWalls(context, random, width) {
 				weave = ((Math.floor(along) + high * 4) % 8 + 8) % 8 < 4 ? 0.45 : -0.45,
 				light = 2 - Math.abs(x - 160) / 160 * 1.5 + weave + (random() - 0.5) * 0.5 - Math.max(0, 1.6 - (y - top) / 6);
 
-			rect(context, x, y, 1, 1, shade(reed, light));
+			rect(context, x, y, 1, 1, lit(reeds, light));
 		}
 	}
 }
@@ -131,7 +160,7 @@ function paintFloor(context, random, width, height) {
 				seam = across - board < 9 / (y - 70) || (y + board * 37) % 61 === 0,
 				light = 2.3 + tones[board] + (random() - 0.5) * 0.7 - Math.abs(x - 160) / 130 - Math.max(0, 1.5 - (y - back) / 3);
 
-			rect(context, x, y, 1, 1, seam ? '#38220f' : shade(boards, light));
+			rect(context, x, y, 1, 1, seam ? '#2c180c' : lit(boards, light));
 		}
 	}
 
@@ -411,6 +440,7 @@ function paintThings(context) {
 		ellipse(context, x, y - size + 1, size, size, ink);
 		ellipse(context, x, y - size + 1, size - 1, size - 1, color);
 		rect(context, x - size + 1, y - size, size * 2 - 2, 2, band);
+		rect(context, x + size - 3, y - size * 2 + 4, 1, size, fade('#ffb060', 0.6));
 		rect(context, x - 4, y - size * 2 - 2, 8, 4, ink);
 		rect(context, x - 3, y - size * 2 - 2, 6, 2, color);
 	}
@@ -424,7 +454,7 @@ function paintThings(context) {
 
 	polygon(context, [106, 138, 122, 138, 119, 158, 109, 158], ink);
 	polygon(context, [107, 139, 121, 139, 118, 157, 110, 157], '#a04c30');
-	polygon(context, [107, 139, 112, 139, 112, 157, 110, 157], '#c86c44');
+	polygon(context, [116, 139, 121, 139, 118, 157, 116, 157], '#c86c44');
 	ellipse(context, 114, 138, 8, 3, ink);
 	ellipse(context, 114, 138, 7, 2, '#f0e4c8');
 	for (const x of [109, 114, 118])
@@ -449,16 +479,13 @@ function paintLife(context, time) {
 
 	paintSmoke(context, time, 157, 94, 82, '#c8c0b4');
 
-	//the light that falls in through the hole
-	polygon(context, [146, 10, 172, 10, 118, 186, 44, 186], '#fff4c814');
-	polygon(context, [151, 10, 166, 10, 100, 184, 62, 184], '#fff4c814');
-	ellipse(context, 80, 183, 34, 6, '#fff4c828');
+	//dust in the beam of the sun
 	for (let mote = 0; mote < 16; mote++) {
 		const fall = (time / 16000 + mote * 0.137) % 1,
-			y = 24 + fall * 150,
-			middle = 159 - fall * 76;
+			y = apex[1] + 4 + fall * (patch[1] - apex[1] - 4),
+			middle = apex[0] + fall * (patch[0] - apex[0]);
 
-		rect(context, Math.round(middle + Math.sin(mote * 5 + time / 1900) * (6 + fall * 20)), Math.round(y), 1, 1, '#fff8dc90');
+		rect(context, Math.round(middle + Math.sin(mote * 5 + time / 1900) * (3 + fall * 6)), Math.round(y), 1, 1, '#fff8dc90');
 	}
 
 	paintMonkey(context, time);
