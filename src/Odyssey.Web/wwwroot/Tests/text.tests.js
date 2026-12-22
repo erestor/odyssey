@@ -1,5 +1,5 @@
 import { getGlyph, normalizeText } from '../App/engine/font.js';
-import { measureText, wrapText } from '../App/engine/text.js';
+import { measureText, smooth3, wrapText } from '../App/engine/text.js';
 
 describe('font', () => {
 	it('getGlyph trims glyphs to their used columns', () => {
@@ -50,5 +50,17 @@ describe('text', () => {
 
 	it('wrapText keeps explicit line breaks', () => {
 		expect(wrapText('a\nb', 300)).toEqual(['a', 'b']);
+	});
+});
+
+describe('smooth3', () => {
+	it('smooth3 makes a pixel three times as large', () => {
+		expect(smooth3([[1]])).toEqual([[1, 1, 1], [1, 1, 1], [1, 1, 1]]);
+	});
+
+	it('smooth3 cuts the corner of a stair-step', () => {
+		const rows = smooth3([[1, 0], [1, 1]]);
+		expect(rows[2][3]).toBe(1);
+		expect(rows[0][3]).toBe(0);
 	});
 });

@@ -155,14 +155,27 @@ The notes in `screens.txt` give some screens an animation. Each repainted screen
 | Pirate's lair (both) | Drives blink, plus screens | Done | The drives blink on the left wall, lines come and go on the screens on the right. |
 | Chemistry lab | Something boils | Done | The flame flickers under the dish and the flask beside it bubbles, on the table below the camera. |
 | New York airport | People | Done | The queue at passport control shuffles forward; the customs officer reads the telex, one policeman talks into his radio, the other drums on the barrier; the lamps over the booths change, a stamp comes down, the camera pans, a bag rides through the X-ray, a cab passes outside. |
-| New York street | Cars (from the dropped airport entrance) | Done | Cars pass between the taxi and the prison. |
+| New York street | Cars (from the dropped airport entrance) | Done | Cars pass between the taxi and the prison; the manhole steams, the traffic light changes, pigeons peck, a newspaper blows along the kerb, the cab's sign blinks. |
 | Prison cell | Rat | Done | The rat runs along the wall under the bunk and sniffs at the crumbs; the bulb flickers, the light of the window creeps over the floor, the pipe drips, a snore drifts down the corridor from the guard room. |
-| Guard room | Guards | Done | The guards snore. |
+| Guard room | Guards | Done | The guards breathe and snore; the fan turns, the dead tube flickers, the coffee drips, a prisoner waves, bubbles rise in the cooler. |
 | Market | People | Done | Shoppers pass in front of the stall. |
 | Street of huts | People | Done | Locals carry potatoes away down the street. |
-| Andrew's tenement | Dogs and cats | Done | The dogs wag and sniff, the cat's tail flicks. |
-| Ice's block of flats | Things poured out of the windows | Done | The third floor window stays in view above the corner. |
-| Peter Lee's bar | Barman | Done | The barman polishes a glass at the near end of the bar. |
+| Kennedy's villa | Garden | Done | Clouds drift, the flag flies, the sprinkler sweeps the lawn, the lanterns glow, a butterfly visits the joystick bushes. |
+| Kennedy's hall | Candles | Done | The candles and the chandelier's crystals flicker, the clock's pendulum swings, the fax's lamp blinks, dust drifts in the light of the window. |
+| Uvula's cave | (not in the notes) | Done | A bat crosses the evening, a crow nods on the sign, water drips in the mouth, a candle burns among the skulls; eyes open in the dark while Uvula stays inside, and the gold glints. |
+| Cpt. Vlada's house | (not in the notes) | Done | The intercom's camera sweeps the street and its lamp blinks, the flag flies, a curtain twitches, the chimney smokes, a sparrow hops along the fence. |
+| Cpt. Vlada's hall | (not in the notes) | Done | The clock ticks, the top pizza box steams, a fly circles it, the telephone's lamp blinks. |
+| Basketball court | (not in the notes) | Done | The players jump and reach for the ball; the cassette player beats out notes, pigeons shuffle on the wire, a leaf blows across the court, a cloud slides over the puddle. |
+| Andrew's door | (not in the notes) | Done | The bulb flickers with a moth round it, the meter's wheel turns, a spider hangs on its thread, and the colours of the game leak out under the door while the power is on. |
+| Andrew's flat | (not in the notes) | Done | The monitor lights the corner and the drive and the Sega show their lamps while the power is on; a fly keeps to the pizza, and the day moves at the gap in the curtains. |
+| Mr. Olda's building | (not in the notes) | Done | By day screens flicker behind the glass, a cloud crosses it and the doors' sensor blinks; the sign types, the flags fly, a pigeon walks the tub; in the evening the street lamp is lit. |
+| Mr. Olda's door | (not in the notes) | Done | The lift counts its floors, the card reader's lamp blinks, the strip light hums, a bubble rises in the cooler and the ficus drops a leaf. |
+| Mr. Olda's office | (not in the notes) | Done | The desk lamp and the screen light the corner, windows go on and off in the city, the drive's lamp blinks and the wall clock goes. |
+| Silver's flat | (not in the notes) | Done | The lamp is on, the TV runs the Sega's demo, the game on the 486 waits with its turbo light lit, and the clock goes. |
+| Kleinert's funeral | (not in the notes) | Done | Drizzle falls, the candles burn in their glasses, crows sit on the cross and the wall and one moves, and a leaf comes down. |
+| Andrew's tenement | Dogs and cats | Done | The dogs wag and sniff, the cat's tail flicks and it blinks; the flag flies over the castle, the gas lamp burns, a curtain stirs, pigeons walk the cornice, smoke rises from the roofs. |
+| Ice's block of flats | Things poured out of the windows | Done | The third floor window stays in view above the corner. A television flickers behind a curtain, washing sways on a balcony, pigeons sit on the roof, a plastic bag crosses the pavement. |
+| Peter Lee's bar | Barman | Done | The barman polishes a glass at the near end of the bar; the neon buzzes, the candles burn, the jukebox runs its lights, the fan turns and smoke hangs under it. |
 | Orion Systems | Computers | Done | The programmers behind the monitors duck when Marinel comes near, the woman steps in his way, models turn on their threads. |
 | Penguin's house | (not in the notes) | Done | The eyes blink, propellers and the radar turn, a cat stalks the lowest plane, an airliner crosses the sky. |
 | Penguin's house, inside | (not in the notes) | Done | Penguin flies until Marinel comes in, the models sway, the clocks tick, something shakes the hatch. |
@@ -175,7 +188,7 @@ The notes in `screens.txt` give some screens an animation. Each repainted screen
 | Vision | (not in the notes) | Done | The salesman breathes on a box, polishes it and sets it straight on the counter; the demo plays by itself, the wrap of the games glints, a tram passes behind the glass door. |
 | Fuk's bunker | (not in the notes) | Done | The film flickers in the gap of the door, the grass sways, the dish turns, swallows hunt, a far tram sparks on its wire. |
 | Fuk's bunker, inside | (not in the notes) | Done | Fuk watches the film and makes notes without looking at the pad; the television throws its colours into the room, the Spectrum loads, a tape turns, the arm on the piano twitches, the lamp hums. |
-| Stock exchange | People, the board | Done | The traders wave and the prices on the board change. |
+| Stock exchange | People, the board | Done | The traders wave slips and the prices on the board change; the ticker runs under the board, slips float down over the pit, the clock goes, smoke rises from the ashtray. |
 | Airport | Planes landing and taking off (from the merged exterior) | Done | Planes land and take off in the windows beside the counter. |
 
 The Cessna and the New York airport entrance are dropped screens (see [SCREENS.md](SCREENS.md)).

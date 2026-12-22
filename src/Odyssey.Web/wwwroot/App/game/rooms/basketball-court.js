@@ -1,5 +1,6 @@
-import { dither, ellipse, gradient, polygon, rect } from '../../engine/paint.js';
+import { dither, ellipse, fade, finish, gradient, polygon, rect, speckle, track } from '../../engine/paint.js';
 import { sideExit, streetFloor, streetRoom } from '../brno.js';
+import { smallLettering } from '../view.js';
 
 //the basketball court by Invalidovna: five players at streetball and a nerd guarding the ice box of Pepsi
 export default {
@@ -12,6 +13,11 @@ export default {
 	},
 	objects: [
 		sideExit('map', 'Prague', 'left', 'pragueMap'),
+		{
+			id: 'life',
+			baseline: 2,
+			draw: paintLife
+		},
 		{
 			id: 'players',
 			name: 'Players',
@@ -42,9 +48,17 @@ export default {
 			height: 24,
 			baseline: 157,
 			draw: context => {
+				ellipse(context, 285, 157, 19, 2, fade('#1a1010', 0.4));
 				rect(context, 268, 134, 34, 22, '#e0e0f0');
+				rect(context, 296, 134, 6, 22, '#b8b8d0');
 				rect(context, 268, 132, 34, 4, '#2050c0');
+				rect(context, 268, 132, 34, 1, '#5080e0');
 				rect(context, 278, 140, 14, 4, '#c02020');
+				rect(context, 278, 144, 14, 3, '#2050c0');
+				rect(context, 266, 138, 2, 6, '#8a8a90');
+				rect(context, 302, 138, 2, 6, '#8a8a90');
+				for (const can of [271, 276, 293])
+					rect(context, can, 129, 3, 4, can % 2 ? '#2050c0' : '#c8d8f0');
 			},
 			walkTo: { x: 260, y: 170, dir: 'E' },
 			look: g => g.say(g.flag('tookPepsi') ? 'The ice box, with the nerd sitting in it.' : 'An ice box full of cold Pepsi. Guarded.'),
@@ -97,40 +111,188 @@ export async function takePepsi(g) {
 }
 
 function paintPlayers(context, time) {
-	const step = Math.floor(time / 200);
+	const step = Math.floor(time / 200),
+		ball = Math.floor(time / 15) % 120;
+
 	for (let i = 0; i < 5; i++) {
 		const x = 76 + i * 30 + (step + i * 3) % 6,
-			jump = (step + i) % 4 === 0 ? 3 : 0;
+			jump = (step + i) % 4 === 0 ? 3 : 0,
+			skin = i % 3 ? '#d8b090' : '#8a6040',
+			shirt = i % 2 ? '#e0e0e0' : '#c02020';
 
-		rect(context, x, 120 - jump, 8, 20, i % 2 ? '#e0e0e0' : '#c02020');
-		rect(context, x + 1, 112 - jump, 6, 7, i % 3 ? '#d8b090' : '#8a6040');
-		rect(context, x + 1, 140 - jump, 6, 14, '#2a2a3a');
+		ellipse(context, x + 4, 155, 6, 1, fade('#1a1010', 0.4));
+		rect(context, x, 120 - jump, 8, 14, shirt);
+		rect(context, x + 6, 120 - jump, 2, 14, i % 2 ? '#b8b8b8' : '#981818');
+		rect(context, x + 3, 124 - jump, 2, 5, i % 2 ? '#2a2a3a' : '#f0f0f0');
+		rect(context, x, 134 - jump, 8, 7, '#2a2a3a');
+		rect(context, x + 1, 112 - jump, 6, 7, skin);
+		rect(context, x + 1, 111 - jump, 6, 2, i % 2 ? '#2a2018' : '#101010');
+		rect(context, x + 1, 141 - jump, 2, 11, skin);
+		rect(context, x + 5, 141 - jump, 2, 11, skin);
+		rect(context, x, 152 - jump, 3, 2, '#f0f0f0');
+		rect(context, x + 5, 152 - jump, 3, 2, '#f0f0f0');
+		rect(context, x - 2, jump ? 108 : 122, 2, 10, skin);
+		rect(context, x + 8, (step + i) % 3 ? 122 : 110 - jump, 2, 10, skin);
 	}
 
-	const ball = Math.floor(time / 15) % 120;
+	ellipse(context, 90 + ball, 154, 3, 1, fade('#1a1010', 0.3));
 	ellipse(context, 90 + ball, 104 - Math.abs(60 - ball) % 30, 3, 3, '#e07020');
+	rect(context, 88 + ball, 104 - Math.abs(60 - ball) % 30, 5, 1, '#8a3a10');
 }
 
 function paintBackground(context, width, height) {
 	//seen from above the near sideline, so the lines of the court show, running away to the hoop at the far end
 	gradient(context, 0, 0, width, 76, ['#8aa8c8', '#b8c8d8']);
-	for (let x = 0; x < width; x += 10)
-		rect(context, x, 44, 1, 32, '#5a5a5a');
+	paintBeyond(context, width);
+	dither(context, 0, 74, width, streetFloor - 74, '#8a6a5a', '#7a5a4a', 0.25);
+	gradient(context, 0, streetFloor, width, height - streetFloor, ['#7a4a3a', '#6a3a2a']);
+	paintCourt(context, width, height);
+	paintHoop(context);
+	paintSideline(context);
+	finish(context, width, height, { light: '#fff0d0', shade: '#1a2030', tone: 0.12, vignette: 0.35, colors: 192 });
+}
+
+//behind the wire: the long hotel of Invalidovna, trees, and a banner tied to the fence
+function paintBeyond(context, width) {
+	for (const [x, y, wide] of [[70, 10, 30], [230, 18, 44]])
+		ellipse(context, x, y, wide, 4, fade('#ffffff', 0.6));
+
+	rect(context, 20, 20, 190, 56, '#b0b4b8');
+	rect(context, 20, 20, 190, 3, '#8a8e94');
+	for (let y = 26; y < 74; y += 7) {
+		rect(context, 22, y, 186, 4, '#6a7a90');
+		for (let x = 24; x < 208; x += 8)
+			rect(context, x + 6, y, 2, 4, '#b0b4b8');
+	}
+
+	for (const [x, wide] of [[236, 20], [272, 26], [308, 18], [6, 14]]) {
+		rect(context, x - 1, 56, 3, 20, '#4a3a2a');
+		ellipse(context, x, 48, wide, 16, '#3a6a34');
+		ellipse(context, x - 4, 44, wide / 2, 8, '#4a7a3c');
+	}
+
+	for (let x = 0; x < width; x += 4)
+		rect(context, x, 44, 1, 32, fade('#4a4a4a', 0.6));
+
+	for (let y = 48; y < 76; y += 4)
+		rect(context, 0, y, width, 1, fade('#4a4a4a', 0.45));
+
+	for (let x = 0; x < width; x += 40)
+		rect(context, x, 40, 3, 36, '#5a5a5a');
 
 	rect(context, 0, 44, width, 2, '#5a5a5a');
-	dither(context, 0, 74, width, streetFloor - 74, '#8a6a5a', '#7a5a4a', 0.25);
+	rect(context, 204, 52, 62, 12, '#f0e040');
+	smallLettering(context, 'STREETBALL', 211, 55, '#c02020');
+	rect(context, 286, 58, 10, 14, fade('#b8c8d8', 0.9));
+}
+
+//the court: cracked asphalt with its lines worn thin, the key, the arc, a puddle, and weeds in the cracks
+function paintCourt(context, width, height) {
+	speckle(context, 0, 76, width, 124, '#9a7a6a', 260, 121);
+	speckle(context, 0, 76, width, 124, '#5a3a2e', 260, 122);
 	rect(context, 60, 82, 200, 1, '#e0e0e0');
 	polygon(context, [60, 82, 62, 82, 2, streetFloor, 0, streetFloor], '#e0e0e0');
 	polygon(context, [258, 82, 260, 82, 320, streetFloor, 318, streetFloor], '#e0e0e0');
 	polygon(context, [116, 82, 118, 82, 106, 116, 104, 116], '#e0e0e0');
 	polygon(context, [152, 82, 154, 82, 166, 116, 164, 116], '#e0e0e0');
 	rect(context, 104, 116, 62, 1, '#e0e0e0');
+	for (let angle = 0; angle < Math.PI; angle += 0.12)
+		rect(context, Math.round(135 + Math.cos(angle) * 31), Math.round(116 + Math.sin(angle) * 10), 2, 1, '#e0e0e0');
 
-	//the hoop on its pole
-	rect(context, 133, 40, 4, 44, '#4a4a4a');
-	rect(context, 120, 30, 30, 22, '#f0f0f0');
-	rect(context, 128, 50, 14, 2, '#e05020');
-	gradient(context, 0, streetFloor, width, height - streetFloor, ['#7a4a3a', '#6a3a2a']);
+	for (let angle = 0.1; angle < Math.PI - 0.1; angle += 0.05)
+		rect(context, Math.round(135 + Math.cos(angle) * 96), Math.round(84 + Math.sin(angle) * 62), 2, 1, fade('#e0e0e0', 0.8));
+
 	rect(context, 0, 176, width, 1, '#e0e0e0');
 	polygon(context, [159, streetFloor, 161, streetFloor, 163, height, 159, height], '#e0e0e0');
+	for (const points of [[[20, 110], [44, 118], [50, 136], [80, 144]], [[200, 96], [214, 110], [240, 114]], [[90, 184], [120, 178], [130, 190], [170, 196]],
+		[[230, 164], [250, 172], [246, 190]]])
+		track(context, points, '#4a2a20', 1);
+
+	ellipse(context, 222, 130, 18, 5, fade('#8aa8c8', 0.5));
+	ellipse(context, 220, 129, 10, 2, fade('#d8e8f8', 0.5));
+	for (const [x, y] of [[44, 118], [214, 110], [120, 178], [250, 172]]) {
+		track(context, [[x, y], [x - 2, y - 4]], '#4a7a34', 1);
+		track(context, [[x, y], [x + 2, y - 5]], '#5a8a3a', 1);
+	}
+
+	for (const [x, y] of [[70, 168], [190, 188], [296, 180]])
+		rect(context, x, y, 2, 1, '#c8c8c8');
+}
+
+//the hoop without its net: a padded pole, a scribbled backboard and a bent rim
+function paintHoop(context) {
+	rect(context, 133, 40, 4, 44, '#4a4a4a');
+	rect(context, 132, 64, 6, 20, '#2050a0');
+	rect(context, 132, 64, 1, 20, '#4070c0');
+	ellipse(context, 135, 84, 8, 2, fade('#1a1010', 0.4));
+	rect(context, 118, 28, 34, 26, '#8a8a8a');
+	rect(context, 120, 30, 30, 22, '#f0f0f0');
+	rect(context, 129, 38, 12, 10, '#c02020');
+	rect(context, 130, 39, 10, 8, '#f0f0f0');
+	track(context, [[122, 46], [126, 42], [124, 49]], '#2a4a9a', 1);
+	track(context, [[143, 33], [147, 36], [144, 38]], '#1a1a1a', 1);
+	rect(context, 128, 50, 14, 2, '#e05020');
+	rect(context, 128, 52, 1, 2, '#e05020');
+	rect(context, 141, 52, 1, 3, '#e05020');
+	rect(context, 134, 52, 2, 4, '#4a4a4a');
+}
+
+//the far sideline: a bench with bags and a cassette player, bottles, a bicycle against the wire, and the score chalked on a board
+function paintSideline(context) {
+	rect(context, 14, 70, 44, 3, '#6a4a2a');
+	rect(context, 16, 73, 2, 7, '#4a4a4a');
+	rect(context, 54, 73, 2, 7, '#4a4a4a');
+	rect(context, 18, 63, 12, 7, '#2a4a9a');
+	rect(context, 20, 61, 8, 2, '#1a3a7a');
+	rect(context, 34, 64, 16, 6, '#3a3a3a');
+	ellipse(context, 38, 67, 2, 2, '#8a8a8a');
+	ellipse(context, 46, 67, 2, 2, '#8a8a8a');
+	rect(context, 40, 62, 1, 2, '#c8c8c8');
+	rect(context, 62, 74, 2, 6, '#a8d0e8');
+	rect(context, 67, 75, 2, 5, '#a8d0e8');
+	rect(context, 24, 76, 10, 3, '#f0f0f0');
+	ellipse(context, 276, 72, 7, 7, '#2a2a2a');
+	ellipse(context, 276, 72, 5, 5, '#b8c8d8');
+	ellipse(context, 298, 72, 7, 7, '#2a2a2a');
+	ellipse(context, 298, 72, 5, 5, '#b8c8d8');
+	track(context, [[276, 72], [284, 60], [296, 60], [298, 72]], '#c02020', 1);
+	track(context, [[284, 60], [290, 72], [276, 72]], '#c02020', 1);
+	rect(context, 282, 57, 6, 2, '#1a1a1a');
+	rect(context, 294, 56, 5, 1, '#1a1a1a');
+	rect(context, 176, 60, 22, 16, '#2a3a2a');
+	rect(context, 175, 59, 24, 1, '#8a6a3a');
+	smallLettering(context, '12', 178, 62, '#f0f0f0');
+	smallLettering(context, '14', 188, 62, '#f0f0f0');
+	rect(context, 186, 61, 1, 13, '#f0f0f0');
+	rect(context, 180, 76, 2, 6, '#5a3a1a');
+	rect(context, 192, 76, 2, 6, '#5a3a1a');
+}
+
+//the cassette player beats out notes, pigeons shuffle on the wire, a leaf blows across the court and a cloud slides over the puddle
+function paintLife(context, time) {
+	const beat = Math.floor(time / 300),
+		leaf = time % 9000;
+
+	if (beat % 2)
+		rect(context, 37, 66, 2, 2, '#f03030');
+
+	for (let note = 0; note < 2; note++) {
+		const age = (time / 1800 + note / 2) % 1,
+			x = Math.round(44 + age * 10 + Math.sin(age * 9) * 2),
+			y = Math.round(60 - age * 18);
+
+		rect(context, x, y, 1, 4, fade('#1a1a1a', 1 - age));
+		rect(context, x - 1, y + 3, 2, 2, fade('#1a1a1a', 1 - age));
+	}
+
+	for (const [x, offset] of [[84, 0], [92, 5], [240, 2]]) {
+		const shuffle = (beat + offset) % 11 === 0 ? 1 : 0;
+		rect(context, x + shuffle, 40, 5, 3, '#6a6a78');
+		rect(context, x + 4 + shuffle, 38, 2, 2, '#5a5a68');
+	}
+
+	if (leaf < 5000)
+		rect(context, Math.round(leaf / 15), Math.round(170 + Math.sin(leaf / 260) * 5), 2, 1 + Math.floor(leaf / 180) % 2, '#c89030');
+
+	ellipse(context, 214 + Math.round(Math.sin(time / 4000) * 6), 130, 5, 1, fade('#ffffff', 0.4));
 }

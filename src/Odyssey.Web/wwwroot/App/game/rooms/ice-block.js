@@ -1,4 +1,4 @@
-import { gradient, rect } from '../../engine/paint.js';
+import { ellipse, fade, finish, gradient, rect, speckle, track } from '../../engine/paint.js';
 import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
 import { area, paintOn, plane } from '../view.js';
 
@@ -22,6 +22,11 @@ export default {
 	},
 	objects: [
 		sideExit('map', 'Prague', 'left', 'pragueMap'),
+		{
+			id: 'life',
+			baseline: 2,
+			draw: paintLife
+		},
 		{
 			id: 'block',
 			name: 'Block of flats',
@@ -133,8 +138,22 @@ export async function goBackUp(g) {
 function paintCorner(context) {
 	rect(context, corner.x, 40, corner.width, 159, '#8a8a7a');
 	rect(context, corner.x, 40, 3, 159, '#6a6a5a');
+	speckle(context, corner.x, 40, corner.width, 159, '#7a7a6a', 70, 131);
 	for (let y = 54; y < 199; y += 14)
 		rect(context, corner.x, y, corner.width, 1, '#7a7a6a');
+
+	rect(context, corner.x + 15, 40, 4, 159, '#5a5a52');
+	rect(context, corner.x + 15, 40, 1, 159, '#7a7a70');
+	for (const y of [70, 120, 170])
+		rect(context, corner.x + 14, y, 6, 2, '#3a3a36');
+
+	rect(context, corner.x + 4, 96, 10, 14, '#e8e0c8');
+	rect(context, corner.x + 5, 98, 8, 4, '#c02020');
+	rect(context, corner.x + 5, 104, 6, 1, '#3a3a3a');
+	rect(context, corner.x + 5, 106, 8, 1, '#3a3a3a');
+	track(context, [[corner.x + 3, 140], [corner.x + 8, 132], [corner.x + 10, 142], [corner.x + 14, 134]], '#2a8a9a', 1);
+	for (const [x, tall] of [[2, 6], [7, 4], [18, 7]])
+		track(context, [[corner.x + x, 199], [corner.x + x + 1, 199 - tall]], '#4a7a34', 1);
 }
 
 //now and then somebody empties a pot out of a window: a few drops fall down the facade
@@ -151,26 +170,146 @@ function paintPouring(context, time) {
 
 function paintBackground(context, width, height) {
 	gradient(context, 0, 0, width, 120, ['#9aa0a8', '#b8b8b0']);
-	rect(context, 0, 120, width, streetFloor - 120, '#7a7a70');
+	for (const [x, top, wide] of [[0, 58, 24], [300, 44, 20]]) {
+		rect(context, x, top, wide, 120 - top, '#8e9296');
+		for (let y = top + 4; y < 118; y += 6)
+			rect(context, x + 2, y, wide - 4, 3, '#6a7078');
+	}
 
-	//the block: three storeys of grey panels, four windows each, balconies in mismatched colours
+	rect(context, 0, 120, width, streetFloor - 120, '#7a7a70');
+	speckle(context, 0, 120, width, streetFloor - 120, '#5a7a44', 200, 132);
+	paintBlock(context);
+	paintYard(context);
+	paintPavement(context, width, height);
+	track(context, [[40, 172], [70, 168], [84, 180], [120, 184]], fade('#2a2a2a', 0.5), 1);
+	track(context, [[200, 190], [226, 184], [240, 192]], fade('#2a2a2a', 0.5), 1);
+	ellipse(context, 120, 190, 14, 3, fade('#8a98a8', 0.5));
+	for (let square = 0; square < 5; square++)
+		rect(context, 190 + square * 8, 174 + square % 2 * 2, 7, 5, fade('#f0f0e0', 0.25));
+
+	finish(context, width, height, { light: '#f0f0e0', shade: '#1a1a24', tone: 0.12, vignette: 0.4, colors: 192 });
+}
+
+//the block: stained panels, aerials on the roof, a different curtain in every window and a balcony in every wrong colour
+function paintBlock(context) {
 	paintOn(context, front, 0, 1, 0, 1, '#a8a898', '#8a8a7a', 0.35);
-	const balconies = ['#c04080', '#40a040', '#e0a020', '#4060c0'];
+	paintOn(context, front, 0, 1, 1, 1.03, '#5a5a52');
+	for (const up of [0.13, 0.41, 0.69, 0.97])
+		paintOn(context, front, 0, 1, up, up + 0.008, '#7a7a6c');
+
+	for (let along = 0.151; along < 1; along += 0.203)
+		paintOn(context, front, along, along + 0.004, 0, 1, '#7a7a6c');
+
+	for (const along of [0.2, 0.52, 0.74]) {
+		track(context, [front(along, 1.03), front(along, 1.16)], '#3a3a3a', 1);
+		track(context, [front(along - 0.02, 1.13), front(along + 0.02, 1.13)], '#3a3a3a', 1);
+		track(context, [front(along - 0.015, 1.09), front(along + 0.015, 1.09)], '#3a3a3a', 1);
+	}
+
+	ellipse(context, ...front(0.9, 1.07), 5, 4, '#c8c8c8');
+	const balconies = ['#c04080', '#40a040', '#e0a020', '#4060c0'],
+		curtains = ['#e8d890', '#c88080', '#80a8c8', '#d8d8d0', '#a0c890'];
+
 	for (let floor = 0; floor < 3; floor++) {
 		for (let i = 0; i < 4; i++) {
 			const along = 0.805 - i * 0.203,
-				up = 0.76 - floor * 0.28;
+				up = 0.76 - floor * 0.28,
+				clean = i === 1 && floor === 0;
 
 			if (floor === 2 && i === 2)
 				continue;
 
-			paintOn(context, front, along, along + 0.09, up, up + 0.15, i === 1 && floor === 0 ? '#a0c0e0' : '#4a5a6a');
-			paintOn(context, front, along - 0.01, along + 0.1, up - 0.035, up, balconies[(i + floor) % 4]);
+			paintOn(context, front, along + 0.02, along + 0.07, up - 0.2, up - 0.035, fade('#3a3a30', clean ? 0 : 0.18));
+			paintOn(context, front, along - 0.006, along + 0.096, up - 0.01, up + 0.16, '#d8d8c8');
+			paintOn(context, front, along, along + 0.09, up, up + 0.15, clean ? '#a0c0e0' : '#4a5a6a');
+			if (clean)
+				paintOn(context, front, along + 0.01, along + 0.03, up + 0.02, up + 0.13, '#d0e4f8');
+			else {
+				paintOn(context, front, along, along + 0.03, up, up + 0.15, curtains[(i * 2 + floor) % 5]);
+				paintOn(context, front, along + 0.07, along + 0.09, up, up + 0.15, curtains[(i * 2 + floor) % 5]);
+			}
+
+			paintOn(context, front, along + 0.043, along + 0.047, up, up + 0.15, '#d8d8c8');
+			paintOn(context, front, along - 0.01, along + 0.1, up - 0.035, up + 0.03, balconies[(i + floor) % 4]);
+			paintOn(context, front, along - 0.01, along + 0.1, up + 0.022, up + 0.03, fade('#ffffff', 0.35));
+			paintOn(context, front, along - 0.01, along + 0.1, up - 0.035, up - 0.02, fade('#1a1a1a', 0.35));
+			for (let rust = 0.01; rust < 0.09; rust += 0.03)
+				paintOn(context, front, along + rust, along + rust + 0.004, up - 0.09, up - 0.035, fade('#8a4a2a', clean ? 0 : 0.5));
 		}
 	}
 
+	paintOn(context, front, 0.66, 0.68, 0.5, 0.56, '#c8c8c8');
+	paintOn(context, front, 0.25, 0.3, 0.8, 0.84, '#8a8a8a');
+	paintOn(context, front, 0.34, 0.457, 0, 0.4, '#6a6a60');
 	paintOn(context, front, 0.35, 0.447, 0, 0.38, '#4a4a40');
+	paintOn(context, front, 0.36, 0.395, 0.1, 0.34, '#6a7a88');
+	paintOn(context, front, 0.402, 0.437, 0.1, 0.34, '#6a7a88');
+	paintOn(context, front, 0.36, 0.437, 0.2, 0.21, '#4a4a40');
+	paintOn(context, front, 0.405, 0.412, 0.16, 0.2, '#c8c8c8');
+	paintOn(context, front, 0.37, 0.43, 0.4, 0.43, '#f0e8b0');
 	paintOn(context, front, 0.31, 0.34, 0.17, 0.31, '#3a3a3a');
+	for (let bell = 0; bell < 15; bell++) {
+		const along = 0.314 + bell % 3 * 0.008,
+			up = 0.18 + Math.floor(bell / 3) * 0.025;
+
+		paintOn(context, front, along, along + 0.004, up, up + 0.012, '#c8c8b8');
+	}
+
+	paintOn(context, front, 0.46, 0.54, 0.14, 0.24, '#5a6a5a');
+	for (let box = 0.465; box < 0.535; box += 0.014)
+		paintOn(context, front, box, box + 0.01, 0.16, 0.22, '#3a4a3a');
+
+	track(context, [front(0.2, 0.05), front(0.23, 0.14), front(0.26, 0.06), front(0.29, 0.13)], '#c04080', 1);
 	paintOn(context, front, 0.146, 0.171, 0.63, 0.665, '#3a3a3a');
-	paintPavement(context, width, height);
+	paintOn(context, front, 0.13, 0.19, 0, 0.3, fade('#6a5a3a', 0.25));
+}
+
+//in front of the block: the bins, the frame for beating carpets with a rug on it, and a bench nobody sits on
+function paintYard(context) {
+	for (const [x, color] of [[36, '#3a6a3a'], [52, '#3a4a8a']]) {
+		rect(context, x, 138, 13, 18, color);
+		rect(context, x - 1, 136, 15, 3, '#2a2a2a');
+		rect(context, x + 9, 139, 4, 17, fade('#1a1a1a', 0.3));
+		rect(context, x + 1, 154, 3, 3, '#1a1a1a');
+		rect(context, x + 9, 154, 3, 3, '#1a1a1a');
+	}
+
+	rect(context, 44, 133, 5, 3, '#e8e0c8');
+	rect(context, 90, 126, 2, 30, '#5a5a5a');
+	rect(context, 118, 126, 2, 30, '#5a5a5a');
+	rect(context, 88, 126, 34, 2, '#5a5a5a');
+	rect(context, 96, 128, 18, 16, '#8a2a3a');
+	rect(context, 98, 130, 14, 12, '#a84a4a');
+	rect(context, 102, 133, 6, 6, '#e0c040');
+	rect(context, 208, 148, 28, 2, '#6a4a2a');
+	rect(context, 208, 142, 28, 2, '#6a4a2a');
+	rect(context, 210, 150, 2, 7, '#3a3a3a');
+	rect(context, 232, 150, 2, 7, '#3a3a3a');
+	ellipse(context, 236, 156, 8, 2, fade('#5a4a2a', 0.6));
+}
+
+//a television flickers behind a curtain, washing sways on a balcony, pigeons sit on the roof and a plastic bag crosses the pavement
+function paintLife(context, time) {
+	const flicker = ['#8ab0e8', '#c8d8f0', '#6a88c0', '#e8e0c0'][Math.floor(time / 170) * 7 % 4],
+		sway = Math.round(Math.sin(time / 700) * 1.5),
+		bag = time % 12000;
+
+	paintOn(context, front, 0.23, 0.26, 0.5, 0.6, fade(flicker, 0.7));
+	const [x, y] = front(0.8, 0.6);
+	track(context, [front(0.895, 0.62), front(0.795, 0.62)], '#3a3a3a', 1);
+	for (const [offset, wide, color] of [[2, 5, '#f0f0f0'], [9, 4, '#c02020'], [15, 6, '#4060c0']])
+		rect(context, x + offset + sway, y - 1, wide, 7 + offset % 3, color);
+
+	for (const [along, offset] of [[0.4, 0], [0.43, 900], [0.62, 400]]) {
+		const [roofX, roofY] = front(along, 1.03),
+			bob = (time + offset) % 2100 < 250 ? 1 : 0;
+
+		rect(context, roofX, roofY - 3, 5, 3, '#5a5a68');
+		rect(context, roofX + 4, roofY - 5 + bob, 2, 2, '#4a4a58');
+	}
+
+	if (bag < 7000) {
+		const puff = Math.floor(bag / 250) % 2;
+		rect(context, Math.round(bag / 20), Math.round(186 - Math.abs(Math.sin(bag / 500)) * 8), 4 + puff, 4 - puff, fade('#f0f0f0', 0.85));
+	}
 }

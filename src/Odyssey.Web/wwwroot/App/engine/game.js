@@ -896,7 +896,7 @@ export class Game {
 		if (picture)
 			context.drawImage(picture.source, 0, 0, picture.width, picture.height);
 
-		this.text.draw(context, this.t(this.definition.name ?? ''),logicalWidth / 2, 28, { color: colors.title, scale: 3 });
+		this.text.drawLogo(context, this.t(this.definition.name ?? ''), logicalWidth / 2, 18);
 	}
 
 	_renderWorld(context) {

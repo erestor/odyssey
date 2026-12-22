@@ -15,7 +15,7 @@ export async function openTitleMenu(game) {
 		t = text => game.t(text);
 
 	game.openOverlay(new Menu(game, {
-		top: 112,
+		top: 76,
 		items: [
 			{ label: t('New game'), action: () => game.newGame() },
 			{ label: t('Continue'), action: () => game.loadGame(latest.slot), disabled: () => !latest },

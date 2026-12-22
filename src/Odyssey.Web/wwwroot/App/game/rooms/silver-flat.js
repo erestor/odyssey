@@ -1,4 +1,4 @@
-import { polygon, rect, seeded } from '../../engine/paint.js';
+import { ellipse, fade, finish, glow, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { area, paintOn, plane } from '../view.js';
 
 //the flat is seen from a corner: the sofa, the computer, the TV and the door are along the wall running to the left,
@@ -38,6 +38,11 @@ export default {
 		});
 	},
 	objects: [
+		{
+			id: 'life',
+			baseline: 2,
+			draw: paintLife
+		},
 		{
 			id: 'door',
 			name: 'Door',
@@ -156,29 +161,158 @@ function paintBackground(context, width, height) {
 	paintOn(context, left, 0, 1, 0, 1, '#8a9a7a', '#7a8a6a', 0.35);
 	paintOn(context, right, 0, 1, 0, 1, '#809070', '#708060', 0.35);
 	polygon(context, [...left(1), ...left(0), ...right(1), width, height, 0, height], '#8a6a4a', '#7a5a3a', 0.3);
+	paintWalls(context);
+	paintFloor(context);
+	paintLeft(context);
+	paintShelves(context);
+	finish(context, width, height, { light: '#fff0c8', shade: '#1a1c14', tone: 0.14, vignette: 0.45, colors: 192 });
+}
 
-	//the sofa, the desk with the computer, the TV on its stand and the door
+//striped paper down the long wall, a picture rail and skirting on both, and the things a reviewer hangs up: a poster, a clock, a calendar
+function paintWalls(context) {
+	for (let along = 0.02; along < 1; along += 0.04)
+		paintOn(context, left, along, along + 0.008, 0.04, 0.9, fade('#6a7a5a', 0.5));
+
+	for (const wall of [left, right]) {
+		paintOn(context, wall, 0, 1, 0.9, 0.92, '#5a4a30');
+		paintOn(context, wall, 0, 1, 0, 0.04, '#5a3a20');
+		paintOn(context, wall, 0, 1, 0.035, 0.04, '#7a5230');
+	}
+
+	rect(context, 199, 20, 2, 108, fade('#3a4a2a', 0.5));
+	paintOn(context, left, 0.1, 0.3, 0.48, 0.82, '#1a1a2a');
+	paintOn(context, left, 0.11, 0.29, 0.5, 0.8, '#2a3a6a');
+	paintOn(context, left, 0.14, 0.26, 0.56, 0.7, '#e0c040');
+	paintOn(context, left, 0.16, 0.24, 0.6, 0.66, '#c03030');
+	paintOn(context, left, 0.13, 0.27, 0.51, 0.54, '#e8e0d0');
+	ellipse(context, ...left(0.49, 0.72), 7, 8, '#3a2a1a');
+	ellipse(context, ...left(0.49, 0.72), 5, 6, '#f0f0e0');
+	paintOn(context, left, 0.62, 0.72, 0.56, 0.78, '#e8e0d0');
+	paintOn(context, left, 0.62, 0.72, 0.72, 0.78, '#c02020');
+	for (let row = 0.58; row < 0.71; row += 0.035)
+		paintOn(context, left, 0.63, 0.71, row, row + 0.012, '#8a8a8a');
+
+	rect(context, 150, 0, 1, 14, '#2a2a2a');
+	polygon(context, [140, 22, 146, 14, 156, 14, 162, 22], '#c8a060');
+	rect(context, 140, 22, 22, 2, '#f8e8a0');
+}
+
+//floor boards, a worn rug, a low table with magazines, mugs and a pizza box, and the cable to the Sega across it all
+function paintFloor(context) {
+	for (let board = 1; board < 9; board++)
+		track(context, [[0, 168 + board * 5], [200, 128 + board * 2], [320, 152 + board * 4]], fade('#4a3018', 0.25), 1);
+
+	polygon(context, [96, 172, 196, 150, 262, 164, 160, 192], '#7a3a3a', '#6a3030', 0.3);
+	polygon(context, [104, 172, 196, 153, 252, 164, 160, 188], '#8a4a3a', '#7a3a3a', 0.3);
+	polygon(context, [140, 172, 196, 160, 226, 166, 168, 180], '#c8a060', '#b89050', 0.3);
+	polygon(context, [126, 160, 166, 152, 190, 158, 150, 167], '#6a4a2a');
+	polygon(context, [126, 160, 150, 167, 150, 170, 126, 163], '#4a3018');
+	polygon(context, [150, 167, 190, 158, 190, 161, 150, 170], '#5a3a20');
+	rect(context, 128, 163, 2, 8, '#4a3018');
+	rect(context, 150, 170, 2, 8, '#4a3018');
+	rect(context, 187, 161, 2, 7, '#4a3018');
+	polygon(context, [140, 158, 152, 156, 158, 159, 146, 161], '#e8e0d0');
+	polygon(context, [141, 158, 151, 156.5, 152, 157.5, 142, 159], '#c02020');
+	polygon(context, [160, 155, 170, 153, 176, 156, 166, 158], '#e8d8b0');
+	rect(context, 172, 157, 4, 4, '#f0f0f0');
+	rect(context, 176, 158, 1, 2, '#f0f0f0');
+	rect(context, 134, 159, 3, 4, '#3a6a9a');
+	track(context, [left(0.7, 0.2), [70, 172], [96, 178], [118, 176]], '#1a1a1a', 1);
+	rect(context, 116, 174, 8, 4, '#2a2a2a');
+	rect(context, 118, 175, 2, 1, '#c02020');
+	speckle(context, 20, 170, 290, 28, '#5a4028', 60, 201);
+}
+
+//along the long wall: the sofa with its cushions and blanket, the desk with the 486, the TV on its stand with the Sega, and the door
+function paintLeft(context) {
 	paintOn(context, left, 0.08, 0.34, 0, 0.26, '#6a2e2e');
+	paintOn(context, left, 0.08, 0.34, 0.22, 0.26, '#7a3a3a');
 	paintOn(context, left, 0.08, 0.34, -0.08, 0.14, '#7a3a3a');
+	paintOn(context, left, 0.08, 0.34, 0.12, 0.14, '#8a4a4a');
+	paintOn(context, left, 0.205, 0.215, -0.08, 0.26, '#5a2424');
+	paintOn(context, left, 0.06, 0.09, -0.08, 0.2, '#5a2424');
+	paintOn(context, left, 0.33, 0.36, -0.08, 0.2, '#5a2424');
+	paintOn(context, left, 0.1, 0.16, 0.13, 0.22, '#e0c040');
+	paintOn(context, left, 0.26, 0.33, 0.02, 0.2, '#3a5a8a');
+	paintOn(context, left, 0.26, 0.33, 0.1, 0.12, '#e8e0d0');
 	paintOn(context, left, 0.38, 0.6, 0.2, 0.23, '#5a3a20');
+	paintOn(context, left, 0.38, 0.6, 0.225, 0.23, '#7a5230');
 	paintOn(context, left, 0.39, 0.41, 0, 0.2, '#4a3018');
 	paintOn(context, left, 0.57, 0.59, 0, 0.2, '#4a3018');
+	paintOn(context, left, 0.5, 0.57, 0.02, 0.19, '#c8c0b0');
+	paintOn(context, left, 0.51, 0.56, 0.14, 0.17, '#3a3a3a');
+	paintOn(context, left, 0.51, 0.56, 0.1, 0.11, '#8a8478');
 	paintOn(context, left, 0.42, 0.56, 0.24, 0.46, '#c8c0b0');
+	paintOn(context, left, 0.42, 0.56, 0.44, 0.46, '#e0d8c8');
 	paintOn(context, left, 0.44, 0.54, 0.29, 0.43, '#204060');
+	paintOn(context, left, 0.455, 0.5, 0.33, 0.4, '#40a060');
+	paintOn(context, left, 0.5, 0.525, 0.31, 0.36, '#e0c040');
+	paintOn(context, left, 0.46, 0.52, 0.23, 0.245, '#a8a090');
+	paintOn(context, left, 0.4, 0.42, 0.23, 0.3, '#f0f0f0');
+	paintOn(context, left, 0.385, 0.4, 0.23, 0.27, '#2a2a2a');
 	paintOn(context, left, 0.66, 0.76, 0, 0.2, '#4a3a2a');
+	paintOn(context, left, 0.66, 0.76, 0.19, 0.2, '#6a5438');
+	paintOn(context, left, 0.67, 0.75, 0.04, 0.16, '#3a2c1e');
+	paintOn(context, left, 0.68, 0.74, 0.06, 0.1, '#1a1a1a');
 	paintOn(context, left, 0.64, 0.78, 0.2, 0.42, '#2a2a2a');
+	paintOn(context, left, 0.64, 0.78, 0.4, 0.42, '#3a3a3a');
 	paintOn(context, left, 0.655, 0.765, 0.24, 0.39, '#3a5a8a');
+	paintOn(context, left, 0.7, 0.705, 0.42, 0.5, '#8a8a8a');
+	track(context, [left(0.702, 0.5), left(0.68, 0.56)], '#8a8a8a', 1);
+	track(context, [left(0.702, 0.5), left(0.725, 0.56)], '#8a8a8a', 1);
+	paintOn(context, left, 0.83, 0.98, 0, 0.64, '#4a3018');
 	paintOn(context, left, 0.84, 0.97, 0, 0.62, '#6a4a2a');
+	paintOn(context, left, 0.86, 0.95, 0.34, 0.58, '#5c3e22');
+	paintOn(context, left, 0.86, 0.95, 0.04, 0.28, '#5c3e22');
 	paintOn(context, left, 0.86, 0.875, 0.28, 0.32, '#c8a848');
+	paintOn(context, left, 0.79, 0.82, 0.5, 0.52, '#3a2a1a');
+	paintOn(context, left, 0.795, 0.815, 0.26, 0.5, '#3a4a6a');
+}
 
-	//the shelves full of boxes
+//the shelves: the Sierra shelf hanging on its one nail, a little crooked, and the bookcase of older games on its feet beside it
+function paintShelves(context) {
 	for (const [from, to, colour, other] of shelves) {
+		paintOn(context, right, from - 0.008, to + 0.008, 0.09, 0.76, '#3a2410');
 		paintOn(context, right, from, to, 0.1, 0.75, '#5a3a20');
 		for (let row = 0; row < 4; row++) {
+			paintOn(context, right, from, to, 0.125 + row * 0.15, 0.14 + row * 0.15, '#7a5230');
 			for (let box = 0; box < 6; box++) {
-				const along = from + 0.015 + box * (to - from - 0.02) / 6;
-				paintOn(context, right, along, along + (to - from) / 9, 0.14 + row * 0.15, 0.26 + row * 0.15, box % 2 ? colour : other);
+				const along = from + 0.015 + box * (to - from - 0.02) / 6,
+					tall = (box * 5 + row * 3) % 4 * 0.008;
+
+				paintOn(context, right, along, along + (to - from) / 9, 0.14 + row * 0.15, 0.26 + row * 0.15 - tall, box % 2 ? colour : other);
+				paintOn(context, right, along, along + (to - from) / 9, 0.2 + row * 0.15, 0.22 + row * 0.15, '#e8e0d0');
+				paintOn(context, right, along, along + 0.006, 0.14 + row * 0.15, 0.26 + row * 0.15 - tall, fade('#ffffff', 0.2));
 			}
 		}
 	}
+
+	const [nailX, nailY] = right(0.28, 0.8).map(Math.round);
+	track(context, [right(0.2, 0.75), [nailX, nailY], right(0.36, 0.75)], '#2a2a1a', 1);
+	rect(context, nailX, nailY - 1, 2, 2, '#c8c8c8');
+	track(context, [[nailX + 1, nailY + 1], [nailX + 4, nailY + 7], [nailX + 2, nailY + 12]], fade('#3a4a2a', 0.7), 1);
+	paintOn(context, right, 0.54, 0.9, 0, 0.1, '#4a3018');
+	paintOn(context, right, 0.56, 0.88, 0.02, 0.08, '#5a3a20');
+	paintOn(context, right, 0.92, 0.99, 0, 0.3, '#3a6a3a');
+	paintOn(context, right, 0.93, 0.98, 0, 0.1, '#8a5a3a');
+	paintOn(context, right, 0.6, 0.7, 0.76, 0.84, '#c8a848');
+	paintOn(context, right, 0.74, 0.8, 0.76, 0.86, '#e8e0d0');
+}
+
+//the lamp is on, the TV runs the Sega's demo, the game on the 486 waits with its turbo light lit, and the clock goes
+function paintLife(context, time) {
+	const hand = time / 60000 * Math.PI * 2,
+		[clockX, clockY] = left(0.49, 0.72),
+		frame = Math.floor(time / 400);
+
+	glow(context, 151, 26, 60, 40, '#f8e8a0', 0.3);
+	paintOn(context, left, 0.655, 0.765, 0.24, 0.39, ['#3a5a8a', '#4a6a9a', '#3a6a7a'][frame % 3]);
+	paintOn(context, left, 0.67 + frame % 5 * 0.015, 0.69 + frame % 5 * 0.015, 0.27, 0.31, '#f0e040');
+	paintOn(context, left, 0.655, 0.765, 0.24, 0.26, '#3a8a3a');
+	if (frame % 2)
+		paintOn(context, left, 0.45, 0.455, 0.3, 0.32, '#e8e0d0');
+
+	paintOn(context, left, 0.553, 0.562, 0.15, 0.16, Math.floor(time / 900) % 5 ? '#f0c020' : '#806010');
+	track(context, [[clockX, clockY], [clockX + Math.sin(hand) * 4, clockY - Math.cos(hand) * 5]], '#1a1a1a', 1);
+	track(context, [[clockX, clockY], [clockX - 2, clockY - 2]], '#1a1a1a', 1);
 }
