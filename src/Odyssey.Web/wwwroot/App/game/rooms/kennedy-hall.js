@@ -1,5 +1,7 @@
-import { dither, ellipse, fade, finish, glow, polygon, rect, track } from '../../engine/paint.js';
-import { paintRoom } from '../view.js';
+import { ellipse, fade, finish, glow, polygon, rect, track } from '../../engine/paint.js';
+import { paintShaded, paintShadows } from '../view.js';
+
+const sun = '#fff0c0';
 
 //the hall of Kennedy's villa: statues, candlesticks and the fax that brings Kennedy his money
 export default {
@@ -101,48 +103,70 @@ function paintFlames(context, time) {
 	}
 }
 
+//the afternoon sun comes in through the tall window on the left: it lies across the floor in front of it and lights the back wall
+//most near the window and the right wall that faces it; the statues and the furniture are lit on their left and throw their
+//shadows to the right, the left wall around the window is in its own shade, and the chandelier and candles add warm spots
 function paintBackground(context, width, height) {
 	//seen from the door down the middle of the hall: statues, the table and the fax along the back wall, marble all the way to it
-	dither(context, 30, 14, 260, 142, '#d8c8a8', '#c8b898', 0.3);
-	paintRoom(context, width, height, [30, 14, 290, 156], { ceiling: '#8a6a3a', side: '#c8b898', sideDither: '#b8a888', floor: '#e8e0d0', floorDither: '#d0c8b8' });
+	paintShaded(context, [30, 14, 290, 14, 290, 156, 30, 156], ['#ead6aa', '#dcc69c', '#c8b28a', '#bca680'], 16, true);
+	paintShaded(context, [0, 0, 320, 0, 290, 14, 30, 14], ['#4a3820', '#7a5c32'], 8);
+	paintShaded(context, [0, 0, 30, 14, 30, 156, 0, 200], ['#8a7656', '#a8946e'], 8, true);
+	paintShaded(context, [320, 0, 290, 14, 290, 156, 320, 200], ['#e6d0a2', '#d2bc90'], 8, true);
+	paintShaded(context, [30, 156, 290, 156, 320, 200, 0, 200], ['#d4cab6', '#e8e0ce', '#dcd2c0'], 12);
+	for (const [y, alpha] of [[22, 0.18], [30, 0.12], [38, 0.06]])
+		rect(context, 30, y, 260, 8, fade('#3a2a1a', alpha));
+
+	glow(context, 30, 96, 70, 70, sun, 0.18, 16);
 	paintWalls(context);
 	paintFloor(context, width, height);
+	paintCastShadows(context, width, height);
 	paintStatues(context);
 	paintFurniture(context);
 	paintChandelier(context);
-	finish(context, width, height, { light: '#fff0c8', shade: '#2a1a1a', tone: 0.15, vignette: 0.4, colors: 192 });
+	polygon(context, [22, 46, 22, 128, 112, 186, 72, 160], fade(sun, 0.07));
+	finish(context, width, height, { light: '#fff0c8', shade: '#2a1a1a', tone: 0.18, vignette: 0.4, colors: 192 });
 }
 
 //panelled walls with gilt mouldings, niches for the statues, Kennedy's portrait, a framed cover, and a tall window on the left
 function paintWalls(context) {
 	rect(context, 30, 14, 260, 6, '#c8a848');
-	rect(context, 30, 20, 260, 2, '#8a6a3a');
-	rect(context, 30, 124, 260, 32, '#b8a078');
+	rect(context, 30, 14, 260, 1, '#e8cc70');
+	rect(context, 30, 20, 260, 2, '#6a4a2a');
+	paintShaded(context, [30, 124, 290, 124, 290, 156, 30, 156], ['#c4aa7e', '#b09670', '#9c8462'], 12, true);
 	rect(context, 30, 124, 260, 2, '#c8a848');
 	for (let x = 34; x < 286; x += 28) {
-		rect(context, x, 130, 22, 22, '#a89068');
-		rect(context, x, 130, 22, 1, '#d0b888');
+		rect(context, x, 130, 22, 22, fade('#5a4028', 0.14));
+		rect(context, x, 130, 22, 1, fade('#fff0c8', 0.4));
+		rect(context, x, 130, 1, 22, fade('#fff0c8', 0.3));
 	}
 
 	for (const x of [30, 150, 284]) {
-		rect(context, x, 22, 6, 134, '#e8dcc0');
-		rect(context, x + 4, 22, 2, 134, '#b8a888');
+		rect(context, x, 22, 6, 134, '#ece0c4');
+		rect(context, x, 22, 1, 134, '#fff8e4');
+		rect(context, x + 4, 22, 2, 134, '#b4a080');
 		rect(context, x - 1, 22, 8, 4, '#c8a848');
 	}
 
+	//the niches: their left side shades the inside, their right side catches the light
 	for (const x of [60, 106]) {
-		rect(context, x, 78, 38, 78, '#a89474');
-		ellipse(context, x + 19, 78, 19, 12, '#a89474');
-		rect(context, x + 32, 74, 6, 82, '#96825f');
-		rect(context, x, 72, 1, 84, '#e8dcc0');
+		paintShaded(context, [x, 78, x + 38, 78, x + 38, 156, x, 156], ['#8a7656', '#a89474', '#b8a482'], 8, true);
+		ellipse(context, x + 19, 78, 19, 12, '#9a8664');
+		rect(context, x, 66, 38, 12, fade('#3a2a1a', 0.1));
+		rect(context, x, 74, 6, 82, fade('#3a2a1a', 0.2));
+		rect(context, x + 32, 74, 6, 82, '#bca886');
+		rect(context, x + 37, 72, 1, 84, '#f0e4c8');
+		rect(context, x, 72, 1, 84, '#8a7656');
 	}
 
 	rect(context, 168, 40, 44, 56, '#c8a848');
+	rect(context, 168, 40, 44, 1, '#f0d878');
+	rect(context, 168, 40, 1, 56, '#f0d878');
 	rect(context, 170, 42, 40, 52, '#8a6a20');
 	rect(context, 172, 44, 36, 48, '#3a4a5a');
 	rect(context, 180, 66, 20, 26, '#2a2a3a');
 	rect(context, 188, 66, 4, 10, '#f0f0f0');
 	ellipse(context, 190, 58, 7, 8, '#d8b090');
+	rect(context, 194, 54, 3, 10, '#b88a6a');
 	rect(context, 183, 50, 14, 4, '#c8c8c8');
 	rect(context, 189, 68, 2, 6, '#c02020');
 	rect(context, 250, 54, 28, 38, '#2a2a2a');
@@ -152,17 +176,26 @@ function paintWalls(context) {
 	rect(context, 260, 70, 8, 6, '#f0f0f0');
 	rect(context, 254, 83, 20, 1, '#f0f0f0');
 	rect(context, 254, 86, 14, 1, '#f0f0f0');
-	polygon(context, [6, 34, 24, 42, 24, 132, 6, 148], '#f8f4e0');
-	polygon(context, [8, 40, 22, 46, 22, 128, 8, 142], '#a8d0f0');
-	polygon(context, [8, 96, 22, 94, 22, 128, 8, 142], '#6aa84a');
-	track(context, [[15, 43], [15, 135]], '#f8f4e0', 1);
-	track(context, [[8, 90], [22, 88]], '#f8f4e0', 1);
-	polygon(context, [4, 30, 10, 33, 12, 110, 4, 150], '#8a2a3a');
-	polygon(context, [26, 40, 21, 38, 20, 106, 26, 134], '#8a2a3a');
-	track(context, [[3, 30], [27, 40]], '#c8a848', 2);
+	paintWindow(context);
 	polygon(context, [296, 50, 314, 40, 314, 110, 296, 104], '#c8a848');
+	polygon(context, [296, 50, 314, 40, 314, 41, 296, 51], '#f0d878');
 	polygon(context, [298, 53, 312, 45, 312, 106, 298, 101], '#3a6a4a');
 	polygon(context, [298, 80, 312, 78, 312, 106, 298, 101], '#5a8a3a');
+	polygon(context, [298, 53, 312, 45, 312, 60, 298, 66], '#6a9ab8');
+}
+
+//the tall window on the left: the lawn and the sky in the afternoon, the light round it on the wall, and its curtains
+function paintWindow(context) {
+	glow(context, 15, 90, 26, 64, sun, 0.3, 14);
+	polygon(context, [6, 34, 24, 42, 24, 132, 6, 148], '#fcf6e0');
+	paintShaded(context, [8, 40, 22, 46, 22, 94, 8, 96], ['#9cc8ec', '#d8ecf4'], 8);
+	paintShaded(context, [8, 96, 22, 94, 22, 128, 8, 142], ['#8ac05a', '#5a9a40'], 8);
+	track(context, [[15, 43], [15, 135]], '#fcf6e0', 1);
+	track(context, [[8, 90], [22, 88]], '#fcf6e0', 1);
+	paintShaded(context, [4, 30, 10, 33, 12, 110, 4, 150], ['#7a2232', '#9a3242', '#6a1a2a'], 8, true);
+	paintShaded(context, [26, 40, 21, 38, 20, 106, 26, 134], ['#b04a5a', '#8a2a3a'], 6, true);
+	track(context, [[3, 30], [27, 40]], '#c8a848', 2);
+	track(context, [[3, 30], [27, 40]], fade('#fff0a0', 0.5), 1);
 }
 
 //black and white marble with a red runner from the door, and the day from the window lying across it
@@ -177,16 +210,36 @@ function paintFloor(context, width, height) {
 
 			const x = 30 + column * 26;
 			polygon(context, [at(x, rows[row]), rows[row], at(x + 26, rows[row]), rows[row], at(x + 26, rows[row + 1]), rows[row + 1],
-				at(x, rows[row + 1]), rows[row + 1]], '#4a4a52', '#40404a', 0.3);
+				at(x, rows[row + 1]), rows[row + 1]], '#464650');
 		}
 	}
 
-	polygon(context, [146, 156, 174, 156, at(174, height), height, at(146, height), height], '#a82a30', '#982228', 0.3);
+	polygon(context, [146, 156, 174, 156, at(174, height), height, at(146, height), height], '#a42830');
 	polygon(context, [146, 156, 148, 156, at(148, height), height, at(146, height), height], '#c8a848');
 	polygon(context, [172, 156, 174, 156, at(174, height), height, at(172, height), height], '#c8a848');
-	polygon(context, [20, 160, 70, 160, 110, 186, 10, 190], fade('#fff8d8', 0.2));
+	for (const [y, alpha] of [[186, 0.06], [192, 0.12]])
+		rect(context, 0, y, width, height - y, fade('#2a1a1a', alpha));
+
+	polygon(context, [20, 160, 70, 160, 110, 186, 10, 190], fade('#fff8d8', 0.4));
+	polygon(context, [26, 163, 66, 163, 98, 183, 18, 186], fade('#fff8d8', 0.2));
 	for (const [x, wide] of [[79, 30], [125, 30], [188, 52], [264, 32]])
 		rect(context, x - wide / 2, 157, wide, 5, fade('#f8f4ec', 0.25));
+}
+
+//the shadows the window light throws to the right: of the statues on their niches and on the floor, the tall clock, the fax stand,
+//the palm and the console table
+function paintCastShadows(context, width, height) {
+	const shapes = [[228, 84, 244, 88, 244, 156, 238, 156], [280, 131, 288, 134, 288, 156, 280, 156], [212, 141, 218, 144, 218, 156, 212, 156],
+		[238, 156, 254, 156, 262, 160, 244, 160], [280, 156, 292, 156, 300, 160, 286, 160], [166, 156, 214, 156, 226, 159, 174, 159],
+		[52, 141, 58, 143, 58, 156, 52, 156], [52, 156, 58, 156, 64, 159, 56, 159]];
+
+	for (const x of [64, 110]) {
+		shapes.push([x + 21, 90, x + 26, 94, x + 26, 138, x + 21, 138]);
+		shapes.push([x + 30, 140, x + 35, 143, x + 35, 156, x + 30, 156]);
+		shapes.push([x + 4, 156, x + 32, 156, x + 46, 161, x + 16, 161]);
+	}
+
+	paintShadows(context, width, height, shapes, '#3a2a28', 0.35);
 }
 
 //two game heroes in marble on their plinths: a knight with his sword up, and a pilot with a helmet and a blaster
@@ -202,6 +255,10 @@ function paintStatues(context) {
 		rect(context, x + 18, 96, 4, 24, '#c8c8c0');
 		ellipse(context, x + 15, 89, 5, 6, '#e8e8e0');
 		rect(context, x + 17, 86, 3, 8, '#c8c8c0');
+		rect(context, x - 2, 138, 34, 1, '#f8f8f0');
+		rect(context, x, 141, 1, 15, '#d0d0c8');
+		rect(context, x + 8, 96, 1, 24, '#fcfcf4');
+		rect(context, x + 9, 118, 1, 20, '#fcfcf4');
 	}
 
 	rect(context, 68, 98, 5, 14, '#e8e8e0');
@@ -262,6 +319,7 @@ function paintFurniture(context) {
 
 //the chandelier: gilt arms, candles and crystal drops
 function paintChandelier(context) {
+	glow(context, 160, 24, 60, 30, '#f8e8a0', 0.3, 14);
 	rect(context, 159, 0, 2, 22, '#c8a848');
 	ellipse(context, 160, 24, 5, 3, '#e0c060');
 	rect(context, 134, 27, 52, 3, '#c8a848');
@@ -272,8 +330,6 @@ function paintChandelier(context) {
 		rect(context, x, 30, 1, 4 + x % 3, '#d8f0f8');
 		rect(context, x + 4, 30, 1, 7 - x % 3, '#b8d8e8');
 	}
-
-	glow(context, 160, 24, 60, 30, '#f8e8a0', 0.4);
 }
 
 //the crystals twinkle, the pendulum swings, the fax's lamp blinks and dust drifts in the light of the window

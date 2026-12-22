@@ -1,5 +1,5 @@
-import { dither, ellipse, fade, finish, glow, rect, speckle, track } from '../../engine/paint.js';
-import { smallLettering } from '../view.js';
+import { blend, ellipse, fade, finish, glow, rect, speckle, track } from '../../engine/paint.js';
+import { paintShaded, paintShadows, smallLettering } from '../view.js';
 import { andrewOut } from './andrew-street.js';
 
 const electricianStanding = g => g.flag('electricianCalled') && !g.flag('electricianDown'),
@@ -224,53 +224,88 @@ function paintElectrician(context, time, g) {
 	rect(context, 271, 136, 6, 4, '#8a8a8a');
 }
 
+//a stairwell with no window: one bare bulb at the upper left lights the landing, brightest round itself and on the floor under it,
+//and lays the shadows of the door frame, the bell and the meter to the right
 function paintBackground(context, width, height) {
-	dither(context, 0, 0, width, height, '#6a7a5a', '#5a6a4a', 0.3);
-	paintLanding(context, width);
+	paintLanding(context, width, height);
 	paintDoor(context);
 	paintThings(context);
-	finish(context, width, height, { light: '#f8e8b0', shade: '#14141c', tone: 0.18, vignette: 0.5, colors: 192 });
+	finish(context, width, height, { light: '#f8e0a8', shade: '#141420', tone: 0.18, vignette: 0.45, colors: 192 });
 }
 
 //the landing: cream over a green dado in oil paint, cracked and peeling, pipes up the corner, and worn tiles
-function paintLanding(context, width) {
-	rect(context, 0, 0, width, 70, '#a8a488');
-	speckle(context, 0, 0, width, 70, '#98947a', 200, 151);
+function paintLanding(context, width, height) {
+	paintShaded(context, [0, 0, width, 0, width, 70, 0, 70], ['#c8ba8a', '#a89e7c', '#847e6a', '#626052', '#4a4a42'], 24, true);
+	glow(context, 60, 22, 150, 100, '#ffe8b0', 0.4, 16);
+	glow(context, 60, 21, 40, 30, '#fff4c8', 0.6, 16);
+	speckle(context, 0, 0, width, 70, fade('#6a6450', 0.3), 200, 151);
+	paintShaded(context, [0, 73, width, 73, width, 146, 0, 146], ['#7c8c62', '#64744f', '#4c5840', '#3a4434', '#2e362c'], 20, true);
+	for (let step = 0; step < 5; step++)
+		rect(context, 0, 120 + step * 6, width, 26 - step * 6, fade('#1a1c1c', 0.06));
+
 	rect(context, 0, 70, width, 3, '#3a4a30');
-	track(context, [[20, 0], [28, 24], [22, 40], [34, 62]], '#7a765e', 1);
-	track(context, [[28, 24], [44, 30]], '#7a765e', 1);
+	rect(context, 0, 70, width, 1, '#6a7a52');
+	rect(context, 0, 73, width, 1, fade('#1a1c1c', 0.3));
+	track(context, [[20, 0], [28, 24], [22, 40], [34, 62]], '#7a705a', 1);
+	track(context, [[28, 24], [44, 30]], '#7a705a', 1);
+	track(context, [[21, 0], [29, 24], [23, 40], [35, 62]], fade('#f8f0d0', 0.3), 1);
 	for (const [x, y, wide, tall] of [[70, 84, 14, 10], [16, 120, 10, 14], [286, 98, 16, 12], [240, 30, 12, 8]]) {
-		rect(context, x, y, wide, tall, '#b8b09a');
-		rect(context, x + 2, y + tall, wide - 5, 2, '#b8b09a');
+		const plaster = x < 150 ? '#c8c0a0' : '#9a9682';
+		rect(context, x, y, wide, tall, plaster);
+		rect(context, x + 2, y + tall, wide - 5, 2, plaster);
+		rect(context, x, y + tall, wide, 1, fade('#1a1c1c', 0.35));
+		rect(context, x + wide, y + 1, 1, tall, fade('#1a1c1c', 0.35));
 	}
 
-	rect(context, 300, 0, 4, 150, '#7a7a6a');
-	rect(context, 308, 0, 3, 150, '#8a6a4a');
-	rect(context, 300, 0, 1, 150, '#9a9a8a');
-	for (const y of [40, 110])
+	rect(context, 300, 0, 4, 150, '#6a6a60');
+	rect(context, 308, 0, 3, 150, '#6e5844');
+	rect(context, 300, 0, 1, 150, '#9a9a88');
+	rect(context, 308, 0, 1, 150, '#9a7a5a');
+	rect(context, 304, 0, 3, 150, fade('#14141c', 0.35));
+	rect(context, 311, 0, 3, 150, fade('#14141c', 0.35));
+	for (const y of [40, 110]) {
 		rect(context, 298, y, 15, 3, '#4a4a40');
+		rect(context, 298, y, 15, 1, '#7a7a68');
+	}
 
-	rect(context, 0, 150, width, 50, '#5a5048');
+	paintShaded(context, [0, 150, width, 150, width, 176, 0, 176], ['#7a6c5e', '#665a50', '#504842', '#3e3a38'], 16, true);
 	rect(context, 0, 146, width, 4, '#3a3028');
+	rect(context, 0, 146, width, 1, '#5a4c3c');
 	for (let row = 0; row < 4; row++) {
 		for (let column = 0; column < 12; column++) {
 			if ((row + column) % 2)
-				rect(context, column * 28 - row * 6, 150 + row * 13, 28, 13, '#6a6058');
+				rect(context, column * 28 - row * 6, 150 + row * 13, 28, 13, fade('#c0a888', 0.16));
 		}
 	}
 
-	speckle(context, 0, 150, width, 50, '#3a3028', 160, 152);
+	glow(context, 60, 160, 110, 22, '#f8e0a8', 0.22, 14);
+	speckle(context, 0, 150, width, 50, fade('#2a2420', 0.5), 160, 152);
+	blend(context, 0, 178, width, height - 178, ['#3a322e', '#221e1e', '#141418'], 12);
 	rect(context, 0, 176, width, 2, '#2a2420');
-	rect(context, 0, 178, width, 22, fade('#1a1a1a', 0.3));
+	rect(context, 0, 176, width, 1, '#6a5a4a');
+	paintShadows(context, width, height, [
+		[214, 16, 222, 22, 222, 176, 214, 174],
+		[234, 84, 238, 88, 238, 100, 234, 96],
+		[244, 100, 247, 104, 247, 108, 244, 106],
+		[280, 28, 284, 32, 284, 66, 280, 62],
+		[267, 64, 270, 68, 270, 74, 267, 72],
+		[86, 92, 88, 94, 88, 106, 86, 104],
+		[206, 174, 216, 174, 232, 182, 210, 180],
+		[74, 172, 78, 174, 100, 180, 76, 176],
+		[99, 158, 104, 162, 112, 178, 99, 174]
+	], '#141018', 0.4);
 }
 
 //the door: panels and grain, brass at the lock and the letter slot, the sticker, the peephole, the bell with its card, and the mat
 function paintDoor(context) {
-	rect(context, 106, 16, 108, 158, '#4a3020');
-	rect(context, 106, 16, 108, 2, '#6a4a34');
-	rect(context, 114, 24, 92, 146, '#7a5030');
+	paintShaded(context, [106, 16, 214, 16, 214, 174, 106, 174], ['#5a3a26', '#4a3020', '#3a2418'], 8, true);
+	rect(context, 106, 16, 108, 2, '#8a6444');
+	rect(context, 106, 16, 2, 158, '#7a5838');
+	paintShaded(context, [114, 24, 206, 24, 206, 170, 114, 170], ['#946238', '#7e5232', '#6a4428', '#56361e'], 12, true);
+	rect(context, 114, 24, 92, 6, fade('#f8e0a8', 0.12));
+	rect(context, 114, 140, 92, 30, fade('#1a1010', 0.15));
 	for (let x = 118; x < 204; x += 7)
-		rect(context, x, 24, 1, 146, fade('#5a3a20', 0.35));
+		rect(context, x, 24, 1, 146, fade('#3a2414', 0.3));
 
 	for (const y of [34, 104]) {
 		rect(context, 124, y, 72, 56, '#6a4428');
@@ -310,14 +345,15 @@ function paintDoor(context) {
 	rect(context, 140, 126, 40, 6, '#c8a848');
 	rect(context, 142, 128, 36, 2, '#3a2a10');
 	rect(context, 220, 82, 14, 14, '#2a2a2a');
-	rect(context, 222, 84, 10, 10, '#d8d8c8');
+	rect(context, 222, 84, 10, 10, '#c8c8b8');
+	rect(context, 222, 84, 10, 2, '#e8e4d0');
 	ellipse(context, 227, 89, 3, 3, '#8a8a8a');
 	ellipse(context, 227, 89, 2, 2, '#c02020');
 	rect(context, 216, 98, 28, 8, '#f0f0e0');
 	smallLettering(context, 'ANDREW', 218, 99, '#2a2a6a');
 	track(context, [[227, 82], [227, 20], [214, 16]], '#3a3a3a', 1);
-	rect(context, 104, 166, 112, 10, '#3a3a2a');
-	rect(context, 104, 166, 112, 1, '#5a5a44');
+	paintShaded(context, [104, 166, 216, 166, 216, 176, 104, 176], ['#4a4a36', '#3a3a2a', '#2e2e22'], 8, true);
+	rect(context, 104, 166, 112, 1, '#6a6a50');
 	for (let x = 104; x < 216; x += 3)
 		rect(context, x, 175, 1, 2, '#5a5a44');
 
@@ -332,25 +368,33 @@ function paintThings(context) {
 		rect(context, 34 - box % 2 * 2, 166 - box * 6, 40, 1, '#c02020');
 		rect(context, 68 - box % 2 * 2, 167 - box * 6, 6, 5, '#c8c0b0');
 		ellipse(context, 50 - box % 2 * 2, 169 - box * 6, 3, 2, '#2a7a2a');
+		rect(context, 34 - box % 2 * 2, 171 - box * 6, 40, 1, fade('#2a2020', 0.4));
 	}
+
+	rect(context, 32, 146, 42, 26, fade('#1a1418', 0.12));
 
 	for (const x of [80, 87, 94]) {
 		rect(context, x, 160, 5, 14, fade('#d8f0f8', 0.8));
 		rect(context, x + 1, 155, 3, 5, fade('#d8f0f8', 0.8));
 		rect(context, x + 1, 154, 3, 2, x === 87 ? '#c02020' : '#c8c8d0');
 		rect(context, x, 170, 5, 4, x === 94 ? fade('#d8f0f8', 0.8) : '#f0f0f0');
+		rect(context, x + 3, 156, 2, 18, fade('#1a2030', 0.35));
+		rect(context, x, 157, 1, 12, fade('#fff8e0', 0.7));
 	}
 
-	rect(context, 6, 166, 24, 8, '#d8d0c0');
+	rect(context, 6, 166, 24, 8, '#e0d4bc');
 	for (let y = 167; y < 174; y += 2)
 		rect(context, 6, y, 24, 1, '#a8a090');
 
 	rect(context, 60, 0, 1, 14, '#1a1a1a');
 	rect(context, 58, 14, 5, 4, '#3a3a3a');
 	ellipse(context, 60, 21, 4, 5, '#f8f0c0');
+	ellipse(context, 59, 20, 2, 3, '#fffcf0');
 	rect(context, 76, 90, 10, 14, '#e8e0d0');
 	rect(context, 79, 94, 4, 6, '#c8c0b0');
 	rect(context, 250, 26, 30, 36, '#3a3a40');
+	rect(context, 250, 26, 30, 1, '#6a6a70');
+	rect(context, 250, 26, 1, 36, '#5a5a60');
 	rect(context, 252, 28, 26, 16, '#c8c8c0');
 	ellipse(context, 265, 36, 6, 6, '#f0f0e0');
 	rect(context, 254, 48, 22, 6, '#1a1a1a');
@@ -360,14 +404,16 @@ function paintThings(context) {
 	rect(context, 264, 62, 3, 10, '#5a5a5a');
 }
 
-//the bulb flickers with a moth round it, the meter's wheel turns, a spider hangs on its thread,
+//the bulb dips now and then with a moth round it, the meter's wheel turns, a spider hangs on its thread,
 //and while the power is on the colours of the game leak out under the door
 function paintLife(context, time, g) {
-	const lit = time % 6100 < 100 || time % 8300 < 60 ? 0.15 : 0.45,
+	const dip = time % 6100 < 100 || time % 8300 < 60,
 		hang = 20 + Math.round(Math.sin(time / 2600) * 8),
 		wheel = time / 700;
 
-	glow(context, 60, 22, 60, 50, '#f8f0c0', lit);
+	if (dip)
+		glow(context, 60, 30, 140, 100, '#14141c', 0.4, 12);
+
 	rect(context, Math.round(60 + Math.cos(time / 230) * 12), Math.round(24 + Math.sin(time / 170) * 8), 2, 1, '#d8d0b8');
 	rect(context, 300, 0, 1, hang, fade('#e8e8e8', 0.5));
 	rect(context, 299, hang, 3, 3, '#1a1a1a');

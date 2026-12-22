@@ -1,4 +1,4 @@
-import { ellipse, fade, gradient, paintDots, polygon, rect } from '../engine/paint.js';
+import { blend, ellipse, fade, paintDots, polygon, rect } from '../engine/paint.js';
 
 //shared parts of the Brno street screens: the pavement, the exits at the sides and the hotline booth
 export const streetFloor = 156;
@@ -186,5 +186,5 @@ export function paintTrolleybus(context, middle, y, width, coming) {
 }
 
 export function paintPavement(context, width, height) {
-	gradient(context, 0, streetFloor, width, height - streetFloor, ['#7a7a7a', '#6a6a6a', '#5a5a5a']);
+	blend(context, 0, streetFloor, width, height - streetFloor, ['#7a7a7a', '#6a6a6a', '#5a5a5a'], 16);
 }

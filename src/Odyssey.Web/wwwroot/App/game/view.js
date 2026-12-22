@@ -48,6 +48,12 @@ export function paintShadows(context, width, height, shapes, color, alpha) {
 	context.restore();
 }
 
+//the corners of an ellipse round x, y with the two radii, as a flat list for a polygon such as a shadow for paintShadows
+export function oval(x, y, wide, tall, corners = 16) {
+	return Array.from({ length: corners }, (_, corner) => [x + Math.cos(corner * 2 * Math.PI / corners) * wide,
+		y + Math.sin(corner * 2 * Math.PI / corners) * tall]).flat();
+}
+
 //a rectangle on a surface, between two places along it and two heights
 export function paintOn(context, surface, from, to, low, high, color, ditherColor, amount) {
 	polygon(context, outline(surface, from, to, low, high), color, ditherColor, amount);
@@ -286,13 +292,14 @@ export function flatWall(surface, floor, out = [0, 1]) {
 	};
 }
 
-//a room seen from a corner: its long wall, the short one that meets it at the far end, and the floor in front of them
-export function paintCornerRoom(context, width, height, long, short, colors) {
+//a room seen from a corner: its long wall, the short one that meets it at the far end, and the floor in front of them; the walls are
+//shaded through their colours from the screen's left to its right, the floor from the back to the front
+export function paintCornerRoom(context, width, height, long, short, { ceiling, wall, side, floor }) {
 	const feet = [long(0), long(1), short(0), short(1)].sort((a, b) => a[0] - b[0]);
-	rect(context, 0, 0, width, height, colors.ceiling);
-	paintOn(context, short, 0, 1, 0, 1, colors.side, colors.sideDither, 0.3);
-	paintOn(context, long, 0, 1, 0, 1, colors.wall, colors.wallDither, 0.3);
-	polygon(context, [...feet.flat(), width, height, 0, height], colors.floor, colors.floorDither, 0.3);
+	rect(context, 0, 0, width, height, ceiling);
+	shadeOn(context, short, 0, 1, 0, 1, side, 12, true);
+	shadeOn(context, long, 0, 1, 0, 1, wall, 16, true);
+	paintShaded(context, [...feet.flat(), width, height, 0, height], floor, 16);
 }
 
 //a floor of linoleum squares between the given heights of the screen, which run away from the camera towards the middle

@@ -173,7 +173,7 @@ function paintEstate(context, width) {
 }
 
 //the pavement in front of the garden, warm where the low sun reaches it and darker towards the camera
-function paintStreet(context, width, height) {
+export function paintStreet(context, width, height) {
 	blend(context, 0, streetFloor, width, height - streetFloor, ['#a09894', '#86828a', '#6a6874', '#50505e'], 16);
 	glow(context, 30, 176, 150, 34, '#f8d8a8', 0.3, 12);
 	rect(context, 0, streetFloor, width, 1, '#c8bcb0');

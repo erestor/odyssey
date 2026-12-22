@@ -1,5 +1,5 @@
 import { fade, finish, glow, polygon, rect, speckle, track } from '../../engine/paint.js';
-import { flatWall, paintCornerRoom, plane } from '../view.js';
+import { flatWall, paintCornerRoom, paintShadows, plane } from '../view.js';
 
 //the flat is lit only by the monitor, and dark after the fuses until the electrician has come round
 const dark = g => g.flag('fusesOut');
@@ -9,7 +9,8 @@ const long = plane(40, 136, 100, 320, 166, 176),
 	short = plane(40, 136, 100, 0, 150, 130),
 	wall = flatWall(long, 156, [-0.5, 0.8]),
 	desk = wall.forward(5),
-	cabinet = wall.forward(8);
+	cabinet = wall.forward(8),
+	monitor = desk.at(234, 114);
 
 //Andrew's flat: curtains drawn, a gamer's corner, a Sega, and the fuses behind the shoes in the shoe cabinet
 export default {
@@ -114,7 +115,7 @@ export default {
 			id: 'darkness',
 			baseline: 1000,
 			visible: dark,
-			draw: context => rect(context, 0, 0, 320, 200, 'rgba(0, 0, 16, 0.6)')
+			draw: paintDark
 		}
 	]
 };
@@ -159,19 +160,32 @@ export async function andrewReports(g) {
 	await g.say('A dead radio and a riddle. For Macrospore, that counts as progress.');
 }
 
+//a sunny afternoon behind curtains that stay drawn: the day only leaks in round them and through them, warm and dim at the far end,
+//and the monitor lights the gamer's corner blue, casting the chair's shadow towards the camera
 function paintBackground(context, width, height) {
-	paintCornerRoom(context, width, height, long, short, { ceiling: '#3a3a52', wall: '#5a5a7a', wallDither: '#4a4a6a', side: '#4e4e6c', sideDither: '#40405c', floor: '#5a4a3a', floorDither: '#4a3a2a' });
+	paintCornerRoom(context, width, height, long, short, { ceiling: '#16141e',
+		wall: ['#262436', '#302c40', '#463846', '#363044', '#2a2a40', '#30384e', '#3c4e68', '#323e5a', '#22283a'],
+		side: ['#1a1826', '#242232'], floor: ['#2e2422', '#261e1e', '#1a1418'] });
 	paintWalls(context);
 	paintFloor(context);
+	paintShadows(context, width, height, [
+		[...wall.forward(12).at(222, 156), ...wall.forward(12).at(240, 156), ...wall.forward(34).at(236, 156), ...wall.forward(34).at(208, 156)],
+		[...wall.forward(10).at(192, 156), ...wall.forward(16).at(192, 156), ...wall.forward(22).at(176, 156), ...wall.forward(10).at(176, 156)]
+	], '#08060e', 0.4);
 	paintCabinet(context);
 	paintCorner(context);
-	finish(context, width, height, { light: '#a0d0f8', shade: '#0c0c1c', tone: 0.25, vignette: 0.55, colors: 192 });
+	//everything sinks into the dark, and the two lights bring back what they reach
+	rect(context, 0, 0, width, height, fade('#0a0818', 0.4));
+	glow(context, ...wall.at(90, 70), 80, 70, '#f8c890', 0.22, 16);
+	glow(context, ...monitor, 120, 90, '#60a8f0', 0.4, 16);
+	paintWindow(context);
+	finish(context, width, height, { light: '#a8d0f8', shade: '#0c0a18', tone: 0.2, vignette: 0.4, colors: 192 });
 }
 
-//dark paper, the door with its chain, the curtains with the day leaking in round them, and posters of games
+//dark paper, the door with its chain, and posters of games
 function paintWalls(context) {
 	for (let x = 4; x < 320; x += 10)
-		wall.paint(context, x, 0, 1, 156, fade('#2a2a4a', 0.3));
+		wall.paint(context, x, 0, 1, 156, fade('#100e20', 0.3));
 
 	wall.paint(context, 0, 150, 320, 6, '#2a2a3a');
 	wall.paint(context, 3, 87, 32, 69, '#2a1c10');
@@ -182,26 +196,36 @@ function paintWalls(context) {
 	track(context, [wall.at(30, 112), wall.at(36, 116), wall.at(36, 108)], '#a8a8a8', 1);
 	wall.paint(context, 38, 100, 3, 3, '#8a6a3a');
 	wall.paint(context, 37, 103, 8, 20, '#3a4a3a');
-	wall.paint(context, 56, 26, 68, 3, '#8a6a3a');
-	wall.paint(context, 58, 30, 64, 70, '#f8f0c0');
-	wall.paint(context, 60, 30, 60, 70, '#6a2a3a');
-	for (let x = 64; x < 120; x += 8) {
-		wall.paint(context, x, 30, 2, 70, '#5a1a2a');
-		wall.paint(context, x + 3, 30, 1, 70, '#7a3a4a');
-	}
-
-	wall.paint(context, 89, 30, 1, 70, '#f8f0c0');
-	wall.paint(context, 56, 100, 68, 3, '#3a3a52');
 	for (const [x, y, back, shape] of [[134, 40, '#1a1a3a', '#f0c040'], [162, 52, '#c03030', '#f0f0f0'], [134, 82, '#2a6a3a', '#e8e040'], [164, 92, '#1a1a1a', '#40e040']]) {
 		wall.paint(context, x, y, 22, 30, '#e8e0d0');
 		wall.paint(context, x + 1, y + 1, 20, 28, back);
 		wall.paint(context, x + 6, y + 8, 10, 10, shape);
 		wall.paint(context, x + 4, y + 22, 14, 2, '#e8e0d0');
+		wall.paint(context, x, y, 22, 30, fade('#0c0a1a', 0.3));
+		wall.paint(context, x + 22, y + 2, 2, 30, fade('#0c0a1a', 0.35));
 	}
 
 	wall.paint(context, 196, 70, 90, 3, '#5a3a28');
 	for (let x = 198; x < 284; x += 5)
 		wall.paint(context, x, 58 + x % 3, 4, 12 - x % 3, ['#c03030', '#3060c0', '#e0c040', '#40a040', '#e8e0d0'][x % 5]);
+}
+
+//the curtains, drawn, with the day leaking in round them and glowing red through them
+function paintWindow(context) {
+	wall.paint(context, 56, 26, 68, 3, '#8a6a3a');
+	wall.paint(context, 58, 30, 64, 70, '#f8f0c0');
+	for (let y = 30; y < 100; y += 5)
+		wall.paint(context, 60, y, 60, 5, ['#7a3040', '#8a3846', '#94404c', '#9a444e', '#94404c', '#8a3846', '#7e3242', '#70283a',
+			'#62223a', '#5a1e34', '#521a30', '#4a182c', '#44162a', '#3e1426'][(y - 30) / 5]);
+
+	for (let x = 64; x < 120; x += 8) {
+		wall.paint(context, x, 30, 2, 70, fade('#2a0a1a', 0.45));
+		wall.paint(context, x + 3, 30, 1, 70, fade('#e07868', 0.3));
+	}
+
+	wall.paint(context, 89, 30, 1, 70, '#f8f0c0');
+	wall.paint(context, 56, 100, 68, 3, '#2e2a3a');
+	wall.paint(context, 56, 100, 68, 1, '#6a5048');
 }
 
 //a carpet under the gamer's corner, cables across the boards, and pizza in every age
@@ -212,7 +236,11 @@ function paintFloor(context) {
 	const near = wall.forward(4),
 		far = wall.forward(44);
 
-	polygon(context, [...near.at(176, 156), ...near.at(320, 156), ...far.at(320, 156), ...far.at(150, 156)], '#4a3a5a', '#42324e', 0.3);
+	polygon(context, [...near.at(176, 156), ...near.at(320, 156), ...far.at(320, 156), ...far.at(150, 156)], '#3a3050');
+	glow(context, ...wall.forward(16).at(236, 156), 70, 18, '#60a8f0', 0.25, 14);
+	polygon(context, [...wall.forward(2).at(62, 156), ...wall.forward(2).at(118, 156), ...wall.forward(16).at(124, 156),
+		...wall.forward(16).at(52, 156)], fade('#f8c890', 0.08));
+
 	track(context, [wall.forward(8).at(240, 156), wall.forward(20).at(200, 156), wall.forward(16).at(150, 156), wall.forward(6).at(120, 156)], '#1a1a1a', 1);
 	for (const [x, depth] of [[170, 26], [140, 40], [250, 36]]) {
 		const [left, top] = wall.forward(depth).at(x, 156);
@@ -230,7 +258,7 @@ function paintFloor(context) {
 	rect(context, canX, canY - 6, 4, 7, '#c02020');
 	rect(context, canX, canY - 6, 4, 1, '#c8c8c8');
 	rect(context, canX + 12, canY - 2, 7, 4, '#c02020');
-	speckle(context, 100, 170, 200, 28, '#6a5a48', 40, 161);
+	speckle(context, 100, 170, 200, 28, '#4a3e40', 40, 161);
 }
 
 //the shoe cabinet by the door: two doors with their knobs, and the shoes that did not fit inside
@@ -286,6 +314,14 @@ function paintCorner(context) {
 		wall.forward(10).box(context, 176, 147 - y * 9, 16, 8, 6, ['#8040a0', '#e07020', '#3060c0', '#c03030'][y], '#e8e0d0', '#2a2a2a');
 }
 
+//with the power off the monitor's light goes, and only the day round the curtains is left
+function paintDark(context) {
+	glow(context, ...monitor, 110, 80, '#06060e', 0.5, 12);
+	rect(context, 0, 0, 320, 200, 'rgba(0, 0, 16, 0.6)');
+	for (const x of [58, 89, 120])
+		wall.paint(context, x, 30, x === 89 ? 1 : 2, 70, fade('#f8f0c0', 0.5));
+}
+
 //while the power is on the monitor lights the corner and the drive and the Sega show their lamps; a fly keeps to the pizza
 function paintLife(context, time, g) {
 	const [flyX, flyY] = wall.forward(26).at(170, 150);
@@ -294,7 +330,9 @@ function paintLife(context, time, g) {
 	if (dark(g))
 		return;
 
-	glow(context, ...desk.at(234, 114), 60, 46, '#60b0f0', 0.3 + (Math.floor(time / 300) % 2) * 0.06);
+	if (Math.floor(time / 300) % 2)
+		glow(context, ...monitor, 40, 30, '#60b0f0', 0.1, 12);
+
 	if (Math.floor(time / 450) % 3)
 		desk.paint(context, 209, 121, 2, 1, '#40f060');
 

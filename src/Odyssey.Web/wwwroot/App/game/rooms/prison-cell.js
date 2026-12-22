@@ -128,7 +128,8 @@ function paintRat(context, time) {
 }
 
 function paintBackground(context, width, height) {
-	paintCornerRoom(context, width, height, long, bars, { ceiling: '#3a3a40', wall: '#6a6a70', wallDither: '#5a5a60', side: '#5a5a60', sideDither: '#4a4a50', floor: '#4a4a4e', floorDither: '#3a3a3e' });
+	paintCornerRoom(context, width, height, long, bars, { ceiling: '#3a3a40', wall: ['#6a6a70', '#5a5a60'], side: ['#5a5a60', '#4a4a50'],
+		floor: ['#3a3a3e', '#4a4a4e'] });
 	paintWalls(context);
 	paintWindow(context);
 	paintScratches(context);

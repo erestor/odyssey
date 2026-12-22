@@ -195,7 +195,8 @@ async function thinkHard(g) {
 }
 
 function paintBackground(context, width, height) {
-	paintCornerRoom(context, width, height, long, short, { ceiling: '#3a3a36', wall: '#6a6a62', wallDither: '#5a5a52', side: '#5a5a54', sideDither: '#4a4a44', floor: '#4a4a44', floorDither: '#3a3a34' });
+	paintCornerRoom(context, width, height, long, short, { ceiling: '#3a3a36', wall: ['#6a6a62', '#5a5a52'], side: ['#5a5a54', '#4a4a44'],
+		floor: ['#3a3a34', '#4a4a44'] });
 	paintConcrete(context);
 	paintDoor(context);
 	paintCorner(context);

@@ -1,11 +1,13 @@
-import { ellipse, fade, finish, gradient, rect, speckle, track } from '../../engine/paint.js';
-import { paintPavement, sideExit, streetFloor, streetRoom } from '../brno.js';
-import { area, paintOn, plane } from '../view.js';
+import { blend, ellipse, fade, finish, glow, rect, speckle, track } from '../../engine/paint.js';
+import { sideExit, streetFloor, streetRoom } from '../brno.js';
+import { area, paintDuskCloud, paintOn, paintShadows, plane, shadeOn } from '../view.js';
+import { sky } from './penguin-house.js';
 
 //the corner of the block Marinel hides behind; it is painted in front of him
 const corner = { x: 276, width: 22 },
 	//the face of the block runs away from the corner Marinel hides behind, and up
-	front = plane(corner.x, streetFloor, 150, 30, 148, 84);
+	front = plane(corner.x, streetFloor, 150, 30, 148, 84),
+	shadow = '#2a2448'; //what the shadows lean towards
 
 
 //Ice's block of flats in Jižní Město: the ugliest block in Prague, three storeys, and things poured out of the windows
@@ -136,22 +138,24 @@ export async function goBackUp(g) {
 }
 
 function paintCorner(context) {
-	rect(context, corner.x, 40, corner.width, 159, '#8a8a7a');
-	rect(context, corner.x, 40, 3, 159, '#6a6a5a');
-	speckle(context, corner.x, 40, corner.width, 159, '#7a7a6a', 70, 131);
+	rect(context, corner.x, 40, corner.width, 159, '#6a6a78');
+	rect(context, corner.x, 40, 3, 159, '#545464');
+	rect(context, corner.x, 40, corner.width, 1, '#c8b4a8');
+	speckle(context, corner.x, 40, corner.width, 159, '#5e5e6c', 70, 131);
 	for (let y = 54; y < 199; y += 14)
-		rect(context, corner.x, y, corner.width, 1, '#7a7a6a');
+		rect(context, corner.x, y, corner.width, 1, '#5a5a68');
 
-	rect(context, corner.x + 15, 40, 4, 159, '#5a5a52');
-	rect(context, corner.x + 15, 40, 1, 159, '#7a7a70');
+	rect(context, corner.x, 150, corner.width, 49, fade(shadow, 0.25));
+	rect(context, corner.x + 15, 40, 4, 159, '#484856');
+	rect(context, corner.x + 15, 40, 1, 159, '#747484');
 	for (const y of [70, 120, 170])
-		rect(context, corner.x + 14, y, 6, 2, '#3a3a36');
+		rect(context, corner.x + 14, y, 6, 2, '#2e2e38');
 
-	rect(context, corner.x + 4, 96, 10, 14, '#e8e0c8');
-	rect(context, corner.x + 5, 98, 8, 4, '#c02020');
+	rect(context, corner.x + 4, 96, 10, 14, '#c8c0bc');
+	rect(context, corner.x + 5, 98, 8, 4, '#a82024');
 	rect(context, corner.x + 5, 104, 6, 1, '#3a3a3a');
 	rect(context, corner.x + 5, 106, 8, 1, '#3a3a3a');
-	track(context, [[corner.x + 3, 140], [corner.x + 8, 132], [corner.x + 10, 142], [corner.x + 14, 134]], '#2a8a9a', 1);
+	track(context, [[corner.x + 3, 140], [corner.x + 8, 132], [corner.x + 10, 142], [corner.x + 14, 134]], '#2a7888', 1);
 	for (const [x, tall] of [[2, 6], [7, 4], [18, 7]])
 		track(context, [[corner.x + x, 199], [corner.x + x + 1, 199 - tall]], '#4a7a34', 1);
 }
@@ -168,32 +172,57 @@ function paintPouring(context, time) {
 	}
 }
 
+//a clear autumn late afternoon, as on the other streets of Prague: the sun low on the left, behind the far end of the block, whose
+//front is turned away from it and stands in its own cool shade; the shadow of the block lies over the pavement but for a wedge of sun
+//on the left
 function paintBackground(context, width, height) {
-	gradient(context, 0, 0, width, 120, ['#9aa0a8', '#b8b8b0']);
-	for (const [x, top, wide] of [[0, 58, 24], [300, 44, 20]]) {
-		rect(context, x, top, wide, 120 - top, '#8e9296');
+	blend(context, 0, 0, width, 120, sky, 32);
+	glow(context, 0, 104, 130, 64, '#f8dcb0', 0.5, 12);
+	for (const [x, y, wide] of [[6, 26, 50], [70, 12, 40], [294, 22, 30]])
+		paintDuskCloud(context, x, y, wide, -60);
+
+	for (const [x, top, wide, lit] of [[0, 58, 24, true], [300, 44, 20, false]]) {
+		blend(context, x, top, wide, 120 - top, lit ? ['#d8c0b0', '#b8a8b0'] : ['#a4a0b4', '#8a8a9e'], 8);
 		for (let y = top + 4; y < 118; y += 6)
-			rect(context, x + 2, y, wide - 4, 3, '#6a7078');
+			rect(context, x + 2, y, wide - 4, 3, lit ? '#a4a0b0' : '#7c7c94');
+
+		rect(context, x, top, wide, 1, lit ? '#f8dcb8' : '#c0b8c4');
 	}
 
-	rect(context, 0, 120, width, streetFloor - 120, '#7a7a70');
-	speckle(context, 0, 120, width, streetFloor - 120, '#5a7a44', 200, 132);
+	blend(context, 0, 120, width, streetFloor - 120, ['#a0a070', '#84905c', '#6a7a50'], 12);
+	speckle(context, 0, 120, width, streetFloor - 120, '#4e6a3c', 200, 132);
 	paintBlock(context);
+	paintStreet(context, width, height);
 	paintYard(context);
-	paintPavement(context, width, height);
 	track(context, [[40, 172], [70, 168], [84, 180], [120, 184]], fade('#2a2a2a', 0.5), 1);
 	track(context, [[200, 190], [226, 184], [240, 192]], fade('#2a2a2a', 0.5), 1);
-	ellipse(context, 120, 190, 14, 3, fade('#8a98a8', 0.5));
+	ellipse(context, 120, 190, 14, 3, fade('#8a98b8', 0.5));
+	ellipse(context, 118, 189, 7, 1, fade('#e8d0b8', 0.4));
 	for (let square = 0; square < 5; square++)
-		rect(context, 190 + square * 8, 174 + square % 2 * 2, 7, 5, fade('#f0f0e0', 0.25));
+		rect(context, 190 + square * 8, 174 + square % 2 * 2, 7, 5, fade('#f0f0e0', 0.2));
 
-	finish(context, width, height, { light: '#f0f0e0', shade: '#1a1a24', tone: 0.12, vignette: 0.4, colors: 192 });
+	finish(context, width, height, { light: '#f8d8a8', shade: '#221e3a', tone: 0.18, vignette: 0.32, colors: 192 });
+}
+
+//the pavement, warm in the wedge of sun on the left, and the shadow of the block over the rest of it, the bins' and the bench's with it
+function paintStreet(context, width, height) {
+	blend(context, 0, streetFloor, width, height - streetFloor, ['#a09894', '#86828a', '#6a6874', '#50505e'], 16);
+	glow(context, 24, 182, 100, 30, '#f8d8a8', 0.35, 12);
+	rect(context, 0, streetFloor, width, 1, '#c8bcb0');
+	paintShadows(context, width, height, [
+		[30, 148, 276, 156, 320, 156, 320, 200, 116, 200],
+		[36, 157, 49, 157, 62, 165, 49, 165],
+		[52, 157, 65, 157, 78, 165, 65, 165]
+	], shadow, 0.38);
 }
 
 //the block: stained panels, aerials on the roof, a different curtain in every window and a balcony in every wrong colour
 function paintBlock(context) {
-	paintOn(context, front, 0, 1, 0, 1, '#a8a898', '#8a8a7a', 0.35);
-	paintOn(context, front, 0, 1, 1, 1.03, '#5a5a52');
+	shadeOn(context, front, 0, 1, 0, 1, ['#b4b0ae', '#a0a0a2', '#8c8e96', '#7a7c88'], 16, true);
+	for (let step = 0; step < 5; step++)
+		paintOn(context, front, 0, 1, 0, 0.3 - step * 0.06, fade('#2a2c48', 0.05));
+
+	paintOn(context, front, 0, 1, 1, 1.03, '#5a5a62');
 	for (const up of [0.13, 0.41, 0.69, 0.97])
 		paintOn(context, front, 0, 1, up, up + 0.008, '#7a7a6c');
 
@@ -206,7 +235,8 @@ function paintBlock(context) {
 		track(context, [front(along - 0.015, 1.09), front(along + 0.015, 1.09)], '#3a3a3a', 1);
 	}
 
-	ellipse(context, ...front(0.9, 1.07), 5, 4, '#c8c8c8');
+	ellipse(context, ...front(0.9, 1.07), 5, 4, '#a8a8b4');
+	ellipse(context, ...front(0.905, 1.07), 3, 3, '#e8d4c0');
 	const balconies = ['#c04080', '#40a040', '#e0a020', '#4060c0'],
 		curtains = ['#e8d890', '#c88080', '#80a8c8', '#d8d8d0', '#a0c890'];
 
@@ -262,6 +292,10 @@ function paintBlock(context) {
 	track(context, [front(0.2, 0.05), front(0.23, 0.14), front(0.26, 0.06), front(0.29, 0.13)], '#c04080', 1);
 	paintOn(context, front, 0.146, 0.171, 0.63, 0.665, '#3a3a3a');
 	paintOn(context, front, 0.13, 0.19, 0, 0.3, fade('#6a5a3a', 0.25));
+	//the whole front in its own shade, and only the parapet and the far edge catching the sun
+	paintOn(context, front, 0, 1, 0, 1.03, fade('#28324a', 0.2));
+	track(context, [front(0, 1.03), front(1, 1.03)], '#e8c4a4', 1);
+	track(context, [front(1, 0), front(1, 1.03)], '#e0bca0', 1);
 }
 
 //in front of the block: the bins, the frame for beating carpets with a rug on it, and a bench nobody sits on

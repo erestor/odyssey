@@ -1,6 +1,6 @@
 import { blend, ellipse, fade, finish, glow, paintDots, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { paintHere, paintLegend, pointAt } from '../maps.js';
-import { lettering, paintShaded, paintShadows } from '../view.js';
+import { lettering, oval, paintShaded, paintShadows } from '../view.js';
 
 //the lamp over the map shines from the upper left; the shadows on the paper are of this ink
 const ink = '#2a2418';
@@ -83,7 +83,7 @@ function pavilion(id, name, [x, y, width, height], description, exit) {
 function paintBackground(context, width, height) {
 	paintGrounds(context, width, height);
 	paintShadows(context, width, height, [
-		oval(72, 70, 48, 17), oval(76, 62, 40, 16), [150, 94, 158, 92, 184, 98, 174, 102],
+		oval(72, 70, 48, 17, 24), oval(76, 62, 40, 16, 24), [150, 94, 158, 92, 184, 98, 174, 102],
 		[178, 88, 296, 70, 302, 78, 216, 93], [154, 164, 242, 164, 248, 162, 248, 138, 240, 134],
 		[113, 120, 116, 123, 116, 142, 95, 142, 93, 140, 113, 140],
 		[306, 152, 309, 155, 309, 185, 306, 182], [254, 152, 256, 154, 256, 182, 254, 182],
@@ -112,12 +112,6 @@ function paintBackground(context, width, height) {
 	paintLegend(context, 6, 158, 'INVEX 1994', signs, ' AB');
 	paintLetterSigma(context, 20, 171, '#3a2a1c');
 	finish(context, width, height, { light: '#f8e4b8', shade: '#2a2638', tone: 0.15, vignette: 0.38, colors: 192 });
-}
-
-//the points of an ellipse as a flat list, for a shadow
-function oval(cx, cy, rx, ry) {
-	return Array.from({ length: 24 }, (_, index) => [cx + Math.cos(index * Math.PI / 12) * rx, cy + Math.sin(index * Math.PI / 12) * ry])
-		.flat();
 }
 
 //the lawns under the wooded hill, the avenues with their trees, flower beds and benches, and the street outside the fence

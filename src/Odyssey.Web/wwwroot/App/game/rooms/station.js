@@ -2,7 +2,7 @@ import { ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../..
 import {
 	castShadow, groundFloor, groundRoom, jungleExit, paintForest, paintHaze, paintHazySky, paintPalm, paintPalms, paintTrodden, paintTufts
 } from '../brazil.js';
-import { lettering, paintOn, paintShaded, paintShadows, plane, shadeOn, smallLettering } from '../view.js';
+import { lettering, oval, paintOn, paintShaded, paintShadows, plane, shadeOn, smallLettering } from '../view.js';
 import { paintMountains, paintSmoke } from './village.js';
 
 //the shed is seen at three quarters: its near corner, a wall to either side
@@ -110,11 +110,6 @@ function paintBackground(context, width, height) {
 	paintStudy(context);
 	glow(context, 0, 110, 150, 110, '#ffd890', 0.3, 14);
 	finish(context, width, height, { light: '#f8d8a0', shade: shadow, tone: 0.2, vignette: 0.3, colors: 192 });
-}
-
-function oval(x, y, wide, tall) {
-	return Array.from({ length: 16 }, (_, corner) => corner * Math.PI / 8)
-		.flatMap(angle => [x + Math.cos(angle) * wide, y + Math.sin(angle) * tall]);
 }
 
 //all the shadows of the low sun, on one layer
