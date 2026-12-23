@@ -30,7 +30,7 @@ A short scene in the boardroom, with one choice that changes nothing.
 6. The boss ignores the answer: Marinel has been picked to go. He starts to protest, but the boss will not hear of such false modesty. He is the
    best man for the job, and his plane leaves tomorrow.
 7. The boss gives him the letter: "Give Napoleon our regards."
-8. The executive gives him the briefcase. "The new price list, for Mr. Olda's eyes only. And a review copy of the finished game." "And what are the prices?" They look at each other. "Very new."
+8. The executive gives him the price list and the game, both sealed; they go into his briefcase, which is the inventory. "The new price list, for Mr. Olda's eyes only. And a review copy of the finished game." "And what are the prices?" They look at each other. "Very new."
 9. The boss mentions the safe house in Prague, whose agent "took early retirement", and gives him the wallet: "Expenses. Bring receipts."
 
 ## Prologue: the flight
@@ -163,8 +163,8 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 - **Steps:**
   1. The first time Marinel crosses Cejl, a street gang stops him. Talking does not help, whatever he picks ("Nice briefcase." "It's sealed."
      "We like sealed."). Then the Black Sheriffs arrive. "The law!" They join the gang.
-  2. Marinel wakes up on the same spot without his wallet and the Macrospore briefcase with the sealed price list and a sealed review copy
-     of the unpublished game. Everything else stays with him.
+  2. Marinel wakes up on the same spot without his wallet and his briefcase, which is the inventory, so everything he had is gone.
+     Until he gets it back he keeps what he finds in his coat pocket. Nothing in the briefcase is needed to get it back.
      A water pistol lies next to him, a toy that the gang's youngest forgot in the scuffle. Take it.
      From now on the gang only eyes him, as he has nothing left worth taking.
   3. Ludwig comes down in a bathrobe, annoyed. He talks to nobody about *Excalibur* and tells Marinel to go away, but stays in the doorway
@@ -317,7 +317,7 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
      pawnbroker looks at it through the window: "Very realistic. That'll do as a pledge."
      Marinel deals only once Ludwig has written the receipt: before that he still needs the pistol for the threat, and a wallet won back
      early would spoil Ludwig's receipt puzzle.
-  2. Use it on the gang on Cejl, search them and get the wallet and the briefcase back.
+  2. Use it on the gang on Cejl, search them and get the wallet and the briefcase back, with everything in it.
   3. Pay the debt and buy a police badge. The pawnbroker hands the pistol back: "Your pledge, sir. Very
      realistic." Marinel: "That's what worries me." It stays in his pocket until New York customs.
   4. Write "software" on the badge with a pencil.

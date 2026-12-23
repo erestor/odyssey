@@ -22,7 +22,7 @@ Tallest of three skyscrapers, with a blinking sign.
 ### Boardroom (cutscene with one dialog choice)
 - **People:** the boss, an executive, a woman who is too busy to go, Marinel. The briefing is in [ACT1.md](ACT1.md).
 - **Scenery:** long table, computers along the wall, skyscrapers behind the glass.
-- **Get:** Napoleon's letter, briefcase (sealed price list, sealed review copy), wallet.
+- **Get:** Napoleon's letter, sealed price list, sealed review copy, wallet.
 
 ### Pirate's lair (cutscene here, see also Act 1)
 Blinking drives and screens. The Pirate is seen only from behind in his chair, a dark shape with a hand on a disk under the lamp. Boxes of disks with the *Dark Force* label of the leaked game.
@@ -181,7 +181,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **People:** street gang, later the Black Sheriffs. The gang attacks only the first time, then only eyes Marinel.
 - **Objects:** water pistol (after the mugging).
 - **Scenery:** the Radost theatre, a well-known stage on Cejl. It must be recognisable in the picture.
-- **Get:** wallet and briefcase back, after the tear gas and a search.
+- **Get:** wallet and briefcase back with everything in it, after the tear gas and a search.
 - **Exits:** Ludwig's house, Brno map.
 
 ### Ludwig's house
@@ -501,7 +501,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Item | From | Used on | Then |
 |---|---|---|---|
 | Letter | prologue | read | kept |
-| Briefcase | prologue | gang takes and returns it; finale | to Olda |
+| Price list, review copy | prologue | finale | to Olda |
 | Wallet | prologue | gang, pawnshop debt, badge, newspaper, sting, film, pizza | kept |
 | Wax, paper, forged letter | Elba | Campbell | left in the dream |
 | Pencils (4) | house | notepad, badge, leaf, box, recommendation, card; three into the kiln | one kept |

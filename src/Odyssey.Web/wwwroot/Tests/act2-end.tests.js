@@ -714,13 +714,14 @@ describe('Act 2 walkthrough', () => {
 			await w.interact('door');
 			expect(w.room.id).toBe('oldaOffice');
 			expect(w.said).not.toContain('oldaOffice.gunfireMonsterScreamsMrOlda');
-			expect(w.has('briefcase')).toBeTrue();
+			expect(w.has('priceList')).toBeTrue();
+			expect(w.has('reviewCopy')).toBeTrue();
 		});
 
-		it('Olda trusts only IDDQD, and the finished game in the briefcase ends the game', async () => {
+		it('Olda trusts only IDDQD, and the finished game from the briefcase ends the game', async () => {
 			const w = await Walkthrough.at('olda');
 			await waitForSix(w);
-			await w.use('briefcase', 'olda');
+			await w.use('reviewCopy', 'olda');
 			expect(w.said).toContain('oldaOffice.heDoesntLookUp');
 			await w.answer('oldaOffice.shootWalls').interact('olda');
 			expect(w.said).toContain('oldaOffice.mrOldaPlaysOnHe');
@@ -730,11 +731,12 @@ describe('Act 2 walkthrough', () => {
 			await w.answer('oldaOffice.typeIddqd').interact('olda');
 			expect(w.said).toContain('oldaOffice.thatsDoomWhoAreYou');
 			expect(w.said).toContain('oldaOffice.macrosporeIKnewIt');
-			await w.use('briefcase', 'olda');
+			await w.use('reviewCopy', 'olda');
 			expect(w.said).toContain('oldaOffice.darkForce299Kc');
 			expect(w.said).toContain('oldaOffice.atThatPriceIMight');
 			expect(w.said).toContain('oldaOffice.irenaYouCanAllStop');
-			expect(w.has('briefcase')).toBeFalse();
+			expect(w.has('priceList')).toBeFalse();
+			expect(w.has('reviewCopy')).toBeFalse();
 			expect(w.said).toContain('credits.gentlemenOurNewCracker');
 			expect(w.said).toContain('credits.end');
 			expect(w.said).toContain('credits.dedicatedToAllReaders');

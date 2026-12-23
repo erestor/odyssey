@@ -12,7 +12,7 @@ const columns = 6,
 	slotWidth = 32,
 	slotHeight = 22,
 	padding = 5,
-	button = { x: 2, y: logicalHeight - 15, width: 18, height: 13 };
+	button = { x: 2, y: logicalHeight - 18, width: 24, height: 16 };
 
 //The Dig style inventory window: left click picks an item up as the cursor (or combines it with the held one),
 //right click looks at it, clicking outside closes it
@@ -34,8 +34,9 @@ export class InventoryPanel {
 		return rectContains(button, x, y);
 	}
 
-	//pickup is a newly added item ({icon, progress} from 0 to 1): it pops up above the bag, then drops in and the bag bounces
-	static drawButton(context, hovered, pickup) {
+	//The button is a briefcase, or a pocket of the coat while the player has none. pickup is a newly added item ({icon, progress} from 0 to 1):
+	//it pops up above the button, then drops in and the button bounces.
+	static drawButton(context, hovered, pickup, inCase = true) {
 		const progress = pickup?.progress ?? 0,
 			landed = progress > 0.8,
 			x = button.x,
@@ -44,12 +45,12 @@ export class InventoryPanel {
 
 		if (pickup?.icon && !landed) {
 			const icon = pickup.icon,
-				mouth = button.y + 3,
+				mouth = button.y + 4,
 				top = button.y - icon.height - 8,
 				iconY = progress < 0.3 ? mouth + (top - mouth) * (1 - (1 - progress / 0.3) ** 2) :
 					progress < 0.6 ? top : top + (mouth - top) * ((progress - 0.6) / 0.2) ** 2;
 
-			//the icon disappears into the mouth of the bag
+			//the icon disappears into the button
 			context.save();
 			context.beginPath();
 			context.rect(0, 0, logicalWidth, mouth);
@@ -62,13 +63,7 @@ export class InventoryPanel {
 			context.restore();
 		}
 
-		rect(context, x + 2, y + 3, 14, 10, '#000');
-		rect(context, x + 1, y + 2, 14, 10, edge);
-		rect(context, x + 2, y + 3, 12, 8, colors.bagInside);
-		rect(context, x + 5, y, 6, 3, edge);
-		rect(context, x + 6, y + 1, 4, 1, '#000');
-		rect(context, x + 2, y + 5, 12, 1, edge);
-		rect(context, x + 7, y + 5, 2, 3, colors.highlight);
+		(inCase ? drawCase : drawPocket)(context, x, y, edge);
 	}
 
 	get hovering() {
@@ -149,4 +144,32 @@ export class InventoryPanel {
 		}
 		return null;
 	}
+}
+
+function drawCase(context, x, y, edge) {
+	//the handle, the case with its shadow, the light on its lid and the gap under it, and the two clasps
+	rect(context, x + 7, y, 9, 4, '#000');
+	rect(context, x + 8, y, 7, 1, edge);
+	rect(context, x + 7, y + 1, 1, 3, edge);
+	rect(context, x + 15, y + 1, 1, 3, edge);
+	rect(context, x + 2, y + 5, 22, 11, '#000');
+	rect(context, x, y + 4, 23, 11, edge);
+	rect(context, x + 1, y + 5, 21, 9, colors.bagInside);
+	rect(context, x + 1, y + 5, 21, 1, '#a8703c');
+	rect(context, x + 1, y + 8, 21, 1, '#3c2210');
+	for (const clasp of [4, 16])
+		rect(context, x + clasp, y + 7, 3, 3, colors.highlight);
+}
+
+//the flap of the pocket with its button hangs over the cloth, which is stitched along its sides
+function drawPocket(context, x, y, edge) {
+	rect(context, x + 3, y + 4, 19, 12, '#000');
+	rect(context, x + 2, y + 3, 19, 12, edge);
+	rect(context, x + 3, y + 4, 17, 10, '#8c2c28');
+	for (let stitch = 5; stitch < 19; stitch += 3)
+		rect(context, x + stitch, y + 12, 2, 1, '#c8685c');
+
+	rect(context, x + 1, y + 3, 21, 5, edge);
+	rect(context, x + 2, y + 4, 19, 3, '#b03c34');
+	rect(context, x + 10, y + 5, 3, 3, colors.highlight);
 }

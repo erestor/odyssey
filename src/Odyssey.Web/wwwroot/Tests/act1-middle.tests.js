@@ -1,3 +1,4 @@
+import { hasBriefcase } from '../App/game/briefcase.js';
 import { Walkthrough } from './walkthrough.js';
 
 //walkthroughs of the middle of Act 1, from Dolphine to Shadow's feathers, one for each part of the story between two checkpoints,
@@ -9,8 +10,8 @@ describe('Act 1 walkthrough', () => {
 			await w.answer('cejl.itsSealed').interact('cejl');
 			expect(w.said).toContain('cejl.weLikeSealed');
 			expect(w.flag('mugged')).toBeTrue();
-			expect(w.has('wallet')).toBeFalse();
-			expect(w.has('briefcase')).toBeFalse();
+			expect(w.state.inventory).toEqual([]);
+			expect(hasBriefcase(w.api)).toBeFalse();
 			await w.interact('pistol');
 			expect(w.has('waterPistol')).toBeTrue();
 
@@ -63,6 +64,29 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('pawnshop');
 			expect(w.said).toEqual(['pirate.tearGasNotToday']);
 			expect(w.has('waterPistol')).toBeTrue();
+		});
+
+		it('what the gang takes with the briefcase is won back with what Marinel finds later', async () => {
+			const w = await Walkthrough.at('dolphine');
+			w.api.give('pencils');
+			w.api.give('floppy');
+			const before = [...w.state.inventory];
+			await w.answer('cejl.itsSealed').interact('cejl');
+			expect(w.state.inventory).toEqual([]);
+			await w.interact('pistol');
+			await w.interact('ludwig');
+			await w.interact('doorbells');
+			await w.use('waterPistol', 'ludwig');
+			await w.answer('ludwig.whatIsKleinertLike', 'ludwig.iNeedExcaliburSubscriptionReceipt', 'ludwig.kleinertWantsToSeeIt', 'ludwig.goodnight')
+				.interact('ludwig');
+
+			expect(w.has('receipt')).toBeTrue();
+			await w.goTo('street', 'map');
+			await w.interact('pawnshop');
+			await w.goTo('cejl', 'map');
+			await w.use('tearGas', 'gang');
+			expect(w.state.inventory).toEqual([...before, 'receipt']);
+			expect(hasBriefcase(w.api)).toBeTrue();
 		});
 
 		it('the gang only eyes Marinel once the wallet is gone', async () => {
@@ -445,6 +469,15 @@ describe('Act 1 walkthrough', () => {
 			expect(w.said).toEqual(['airport.ticketToBrazilThatWould']);
 			await w.interact('forms');
 			expect(w.said).toEqual(['airport.iHaveNothingToFill']);
+
+			await w.goTo('house', 'door');
+			await w.interact('computer');
+			expect(w.said).toEqual(['house.iCouldFinishGame']);
+			await w.goTo('street', 'map');
+			await w.interact('pawnshop');
+			await w.goTo('cejl', 'map');
+			await w.use('tearGas', 'gang');
+			expect(w.has('floppy')).toBeTrue();
 
 			await w.goTo('house', 'door');
 			await w.answer('house.jailer').interact('computer');

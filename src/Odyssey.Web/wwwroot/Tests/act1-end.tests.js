@@ -1,3 +1,4 @@
+import { hasBriefcase } from '../App/game/briefcase.js';
 import { Walkthrough } from './walkthrough.js';
 
 //walkthroughs of the end of Act 1, one for each part of the story between two checkpoints, see docs/ACT1.md
@@ -29,7 +30,10 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('cejl');
 			await w.use('tearGas', 'gang');
 			expect(w.has('wallet')).toBeTrue();
-			expect(w.has('briefcase')).toBeTrue();
+			expect(w.has('priceList')).toBeTrue();
+			expect(w.has('reviewCopy')).toBeTrue();
+			expect(w.has('letter')).toBeTrue();
+			expect(hasBriefcase(w.api)).toBeTrue();
 			await w.look('gang');
 			expect(w.said).toEqual(['gang.gangStillWeepingNobodyHas']);
 			await w.interact('gang');

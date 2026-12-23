@@ -15,7 +15,8 @@ describe('Act 1 walkthrough', () => {
 			expect(w.said).toContain('boardroom.splendidYouHaveBeenPicked');
 			expect(w.room.id).toBe('house');
 			expect(w.has('letter')).toBeTrue();
-			expect(w.has('briefcase')).toBeTrue();
+			expect(w.has('priceList')).toBeTrue();
+			expect(w.has('reviewCopy')).toBeTrue();
 			expect(w.has('wallet')).toBeTrue();
 			expect(w.reached('arrival')).toBeTrue();
 		});
@@ -110,7 +111,7 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('emperor');
 			expect(w.said).toContain('elba.andTheyCanNeverSpeak');
 			expect(w.room.id).toBe('house');
-			expect(w.state.inventory).toEqual(['letter', 'briefcase', 'wallet']);
+			expect(w.state.inventory).toEqual(['letter', 'priceList', 'reviewCopy', 'wallet']);
 			expect(w.reached('elba')).toBeTrue();
 		});
 

@@ -21,6 +21,7 @@ export default {
 	start: { room: 'beach', entry: 'start' },
 	narratorColor: '#ffe070',   //color of g.narrate() text
 	titleScreen: painter,       //title backdrop, a painter function or an image path
+	inventoryCase: g => true,   //whether the inventory button is his briefcase or, while he does not have it, his pocket; optional
 	titleMusic: 'title',        //the track played on the title screen, see Music
 	music,                      //the tracks, keyed by id, see Music
 	sounds,                     //the sound effects, keyed by id, see Sounds
@@ -405,7 +406,7 @@ as whole literals in single quotes. The browser console reports a wrong key as
 | `g.pose(name, actorId)` | hold a pose of the actor's costume until the actor walks; `null` ends it, see Actors |
 | `await g.wait(ms)` | pause the script (stops while the game is paused) |
 | `g.flag(name)`, `g.setFlag(name, value = true)` | saved story state |
-| `g.has(item)`, `g.give(item)`, `g.take(item)` | inventory; a new item drops into the inventory bag |
+| `g.has(item)`, `g.give(item)`, `g.take(item)` | inventory; a new item drops into the inventory button |
 | `await g.pickUp(objectId)` | pick up an object of the current room that has an `item` |
 | `await g.goTo(roomId, entry)` | fade to another room, or to a map with `g.goTo('map')`; right after a line it first waits until 1.8 seconds have passed since it ended. The first `g.say` in the new room, in its `onEnter` or later in the same script, waits until the room has been shown for 1.8 seconds; `g.narrate` does not wait |
 | `await g.dialog('hermit')`, `await g.choose(texts, { timeout, shuffle })` | dialog tree by id, or a single choice returning the index; with a timeout in milliseconds it returns -1 when the time runs out first, and a shrinking bar shows the time left. `{ shuffle: true }` shows the texts in random order and still returns the original index; give it to every choice with a right answer, so the answer is never in a fixed place. A number shuffles only that many first texts, so an exit such as "Never mind." stays last |

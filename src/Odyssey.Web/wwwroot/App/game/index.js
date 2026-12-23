@@ -1,4 +1,5 @@
 import actors from './actors.js';
+import { hasBriefcase } from './briefcase.js';
 import checkpoints from './checkpoints.js';
 import andrew from './dialogs/andrew.js';
 import barman from './dialogs/barman.js';
@@ -141,6 +142,7 @@ export default {
 	interfaceSounds: { item: 'item', key: 'key', gameOver: 'lost' },
 	actors,
 	items,
+	inventoryCase: hasBriefcase,
 	idle,
 	dialogs: {
 		campbell,

@@ -240,7 +240,8 @@ export async function openBriefcase(g) {
 		await g.narrate('oldaOffice.mrOldaPlugsInTelephone'); //Mr. Olda plugs in the telephone and dials.
 		await g.say('olda', 'oldaOffice.irenaYouCanAllStop'); //Irena? You can all stop hiding.
 	});
-	g.take('briefcase');
+	g.take('reviewCopy');
+	g.take('priceList');
 	g.setFlag('oldaDone');
 	await rollCredits(g);
 }

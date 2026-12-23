@@ -874,7 +874,8 @@ export default {
 			'olda.mrOldaBusinessmanByDay'), //Mr. Olda. A businessman by day. After six, a man with a shotgun on the screen and no ears.
 		interact: advise,
 		useItem: {
-			briefcase: openBriefcase
+			reviewCopy: openBriefcase,
+			priceList: openBriefcase
 		}
 	},
 	irena: {

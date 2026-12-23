@@ -1,4 +1,4 @@
-import { ellipse, polygon, rect } from '../engine/paint.js';
+import { ellipse, polygon, rect, track } from '../engine/paint.js';
 import { readAdvert } from './pirate.js';
 
 //reading Napoleon's letter puts his house on the map of Brno
@@ -23,15 +23,28 @@ export default {
 		},
 		look: readLetter
 	},
-	briefcase: {
-		name: 'items.briefcase',
+	priceList: {
+		name: 'items.priceList',
 		icon: context => {
-			rect(context, 3, 5, 18, 10, '#3a2a1a');
-			rect(context, 3, 5, 18, 2, '#5a4028');
-			rect(context, 9, 2, 6, 3, '#2a1a10');
-			rect(context, 11, 8, 2, 2, '#c8a848');
+			rect(context, 4, 3, 16, 11, '#e8e0c8');
+			rect(context, 4, 13, 16, 1, '#a89c80');
+			track(context, [[4, 3], [12, 9], [19, 3]], '#a89c80', 1);
+			ellipse(context, 12, 9, 2, 2, '#c02828');
+			rect(context, 11, 8, 1, 1, '#f07060');
 		},
-		look: g => g.say('items.macrosporeBriefcaseNewPriceList') //The Macrospore briefcase. The new price list, for Mr. Olda's eyes only, and a review copy. Both sealed.
+		look: g => g.say('items.newPriceListForMr') //The new price list, for Mr. Olda's eyes only. Sealed.
+	},
+	reviewCopy: {
+		name: 'items.reviewCopy',
+		icon: context => {
+			rect(context, 6, 1, 12, 14, '#14101c');
+			rect(context, 18, 2, 2, 13, '#4a4458');
+			rect(context, 7, 2, 10, 3, '#c02828');
+			ellipse(context, 12, 9, 3, 3, '#5a4a8a');
+			rect(context, 11, 8, 2, 2, '#e0c0ff');
+			rect(context, 6, 13, 12, 1, '#c8a848');
+		},
+		look: g => g.say('items.darkForceFinishedReviewCopy') //Dark Force, finished. A review copy, sealed.
 	},
 	wallet: {
 		name: 'items.wallet',

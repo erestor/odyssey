@@ -1,3 +1,5 @@
+import { loseBriefcase, regainBriefcase } from './briefcase.js';
+
 //story checkpoints for testing in Development (F9 lists them, F10 completes the part in progress, ?checkpoint=id starts at one).
 //each applies what its part of the story leaves behind, as if the player had played it, and done tells whether the story got there.
 //the name is the part of the story that starts at the checkpoint, the one the walkthrough tests play from it.
@@ -13,7 +15,8 @@ export default [
 			g.setFlag('sawLair');
 			g.setFlag('briefed');
 			g.give('letter');
-			g.give('briefcase');
+			g.give('priceList');
+			g.give('reviewCopy');
 			g.give('wallet');
 		}
 	},
@@ -106,8 +109,7 @@ export default [
 		done: g => g.flag('gotReceipt'),
 		apply: g => {
 			g.setFlag('mugged');
-			g.take('wallet');
-			g.take('briefcase');
+			loseBriefcase(g);
 			g.state.taken['cejl.pistol'] = true;
 			g.give('waterPistol');
 			g.setFlag('threatenedLudwig');
@@ -231,8 +233,7 @@ export default [
 		apply: g => {
 			g.setFlag('pawned');
 			g.setFlag('gassedGang');
-			g.give('wallet');
-			g.give('briefcase');
+			regainBriefcase(g);
 			g.setFlag('redeemed');
 			g.give('softwareBadge');
 			g.setFlag('readPirateBell');

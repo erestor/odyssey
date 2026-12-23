@@ -105,7 +105,8 @@ async function briefingEnd(g) {
 	await g.say('boss', 'boardroom.hereIsLetterGiveNapoleon'); //Here is the letter. Give Napoleon our regards.
 	g.give('letter');
 	await g.say('executive', 'boardroom.newPriceListForMr'); //The new price list, for Mr. Olda's eyes only. And a review copy of the finished game.
-	g.give('briefcase');
+	g.give('priceList');
+	g.give('reviewCopy');
 	await g.say('boardroom.andWhatArePrices'); //And what are the prices?
 	//the boss and the executive look at each other
 	g.face('N', 'executive');

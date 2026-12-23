@@ -1,4 +1,5 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { loseBriefcase, regainBriefcase } from '../briefcase.js';
 import { sideExit, streetFloor, streetRoom } from '../brno.js';
 import { paintPerson } from '../people.js';
 import { lettering, paintBricks, paintDuskCloud, paintOn, paintShaded, paintShadows, partPainter, plane, shadeOn } from '../view.js';
@@ -78,7 +79,7 @@ export default {
 	]
 };
 
-//the tear gas from the pawnshop: the gang cries, and Marinel searches them for his wallet and briefcase
+//the tear gas from the pawnshop: the gang cries, and Marinel searches them for his briefcase
 export async function gasGang(g) {
 	await g.cutscene(async () => {
 		await g.say('cejl.smileBoys'); //Smile, boys.
@@ -86,10 +87,9 @@ export async function gasGang(g) {
 		await g.narrate('cejl.marinelSpraysTearGasGang'); //Marinel sprays the tear gas. The gang weeps like a matinee audience at the Radost.
 		g.take('tearGas');
 		await g.say('cejl.excuseMeJustLooking'); //Excuse me. Just looking for my things.
-		g.give('wallet');
-		g.give('briefcase');
+		regainBriefcase(g);
 		g.setFlag('gassedGang');
-		await g.say('cejl.myWalletAndBriefcaseStill'); //My wallet. And the briefcase, still sealed. The Black Sheriffs are off duty, I hope.
+		await g.say('cejl.myBriefcaseWithEverything'); //My wallet. And the briefcase, with everything in it. Even the price list is still sealed. The Black Sheriffs are off duty, I hope.
 	});
 }
 
@@ -113,10 +113,9 @@ async function mugging(g) {
 	g.sound('punches');
 	await g.narrate('cejl.someTimeLater'); //Some time later...
 	sheriff.visible = false;
-	g.take('wallet');
-	g.take('briefcase');
+	loseBriefcase(g);
 	g.setFlag('mugged');
-	await g.say(['cejl.myWalletAndBriefcase', 'cejl.theyLeftMeEverythingElse']); //My wallet. And the briefcase, with the price list and the review copy. | They left me everything else. Generous.
+	await g.say(['cejl.myBriefcaseGone', 'cejl.theyLeftMePockets']); //My wallet. And the briefcase, with everything in it. | They left me my pockets. Generous.
 }
 
 //The light: an autumn dusk, a little later than at Napoleon's. The sun is low on the left behind the camera, about to set: it warms

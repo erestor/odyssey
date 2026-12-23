@@ -422,9 +422,9 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
     Marinel sleeps; the next day he waits again. Before six the office door is locked and the bell gets no answer.
   - After six the door stands ajar. Olda is hunched over the computer with his back to the door, and the first visit shows it in a short cutscene.
   - Clicking Olda offers the advice: "Shoot the walls.", "Jump!", "Look behind you!", "Mr. Olda? I'm from Macrospore.", "Type IDDQD." and
-    "Never mind.". Everything but IDDQD is ignored, the Macrospore line included, as he hears nothing. The briefcase is ignored too while he plays.
+    "Never mind.". Everything but IDDQD is ignored, the Macrospore line included, as he hears nothing. The price list and the game are ignored too while he plays.
   - After IDDQD the monitor shows GAME OVER. Marinel's look at the Dark Force floppy disk gives him away by itself, in the same cutscene.
-    Olda holds out his wrists, and the briefcase used on him starts the finale.
+    Olda holds out his wrists, and the game or the price list used on him starts the finale.
   - **The price:** "Dark Force: 299 Kč." Marinel: "299? That's a pizza and a film." Both are things he paid for in Act 2.
   - Olda's telephone is unplugged, as he takes no calls after six; he plugs it in to call Irena.
 - **Credits:** one cutscene of gags without Marinel, then a black THE END card, a dedication "to all the readers of *Score* and

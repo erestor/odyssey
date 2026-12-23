@@ -806,7 +806,7 @@ export class Game {
 		});
 	}
 
-	//new items drop into the inventory bag one after another, but only while the bag is visible (not in a cutscene)
+	//new items drop into the inventory button one after another, but only while it is visible (not in a cutscene)
 	_updatePickups(dt) {
 		const pickup = this.pickups[0];
 		if (!pickup || this.cutscenes)
@@ -997,7 +997,9 @@ export class Game {
 			pickup = this.pickups[0];
 
 		InventoryPanel.drawButton(context, !this.busy && pointer.inside && InventoryPanel.buttonContains(pointer.x, pointer.y),
-			pickup && { icon: this.itemIcons.get(pickup.item), progress: pickup.elapsed / timing.pickup });
+			pickup && { icon: this.itemIcons.get(pickup.item), progress: pickup.elapsed / timing.pickup },
+			this.definition.inventoryCase?.(this.api) ?? true);
+
 		if (this.input.touch)
 			drawMenuButton(context, !this.busy && pointer.inside && menuButtonContains(pointer.x, pointer.y));
 		if (this.busy)

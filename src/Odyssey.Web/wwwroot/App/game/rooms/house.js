@@ -88,7 +88,7 @@ export default {
 		await g.cutscene(async () => {
 			await g.walk(176, 150);
 			await g.say('house.soThisIsSafeHouse'); //So this is the safe house. The last agent took early retirement. Right.
-			await g.narrate('house.leftClickToWalk'); //Left click to walk and interact. Right click to look. Your things are in the bag in the corner.
+			await g.narrate('house.leftClickToWalk'); //Left click to walk and interact. Right click to look. Your things are in the briefcase in the corner of the screen.
 		});
 	},
 	objects: [
