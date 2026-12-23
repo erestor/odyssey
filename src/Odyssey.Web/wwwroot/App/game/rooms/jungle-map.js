@@ -21,7 +21,7 @@ const ink = '#4a3018',
 //the jungle map, a Tolkienesque forest: the town, the river and the airfield from the start,
 //the village and the research station once the vegetable seller tells, the terrorist camp after following the fisherman
 const jungleMap = {
-	name: 'Jungle',
+	name: 'rooms.jungleMap',
 	music: 'jungle',
 	map: true,
 	background: paintBackground,
@@ -37,16 +37,16 @@ const jungleMap = {
 			baseline: 2,
 			draw: paintPaths
 		},
-		place('airfield', 'Airfield', ['Aeródromo'], [17, 146, 54, 34], 'The airfield, and the plane home.',
+		place('airfield', 'jungleMap.airfield', ['Aeródromo'], [17, 146, 54, 34], 'jungleMap.airfieldAndPlaneHome', //The airfield, and the plane home.
 			{ room: 'brazilAirfield', entry: 'map' }, paintAirfield),
-		place('market', 'Town', ['Cidade'], [60, 88, 38, 36], 'The town with the market.', { room: 'market', entry: 'map' }, paintTown),
-		place('river', 'River', ['Rio'], [204, 134, 42, 36], 'The river. The villagers are afraid of it.',
+		place('market', 'jungleMap.town', ['Cidade'], [60, 88, 38, 36], 'jungleMap.townWithMarket', { room: 'market', entry: 'map' }, paintTown), //The town with the market.
+		place('river', 'jungleMap.river', ['Rio'], [204, 134, 42, 36], 'jungleMap.riverVillagersAreAfraid', //The river. The villagers are afraid of it.
 			{ room: 'river', entry: 'map' }, paintRiver),
-		place('village', 'Village', ['Aldeia'], [122, 54, 42, 34], 'The village, up the river.',
+		place('village', 'jungleMap.village', ['Aldeia'], [122, 54, 42, 34], 'jungleMap.villageUpRiver', //The village, up the river.
 			{ room: 'village', entry: 'map' }, paintVillage, knowsVillage),
-		place('station', 'Research station', ['Posto', 'de pesquisa'], [223, 80, 68, 44], 'The research station, past the village.',
+		place('station', 'jungleMap.researchStation', ['Posto', 'de pesquisa'], [223, 80, 68, 44], 'jungleMap.researchStationPastVillage', //The research station, past the village.
 			{ room: 'station', entry: 'map' }, paintStation, knowsVillage),
-		place('camp', 'Terrorist camp', ['Acampamento', 'terrorista'], [236, 32, 68, 44], 'The terrorist camp, where the fisherman went.',
+		place('camp', 'jungleMap.terroristCamp', ['Acampamento', 'terrorista'], [236, 32, 68, 44], 'jungleMap.terroristCampWhereFishermanWent', //The terrorist camp, where the fisherman went.
 			{ room: 'camp', entry: 'map' }, paintCamp, knowsCamp),
 		{
 			id: 'life',

@@ -60,7 +60,7 @@ const storeyOf = floors => floors > 2 ? 3.1 : 3.3,
 
 //Ruská, where Ted Johnson walks around all day
 export default {
-	name: 'Ruská',
+	name: 'rooms.ruska',
 	music: 'brno',
 	background: paintBackground,
 	//the pavements, joined only by the zebra crossings
@@ -80,7 +80,7 @@ export default {
 	objects: [
 		{
 			id: 'map',
-			name: 'Brno',
+			name: 'ruska.map',
 			polygon: [0, 178, 14, 172, 14, 199, 0, 199],
 			walkTo: { x: 8, y: 188, dir: 'W' },
 			exit: { room: 'brnoMap' }
@@ -88,9 +88,9 @@ export default {
 		//everything of the roadway nearer than the crossing; a click walks to the kerb, as the road is no place to walk
 		{
 			id: 'road',
-			name: 'Road',
+			name: 'ruska.road',
 			polygon: [149, 199, 165, 162, 162, 152, 227, 147, 240, 150, 320, 150, 320, 199],
-			look: g => g.say('A busy road. There are two zebra crossings, and the drivers stop at neither unless somebody stands on it.'),
+			look: g => g.say('ruska.busyRoadThereAreTwo'), //A busy road. There are two zebra crossings, and the drivers stop at neither unless somebody stands on it.
 			interact: stepOnRoad
 		},
 		{
@@ -111,19 +111,19 @@ export default {
 		},
 		{
 			id: 'sign',
-			name: 'Road sign',
+			name: 'ruska.sign',
 			x: 214,
 			y: 101,
 			width: 13,
 			height: 37,
 			walkTo: { x: 226, y: 143, dir: 'N' },
-			look: g => g.say('A one-way street. It leads away from the square and says nothing about coming back.')
+			look: g => g.say('ruska.oneWayStreetItLeads') //A one-way street. It leads away from the square and says nothing about coming back.
 		},
 		{
 			id: 'houses',
-			name: 'House fronts',
+			name: 'ruska.houses',
 			polygon: [0, 58, 144, 58, 186, 86, 186, 107, 144, 125, 90, 132, 0, 132],
-			look: g => g.say('Grey house fronts. Somebody painted one of them pink, then gave up halfway.')
+			look: g => g.say('ruska.greyHouseFrontsSomebodyPainted') //Grey house fronts. Somebody painted one of them pink, then gave up halfway.
 		}
 	]
 };
@@ -137,15 +137,15 @@ async function stepOnRoad(g) {
 			g.setFlag('ruskaBus', { since: g.time });
 			await g.wait(2600);
 			g.setFlag('ruskaBus', null);
-			await g.say('That was close! The buses here don\'t brake for anybody.');
-			await g.say('One more step and I\'m dead. I\'d better use the zebra crossing.');
+			await g.say('ruska.thatWasCloseBusesHere'); //That was close! The buses here don't brake for anybody.
+			await g.say('ruska.oneMoreStepAndIm'); //One more step and I'm dead. I'd better use the zebra crossing.
 		});
 		return;
 	}
 
 	await g.cutscene(async () => {
 		const [x, y] = at(0.6, 8.4).map(Math.round);
-		await g.say('It\'s only a few steps. What could happen?');
+		await g.say('ruska.itsOnlyFewStepsWhat'); //It's only a few steps. What could happen?
 		//straight over the kerb, where the walk area would not let him go
 		g.player.walk([{ x, y }]);
 		await g.wait(1000);
@@ -160,10 +160,10 @@ async function stepOnRoad(g) {
 		await g.wait(1800);
 		if (g.actor('ted').room === 'ruska') {
 			g.face('E', 'ted');
-			await g.say('ted', 'In a LucasArts game the bus would have missed.');
+			await g.say('ted', 'ruska.inLucasArtsGameBusWould'); //In a LucasArts game the bus would have missed.
 		}
 
-		await g.gameOver('Marinel Smith crossed the road ten metres from a zebra crossing. The bus was on time, for once.');
+		await g.gameOver('ruska.marinelSmithCrossedRoadTen'); //Marinel Smith crossed the road ten metres from a zebra crossing. The bus was on time, for once.
 	});
 }
 

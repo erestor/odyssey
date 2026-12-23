@@ -8,25 +8,25 @@ export default {
 			options: [
 				{
 					id: 'olda',
-					text: 'Where does Mr. Olda live?',
+					text: 'kennedy.whereDoesMrOldaLive', //Where does Mr. Olda live?
 					end: true,
 					run: thinkHard
 				},
 				{
 					id: 'rich',
-					text: 'How did you get so rich?',
+					text: 'kennedy.howDidYouGet', //How did you get so rich?
 					once: true,
 					run: async g => {
-						await g.say('kennedy', 'Nobody knows. Not even me. I fax an article to Prague, and money comes back. More every month.');
-						await g.say('From Score?');
-						await g.say('kennedy', 'From somewhere. I never asked. You don\'t ask a fax.');
+						await g.say('kennedy', 'kennedy.nobodyKnowsNotEvenMe'); //Nobody knows. Not even me. I fax an article to Prague, and money comes back. More every month.
+						await g.say('kennedy.fromScore'); //From Score?
+						await g.say('kennedy', 'kennedy.fromSomewhereINeverAsked'); //From somewhere. I never asked. You don't ask a fax.
 					}
 				},
 				{
 					id: 'bye',
-					text: 'Goodbye.',
+					text: 'kennedy.goodbye', //Goodbye.
 					end: true,
-					run: g => g.say('kennedy', 'Mind the statues on the way out. They\'re insured, but they sulk.')
+					run: g => g.say('kennedy', 'kennedy.mindStatuesOnWayOut') //Mind the statues on the way out. They're insured, but they sulk.
 				}
 			]
 		}

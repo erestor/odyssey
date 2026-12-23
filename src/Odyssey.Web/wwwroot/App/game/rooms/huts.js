@@ -23,7 +23,7 @@ const left = plane(0, groundFloor, 84, 116, 110, 24),
 
 //the street of huts, with the truck that overturned last week; everybody takes its potatoes for free
 export default {
-	name: 'Street of huts',
+	name: 'rooms.huts',
 	music: 'jungle',
 	...groundRoom,
 	background: paintBackground,
@@ -41,22 +41,22 @@ export default {
 			baseline: 158,
 			draw: paintHens
 		},
-		jungleExit('market', 'Market', 'left', 'market', 'huts'),
+		jungleExit('market', 'huts.market', 'left', 'market', 'huts'),
 		{
 			id: 'truck',
-			name: 'Overturned truck',
+			name: 'huts.truck',
 			x: 144,
 			y: 86,
 			width: 138,
 			height: 69,
 			draw: paintTruck,
 			walkTo: { x: 170, y: 172, dir: 'E' },
-			look: g => g.say('A truck that overturned last week. Nobody has cleared it, but everybody has cleared its potatoes.'),
-			interact: g => g.say('It won\'t go back on its wheels for me.')
+			look: g => g.say('huts.truckThatOverturnedLastWeek'), //A truck that overturned last week. Nobody has cleared it, but everybody has cleared its potatoes.
+			interact: g => g.say('huts.itWontGoBack') //It won't go back on its wheels for me.
 		},
 		{
 			id: 'potatoes',
-			name: 'Potatoes',
+			name: 'huts.potatoes',
 			x: 170,
 			y: 156,
 			width: 30,
@@ -67,18 +67,18 @@ export default {
 					paintPotato(context, x, y, 4);
 			},
 			walkTo: { x: 166, y: 174, dir: 'E' },
-			look: g => g.say('Potatoes from the truck. Five are enough.')
+			look: g => g.say('huts.potatoesFromTruckFive') //Potatoes from the truck. Five are enough.
 		},
 		{
 			id: 'locals',
-			name: 'Locals',
+			name: 'huts.locals',
 			x: 60,
 			y: 98,
 			width: 78,
 			height: 57,
 			draw: paintLocals,
-			look: g => g.say('A crowd of locals, each with a bag of free potatoes.'),
-			interact: g => g.say('They smile, nod and go on carrying potatoes.')
+			look: g => g.say('huts.crowdOfLocalsEach'), //A crowd of locals, each with a bag of free potatoes.
+			interact: g => g.say('huts.theySmileNodAndGo') //They smile, nod and go on carrying potatoes.
 		}
 	]
 };

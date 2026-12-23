@@ -17,7 +17,7 @@ const long = plane(0, 168, 180, 290, 138, 104),
 	shadow = '#0c0c12';
 
 export default {
-	name: 'Guard room',
+	name: 'rooms.guardRoom',
 	music: 'tension',
 	background: paintBackground,
 	walkArea: [0, 186, 290, 156, 320, 166, 320, 199, 0, 199],
@@ -35,8 +35,8 @@ export default {
 			g.state.inventory = g.flag('nyStash');
 			g.setFlag('nyStash', false);
 			g.sound('snore');
-			await g.narrate('On the table: the wallet, the briefcase and the rest of Marinel\'s things. He takes them back, quietly.');
-			await g.say('The weapons are in the locked cabinet. The New York police can keep them. Let them explain the launcher.');
+			await g.narrate('guardRoom.onTableWalletBriefcase'); //On the table: the wallet, the briefcase and the rest of Marinel's things. He takes them back, quietly.
+			await g.say('guardRoom.weaponsAreInLockedCabinet'); //The weapons are in the locked cabinet. The New York police can keep them. Let them explain the launcher.
 		});
 	},
 	objects: [
@@ -47,40 +47,40 @@ export default {
 		},
 		{
 			id: 'guards',
-			name: 'Sleeping guards',
+			name: 'guardRoom.guards',
 			...seats.area(120, 110, 70, 40),
 			draw: paintSnore,
-			look: g => g.say('Two guards, asleep over their coffee. New York\'s finest, resting.'),
-			interact: g => g.say('Let sleeping policemen lie.')
+			look: g => g.say('guardRoom.twoGuardsAsleepOver'), //Two guards, asleep over their coffee. New York's finest, resting.
+			interact: g => g.say('guardRoom.letSleepingPolicemenLie') //Let sleeping policemen lie.
 		},
 		{
 			id: 'table',
-			name: 'Table',
+			name: 'guardRoom.table',
 			...things.area(110, 136, 90, 14),
-			look: g => g.say('The table where my things were. Now there\'s only coffee and doughnuts.')
+			look: g => g.say('guardRoom.tableWhereMyThingsWere') //The table where my things were. Now there's only coffee and doughnuts.
 		},
 		{
 			id: 'cabinet',
-			name: 'Cabinet',
+			name: 'guardRoom.cabinet',
 			...wall.forward(8).area(220, 90, 30, 62),
-			look: g => g.say('A locked cabinet with my water pistol in it. And the rest. Evidence.'),
+			look: g => g.say('guardRoom.lockedCabinetWithMyWater'), //A locked cabinet with my water pistol in it. And the rest. Evidence.
 			interact: async g => {
 				g.sound('locked');
-				await g.say('Locked. And I\'m in no hurry to explain a bullet launcher twice.');
+				await g.say('guardRoom.lockedAndImInNo'); //Locked. And I'm in no hurry to explain a bullet launcher twice.
 			}
 		},
 		{
 			id: 'cells',
-			name: 'Cells',
+			name: 'guardRoom.cells',
 			...wall.area(0, 70, 90, 86),
-			look: g => g.say('Other cells, other prisoners. One of them waves. I don\'t wave back.')
+			look: g => g.say('guardRoom.otherCellsOtherPrisonersOne') //Other cells, other prisoners. One of them waves. I don't wave back.
 		},
 		{
 			id: 'door',
-			name: 'Door out',
+			name: 'guardRoom.door',
 			...wall.area(276, 90, 30, 66),
 			walkTo: { x: 264, y: 164, dir: 'N' },
-			look: g => g.say('The door out. Unlocked. The guards trust their own snoring.'),
+			look: g => g.say('guardRoom.doorOutUnlockedGuardsTrust'), //The door out. Unlocked. The guards trust their own snoring.
 			exit: { room: 'nyStreet', entry: 'prison' }
 		}
 	]

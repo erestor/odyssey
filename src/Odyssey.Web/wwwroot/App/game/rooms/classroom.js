@@ -28,10 +28,10 @@ const ceiling = 20,
 	seat = index => [22 + index % 3 * 54 + Math.floor(index / 3) * 6, 124 + Math.floor(index / 3) * 20],
 	sun = '#f8d8a8';
 
-//what differs between the subjects: paint adds to the walls, chalk writes on the blackboard, desk puts things on the desk of a student
-//and bench on the teacher's. All but paint are drawn again and again, with the time. In a noisy class every other student whispers,
+//what differs between the subjects: entry is the door in the corridor, paint adds to the walls, chalk writes on the blackboard,
+//desk puts things on the desk of a student and bench on the teacher's. All but paint are drawn again and again, with the time. In a noisy class every other student whispers,
 //and one who copies leans over to the desk in front.
-export function classroom({ name, blackboard, students, paint, chalk, desk, bench, pupils = quiet, noisy = false }) {
+export function classroom({ name, entry, blackboard, students, paint, chalk, desk, bench, pupils = quiet, noisy = false }) {
 	return {
 		name,
 		music: 'school',
@@ -52,16 +52,16 @@ export function classroom({ name, blackboard, students, paint, chalk, desk, benc
 			{
 				//the frame of the door the room is seen through, in front of everybody
 				id: 'door',
-				name: 'Corridor',
+				name: 'classroom.door',
 				polygon: [0, 188, 320, 188, 320, 199, 0, 199],
 				baseline: 1000,
 				draw: paintFrame,
 				walkTo: { x: 160, y: 194, dir: 'S' },
-				exit: { room: 'schoolCorridor', entry: name.toLowerCase() }
+				exit: { room: 'schoolCorridor', entry }
 			},
 			{
 				id: 'blackboard',
-				name: 'Blackboard',
+				name: 'classroom.blackboard',
 				polygon: [[0, 3], [1, 3], [1, 2], [0, 2]].flatMap(([along, up]) => frontWall(board[along], board[up])),
 				baseline: 1,
 				draw: chalk,
@@ -69,7 +69,7 @@ export function classroom({ name, blackboard, students, paint, chalk, desk, benc
 			},
 			{
 				id: 'students',
-				name: 'Students',
+				name: 'classroom.students',
 				x: 14,
 				y: 88,
 				width: 172,

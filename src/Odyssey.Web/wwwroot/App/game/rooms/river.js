@@ -15,7 +15,7 @@ const gone = g => g.flag('fishermanGone'),
 	floatAt = [136, 116];
 
 export default {
-	name: 'River',
+	name: 'rooms.river',
 	music: 'jungle',
 	...groundRoom,
 	background: paintBackground,
@@ -48,43 +48,43 @@ export default {
 			visible: g => !gone(g),
 			draw: paintRod
 		},
-		jungleExit('map', 'Jungle', 'left'),
+		jungleExit('map', 'river.jungle', 'left'),
 		{
 			id: 'follow',
-			name: 'Path after the fisherman',
+			name: 'river.follow',
 			polygon: [306, 156, 320, 156, 320, 199, 306, 199],
 			visible: g => gone(g),
 			walkTo: { x: 310, y: 182, dir: 'E' },
-			look: g => g.say('The fisherman went this way.'),
+			look: g => g.say('river.fishermanWentThisWay'), //The fisherman went this way.
 			interact: follow
 		},
 		{
 			id: 'water',
-			name: 'River',
+			name: 'river.water',
 			polygon: [0, 78, 320, 52, 320, 116, 0, 152],
 			walkTo: { x: 160, y: 164, dir: 'N' },
-			look: g => g.say('A brown river. Things move in it.'),
-			interact: g => g.say('I\'m not going in. Something down there has teeth.'),
+			look: g => g.say('river.brownRiverThingsMove'), //A brown river. Things move in it.
+			interact: g => g.say('river.imNotGoingInSomething'), //I'm not going in. Something down there has teeth.
 			useItem: {
 				rod: fish
 			}
 		},
 		{
 			id: 'bank',
-			name: 'Bank',
+			name: 'river.bank',
 			polygon: [0, 98, 44, 100, 74, 112, 76, 140, 320, 112, 320, 124, 0, 160],
-			look: g => g.say('A steep bank. One step too many and I would be fishing from the inside.')
+			look: g => g.say('river.steepBankOneStepToo') //A steep bank. One step too many and I would be fishing from the inside.
 		},
 		{
 			id: 'rod',
-			name: 'Rod',
+			name: 'river.rod',
 			polygon: [146, 98, 152, 94, 212, 132, 210, 142, 184, 134],
 			item: 'rod',
 			baseline: 3,
 			visible: gone,
 			draw: paintRod,
 			walkTo: { x: 216, y: 164, dir: 'W' },
-			look: g => g.say('The fisherman\'s rod. He won\'t need it. There are no fish here anyway.')
+			look: g => g.say('river.fishermansRodHeWontNeed') //The fisherman's rod. He won't need it. There are no fish here anyway.
 		}
 	]
 };
@@ -94,32 +94,32 @@ export async function leaveForBeer(g) {
 	const fisherman = g.actor('fisherman');
 	g.sound('coins');
 	g.take('coin');
-	await g.say('fisherman', 'A beer. Yes. Keep the rod, there are no fish here anyway.');
+	await g.say('fisherman', 'river.beerYesKeepRodThere'); //A beer. Yes. Keep the rod, there are no fish here anyway.
 	await g.walk(330, 176, 'fisherman');
 	fisherman.visible = false;
 	g.setFlag('fishermanGone');
-	await g.say('He\'s heading into the jungle, gun and all. I should follow him.');
+	await g.say('river.hesHeadingIntoJungleGun'); //He's heading into the jungle, gun and all. I should follow him.
 }
 
 //Marinel asks about his work in spite of the warning: the fisherman shoots, Marinel ends in the river, and the fish bite at last
 export async function fishermanShoots(g) {
 	await g.cutscene(async () => {
 		g.actor('fisherman').face(g.player);
-		await g.say('fisherman', 'Dundy. So. And it was such a nice day off.');
-		await g.say('I meant... lovely weather for the time of year.');
+		await g.say('fisherman', 'river.dundySo'); //Dundy. So. And it was such a nice day off.
+		await g.say('river.iMeantLovelyWeather'); //I meant... lovely weather for the time of year.
 		g.sound('shots');
 		g.player.visible = false;
-		await g.narrate('A short burst. A long splash.');
+		await g.narrate('river.shortBurstLongSplash'); //A short burst. A long splash.
 		g.face('N', 'fisherman');
 		g.sound('piranha');
-		await g.say('fisherman', 'Oh. Now they bite.');
-		await g.gameOver('Marinel Smith was the best bait of the season. There are fish in the river after all.');
+		await g.say('fisherman', 'river.ohNowTheyBite'); //Oh. Now they bite.
+		await g.gameOver('river.marinelSmithWasBestBait'); //Marinel Smith was the best bait of the season. There are fish in the river after all.
 	});
 }
 
 async function follow(g) {
 	if (!g.flag('knowsCamp')) {
-		await g.cutscene(() => g.narrate('Marinel follows the fisherman through the jungle. He goes straight to the terrorists.'));
+		await g.cutscene(() => g.narrate('river.marinelFollowsFishermanThroughJungle')); //Marinel follows the fisherman through the jungle. He goes straight to the terrorists.
 		g.setFlag('knowsCamp');
 	}
 
@@ -129,26 +129,26 @@ async function follow(g) {
 async function fish(g) {
 	if (!g.flag('caughtFish')) {
 		g.sound('castRod');
-		await g.narrate('Marinel casts. Something bites at once.');
-		await g.say('A small fish. No fish here, he said.');
+		await g.narrate('river.marinelCastsSomethingBites'); //Marinel casts. Something bites at once.
+		await g.say('river.smallFishNoFishHere'); //A small fish. No fish here, he said.
 		g.give('fish');
 		g.setFlag('caughtFish');
 		return;
 	}
 
 	if (g.flag('caughtMagazine')) {
-		await g.say('There\'s nothing else down there that I want.');
+		await g.say('river.theresNothingElseDownThere'); //There's nothing else down there that I want.
 		return;
 	}
 
 	await g.cutscene(async () => {
 		g.sound('castRod');
-		await g.narrate('Marinel casts again. Something heavy...');
-		await g.say('An ammunition magazine! Somebody\'s day off went badly.');
+		await g.narrate('river.marinelCastsAgainSomethingHeavy'); //Marinel casts again. Something heavy...
+		await g.say('river.ammunitionMagazineSomebodysDayOff'); //An ammunition magazine! Somebody's day off went badly.
 		g.sound('piranha');
-		await g.narrate('A piranha surfaces with the magazine and snaps at his hand. Marinel bites it first.');
-		await g.narrate('The piranha goes belly up from the shock.');
-		await g.say('Never start what you can\'t finish.');
+		await g.narrate('river.piranhaSurfacesWithMagazine'); //A piranha surfaces with the magazine and snaps at his hand. Marinel bites it first.
+		await g.narrate('river.piranhaGoesBellyUp'); //The piranha goes belly up from the shock.
+		await g.say('river.neverStartWhatYouCant'); //Never start what you can't finish.
 	});
 	g.give('magazine');
 	g.setFlag('caughtMagazine');

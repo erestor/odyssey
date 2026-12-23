@@ -40,7 +40,7 @@ const candle = [104, 110], //the flame on the skulls
 
 //Uvula's cave under Vyšehrad: skulls, a sign asking for gold, and Uvula, a human head on a spider's body
 export default {
-	name: 'Uvula\'s cave',
+	name: 'rooms.uvulaCave',
 	music: 'cave',
 	background: paintBackground,
 	walkArea: [74, 198, 76, 180, 96, 163, 126, 150, 148, 141, 152, 134, 163, 134, 163, 141, 268, 141, 270, 146, 250, 154, 228, 168,
@@ -52,9 +52,9 @@ export default {
 	onEnter: async g => {
 		if (!g.flag('uvulaWantsGold')) {
 			await g.cutscene(async () => {
-				await g.say('uvula', 'Gold. Or go.');
-				await g.say('Hello? I\'m looking for Uvula. Of Score.');
-				await g.say('uvula', 'You found him. Gold. Or go.');
+				await g.say('uvula', 'uvulaCave.goldOrGo'); //Gold. Or go.
+				await g.say('uvulaCave.helloImLookingForUvula'); //Hello? I'm looking for Uvula. Of Score.
+				await g.say('uvula', 'uvulaCave.youFoundHimGold'); //You found him. Gold. Or go.
 			});
 			g.setFlag('uvulaWantsGold');
 			return;
@@ -65,11 +65,11 @@ export default {
 
 		await g.cutscene(async () => {
 			g.sound('purr');
-			await g.narrate('On the pile of gold sits Uvula: a human head on the body of a spider. He is purring.');
+			await g.narrate('uvulaCave.onPileOfGoldSits'); //On the pile of gold sits Uvula: a human head on the body of a spider. He is purring.
 			await g.say('uvula', [
-				'Gold! Gold, gold, gold! It came in the night, like a dream!',
-				'Ask me anything. Anything at all!',
-				'Though... gold only glows. A real treasure needs something that sparkles.'
+				'uvulaCave.goldGoldGoldGold', //Gold! Gold, gold, gold! It came in the night, like a dream!
+				'uvulaCave.askMeAnythingAnything', //Ask me anything. Anything at all!
+				'uvulaCave.thoughGoldOnlyGlowsReal' //Though... gold only glows. A real treasure needs something that sparkles.
 			]);
 		});
 		g.setFlag('uvulaGreeted');
@@ -78,7 +78,7 @@ export default {
 	objects: [
 		{
 			id: 'map',
-			name: 'Prague',
+			name: 'uvulaCave.map',
 			polygon: [72, 190, 226, 190, 226, 199, 72, 199],
 			walkTo: { x: 140, y: 195, dir: 'S' },
 			exit: { room: 'pragueMap' }
@@ -90,13 +90,13 @@ export default {
 		},
 		{
 			id: 'cave',
-			name: 'Cave',
+			name: 'uvulaCave.cave',
 			x: 152,
 			y: 48,
 			width: 100,
 			height: 80,
 			walkTo: { x: stone[0], y: 144, dir: 'N' },
-			look: g => g.say('A cave under Vyšehrad. Something in there breathes. Slowly, like a miser.'),
+			look: g => g.say('uvulaCave.caveUnderVysehradSomething'), //A cave under Vyšehrad. Something in there breathes. Slowly, like a miser.
 			interact: g => isOut(g) ? g.dialog('uvula') : fromTheDark(g),
 			useItem: {
 				gold: leaveGold
@@ -104,14 +104,14 @@ export default {
 		},
 		{
 			id: 'stone',
-			name: 'Flat stone',
+			name: 'uvulaCave.stone',
 			x: stone[0] - 35,
 			y: stone[1] - 9,
 			width: 70,
 			height: 13,
 			walkTo: { x: stone[0], y: 144, dir: 'N' },
-			look: g => g.say(g.flag('goldLeft') ? 'My pile of gold. Well, his now.' : 'A flat stone in front of the cave, worn smooth. Things get left here.'),
-			interact: g => g.say(g.flag('goldLeft') ? 'It\'s his now. I\'d rather keep my fingers.' : 'Nothing on it. Yet.'),
+			look: g => g.say(g.flag('goldLeft') ? 'uvulaCave.myPileOfGoldWell' : 'uvulaCave.flatStoneInFront'), //My pile of gold. Well, his now. | A flat stone in front of the cave, worn smooth. Things get left here.
+			interact: g => g.say(g.flag('goldLeft') ? 'uvulaCave.itsHisNowIdRather' : 'uvulaCave.nothingOnItYet'), //It's his now. I'd rather keep my fingers. | Nothing on it. Yet.
 			useItem: {
 				gold: leaveGold
 			}
@@ -129,7 +129,7 @@ export default {
 		},
 		{
 			id: 'uvula',
-			name: 'Uvula',
+			name: 'uvulaCave.uvula',
 			x: stone[0] - 22,
 			y: stone[1] - 56,
 			width: 44,
@@ -138,7 +138,7 @@ export default {
 			visible: isOut,
 			draw: (context, time) => moved(context, stone[0] - 160, stone[1] - 160, () => paintUvula(context, time)),
 			walkTo: { x: stone[0], y: 144, dir: 'N' },
-			look: g => g.say('Uvula. A human head on a spider\'s body, on a pile of gold. He takes it for granted, so I try to as well.'),
+			look: g => g.say('uvulaCave.uvulaHumanHeadOnSpiders'), //Uvula. A human head on a spider's body, on a pile of gold. He takes it for granted, so I try to as well.
 			interact: g => g.dialog('uvula'),
 			useItem: {
 				diamond: giveDiamond
@@ -146,7 +146,7 @@ export default {
 		},
 		{
 			id: 'tray',
-			name: 'Ice cube tray of jewels',
+			name: 'uvulaCave.tray',
 			x: stone[0] + 40,
 			y: stone[1] - 4,
 			width: 20,
@@ -160,12 +160,12 @@ export default {
 					rect(context, x, 153, 3, 3, color);
 			}),
 			walkTo: { x: stone[0] + 50, y: 144, dir: 'N' },
-			look: g => g.say('An ice cube tray, one jewel in each compartment. Uvula\'s treasury, sorted.'),
-			interact: g => g.say('uvula', 'My treasury! Hands off!')
+			look: g => g.say('uvulaCave.iceCubeTrayOneJewel'), //An ice cube tray, one jewel in each compartment. Uvula's treasury, sorted.
+			interact: g => g.say('uvula', 'uvulaCave.myTreasuryHandsOff') //My treasury! Hands off!
 		},
 		{
 			id: 'chest',
-			name: 'Treasure chest',
+			name: 'uvulaCave.chest',
 			x: stone[0] + 38,
 			y: stone[1] - 15,
 			width: 24,
@@ -180,25 +180,25 @@ export default {
 				rect(context, 214, 146, 4, 4, '#e0c040');
 			}),
 			walkTo: { x: stone[0] + 50, y: 144, dir: 'N' },
-			look: g => g.say('A proper treasure chest, with velvet and a lock. The diamond is on top.')
+			look: g => g.say('uvulaCave.properTreasureChestWithVelvet') //A proper treasure chest, with velvet and a lock. The diamond is on top.
 		},
 		{
 			id: 'sign',
-			name: 'Sign',
+			name: 'uvulaCave.sign',
 			x: sign[0],
 			y: sign[1],
 			width: 42,
 			height: 21,
-			look: g => g.say('A sign: "GIVE GOLD." Below it, in smaller letters: "Or go."')
+			look: g => g.say('uvulaCave.signGiveGoldBelow') //A sign: "GIVE GOLD." Below it, in smaller letters: "Or go."
 		},
 		{
 			id: 'skulls',
-			name: 'Skulls',
+			name: 'uvulaCave.skulls',
 			x: 96,
 			y: 108,
 			width: 54,
 			height: 22,
-			look: g => g.say('Skulls. Visitors who came without gold, I suppose. Or plastic. I hope plastic.')
+			look: g => g.say('uvulaCave.skullsVisitorsWhoCameWithout') //Skulls. Visitors who came without gold, I suppose. Or plastic. I hope plastic.
 		},
 		{
 			//the boulders nearest to the camera stand in front of everybody
@@ -214,7 +214,7 @@ export default {
 };
 
 async function fromTheDark(g) {
-	await g.say('uvula', g.flag('goldLeft') ? 'Tomorrow. I\'m counting.' : 'Gold. Or go.');
+	await g.say('uvula', g.flag('goldLeft') ? 'uvulaCave.tomorrowImCounting' : 'uvulaCave.goldOrGo'); //Tomorrow. I'm counting. | Gold. Or go.
 }
 
 async function leaveGold(g) {
@@ -222,8 +222,8 @@ async function leaveGold(g) {
 	g.take('gold');
 	g.setFlag('goldLeft');
 	g.setFlag('goldDay', g.flag('days') || 0);
-	await g.narrate('Marinel leaves the pile of gold on the flat stone in front of the cave.');
-	await g.say('uvula', '...Gold. Leave it. Go. Come back tomorrow. I count slowly.');
+	await g.narrate('uvulaCave.marinelLeavesPileOfGold'); //Marinel leaves the pile of gold on the flat stone in front of the cave.
+	await g.say('uvula', 'uvulaCave.goldLeaveItGoCome'); //...Gold. Leave it. Go. Come back tomorrow. I count slowly.
 }
 
 //the diamond goes into a proper chest, and the ice cube tray is worthless to Uvula after that
@@ -232,22 +232,22 @@ async function giveDiamond(g) {
 	g.take('diamond');
 	g.setFlag('gaveDiamond');
 	await g.say('uvula', [
-		'A diamond! It sparkles! It SPARKLES!',
-		'This needs a proper chest. Velvet. A lock.'
+		'uvulaCave.diamondItSparklesItSparkles', //A diamond! It sparkles! It SPARKLES!
+		'uvulaCave.thisNeedsProperChestVelvet' //This needs a proper chest. Velvet. A lock.
 	]);
 	g.sound('gold');
-	await g.narrate('Uvula moves his treasure, jewel by jewel, from the ice cube tray into a chest.');
-	await g.say('uvula', 'The tray? Worthless now. Take it. And bring me another diamond some time.');
+	await g.narrate('uvulaCave.uvulaMovesHisTreasureJewel'); //Uvula moves his treasure, jewel by jewel, from the ice cube tray into a chest.
+	await g.say('uvula', 'uvulaCave.trayWorthlessNowTake'); //The tray? Worthless now. Take it. And bring me another diamond some time.
 	g.give('iceTray');
 }
 
 //Uvula speaks this when asked where Olda lives
 export async function uvulaThinks(g) {
-	await g.narrate('Uvula thinks hard, counting on eight legs.');
+	await g.narrate('uvulaCave.uvulaThinksHardCounting'); //Uvula thinks hard, counting on eight legs.
 	await g.say('uvula', [
-		'Olda? No idea. He moved, and he sent no gold to say where.',
-		'The two at the very top might know. Ice, the editor-in-chief, and Andrew.',
-		'Ice lives in the ugliest block in Jižní Město, by Háje. Ugly on purpose. Andrew... ask somebody who isn\'t me.'
+		'uvulaCave.oldaNoIdeaHeMoved', //Olda? No idea. He moved, and he sent no gold to say where.
+		'uvulaCave.twoAtVeryTopMight', //The two at the very top might know. Ice, the editor-in-chief, and Andrew.
+		'uvulaCave.iceLivesInUgliestBlock' //Ice lives in the ugliest block in Jižní Město, by Háje. Ugly on purpose. Andrew... ask somebody who isn't me.
 	]);
 	g.setFlag('uvulaDone');
 }
@@ -255,13 +255,13 @@ export async function uvulaThinks(g) {
 //the hint about the other editor of the pair, useful at any time; once Vlada has eaten it is just a joke
 export async function uvulaOnVlada(g) {
 	if (g.flag('vladaDone')) {
-		await g.say('uvula', 'Vlada fed you? Then you\'ve seen him eat. In silence, like a parade. Brr.');
+		await g.say('uvula', 'uvulaCave.vladaFedYouThenYouve'); //Vlada fed you? Then you've seen him eat. In silence, like a parade. Brr.
 		return;
 	}
 
 	await g.say('uvula', [
-		'Vlada? A soldier, and a miser. Eats like a soldier, drinks like an American one.',
-		'And he notices everything.'
+		'uvulaCave.vladaSoldierAndMiserEats', //Vlada? A soldier, and a miser. Eats like a soldier, drinks like an American one.
+		'uvulaCave.andHeNoticesEverything' //And he notices everything.
 	]);
 }
 

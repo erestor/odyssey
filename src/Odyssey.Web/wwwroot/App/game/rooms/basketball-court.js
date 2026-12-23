@@ -40,7 +40,7 @@ const view = camera([168, 50], 104, 200),
 
 //the basketball court by Invalidovna: five players at streetball and a nerd guarding the ice box of Pepsi
 export default {
-	name: 'Basketball court',
+	name: 'rooms.basketballCourt',
 	music: 'prague',
 	background: paintBackground,
 	walkArea: [0, 150, 240, 150, 240, 177, 284, 177, 284, 199, 150, 199, 146, 187, 0, 187],
@@ -49,7 +49,7 @@ export default {
 		map: { x: 30, y: 180, dir: 'E' }
 	},
 	objects: [
-		sideExit('map', 'Prague', 'left', 'pragueMap'),
+		sideExit('map', 'basketballCourt.prague', 'left', 'pragueMap'),
 		{
 			id: 'life',
 			baseline: 2,
@@ -57,7 +57,7 @@ export default {
 		},
 		{
 			id: 'players',
-			name: 'Players',
+			name: 'basketballCourt.players',
 			x: 44,
 			y: 76,
 			width: 166,
@@ -65,21 +65,21 @@ export default {
 			baseline: 148,
 			draw: paintPlayers,
 			walkTo: { x: 136, y: 154, dir: 'N' },
-			look: g => g.say('Five players, streetball. Nobody passes, everybody shouts.'),
+			look: g => g.say('basketballCourt.fivePlayersStreetballNobodyPasses'), //Five players, streetball. Nobody passes, everybody shouts.
 			interact: playBall
 		},
 		{
 			id: 'hoop',
-			name: 'Hoop',
+			name: 'basketballCourt.hoop',
 			x: 102,
 			y: 37,
 			width: 38,
 			height: 26,
-			look: g => g.say('A hoop without a net. The net was stolen, or scored through.')
+			look: g => g.say('basketballCourt.hoopWithoutNetNet') //A hoop without a net. The net was stolen, or scored through.
 		},
 		{
 			id: 'icebox',
-			name: 'Ice box',
+			name: 'basketballCourt.icebox',
 			x: 246,
 			y: 132,
 			width: 42,
@@ -87,7 +87,7 @@ export default {
 			baseline: iceBoxFoot,
 			draw: paintIceBox,
 			walkTo: { x: 236, y: 178, dir: 'E' },
-			look: g => g.say(g.flag('tookPepsi') ? 'The ice box, with the nerd sitting in it.' : 'An ice box full of cold Pepsi. Guarded.'),
+			look: g => g.say(g.flag('tookPepsi') ? 'basketballCourt.iceBoxWithNerdSitting' : 'basketballCourt.iceBoxFullOfCold'), //The ice box, with the nerd sitting in it. | An ice box full of cold Pepsi. Guarded.
 			interact: takePepsi
 		},
 		{
@@ -105,14 +105,14 @@ export default {
 
 async function playBall(g) {
 	if (g.flag('playedBall')) {
-		await g.say('Once was enough. My knees agree.');
+		await g.say('basketballCourt.onceWasEnoughMyKnees'); //Once was enough. My knees agree.
 		return;
 	}
 
 	await g.cutscene(async () => {
 		g.sound('basketball');
-		await g.narrate('Marinel joins the game. He scores once, by accident, and sweats for both teams.');
-		await g.say('Now I\'ve earned a drink.');
+		await g.narrate('basketballCourt.marinelJoinsGameHeScores'); //Marinel joins the game. He scores once, by accident, and sweats for both teams.
+		await g.say('basketballCourt.nowIveEarnedDrink'); //Now I've earned a drink.
 	});
 	g.setFlag('playedBall');
 }
@@ -120,27 +120,27 @@ async function playBall(g) {
 //the drinks are for the players, and even a player gets nothing until the nerd is given a little shove
 export async function takePepsi(g) {
 	if (g.flag('tookPepsi')) {
-		await g.say('nerd', 'My trousers are frozen to the cans. Happy?');
+		await g.say('nerd', 'basketballCourt.myTrousersAreFrozen'); //My trousers are frozen to the cans. Happy?
 		return;
 	}
 
 	if (!g.flag('playedBall')) {
-		await g.say('nerd', 'Drinks are for players, mister.');
+		await g.say('nerd', 'basketballCourt.drinksAreForPlayersMister'); //Drinks are for players, mister.
 		return;
 	}
 
 	if (!g.flag('nerdRefused')) {
-		await g.say('I played. Just one Pepsi?');
-		await g.say('nerd', 'Forget it, pal.');
+		await g.say('basketballCourt.iPlayedJustOnePepsi'); //I played. Just one Pepsi?
+		await g.say('nerd', 'basketballCourt.forgetItPal'); //Forget it, pal.
 		g.setFlag('nerdRefused');
 		return;
 	}
 
 	await g.cutscene(async () => {
 		g.sound('iceBox');
-		await g.narrate('Marinel gives the nerd a little shove. He sits down in the ice box, among the cans.');
-		await g.say('nerd', 'Hey! That\'s... cold.');
-		await g.say('Sorry. Thirsty.');
+		await g.narrate('basketballCourt.marinelGivesNerdLittleShove'); //Marinel gives the nerd a little shove. He sits down in the ice box, among the cans.
+		await g.say('nerd', 'basketballCourt.heyThatsCold'); //Hey! That's... cold.
+		await g.say('basketballCourt.sorryThirsty'); //Sorry. Thirsty.
 	});
 	g.setFlag('tookPepsi');
 	g.give('pepsi');

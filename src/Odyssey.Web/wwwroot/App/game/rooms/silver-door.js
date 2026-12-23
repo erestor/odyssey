@@ -13,7 +13,7 @@ const bulb = 150,
 
 //Silver's door, a close-up: he opens only when Ted comes along
 export default {
-	name: 'Silver\'s block of flats',
+	name: 'rooms.silverDoor',
 	music: 'brno',
 	map: true,
 	background: paintBackground,
@@ -24,39 +24,39 @@ export default {
 		},
 		{
 			id: 'back',
-			name: 'Downstairs',
+			name: 'silverDoor.back',
 			polygon: [0, 170, 320, 170, 320, 200, 0, 200],
 			exit: { room: 'silverBlock', entry: 'door' }
 		},
 		{
 			id: 'peephole',
-			name: 'Peephole',
+			name: 'silverDoor.peephole',
 			x: 147,
 			y: 57,
 			width: 27,
 			height: 19,
-			look: g => g.say('A peephole. Something moves behind it.')
+			look: g => g.say('silverDoor.peepholeSomethingMovesBehindIt') //A peephole. Something moves behind it.
 		},
 		{
 			id: 'handle',
-			name: 'Handle',
+			name: 'silverDoor.handle',
 			x: 196,
 			y: 104,
 			width: 18,
 			height: 10,
 			interact: async g => {
 				g.sound('locked');
-				await g.say('Locked, of course.');
+				await g.say('silverDoor.lockedOfCourse'); //Locked, of course.
 			}
 		},
 		{
 			id: 'bell',
-			name: 'Bell',
+			name: 'silverDoor.bell',
 			x: 226,
 			y: 78,
 			width: 31,
 			height: 34,
-			look: g => g.say('A bell, and a name plate: "Silver".'),
+			look: g => g.say('silverDoor.bellAndNamePlateSilver'), //A bell, and a name plate: "Silver".
 			interact: ring
 		}
 	]
@@ -64,17 +64,17 @@ export default {
 
 async function ring(g) {
 	g.sound('buzzer');
-	await g.say('(ring)');
+	await g.say('silverDoor.ring'); //(ring)
 	if (!g.flag('tedComing') || g.flag('knowsDolphine')) {
-		await g.say('silver', 'Who is it?');
-		await g.say('A man from Macrospore. I\'d like to ask about Excalibur.');
-		await g.say('silver', 'Never heard of it. Go away.');
+		await g.say('silver', 'silverDoor.whoIsIt'); //Who is it?
+		await g.say('silverDoor.manFromMacrosporeIdLike'); //A man from Macrospore. I'd like to ask about Excalibur.
+		await g.say('silver', 'silverDoor.neverHeardOfItGo'); //Never heard of it. Go away.
 		return;
 	}
 
-	await g.say('silver', 'Who is it?');
-	await g.say('ted', 'It\'s me, Ted. Open up, I hear you have new games.');
-	await g.say('silver', 'Ted? Come in. Who\'s the suit?');
+	await g.say('silver', 'silverDoor.whoIsIt'); //Who is it?
+	await g.say('ted', 'silverDoor.itsMeTedOpenUp'); //It's me, Ted. Open up, I hear you have new games.
+	await g.say('silver', 'silverDoor.tedComeInWhosSuit'); //Ted? Come in. Who's the suit?
 	await g.goTo('silverFlat', 'door');
 }
 

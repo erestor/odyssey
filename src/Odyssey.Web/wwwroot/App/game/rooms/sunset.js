@@ -17,7 +17,7 @@ let departure = 0,
 
 //prologue: the plane flies into the sunset over the clouds and the title appears, then Marinel arrives at the safe house
 export default {
-	name: 'Sunset',
+	name: 'rooms.sunset',
 	music: 'title',
 	map: true, //a cutscene screen without Marinel
 	background: paintBackground,
@@ -37,7 +37,7 @@ export default {
 				paintLights(context, time);
 				//it gathers speed, or it would be small before anybody has seen it
 				paintPlane(context, time, Math.min(1, (time - departure) / flight) ** 1.7);
-				paintTitle(context, g.translate('Odyssey').toUpperCase(), Math.min(1, Math.max(0, time - departure - title) / 1800));
+				paintTitle(context, g.translate('game.name').toUpperCase(), Math.min(1, Math.max(0, time - departure - title) / 1800));
 			}
 		}
 	],

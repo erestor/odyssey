@@ -58,9 +58,9 @@ Frontend-specific instructions are in `src/Odyssey.Web/AGENTS.md`. The format of
   stops for good at the first click; `game.js` decides when one starts, `rules.js` which one.
 - `gameOver` in `game.js` ends a script for good when the player dies, and `restart` goes back to the last save, which is kept in memory.
   Where and how the player may lose is in `docs/AUTHORING.md` (Losing the game).
-- `i18n.js` translates texts of the content's source language through catalogs keyed by the source text (game catalogs in
-  `game/translations`, the engine's in `engine/translations`). Content and engine pass source texts; they are translated where they are shown
-  (`game.say`, `game.choose`, labels, menus), never stored translated. The language is a setting offered only in the Settings opened from the title menu.
+- `i18n.js` looks texts up by their keys in the catalog of the language (`en.js` and `cs.js`, the game's in `game/translations`, the engine's in
+  `engine/translations`). Content and engine pass keys such as `'bob.imPilot'`, never the text itself; they are looked up where they are shown
+  (`game.say`, `game.choose`, labels, menus). Spoken lines have their English text in a comment at the end of the line, see `docs/AUTHORING.md` (Texts). The language is a setting offered only in the Settings opened from the title menu.
 - Escape always opens the pause menu, also during scripts, dialogs and the terminal (in a menu it goes back). Saving is disabled while a script runs,
   as a running script is not part of `GameState`; loading or quitting drops the script for good.
 - `P` or `Pause` freezes the game where it is (`game.paused`): no updates, so lines, walks, fades and timed choices wait, and the sound is

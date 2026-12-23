@@ -37,7 +37,7 @@ const view = camera([125, 64], 100, 345, -0.5),
 
 //Irena's family house by Skalka: ring, and she calls down that it's open
 export default {
-	name: 'Irena\'s house',
+	name: 'rooms.irenaHouse',
 	music: 'prague',
 	//the pavement along the fence, and through the gate the path up to the slabs before the porch
 	walkArea: [...floor([-289, 256], [door - 14, 256], [door - 14, 322], [door - 40, 322], [door - 40, 341], [door + 52, 341], [door + 52, 322],
@@ -76,23 +76,23 @@ export default {
 					paintBin(context, right, away);
 			}
 		},
-		sideExit('map', 'Prague', 'left', 'pragueMap'),
+		sideExit('map', 'irenaHouse.prague', 'left', 'pragueMap'),
 		{
 			id: 'house',
-			name: 'Family house',
+			name: 'irenaHouse.house',
 			polygon: [...front(house.left, 0), ...front(house.left, 170), 320, 0, 320, 168].map(Math.round),
-			look: g => g.say('An ordinary family house. A garden gnome, a satellite dish, and adventure posters in the upstairs window.')
+			look: g => g.say('irenaHouse.ordinaryFamilyHouseGardenGnome') //An ordinary family house. A garden gnome, a satellite dish, and adventure posters in the upstairs window.
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'irenaHouse.door',
 			...area(glazed, door - 15, door + 15, 0, 66),
 			walkTo: { x: floor([door, 340])[0], y: floor([door, 340])[1], dir: 'N' },
-			look: g => g.say('The front door.'),
+			look: g => g.say('irenaHouse.frontDoor'), //The front door.
 			interact: async g => {
 				if (!g.flag('irenaOpen')) {
 					g.sound('locked');
-					await g.say('Locked. There is a bell.');
+					await g.say('irenaHouse.lockedThereIsBell'); //Locked. There is a bell.
 					return;
 				}
 
@@ -101,10 +101,10 @@ export default {
 		},
 		{
 			id: 'bell',
-			name: 'Bell',
+			name: 'irenaHouse.bell',
 			...area(front, -65, -52, 36, 57),
 			walkTo: { x: floor([-70, 338])[0], y: floor([-70, 338])[1], dir: 'N' },
-			look: g => g.say('A bell. No name on it.'),
+			look: g => g.say('irenaHouse.bellNoNameOnIt'), //A bell. No name on it.
 			interact: ring
 		}
 	]
@@ -112,10 +112,10 @@ export default {
 
 async function ring(g) {
 	g.sound('doorbell');
-	await g.say('(ring)');
+	await g.say('irenaHouse.ring'); //(ring)
 	await g.wait(800);
 	g.setFlag('irenaCalls', { since: g.time });
-	await g.say('irena', 'It\'s open! Upstairs, the door with the posters!');
+	await g.say('irena', 'irenaHouse.itsOpenUpstairsDoor'); //It's open! Upstairs, the door with the posters!
 	g.setFlag('irenaCalls', null);
 	g.setFlag('irenaOpen');
 	await g.goTo('irenaRoom', 'door');

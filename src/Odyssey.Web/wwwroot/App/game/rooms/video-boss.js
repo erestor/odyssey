@@ -17,10 +17,10 @@ const view = camera([160, 46], 72, 260),
 	faces = box => Object.values(boxFaces(view, box)).filter(Boolean),
 	//the shelves of the rental, by genre; only the cyberpunk one matters
 	shelves = [
-		{ id: 'scifi', name: 'Sci-fi shelf', left: -96, color: '#3060c0', look: 'Sci-fi. Spaceships, robots, and one film about a very large ant.' },
-		{ id: 'cyberpunk', name: 'Cyberpunk shelf', left: -48, color: '#30c0a0', look: 'Cyberpunk. Rain, neon, and men in sunglasses at night.' },
-		{ id: 'horror', name: 'Horror shelf', left: 0, color: '#a02020', look: 'Horror. Half of the boxes have a hand coming out of something.' },
-		{ id: 'action', name: 'Action shelf', left: 48, color: '#e0a020', look: 'Action. Every cover has an explosion and a man walking away from it.' }
+		{ id: 'scifi', name: 'videoBoss.scifi', left: -96, color: '#3060c0', look: 'videoBoss.sciFiSpaceshipsRobots' }, //Sci-fi. Spaceships, robots, and one film about a very large ant.
+		{ id: 'cyberpunk', name: 'videoBoss.cyberpunk', left: -48, color: '#30c0a0', look: 'videoBoss.cyberpunkRainNeonAndMen' }, //Cyberpunk. Rain, neon, and men in sunglasses at night.
+		{ id: 'horror', name: 'videoBoss.horror', left: 0, color: '#a02020', look: 'videoBoss.horrorHalfOfBoxesHave' }, //Horror. Half of the boxes have a hand coming out of something.
+		{ id: 'action', name: 'videoBoss.action', left: 48, color: '#e0a020', look: 'videoBoss.actionEveryCoverHasExplosion' } //Action. Every cover has an explosion and a man walking away from it.
 	],
 	shelfWide = 44,
 	shelfHigh = 78,
@@ -50,11 +50,11 @@ const view = camera([160, 46], 72, 260),
 	popcorn = { left: -130, right: -112, high: 42, far: backZ, near: 236 };
 
 //before Act 2 Marinel has no film to rent and nobody to rent it for
-const notNow = 'Not now. Macrospore doesn\'t pay me to watch films.';
+const notNow = 'videoBoss.notNowMacrosporeDoesntPay'; //Not now. Macrospore doesn't pay me to watch films.
 
 //inside Video-Boss: the film for Fuk is rented here, once Bob has named Fuk
 export default {
-	name: 'Video-Boss',
+	name: 'rooms.videoBoss',
 	music: 'indoors',
 	background: paintBackground,
 	//the carpet between the shelves and the door, round the racks: he walks between them and behind them
@@ -84,10 +84,10 @@ export default {
 			picture: (context, width, height) => paintInFront(context, width, height, rackShapes(rack), paintBackground)
 		})),
 		{
-			...nearExit('door', 'Door', { room: 'videoBossOutside', entry: 'door' }),
+			...nearExit('door', 'videoBoss.door', { room: 'videoBossOutside', entry: 'door' }),
 			polygon: [108, 190, 320, 190, 320, 199, 108, 199],
 			walkTo: { x: 170, y: 194, dir: 'S' },
-			look: g => g.say('The way out, to the centre of Brno.')
+			look: g => g.say('videoBoss.wayOutToCentre') //The way out, to the centre of Brno.
 		},
 		...shelves.map(shelf => ({
 			id: shelf.id,
@@ -95,15 +95,15 @@ export default {
 			...area(onShelf, shelf.left, shelf.left + shelfWide, 0, shelfHigh + 11),
 			walkTo: at(shelf.left + shelfWide / 2, 231, 'N'),
 			look: g => g.say(shelf.look),
-			interact: shelf.id === 'cyberpunk' ? rentFilm : g => g.say(g.flag('knowsFuk') ? 'Not this one. Fuk is a cyberpunk man.' : notNow)
+			interact: shelf.id === 'cyberpunk' ? rentFilm : g => g.say(g.flag('knowsFuk') ? 'videoBoss.notThisOneFuk' : notNow) //Not this one. Fuk is a cyberpunk man.
 		})),
 		{
 			id: 'counter',
-			name: 'Rental counter',
+			name: 'videoBoss.counter',
 			...area(onCounter, counter.left, counter.right, 0, counter.high + 6),
 			baseline: place(counter.left, counter.near)[1] + 1,
 			draw: paintRewinder,
-			look: g => g.say('The counter, with a rewinder and a sign: "Be kind, rewind."')
+			look: g => g.say('videoBoss.counterWithRewinderAndSign') //The counter, with a rewinder and a sign: "Be kind, rewind."
 		},
 		{
 			//the counter is in front of the clerk
@@ -137,14 +137,14 @@ async function rentFilm(g) {
 	}
 
 	if (g.flag('rentedFilm')) {
-		await g.say('One film is enough. Fuk has all of them anyway, probably.');
+		await g.say('videoBoss.oneFilmIsEnoughFuk'); //One film is enough. Fuk has all of them anyway, probably.
 		return;
 	}
 
-	await g.say('This one. "Neon Rain".');
-	await g.say('videoClerk', 'Neon Rain. Good choice. One day, and rewind it.');
+	await g.say('videoBoss.thisOneNeonRain'); //This one. "Neon Rain".
+	await g.say('videoClerk', 'videoBoss.neonRainGoodChoiceOne'); //Neon Rain. Good choice. One day, and rewind it.
 	g.sound('coins');
-	await g.narrate('Marinel pays from the wallet.');
+	await g.narrate('videoBoss.marinelPaysFromWallet'); //Marinel pays from the wallet.
 	g.give('film');
 	g.setFlag('rentedFilm');
 }

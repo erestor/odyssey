@@ -33,7 +33,7 @@ const bend = x => Math.sqrt(1 - ((x - 160) / 170) ** 2),
 
 //the chief's house: weapons, hides and a fireplace, and a chief who trusts only a man whose fire burns red
 export default {
-	name: 'Chief\'s house',
+	name: 'rooms.chiefHouse',
 	music: 'jungle',
 	background: paintBackground,
 	walkArea: [76, 160, 244, 160, 286, 172, 258, 186, 250, 199, 66, 199, 58, 184, 32, 173],
@@ -69,32 +69,32 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Village',
+			name: 'chiefHouse.door',
 			polygon: [0, 190, 320, 190, 320, 199, 0, 199],
 			walkTo: { x: 160, y: 194, dir: 'S' },
 			exit: { room: 'village', entry: 'chief' }
 		},
 		{
 			id: 'weapons',
-			name: 'Weapons',
+			name: 'chiefHouse.weapons',
 			polygon: [18, 56, 92, 76, 92, 140, 18, 166],
-			look: g => g.say('Spears and blowpipes. Not one of them throws bullets.'),
-			interact: g => g.say('The chief is watching. I\'ll keep my hands to myself.')
+			look: g => g.say('chiefHouse.spearsAndBlowpipesNotOne'), //Spears and blowpipes. Not one of them throws bullets.
+			interact: g => g.say('chiefHouse.chiefIsWatchingIllKeep') //The chief is watching. I'll keep my hands to myself.
 		},
 		{
 			id: 'hides',
-			name: 'Hides',
+			name: 'chiefHouse.hides',
 			polygon: [250, 72, 310, 50, 310, 162, 250, 138],
-			look: g => g.say('Hides on the wall. A jaguar among them, not looking happy about it.')
+			look: g => g.say('chiefHouse.hidesOnWallJaguarAmong') //Hides on the wall. A jaguar among them, not looking happy about it.
 		},
 		{
 			id: 'fireplace',
-			name: 'Fireplace',
+			name: 'chiefHouse.fireplace',
 			x: 130,
 			y: 94,
 			width: 60,
 			height: 54,
-			look: g => g.say('A fireplace. An ordinary orange fire. The chief seems unimpressed by it.')
+			look: g => g.say('chiefHouse.fireplaceOrdinaryOrangeFireChief') //A fireplace. An ordinary orange fire. The chief seems unimpressed by it.
 		}
 	]
 };

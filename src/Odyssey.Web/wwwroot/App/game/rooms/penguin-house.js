@@ -24,7 +24,7 @@ export const sky = ['#4a5c8c', '#6c82b4', '#a8b0c8', '#e0c8a8', '#f4d8b0'],
 
 //Penguin's house at Nové Butovice, shaped like a penguin and surrounded by model planes
 export default {
-	name: 'Penguin\'s house',
+	name: 'rooms.penguinHouse',
 	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
@@ -33,7 +33,7 @@ export default {
 		door: { x: 170, y: 172, dir: 'S', sound: 'door' }
 	},
 	objects: [
-		sideExit('map', 'Prague', 'left', 'pragueMap'),
+		sideExit('map', 'penguinHouse.prague', 'left', 'pragueMap'),
 		{
 			id: 'life',
 			baseline: 1,
@@ -41,43 +41,43 @@ export default {
 		},
 		{
 			id: 'house',
-			name: 'Penguin-shaped house',
+			name: 'penguinHouse.house',
 			polygon: [142, 30, 160, 22, 180, 22, 198, 30, 198, 64, 236, 108, 230, 150, 110, 150, 104, 108, 142, 64],
-			look: g => g.say('A house shaped like a penguin. The beak is the porch. I hope the architect was paid in fish.')
+			look: g => g.say('penguinHouse.houseShapedLikePenguinBeak') //A house shaped like a penguin. The beak is the porch. I hope the architect was paid in fish.
 		},
 		{
 			id: 'planes',
-			name: 'Model planes',
+			name: 'penguinHouse.planes',
 			x: 237,
 			y: 88,
 			width: 77,
 			height: 64,
-			look: g => g.say('Model planes, all over the garden. Every one of them flown, at least on a computer.'),
-			interact: g => g.say('I\'m not touching those. Somebody counts them.')
+			look: g => g.say('penguinHouse.modelPlanesAllOverGarden'), //Model planes, all over the garden. Every one of them flown, at least on a computer.
+			interact: g => g.say('penguinHouse.imNotTouchingThoseSomebody') //I'm not touching those. Somebody counts them.
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'penguinHouse.door',
 			x: 158,
 			y: 112,
 			width: 24,
 			height: 44,
 			walkTo: { x: 170, y: 172, dir: 'N' },
-			look: g => g.say('A door in the penguin\'s belly.'),
+			look: g => g.say('penguinHouse.doorInPenguinsBelly'), //A door in the penguin's belly.
 			interact: async g => {
 				g.sound('locked');
-				await g.say('Locked. There is a bell.');
+				await g.say('penguinHouse.lockedThereIsBell'); //Locked. There is a bell.
 			}
 		},
 		{
 			id: 'bell',
-			name: 'Bell',
+			name: 'penguinHouse.bell',
 			x: 185,
 			y: 122,
 			width: 12,
 			height: 12,
 			walkTo: { x: 188, y: 172, dir: 'N' },
-			look: g => g.say('A bell shaped like a fish.'),
+			look: g => g.say('penguinHouse.bellShapedLikeFish'), //A bell shaped like a fish.
 			interact: ring
 		}
 	]
@@ -85,9 +85,9 @@ export default {
 
 async function ring(g) {
 	g.sound('doorbell');
-	await g.say('(ring)');
+	await g.say('penguinHouse.ring'); //(ring)
 	await g.wait(800);
-	await g.say('penguin', g.flag('penguinDone') ? 'It\'s open! Mind the planes.' : 'It\'s open! If it\'s about planes.');
+	await g.say('penguin', g.flag('penguinDone') ? 'penguinHouse.itsOpenMindPlanes' : 'penguinHouse.itsOpenIfItsAbout'); //It's open! Mind the planes. | It's open! If it's about planes.
 	await g.goTo('penguinInside', 'door');
 }
 

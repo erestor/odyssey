@@ -4,7 +4,7 @@ import { evening } from './olda-building.js';
 
 //Mr. Olda's office door, a close-up: shut before six, ajar after it, when he comes in and forgets it
 export default {
-	name: 'Mr. Olda\'s door',
+	name: 'rooms.oldaDoor',
 	music: 'prague',
 	map: true,
 	background: paintBackground,
@@ -16,14 +16,14 @@ export default {
 		},
 		{
 			id: 'stairs',
-			name: 'Lift down',
+			name: 'oldaDoor.stairs',
 			polygon: [0, 176, 320, 176, 320, 200, 0, 200],
-			look: g => g.say('The lift down to the street.'),
+			look: g => g.say('oldaDoor.liftDownToStreet'), //The lift down to the street.
 			exit: { room: 'oldaBuilding', entry: 'door' }
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'oldaDoor.door',
 			x: 110,
 			y: 20,
 			width: 100,
@@ -39,33 +39,33 @@ export default {
 				polygon(context, [197, 170, 205, 170, 230, 200, 196, 200], fade(monitor, 0.15));
 			},
 			look: g => g.say(evening(g) ?
-				'Mr. Olda\'s door, ajar. Through the gap: the glow of a monitor, and gunfire.' :
-				'Mr. Olda\'s door. Shut.'),
+				'oldaDoor.mrOldasDoorAjarThrough' : //Mr. Olda's door, ajar. Through the gap: the glow of a monitor, and gunfire.
+				'oldaDoor.mrOldasDoorShut'), //Mr. Olda's door. Shut.
 			interact: openDoor
 		},
 		{
 			id: 'plate',
-			name: 'Door plate',
+			name: 'oldaDoor.plate',
 			x: 136,
 			y: 40,
 			width: 48,
 			height: 12,
-			look: g => g.say('A brass plate: "Mr. Olda. Publisher."'),
-			interact: g => g.say('It doesn\'t come off. I tried, a little.')
+			look: g => g.say('oldaDoor.brassPlateMrOldaPublisher'), //A brass plate: "Mr. Olda. Publisher."
+			interact: g => g.say('oldaDoor.itDoesntComeOff') //It doesn't come off. I tried, a little.
 		},
 		{
 			id: 'bell',
-			name: 'Bell',
+			name: 'oldaDoor.bell',
 			x: 222,
 			y: 84,
 			width: 10,
 			height: 10,
-			look: g => g.say('A bell.'),
+			look: g => g.say('oldaDoor.bell2'), //A bell.
 			interact: async g => {
 				g.sound('buzzer');
 				await g.say(evening(g) ?
-					'The bell rings inside. Nobody comes. The gunfire goes on.' :
-					'Nobody answers. Somewhere down the corridor, a meeting drones on.');
+					'oldaDoor.bellRingsInsideNobodyComes' : //The bell rings inside. Nobody comes. The gunfire goes on.
+					'oldaDoor.nobodyAnswersSomewhereDownCorridor'); //Nobody answers. Somewhere down the corridor, a meeting drones on.
 			}
 		}
 	]
@@ -74,7 +74,7 @@ export default {
 async function openDoor(g) {
 	if (!evening(g)) {
 		g.sound('locked');
-		await g.say('Locked. Mr. Olda is not in. Not yet, anyway.');
+		await g.say('oldaDoor.lockedMrOldaIsNot'); //Locked. Mr. Olda is not in. Not yet, anyway.
 		return;
 	}
 

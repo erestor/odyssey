@@ -40,7 +40,7 @@ const embankment = [[150, 92], [144, 108], [140, 128], [138, 150], [136, 176], [
 //the map of Prague: places appear as they become known, by the underground lines in docs/ACT2.md.
 //the public places are there from the start of Act 2, the homes of the Score people once somebody names them.
 const map = {
-	name: 'Prague',
+	name: 'rooms.pragueMap',
 	music: 'prague',
 	map: true,
 	background: paintBackground,
@@ -56,185 +56,185 @@ const map = {
 		},
 		place({
 			id: 'house',
-			name: 'Safe house',
-			label: 'Home',
+			name: 'pragueMap.house',
+			label: 'pragueMap.houseLabel',
 			x: 262,
 			y: 104,
 			picture: paintSafeHouse,
-			look: 'Macrospore\'s safe house, by the Strašnická station.',
+			look: 'pragueMap.macrosporesSafeHouseByStrasnicka', //Macrospore's safe house, by the Strašnická station.
 			exit: { room: 'house', entry: 'door' }
 		}),
 		place({
 			id: 'station',
-			name: 'Train to Brno',
-			label: 'Station',
+			name: 'pragueMap.station',
+			label: 'pragueMap.stationLabel',
 			x: 232,
 			y: 86,
 			picture: paintStation,
-			look: 'The main station. Trains to Brno leave all the time.',
+			look: 'pragueMap.mainStationTrainsToBrno', //The main station. Trains to Brno leave all the time.
 			interact: takeTrain
 		}),
 		place({
 			id: 'airport',
-			name: 'Airport',
-			label: 'Airport',
+			name: 'pragueMap.airport',
+			label: 'pragueMap.airport',
 			x: 34,
 			y: 12,
 			picture: paintAirport,
 			visible: g => g.flag('haquelPaid'),
-			look: 'The airport, a bus ride from the edge of the map.',
+			look: 'pragueMap.airportBusRideFromEdge', //The airport, a bus ride from the edge of the map.
 			exit: { room: 'airport', entry: 'map' }
 		}),
 		place({
 			id: 'pizza',
-			name: 'Pizza window',
-			label: 'Pizza',
+			name: 'pragueMap.pizza',
+			label: 'pragueMap.pizzaLabel',
 			x: 200,
 			y: 134,
 			picture: paintKiosk,
 			visible: inAct2,
-			look: 'A pizza window with a mailbox next to it. I. P. Pavlova, on the red line.',
+			look: 'pragueMap.pizzaWindowWithMailboxNext', //A pizza window with a mailbox next to it. I. P. Pavlova, on the red line.
 			exit: { room: 'pizzaWindow', entry: 'map' }
 		}),
 		place({
 			id: 'orion',
-			name: 'Orion Systems and the stock exchange',
-			label: 'Orion',
+			name: 'pragueMap.orion',
+			label: 'pragueMap.orionLabel',
 			x: 178,
 			y: 70,
 			picture: paintGlass,
 			visible: inAct2,
-			look: 'Two glass buildings by Náměstí Republiky, on the yellow line. Orion Systems makes games, the exchange makes money.',
+			look: 'pragueMap.twoGlassBuildingsByNamesti', //Two glass buildings by Náměstí Republiky, on the yellow line. Orion Systems makes games, the exchange makes money.
 			exit: { room: 'orionOutside', entry: 'map' }
 		}),
 		place({
 			id: 'vision',
-			name: 'Vision',
-			label: 'Vision',
+			name: 'pragueMap.vision',
+			label: 'pragueMap.vision',
 			x: 160,
 			y: 106,
 			picture: context => paintShop(context, '#3060c0'),
 			visible: inAct2,
-			look: 'The Vision game shop, at Národní třída on the yellow line.',
+			look: 'pragueMap.visionGameShopAtNarodni', //The Vision game shop, at Národní třída on the yellow line.
 			exit: { room: 'visionOutside', entry: 'map' }
 		}),
 		place({
 			id: 'court',
-			name: 'Basketball court',
-			label: 'Court',
+			name: 'pragueMap.court',
+			label: 'pragueMap.courtLabel',
 			x: 256,
 			y: 54,
 			picture: paintCourt,
 			visible: inAct2,
-			look: 'A basketball court by Invalidovna, on the yellow line.',
+			look: 'pragueMap.basketballCourtByInvalidovna', //A basketball court by Invalidovna, on the yellow line.
 			exit: { room: 'basketballCourt', entry: 'map' }
 		}),
 		place({
 			id: 'irena',
-			name: 'Irena\'s house',
-			label: 'Irena',
+			name: 'pragueMap.irena',
+			label: 'pragueMap.irenaLabel',
 			x: 302,
 			y: 104,
 			visible: g => inAct2(g) && g.flag('knowsIrena'),
-			look: 'Irena\'s family house, by Skalka. The end of the green line.',
+			look: 'pragueMap.irenasFamilyHouseBySkalka', //Irena's family house, by Skalka. The end of the green line.
 			exit: { room: 'irenaHouse', entry: 'map' }
 		}),
 		place({
 			id: 'bar',
-			name: 'Peter Lee\'s bar',
-			label: 'Bar',
+			name: 'pragueMap.bar',
+			label: 'pragueMap.barLabel',
 			x: 106,
 			y: 112,
 			picture: paintBar,
 			visible: g => g.flag('knowsPeterLee'),
-			look: 'The bar where Peter Lee drinks for the magazine. Anděl, on the yellow line.',
+			look: 'pragueMap.barWherePeterLeeDrinks', //The bar where Peter Lee drinks for the magazine. Anděl, on the yellow line.
 			exit: { room: 'barOutside', entry: 'map' }
 		}),
 		place({
 			id: 'penguin',
-			name: 'Penguin\'s house',
-			label: 'Penguin',
+			name: 'pragueMap.penguin',
+			label: 'pragueMap.penguinLabel',
 			x: 28,
 			y: 146,
 			picture: paintPenguin,
 			visible: g => g.flag('knowsSimmers'),
-			look: 'Penguin\'s house, at Nové Butovice. The end of the yellow line.',
+			look: 'pragueMap.penguinsHouseAtNoveButovice', //Penguin's house, at Nové Butovice. The end of the yellow line.
 			exit: { room: 'penguinHouse', entry: 'map' }
 		}),
 		place({
 			id: 'bob',
-			name: 'Bob\'s shack',
-			label: 'Bob',
+			name: 'pragueMap.bob',
+			label: 'pragueMap.bobLabel',
 			x: 68,
 			y: 124,
 			picture: paintShack,
 			visible: g => g.flag('knowsSimmers'),
-			look: 'Bob\'s shack, by Radlická on the yellow line.',
+			look: 'pragueMap.bobsShackByRadlicka', //Bob's shack, by Radlická on the yellow line.
 			exit: { room: 'bobShack', entry: 'map' }
 		}),
 		place({
 			id: 'fuk',
-			name: 'Fuk\'s bunker',
-			label: 'Fuk',
+			name: 'pragueMap.fuk',
+			label: 'pragueMap.fukLabel',
 			x: 290,
 			y: 34,
 			picture: paintBunker,
 			visible: g => g.flag('knowsFuk'),
-			look: 'Fuk\'s bunker, by Českomoravská. The other end of the yellow line.',
+			look: 'pragueMap.fuksBunkerByCeskomoravskaOther', //Fuk's bunker, by Českomoravská. The other end of the yellow line.
 			exit: { room: 'fukBunker', entry: 'map' }
 		}),
 		place({
 			id: 'uvula',
-			name: 'Uvula\'s cave',
-			label: 'Uvula',
+			name: 'pragueMap.uvula',
+			label: 'pragueMap.uvulaLabel',
 			x: 152,
 			y: 152,
 			picture: paintCave,
 			visible: knowsTopEditors,
-			look: 'Uvula\'s cave, under Vyšehrad on the red line. Bring gold, or don\'t bother.',
+			look: 'pragueMap.uvulasCaveUnderVysehrad', //Uvula's cave, under Vyšehrad on the red line. Bring gold, or don't bother.
 			exit: { room: 'uvulaCave', entry: 'map' }
 		}),
 		place({
 			id: 'vlada',
-			name: 'Cpt. Vlada\'s house',
-			label: 'Cpt. Vlada',
+			name: 'pragueMap.vlada',
+			label: 'pragueMap.vladaLabel',
 			x: 236,
 			y: 152,
 			visible: knowsTopEditors,
-			look: 'Cpt. Vlada\'s house, by Roztyly on the red line. He never opens the door.',
+			look: 'pragueMap.cptVladasHouseByRoztyly', //Cpt. Vlada's house, by Roztyly on the red line. He never opens the door.
 			exit: { room: 'vladaHouse', entry: 'map' }
 		}),
 		place({
 			id: 'ice',
-			name: 'Ice\'s block of flats',
-			label: 'Ice',
+			name: 'pragueMap.ice',
+			label: 'pragueMap.iceLabel',
 			x: 296,
 			y: 160,
 			picture: paintBlock,
 			visible: g => g.flag('uvulaDone') && g.flag('vladaDone'),
-			look: 'Ice\'s block of flats in Jižní Město, by Háje at the end of the red line. The ugliest building in Prague, on purpose.',
+			look: 'pragueMap.icesBlockOfFlats', //Ice's block of flats in Jižní Město, by Háje at the end of the red line. The ugliest building in Prague, on purpose.
 			exit: { room: 'iceBlock', entry: 'map' }
 		}),
 		place({
 			id: 'andrew',
-			name: 'Andrew\'s tenement',
-			label: 'Andrew',
+			name: 'pragueMap.andrew',
+			label: 'pragueMap.andrewLabel',
 			x: 118,
 			y: 66,
 			picture: paintTenement,
 			visible: g => g.flag('iceDone'),
-			look: 'Andrew\'s tenement in Malá Strana, by Malostranská on the green line. Mind the pavement.',
+			look: 'pragueMap.andrewsTenementInMalaStrana', //Andrew's tenement in Malá Strana, by Malostranská on the green line. Mind the pavement.
 			exit: { room: 'andrewStreet', entry: 'map' }
 		}),
 		place({
 			id: 'olda',
-			name: 'Office building in Dejvice',
-			label: 'Olda',
+			name: 'pragueMap.olda',
+			label: 'pragueMap.oldaLabel',
 			x: 80,
 			y: 28,
 			picture: paintTower,
 			visible: g => g.flag('radioDone'),
-			look: 'A very computerised high-rise by Dejvická, the other end of the green line. Olda is here. After six.',
+			look: 'pragueMap.veryComputerisedHighRise', //A very computerised high-rise by Dejvická, the other end of the green line. Olda is here. After six.
 			exit: { room: 'oldaBuilding', entry: 'map' }
 		})
 	]
@@ -247,9 +247,9 @@ const places = map.objects.filter(place => place.label);
 async function takeTrain(g) {
 	await g.cutscene(async () => {
 		g.sound('train');
-		await g.narrate('By train to Brno...');
+		await g.narrate('pragueMap.byTrainToBrno'); //By train to Brno...
 		if (!g.flag('readLetter')) {
-			await g.say('Plenty of time to read that letter at last.');
+			await g.say('pragueMap.plentyOfTimeToRead'); //Plenty of time to read that letter at last.
 			await readLetter(g);
 		}
 	});

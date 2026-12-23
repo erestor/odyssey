@@ -34,7 +34,7 @@ const view = camera([130, 89], 72, 260, 0.5),
 //Ludwig's house past Cejl: he comes down in a bathrobe when Marinel rings, and stays at the door until Marinel leaves.
 //he talks to nobody until the water pistol is pointed at him
 export default {
-	name: 'Ludwig\'s house',
+	name: 'rooms.ludwigHouse',
 	music: 'brno',
 	//the pavement from the corner of the garden to the parked car, and the path through the open gate to the steps
 	walkArea: [0, 195, 140, 169, 147, 155, 171, 151, 192, 160, 214, 157, 214, 184, 182, 193, 172, 199, 0, 199],
@@ -46,7 +46,7 @@ export default {
 	onEnter: (g, { firstVisit }) => {
 		g.actor('ludwig').visible = false;
 		if (firstVisit)
-			return g.say('Ludwig\'s house. Past Cejl. Lovely neighbourhood, I hear.');
+			return g.say('ludwigHouse.ludwigsHousePastCejlLovely'); //Ludwig's house. Past Cejl. Lovely neighbourhood, I hear.
 	},
 	objects: [
 		{
@@ -55,26 +55,26 @@ export default {
 			draw: paintLife
 		},
 		{
-			...sideExit('cejl', 'Cejl', 'left', 'cejl', 'ludwig'),
+			...sideExit('cejl', 'ludwigHouse.cejl', 'left', 'cejl', 'ludwig'),
 			walkTo: { x: 8, y: 197, dir: 'W' }
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'ludwigHouse.door',
 			...area(front, ...door),
 			walkTo: { x: 168, y: 153, dir: 'N' },
-			look: g => g.say('A solid door. The publisher of Excalibur lives well.'),
+			look: g => g.say('ludwigHouse.solidDoorPublisherOfExcalibur'), //A solid door. The publisher of Excalibur lives well.
 			interact: async g => {
 				g.sound('locked');
-				await g.say('Locked. There are doorbells.');
+				await g.say('ludwigHouse.lockedThereAreDoorbells'); //Locked. There are doorbells.
 			}
 		},
 		{
 			id: 'doorbells',
-			name: 'Doorbells',
+			name: 'ludwigHouse.doorbells',
 			...area(front, 90, 102, 32, 56),
 			walkTo: { x: 169, y: 153, dir: 'N' },
-			look: g => g.say('Doorbells. "M. Ludwig, publisher."'),
+			look: g => g.say('ludwigHouse.doorbellsMLudwigPublisher'), //Doorbells. "M. Ludwig, publisher."
 			interact: ring
 		}
 	]
@@ -83,16 +83,16 @@ export default {
 async function ring(g) {
 	const ludwig = g.actor('ludwig');
 	if (ludwig.visible) {
-		await g.say('He is right here.');
+		await g.say('ludwigHouse.heIsRightHere'); //He is right here.
 		return;
 	}
 
 	g.sound('doorbell');
-	await g.say('(ring)');
+	await g.say('ludwigHouse.ring'); //(ring)
 	await g.wait(1000);
 	ludwig.visible = true;
 	ludwig.face(g.player);
-	await g.say('ludwig', 'Who rings at this hour? I am in my bathrobe!');
+	await g.say('ludwig', 'ludwigHouse.whoRingsAtThisHour'); //Who rings at this hour? I am in my bathrobe!
 	await talkToLudwig(g);
 }
 
@@ -103,8 +103,8 @@ export async function talkToLudwig(g) {
 		return;
 	}
 
-	await g.say('I\'d like to talk about Excalibur.');
-	await g.say('ludwig', ['I talk to nobody about Excalibur. Not in my bathrobe.', 'Go away.']);
+	await g.say('ludwigHouse.idLikeToTalkAbout'); //I'd like to talk about Excalibur.
+	await g.say('ludwig', ['ludwigHouse.iTalkToNobodyAbout', 'ludwigHouse.goAway']); //I talk to nobody about Excalibur. Not in my bathrobe. | Go away.
 }
 
 //The light: a clear night, late after the fight on Cejl, with the moon behind the camera on the right. It lights the front coolly,

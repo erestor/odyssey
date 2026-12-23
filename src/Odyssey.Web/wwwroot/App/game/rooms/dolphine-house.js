@@ -35,7 +35,7 @@ const view = camera([240, 89], 70, 260, -0.5),
 
 //Dolphine's shack: a windowless wall with a small door
 export default {
-	name: 'Dolphine\'s house',
+	name: 'rooms.dolphineHouse',
 	music: 'brno',
 	background: paintBackground,
 	walkArea: [0, 168, 34, 166, 100, 183, 110, 183, 140, 171, 165, 163, 180, 158, 196, 154, 300, 154, 320, 157, 320, 173, 278, 171, 262, 186,
@@ -47,7 +47,7 @@ export default {
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (firstVisit)
-			await g.say('The big shot lives here? Not a single window.');
+			await g.say('dolphineHouse.bigShotLivesHereNot'); //The big shot lives here? Not a single window.
 	},
 	objects: [
 		{
@@ -62,17 +62,17 @@ export default {
 		},
 		{
 			id: 'map',
-			name: 'Brno',
+			name: 'dolphineHouse.map',
 			polygon: [0, 150, 14, 150, 14, 199, 0, 199],
 			walkTo: { x: 12, y: 184, dir: 'W' },
 			exit: { room: 'brnoMap' }
 		},
 		{
 			id: 'door',
-			name: 'Small door',
+			name: 'dolphineHouse.door',
 			...area(inset, door[0], door[1], 0, door[2]),
 			walkTo: { x: 160, y: 170, dir: 'N' },
-			look: g => g.say('A small door with a peephole, in a wall with no windows at all.'),
+			look: g => g.say('dolphineHouse.smallDoorWithPeephole'), //A small door with a peephole, in a wall with no windows at all.
 			exit: { room: 'dolphineDoor' }
 		},
 		{

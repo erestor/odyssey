@@ -29,7 +29,7 @@ const scaleAt = (along, down) => 264 / (264 + 0.403 * along + 0.915 * down),
 
 //the street in front of Peter Lee's bar on Anděl
 export default {
-	name: 'Peter Lee\'s bar',
+	name: 'rooms.barOutside',
 	music: 'prague',
 	walkArea: [0, 166, 110, 168, 172, 167, 198, 167, 212, 157, 320, 157, 320, 199, 0, 199],
 	scaling: { top: 157, topScale: 0.9, bottom: 199, bottomScale: 1.08 },
@@ -39,7 +39,7 @@ export default {
 		door: { x: 212, y: 160, dir: 'S', sound: 'door' }
 	},
 	objects: [
-		sideExit('map', 'Prague', 'left', 'pragueMap'),
+		sideExit('map', 'barOutside.prague', 'left', 'pragueMap'),
 		{
 			id: 'tram',
 			baseline: 1,
@@ -47,24 +47,24 @@ export default {
 		},
 		{
 			id: 'houses',
-			name: 'Houses',
+			name: 'barOutside.houses',
 			polygon: [0, 50, 26, 86, 63, 86, 112, 8, 112, 158, 63, 128, 26, 128, 0, 144],
-			look: g => g.say('Old houses around Anděl. Everybody is at work, except the bar.')
+			look: g => g.say('barOutside.oldHousesAroundAndelEverybody') //Old houses around Anděl. Everybody is at work, except the bar.
 		},
 		{
 			id: 'sign',
-			name: 'Sign',
+			name: 'barOutside.sign',
 			...area(front, 14, 236, 70, 94),
 			baseline: 2,
 			draw: paintSign,
-			look: g => g.say('A colourful sign. Half the letters light up. The other half are resting.')
+			look: g => g.say('barOutside.colourfulSignHalfLettersLight') //A colourful sign. Half the letters light up. The other half are resting.
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'barOutside.door',
 			...area(front, 104, 136, 0, 66),
 			walkTo: { x: 212, y: 158, dir: 'N' },
-			look: g => g.say('The door of the bar. It smells of beer from out here.'),
+			look: g => g.say('barOutside.doorOfBarItSmells'), //The door of the bar. It smells of beer from out here.
 			exit: { room: 'bar', entry: 'door' }
 		},
 		{

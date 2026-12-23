@@ -57,7 +57,7 @@ export { view, ceiling, computers, monitor, desk, lamp };
 
 //the Pirate's lair from the prologue, now lit, while the officers search it; the confession ends Act 1
 export default {
-	name: 'The Pirate\'s lair',
+	name: 'rooms.pirateLair',
 	music: 'lair',
 	background: paintBackground,
 	//from the door past the cartons to the racks, round the desk and the chair, and down between the open carton and the bed
@@ -121,24 +121,24 @@ export default {
 		},
 		{
 			id: 'boxes',
-			name: 'Disk boxes',
+			name: 'pirateLair.boxes',
 			...bounds(...cartons.slice(0, 5)),
 			walkTo: { x: floor([110, 240])[0], y: floor([110, 240])[1], dir: 'N' },
-			look: g => g.say('Boxes and boxes of disks, all labelled "Dark Force". The same label as on the Emperor\'s desk on Elba.')
+			look: g => g.say('pirateLair.boxesAndBoxesOfDisks') //Boxes and boxes of disks, all labelled "Dark Force". The same label as on the Emperor's desk on Elba.
 		},
 		{
 			id: 'records',
-			name: 'Customer records',
+			name: 'pirateLair.records',
 			...bounds(cards, card),
 			walkTo: { x: floor([169, 195])[0], y: floor([169, 195])[1], dir: 'E' },
-			look: g => g.say('Customer records. Half of Brno, and a whole page for Score. The magazine from Invex. Interesting.')
+			look: g => g.say('pirateLair.customerRecordsHalfOfBrno') //Customer records. Half of Brno, and a whole page for Score. The magazine from Invex. Interesting.
 		},
 		{
 			id: 'parcels',
-			name: 'Parcels',
+			name: 'pirateLair.parcels',
 			...bounds(...parcels.map(parcel => parcel[0])),
 			walkTo: { x: floor([122, 236])[0], y: floor([122, 236])[1], dir: 'N' },
-			look: g => g.say('Parcels with ribbons, all for the editors of Excalibur. And it isn\'t even Christmas.')
+			look: g => g.say('pirateLair.parcelsWithRibbonsAll') //Parcels with ribbons, all for the editors of Excalibur. And it isn't even Christmas.
 		},
 		{
 			//who walks behind the desk is hidden by it
@@ -164,9 +164,9 @@ export default {
 };
 
 async function search(g) {
-	await g.narrate('The officers search the lair.');
-	await g.say('officer2', 'Disks. Hundreds of them.');
-	await g.say('officer', 'And customer records. Take your time with him, agent. He isn\'t going anywhere.');
+	await g.narrate('pirateLair.officersSearchLair'); //The officers search the lair.
+	await g.say('officer2', 'pirateLair.disksHundredsOfThem'); //Disks. Hundreds of them.
+	await g.say('officer', 'pirateLair.andCustomerRecordsTake'); //And customer records. Take your time with him, agent. He isn't going anywhere.
 	g.setFlag('searched');
 }
 

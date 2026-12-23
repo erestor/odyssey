@@ -25,7 +25,7 @@ export const evening = g => g.flag('eveningDay') === (g.flag('days') || 0);
 
 //Mr. Olda's office building in Dejvice: a very computerised high-rise, with a bench to wait for six o'clock
 export default {
-	name: 'Office building in Dejvice',
+	name: 'rooms.oldaBuilding',
 	music: 'prague',
 	walkArea: [50, streetFloor, 270, streetFloor, 281, 159, 320, 174, 320, 199, 0, 199, 0, 174, 39, 159],
 	scaling: view.scaling(streetFloor, 199),
@@ -35,7 +35,7 @@ export default {
 		door: { x: 160, y: 160, dir: 'S', sound: 'lift' }
 	},
 	objects: [
-		sideExit('map', 'Prague', 'left', 'pragueMap'),
+		sideExit('map', 'oldaBuilding.prague', 'left', 'pragueMap'),
 		{
 			id: 'life',
 			baseline: 2,
@@ -43,15 +43,15 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Glass door',
+			name: 'oldaBuilding.door',
 			...area(tower, 0.436, 0.564, 0, 0.26),
 			walkTo: { x: 160, y: 158, dir: 'N' },
-			look: g => g.say('A glass door that opens by itself. Very computerised. Mr. Olda\'s office is upstairs, says the board.'),
+			look: g => g.say('oldaBuilding.glassDoorThatOpens'), //A glass door that opens by itself. Very computerised. Mr. Olda's office is upstairs, says the board.
 			exit: { room: 'oldaDoor', sound: 'lift' }
 		},
 		{
 			id: 'windows',
-			name: 'Windows',
+			name: 'oldaBuilding.windows',
 			x: 70,
 			y: 0,
 			width: 180,
@@ -63,19 +63,19 @@ export default {
 					paintEvening(context, time);
 			},
 			look: g => g.say(evening(g) ?
-				'The windows have gone dark, one by one. All but one, on the top floor, flickering.' :
-				'Rows of windows, rows of computers, rows of people in meetings.')
+				'oldaBuilding.windowsHaveGoneDarkOne' : //The windows have gone dark, one by one. All but one, on the top floor, flickering.
+				'oldaBuilding.rowsOfWindowsRows') //Rows of windows, rows of computers, rows of people in meetings.
 		},
 		{
 			id: 'bench',
-			name: 'Bench',
+			name: 'oldaBuilding.bench',
 			x: 236,
 			y: 144,
 			width: 46,
 			height: 16,
 			draw: paintBench,
 			walkTo: { x: 258, y: 168, dir: 'N' },
-			look: g => g.say('A bench by the entrance, for waiting. Concrete, so nobody waits too long.'),
+			look: g => g.say('oldaBuilding.benchByEntranceForWaiting'), //A bench by the entrance, for waiting. Concrete, so nobody waits too long.
 			interact: waitOnBench
 		}
 	]
@@ -84,13 +84,13 @@ export default {
 //the radio said six: Olda sits in meetings until six, and only then gets to do any real work
 async function waitOnBench(g) {
 	if (evening(g)) {
-		await g.say('It\'s past six already. No time to sit around.');
+		await g.say('oldaBuilding.itsPastSixAlreadyNo'); //It's past six already. No time to sit around.
 		return;
 	}
 
 	await g.cutscene(async () => {
-		await g.narrate('Marinel sits on the bench and waits until six o\'clock.');
-		await g.narrate('The building empties. The windows go dark, one by one. All but one.');
+		await g.narrate('oldaBuilding.marinelSitsOnBench'); //Marinel sits on the bench and waits until six o'clock.
+		await g.narrate('oldaBuilding.buildingEmptiesWindowsGoDark'); //The building empties. The windows go dark, one by one. All but one.
 	});
 	g.setFlag('eveningDay', g.flag('days') || 0);
 }

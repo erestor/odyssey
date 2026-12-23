@@ -35,7 +35,7 @@ const letIn = g => g.flag('letIn'),
 	bin = at(ground, 170, wall - 9);
 
 export default {
-	name: 'Shadow\'s house',
+	name: 'rooms.houses',
 	music: 'brno',
 	//the pavement along the fronts, which runs on past the right edge behind the Škoda parked at the kerb, and the road
 	walkArea: [0, 190, 40, 185, 96, 179, 166, 171, 239, 163, 319, 155, 336, 154, 336, 161, 301, 166, 252, 173, 284, 190, 288, 199, 0, 199],
@@ -88,23 +88,23 @@ export default {
 			picture: (context, width, height) => paintInFront(context, width, height, lampParts().map(([part]) => part), paintBackground)
 		},
 		{
-			...sideExit('street', 'Street', 'left', 'street', 'houses'),
+			...sideExit('street', 'houses.street', 'left', 'street', 'houses'),
 			polygon: [0, 186, 16, 184, 16, 199, 0, 199],
 			walkTo: { x: 8, y: 194, dir: 'W' }
 		},
 		{
 			id: 'shadowDoor',
-			name: 'Shadow\'s door',
+			name: 'houses.shadowDoor',
 			...area(front, shadowLeft + doorAt, shadowLeft + doorAt + doorWide, 3, lintel + 2),
 			baseline: 1,
 			draw: (context, time, g) => letIn(g) ? paintDoor(context, shadowLeft, '#34506c', '#4c6c8c') : paintHall(context),
 			walkTo: { x: 104, y: 187, dir: 'N' },
-			look: g => g.say(letIn(g) ? 'Shadow\'s door. Dolphine has the run of the house.' : 'Shadow\'s door, open. Shadow stands in it like a feathered bouncer.'),
-			interact: g => letIn(g) ? g.goTo('shadowHall', 'door') : g.say('Shadow is standing in it. Shadow does not move.')
+			look: g => g.say(letIn(g) ? 'houses.shadowsDoorDolphineHasRun' : 'houses.shadowsDoorOpenShadowStands'), //Shadow's door. Dolphine has the run of the house. | Shadow's door, open. Shadow stands in it like a feathered bouncer.
+			interact: g => letIn(g) ? g.goTo('shadowHall', 'door') : g.say('houses.shadowIsStanding') //Shadow is standing in it. Shadow does not move.
 		},
 		{
 			id: 'calendar',
-			name: 'Calendar',
+			name: 'houses.calendar',
 			x: 101,
 			y: 106,
 			width: 11,
@@ -123,10 +123,10 @@ export default {
 		},
 		{
 			id: 'pirateDoor',
-			name: 'Door next door',
+			name: 'houses.pirateDoor',
 			...area(front, pirateLeft + doorAt, pirateLeft + doorAt + doorWide, 3, lintel + 2),
 			walkTo: { x: 231, y: 167, dir: 'N' },
-			look: g => g.say(g.flag('knowsPirate') ? 'The Pirate\'s door. Next door to Shadow. All this time.' : 'The door of the house next to Shadow\'s.'),
+			look: g => g.say(g.flag('knowsPirate') ? 'houses.piratesDoorNextDoor' : 'houses.doorOfHouseNext'), //The Pirate's door. Next door to Shadow. All this time. | The door of the house next to Shadow's.
 			interact: knockPirate,
 			useItem: {
 				leafNote: leaveNote
@@ -134,7 +134,7 @@ export default {
 		},
 		{
 			id: 'pirateBell',
-			name: 'Bell',
+			name: 'houses.pirateBell',
 			...area(front, pirateLeft + doorAt + doorWide + 5.5, pirateLeft + doorAt + doorWide + 12.5, 37, 49),
 			walkTo: { x: 242, y: 166, dir: 'N' },
 			look: readBell,
@@ -142,7 +142,7 @@ export default {
 		},
 		{
 			id: 'leaf',
-			name: 'Leaf',
+			name: 'houses.leaf',
 			...area(recess, pirateLeft + doorAt + 8, pirateLeft + doorAt + 20, 38, 46),
 			visible: g => g.flag('leftNote') && !g.flag('pirateLocked'),
 			draw: context => {
@@ -152,7 +152,7 @@ export default {
 				rect(context, x - 1, y - 1, 1, 1, '#5c3010');
 				rect(context, x - 1, y - 4, 2, 2, '#c03030');
 			},
-			look: g => g.say('My leaf. "Your hundred blank disks have arrived." Irresistible.')
+			look: g => g.say('houses.myLeafYourHundredBlank') //My leaf. "Your hundred blank disks have arrived." Irresistible.
 		},
 		rain
 	]
@@ -161,48 +161,48 @@ export default {
 async function knockPirate(g) {
 	if (!g.flag('knowsPirate')) {
 		g.sound('knock');
-		await g.say('Nobody answers. I don\'t even know who lives here.');
+		await g.say('houses.nobodyAnswersIDontEven'); //Nobody answers. I don't even know who lives here.
 		return;
 	}
 
 	g.sound('locked');
-	await g.say(g.flag('pirateLocked') ? 'Locked, and he won\'t open. Not to the police, anyway.' : 'Locked. The Pirate is not home.');
+	await g.say(g.flag('pirateLocked') ? 'houses.lockedAndHeWontOpen' : 'houses.lockedPirateIsNotHome'); //Locked, and he won't open. Not to the police, anyway. | Locked. The Pirate is not home.
 }
 
 //the name on the Pirate's bell is the one to look up in the phone directory
 async function readBell(g) {
 	if (!g.flag('knowsPirate')) {
-		await g.say('A bell with a name I don\'t know.');
+		await g.say('houses.bellWithNameIDont'); //A bell with a name I don't know.
 		return;
 	}
 
-	await g.say('A name on the bell. The Pirate\'s name, in plain sight.');
+	await g.say('houses.nameOnBellPiratesName'); //A name on the bell. The Pirate's name, in plain sight.
 	g.setFlag('readPirateBell');
 }
 
 async function readCalendar(g) {
-	await g.say('A calendar on a shelf behind him. "16:00. Appointment. Dolphine minds the house."');
+	await g.say('houses.calendarOnShelfBehindHim'); //A calendar on a shelf behind him. "16:00. Appointment. Dolphine minds the house."
 	g.setFlag('sawCalendar');
 }
 
 //the dolphin mask passes for Dolphine at four o'clock: Shadow lets Marinel in and leaves for his appointment, and it starts to rain
 export async function wearMask(g) {
 	if (!g.flag('afternoon')) {
-		await g.say('shadow', 'Dolphine? You\'re early. Four o\'clock, it says. Come back at four.');
+		await g.say('shadow', 'houses.dolphineYoureEarlyFourOclock'); //Dolphine? You're early. Four o'clock, it says. Come back at four.
 		return;
 	}
 
 	const shadow = g.actor('shadow');
 	await g.cutscene(async () => {
-		await g.narrate('Marinel puts on the dolphin mask.');
-		await g.say('I\'m Dolphine.');
-		await g.say('shadow', 'Dolphine! Come in. Mind the house, I\'ll be back before dark.');
+		await g.narrate('houses.marinelPutsOnDolphinMask'); //Marinel puts on the dolphin mask.
+		await g.say('houses.imDolphine'); //I'm Dolphine.
+		await g.say('shadow', 'houses.dolphineComeInMindHouse'); //Dolphine! Come in. Mind the house, I'll be back before dark.
 		await g.walk(330, 158, 'shadow');
 		shadow.visible = false;
 		g.setFlag('letIn');
 		g.setFlag('raining');
 		g.sound('thunder');
-		await g.narrate('It starts to rain.');
+		await g.narrate('houses.itStartsToRain'); //It starts to rain.
 	});
 	await g.goTo('shadowHall', 'door');
 }

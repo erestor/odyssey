@@ -51,7 +51,7 @@ const view = camera([175, 46], 70, 240),
 
 //inside Bob's shack: the computer and the fireplace that heats instead of the power
 export default {
-	name: 'Bob\'s shack',
+	name: 'rooms.bobInside',
 	music: 'indoors',
 	background: paintBackground,
 	walkArea: floor([-46, 221], [34, 221], [34, 150], [26, 116], [-36, 116], [-42, 146], [-98, 146], [-98, 206], [-46, 206]),
@@ -65,8 +65,8 @@ export default {
 
 		g.actor('bob').face(g.player);
 		await g.say('bob', [
-			'Olda says talk to nobody. I talk to pilots.',
-			'Recommendations can be forged. Are you a pilot?'
+			'bobInside.oldaSaysTalkToNobody', //Olda says talk to nobody. I talk to pilots.
+			'bobInside.recommendationsCanBeForged' //Recommendations can be forged. Are you a pilot?
 		]);
 	},
 	onUpdate: fly,
@@ -78,29 +78,29 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'bobInside.door',
 			polygon: [100, 191, 230, 191, 230, 199, 100, 199],
 			walkTo: at(-6, 117, 'S'),
-			look: g => g.say('The plank door, back to Radlická.'),
+			look: g => g.say('bobInside.plankDoorBackToRadlicka'), //The plank door, back to Radlická.
 			exit: { room: 'bobShack', entry: 'door' }
 		},
 		{
 			id: 'computer',
-			name: 'Computer',
+			name: 'bobInside.computer',
 			...area((right, up) => view.spot(right, up, computer.near), computer.left, computer.right, crate.low, computer.high),
 			walkTo: at(-84, 204, 'N'),
 			draw: paintComputer,
-			look: g => g.say('Zephyr 3.0, paused in the middle of a loop. Bob flies upside down to relax.'),
-			interact: g => g.say('bob', 'Don\'t touch the joystick.')
+			look: g => g.say('bobInside.zephyr30Paused'), //Zephyr 3.0, paused in the middle of a loop. Bob flies upside down to relax.
+			interact: g => g.say('bob', 'bobInside.dontTouchJoystick') //Don't touch the joystick.
 		},
 		{
 			id: 'fireplace',
-			name: 'Fireplace',
+			name: 'bobInside.fireplace',
 			...area((right, up) => view.spot(right, up, breast.near), mantel.left, mantel.right, 0, mantel.high),
 			walkTo: at(18, 219, 'N'),
 			draw: paintFire,
-			look: g => g.say('A fireplace. The only heating in the shack. The power is for the computer.'),
-			interact: g => g.say('Warm. Bob\'s electricity bill must be the lowest in Prague.')
+			look: g => g.say('bobInside.fireplaceOnlyHeatingInShack'), //A fireplace. The only heating in the shack. The power is for the computer.
+			interact: g => g.say('bobInside.warmBobsElectricityBillMust') //Warm. Bob's electricity bill must be the lowest in Prague.
 		},
 		{
 			//the back of the chair is in front of Bob, who sits on it with his back to the room
@@ -129,20 +129,20 @@ export default {
 export async function giveInvitation(g) {
 	g.take('invitation');
 	await g.say('bob', [
-		'Spectral Software...',
-		'"Dear elite pilot, please accept our invitation to tour our headquarters."'
+		'bobInside.spectralSoftware', //Spectral Software...
+		'bobInside.dearElitePilotPleaseAccept' //"Dear elite pilot, please accept our invitation to tour our headquarters."
 	]);
-	await g.say('bob', 'Their headquarters. I\'ve dreamt of it since Zephyr 1.0.');
-	await g.say('Keep it. It has no name on it.');
+	await g.say('bob', 'bobInside.theirHeadquartersIveDreamt'); //Their headquarters. I've dreamt of it since Zephyr 1.0.
+	await g.say('bobInside.keepItItHasNo'); //Keep it. It has no name on it.
 	await g.say('bob', [
-		'It says "elite pilot". That\'s my name now.',
-		'You\'re a pilot. Ask.'
+		'bobInside.itSaysElitePilotThats', //It says "elite pilot". That's my name now.
+		'bobInside.yourePilotAsk' //You're a pilot. Ask.
 	]);
-	await g.say('Where does Mr. Olda live?');
+	await g.say('bobInside.whereDoesMrOldaLive'); //Where does Mr. Olda live?
 	await g.say('bob', [
-		'Don\'t know. Nobody does. But two people might know more.',
-		'Kennedy. He went to New York and got rich, nobody knows how. Sends his articles by fax.',
-		'And Fuk. Lives in a bunker by Českomoravská. Films and Spectrums, day and night.'
+		'bobInside.dontKnowNobodyDoes', //Don't know. Nobody does. But two people might know more.
+		'bobInside.kennedyHeWentToNew', //Kennedy. He went to New York and got rich, nobody knows how. Sends his articles by fax.
+		'bobInside.andFukLivesInBunker' //And Fuk. Lives in a bunker by Českomoravská. Films and Spectrums, day and night.
 	]);
 	g.setFlag('knowsKennedy');
 	g.setFlag('knowsFuk');

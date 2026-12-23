@@ -15,7 +15,7 @@ const front = plane(40, streetFloor, 126, 280, 146, 90),
 
 //the street in front of the Video-Boss rental in the centre of Brno
 export default {
-	name: 'Video-Boss',
+	name: 'rooms.videoBossOutside',
 	music: 'brno',
 	...streetRoom,
 	background: paintBackground,
@@ -38,25 +38,25 @@ export default {
 			id: 'walkers',
 			...passers(walkers, 160)
 		},
-		sideExit('map', 'Brno', 'left'),
+		sideExit('map', 'videoBossOutside.brno', 'left'),
 		{
 			id: 'sign',
-			name: 'Sign',
+			name: 'videoBossOutside.sign',
 			...area(front, 0.08, 0.92, 0.76, 0.94),
-			look: g => g.say('"VIDEO-BOSS". The O is a film reel. Somebody was proud of that.')
+			look: g => g.say('videoBossOutside.videoBossOIsFilm') //"VIDEO-BOSS". The O is a film reel. Somebody was proud of that.
 		},
 		{
 			id: 'posters',
-			name: 'Film posters',
+			name: 'videoBossOutside.posters',
 			...area(front, 0.64, 0.92, 0.16, 0.62),
-			look: g => g.say('Posters in the window. Explosions, spaceships, and a man in sunglasses standing in the rain.')
+			look: g => g.say('videoBossOutside.postersInWindowExplosionsSpaceships') //Posters in the window. Explosions, spaceships, and a man in sunglasses standing in the rain.
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'videoBossOutside.door',
 			...area(front, 0.43, 0.57, 0, 0.54),
 			walkTo: { x: 160, y: 172, dir: 'N' },
-			look: g => g.say('The door of the rental. "Rewind before returning."'),
+			look: g => g.say('videoBossOutside.doorOfRentalRewindBefore'), //The door of the rental. "Rewind before returning."
 			exit: { room: 'videoBoss', entry: 'door' }
 		}
 	]

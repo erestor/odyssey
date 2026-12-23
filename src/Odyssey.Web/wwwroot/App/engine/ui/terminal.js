@@ -50,7 +50,7 @@ export class Terminal {
 
 	//the last line is a hint how to leave
 	draw(context) {
-		const hint = this.game.input.touch ? 'Tap to type, hold to leave.' : 'Right click to leave.',
+		const hint = this.game.input.touch ? 'engine.tapToType' : 'engine.rightClickToLeave',
 			shown = this.lines.slice(-visibleLines),
 			cursor = Math.floor(this.game.time / 400) % 2 ? '_' : '',
 			draw = (line, index) => this.game.text.draw(context, line, margin, margin + index * lineHeight,

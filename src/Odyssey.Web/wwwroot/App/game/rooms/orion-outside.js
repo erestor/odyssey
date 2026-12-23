@@ -23,7 +23,7 @@ const scaleAt = (along, back) => 264 / (264 + 0.246 * along + 0.969 * back),
 
 //two single-storey glass buildings by Náměstí Republiky: Orion Systems and the stock exchange
 export default {
-	name: 'Orion Systems',
+	name: 'rooms.orionOutside',
 	music: 'prague',
 	walkArea: [0, 173, 46, 172, 98, 162, 148, 161, 152, 165, 190, 163, 226, 161, 320, 158, 320, 199, 0, 199],
 	scaling: { top: 158, topScale: 0.9, bottom: 199, bottomScale: 1.08 },
@@ -34,7 +34,7 @@ export default {
 		exchange: { x: 266, y: 163, dir: 'S', sound: 'door' }
 	},
 	objects: [
-		sideExit('map', 'Prague', 'left', 'pragueMap'),
+		sideExit('map', 'orionOutside.prague', 'left', 'pragueMap'),
 		{
 			id: 'reflections',
 			baseline: 1,
@@ -42,23 +42,23 @@ export default {
 		},
 		{
 			id: 'orion',
-			name: 'Orion Systems',
+			name: 'orionOutside.orion',
 			...area(front, 4 * pane, 6 * pane, 0, 62),
 			baseline: 2,
 			draw: paintCamera,
 			walkTo: { x: 117, y: 162, dir: 'N' },
-			look: g => g.say('Orion Systems. They make simulators. The glass is so clean you can see they don\'t want visitors.'),
+			look: g => g.say('orionOutside.orionSystemsTheyMakeSimulators'), //Orion Systems. They make simulators. The glass is so clean you can see they don't want visitors.
 			exit: { room: 'orion', entry: 'door' }
 		},
 		{
 			id: 'exchange',
-			name: 'Stock exchange',
+			name: 'orionOutside.exchange',
 			...area(front, 270, 310, 0, 62),
 			baseline: 2,
 			draw: paintPrices,
 			walkTo: { x: 266, y: 161, dir: 'N' },
-			look: g => g.say('The stock exchange. People go in with money and come out with opinions.'),
-			interact: g => g.flag('rippedPillow') ? g.goTo('exchange', 'door') : g.say('I have nothing to invest. Yet.')
+			look: g => g.say('orionOutside.stockExchangePeopleGo'), //The stock exchange. People go in with money and come out with opinions.
+			interact: g => g.flag('rippedPillow') ? g.goTo('exchange', 'door') : g.say('orionOutside.iHaveNothingToInvest') //I have nothing to invest. Yet.
 		},
 		{
 			id: 'cleaner',

@@ -39,7 +39,7 @@ const shoppers = [
 
 //the tropical market: the vegetable seller gives directions for five potatoes; the loose change the gang missed buys the rest, eaten on the spot
 export default {
-	name: 'Market',
+	name: 'rooms.market',
 	music: 'jungle',
 	...groundRoom,
 	//the crates and the basket near the camera take the corners of the place
@@ -72,27 +72,27 @@ export default {
 			baseline: 154,
 			draw: paintLife
 		},
-		{ ...jungleExit('airfield', 'Airfield', 'left', 'brazilAirfield', 'market'), walkTo: { x: 10, y: 168, dir: 'W' } },
+		{ ...jungleExit('airfield', 'market.airfield', 'left', 'brazilAirfield', 'market'), walkTo: { x: 10, y: 168, dir: 'W' } },
 		{
 			id: 'shoppers',
-			name: 'Shoppers',
+			name: 'market.shoppers',
 			...passers(shoppers, 155),
-			look: g => g.say('People with baskets. Everybody here buys something, sooner or later.')
+			look: g => g.say('market.peopleWithBasketsEverybodyHere') //People with baskets. Everybody here buys something, sooner or later.
 		},
-		{ ...jungleExit('huts', 'Street of huts', 'right', 'huts', 'market'), walkTo: { x: 310, y: 168, dir: 'E' } },
+		{ ...jungleExit('huts', 'market.streetOfHuts', 'right', 'huts', 'market'), walkTo: { x: 310, y: 168, dir: 'E' } },
 		{
 			id: 'path',
-			name: 'Jungle',
+			name: 'market.path',
 			polygon: [148, 84, 172, 84, 186, 158, 134, 158],
 			walkTo: { x: 160, y: 160, dir: 'N' },
-			look: g => g.say('A path into the jungle.'),
+			look: g => g.say('market.pathIntoJungle'), //A path into the jungle.
 			exit: { room: 'jungleMap' }
 		},
-		stall('fruit', 'Fruit stall', 20, 'Mangoes, papayas and fruit I have no name for.',
-			'With the loose change the gang missed, I buy a mango and eat it on the spot. Worth the trip.', paintFruit),
-		stall('fish', 'Fish stall', 196, 'Fish from the market. Not from the river, the villagers would say.',
-			'I buy a fish with my loose change. The villagers would smell the market on it, so I give it to a cat.', paintFish),
-		stall('meat', 'Meat stall', 250, 'Meat, and a great many flies.', 'I buy a skewer and eat it before the flies do.', paintMeat),
+		stall('fruit', 'market.fruitStall', 20, 'market.mangoesPapayasAndFruit', //Mangoes, papayas and fruit I have no name for.
+			'market.withLooseChangeGangMissed', paintFruit), //With the loose change the gang missed, I buy a mango and eat it on the spot. Worth the trip.
+		stall('fish', 'market.fishStall', 196, 'market.fishFromMarketNot', //Fish from the market. Not from the river, the villagers would say.
+			'market.iBuyFish', paintFish), //I buy a fish with my loose change. The villagers would smell the market on it, so I give it to a cat.
+		stall('meat', 'market.meatStall', 250, 'market.meatAndGreatManyFlies', 'market.iBuySkewerAndEat', paintMeat), //Meat, and a great many flies. | I buy a skewer and eat it before the flies do.
 		{
 			//what is on our side of the market place stands in front of everybody
 			id: 'near',

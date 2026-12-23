@@ -29,12 +29,12 @@ export function createApi(game) {
 		take: item => game.removeItem(item),
 		pickUp: objectId => game.pickUp(objectId),
 
-		//say(text) for the player, say(actorId, text) for anyone else; text may be an array of lines
+		//say(text) for the player, say(actorId, text) for anyone else; text is the key of a line, or an array of them
 		say: (...args) => args.length > 1 ? game.say(args[0], args[1]) : game.say(playerId(), args[0]),
 		//stays at least so many milliseconds, for a caption over a shot that lasts
 		narrate: (text, ms) => game.say(null, text, ms),
-		//a text in the current language, for what a room paints itself, such as a sign
-		translate: text => game.t(text),
+		//the text of a key in the current language, for what a room paints itself, such as a sign
+		translate: key => game.t(key),
 
 		walk: (x, y, actorId) => game.walkActor(actor(actorId), { x, y }),
 		face: (target, actorId) => actor(actorId).face(target),

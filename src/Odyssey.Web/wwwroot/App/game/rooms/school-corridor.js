@@ -47,7 +47,7 @@ const view = camera([60, 50], 92, 313, 0.279),
 	faces = box => Object.values(boxFaces(view, box)).filter(Boolean);
 
 export default {
-	name: 'School corridor',
+	name: 'rooms.schoolCorridor',
 	music: 'school',
 	background: paintBackground,
 	walkArea: [0, 171, 245, 144, 299, 163, 298, 182, 234, 194, 232, 199, 0, 199],
@@ -77,27 +77,27 @@ export default {
 		},
 		{
 			id: 'way',
-			name: 'Way out',
+			name: 'schoolCorridor.way',
 			polygon: [0, 168, 12, 167, 12, 199, 0, 199],
 			walkTo: { x: 6, y: 188, dir: 'W' },
 			exit: { room: 'school', entry: 'corridor' }
 		},
-		door('chemistry', 'Chemistry', 'Chemistry. Something is boiling in there.', { room: 'chemistry', entry: 'door' }),
-		door('physics', 'Physics', 'Physics. The chatter of students who think they know about gravity.', { room: 'physics', entry: 'door' }),
-		door('geography', 'Geography', 'Geography. Professor Gorodecká, says the name plate.'),
-		door('informatics', 'Informatics', 'Informatics. The only room in the school with a future.', { room: 'informatics', entry: 'door' }),
+		door('chemistry', 'schoolCorridor.chemistry', 'schoolCorridor.chemistrySomethingIsBoiling', { room: 'chemistry', entry: 'door' }), //Chemistry. Something is boiling in there.
+		door('physics', 'schoolCorridor.physics', 'schoolCorridor.physicsChatterOfStudentsWho', { room: 'physics', entry: 'door' }), //Physics. The chatter of students who think they know about gravity.
+		door('geography', 'schoolCorridor.geography', 'schoolCorridor.geographyProfessorGorodeckaSaysName'), //Geography. Professor Gorodecká, says the name plate.
+		door('informatics', 'schoolCorridor.informatics', 'schoolCorridor.informaticsOnlyRoomInSchool', { room: 'informatics', entry: 'door' }), //Informatics. The only room in the school with a future.
 		{
 			id: 'stairs',
-			name: 'Stairs',
+			name: 'schoolCorridor.stairs',
 			...area(onBack, 23, flight.right, 0, 100),
-			look: g => g.say('Stairs up to the staff room. No, thank you.')
+			look: g => g.say('schoolCorridor.stairsUpToStaffRoom') //Stairs up to the staff room. No, thank you.
 		}
 	]
 };
 
 async function tryGeography(g) {
 	g.sound('locked');
-	await g.say('Locked. Geography is not on today.');
+	await g.say('schoolCorridor.lockedGeographyIsNot'); //Locked. Geography is not on today.
 }
 
 //The light: the same autumn afternoon as outside. The low sun comes in through the window of the stairs on the left and lays a slanting

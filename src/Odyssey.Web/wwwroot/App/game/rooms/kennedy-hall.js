@@ -36,7 +36,7 @@ const view = camera([185, 46], 72, 270, -0.2),
 
 //the hall of Kennedy's villa: statues, candlesticks and the fax that brings Kennedy his money
 export default {
-	name: 'Kennedy\'s hall',
+	name: 'rooms.kennedyHall',
 	music: 'newYork',
 	background: paintBackground,
 	walkArea: [...floor([-141, 244], [64, 244]), 319, 176, 66, 176, 34, 150],
@@ -51,13 +51,13 @@ export default {
 		g.actor('kennedy').face(g.player);
 		await g.cutscene(async () => {
 			await g.say('kennedy', [
-				'Macrospore. Olda faxed me about you. "Tell him nothing."',
-				'And yet here you are. All the way from Prague?'
+				'kennedyHall.macrosporeOldaFaxedMeAbout', //Macrospore. Olda faxed me about you. "Tell him nothing."
+				'kennedyHall.andYetHereYou' //And yet here you are. All the way from Prague?
 			]);
-			await g.say('By way of a New York jail. It\'s a long story. It starts with a ticket.');
+			await g.say('kennedyHall.byWayOfNewYork'); //By way of a New York jail. It's a long story. It starts with a ticket.
 			await g.say('kennedy', [
-				'From Prague, through a jail... Nobody ever came that far to see me. Not even my accountant, and he lives on Fifth Avenue.',
-				'I\'m touched. Ask.'
+				'kennedyHall.fromPragueThroughJailNobody', //From Prague, through a jail... Nobody ever came that far to see me. Not even my accountant, and he lives on Fifth Avenue.
+				'kennedyHall.imTouchedAsk' //I'm touched. Ask.
 			]);
 		});
 	},
@@ -69,31 +69,31 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'kennedyHall.door',
 			polygon: [0, 190, 320, 190, 320, 199, 0, 199],
 			walkTo: { x: 178, y: 174, dir: 'S' },
-			look: g => g.say('The door out to the lawn.'),
+			look: g => g.say('kennedyHall.doorOutToLawn'), //The door out to the lawn.
 			exit: { room: 'kennedyVilla', entry: 'door' }
 		},
 		{
 			id: 'statues',
-			name: 'Statues',
+			name: 'kennedyHall.statues',
 			...area(back, niches[0] - 15, niches[1] + 22, 0, 80),
-			look: g => g.say('Marble statues of game heroes. One of them is ours, and we never licensed him.')
+			look: g => g.say('kennedyHall.marbleStatuesOfGameHeroes') //Marble statues of game heroes. One of them is ours, and we never licensed him.
 		},
 		{
 			id: 'candlesticks',
-			name: 'Candlesticks',
+			name: 'kennedyHall.candlesticks',
 			...area((right, up) => view.spot(right, up, candleZ), candles[0] - 4, candles[1] + 4, table.high, 52),
 			draw: paintFlames,
-			look: g => g.say('Silver candlesticks, lit in the middle of the afternoon. Rich people.')
+			look: g => g.say('kennedyHall.silverCandlesticksLitInMiddle') //Silver candlesticks, lit in the middle of the afternoon. Rich people.
 		},
 		{
 			id: 'fax',
-			name: 'Fax machine',
+			name: 'kennedyHall.fax',
 			...area((right, up) => view.spot(right, up, fax.near), fax.left, fax.right, fax.low, 42),
-			look: g => g.say('A fax machine on a marble stand. Kennedy\'s articles go to Prague by fax, and money comes back.'),
-			interact: g => g.say('kennedy', 'Don\'t touch the fax. It\'s my whole career.')
+			look: g => g.say('kennedyHall.faxMachineOnMarbleStand'), //A fax machine on a marble stand. Kennedy's articles go to Prague by fax, and money comes back.
+			interact: g => g.say('kennedy', 'kennedyHall.dontTouchFax') //Don't touch the fax. It's my whole career.
 		},
 		{
 			//the palm nearest to the camera stands in front of everybody
@@ -110,12 +110,12 @@ export default {
 
 //with the jail behind him, Kennedy talks, but he does not know where Olda lives either
 export async function thinkHard(g) {
-	await g.narrate('Kennedy thinks hard.');
+	await g.narrate('kennedyHall.kennedyThinksHard'); //Kennedy thinks hard.
 	await g.say('kennedy', [
-		'No idea. Olda moved, and he didn\'t fax me the new address.',
-		'Ask the two at the top of the masthead. Uvula lives in a cave under Vyšehrad.',
-		'And Cpt. Vlada has a house by Roztyly. He doesn\'t open the door for visitors. He opens it for his stomach.',
-		'My limousine will take you to the airport. First class, on me.'
+		'kennedyHall.noIdeaOldaMoved', //No idea. Olda moved, and he didn't fax me the new address.
+		'kennedyHall.askTwoAtTop', //Ask the two at the top of the masthead. Uvula lives in a cave under Vyšehrad.
+		'kennedyHall.andCptVladaHasHouse', //And Cpt. Vlada has a house by Roztyly. He doesn't open the door for visitors. He opens it for his stomach.
+		'kennedyHall.myLimousineWillTakeYou' //My limousine will take you to the airport. First class, on me.
 	]);
 	g.setFlag('kennedyDone');
 }

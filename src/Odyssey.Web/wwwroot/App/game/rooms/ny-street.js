@@ -58,7 +58,7 @@ const view = camera([160, 100], 59, 240),
 
 //a New York street outside the prison: a taxi waiting, a payphone, passing cars
 export default {
-	name: 'New York street',
+	name: 'rooms.nyStreet',
 	music: 'newYork',
 	background: paintBackground,
 	walkArea: [0, 157, 320, 157, 320, 199, 304, 199, 300, 186, 266, 186, 262, 199, 76, 199, 72, 180, 0, 180],
@@ -68,7 +68,7 @@ export default {
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (firstVisit)
-			await g.say('Free. In New York, with my wallet, my briefcase and no idea where Kennedy lives.');
+			await g.say('nyStreet.freeInNewYork'); //Free. In New York, with my wallet, my briefcase and no idea where Kennedy lives.
 	},
 	objects: [
 		{
@@ -83,32 +83,32 @@ export default {
 		},
 		{
 			id: 'prison',
-			name: 'Prison',
+			name: 'nyStreet.prison',
 			x: 6,
 			y: 38,
 			width: 86,
 			height: 88,
-			look: g => g.say('The prison. From out here it looks almost friendly. Almost.')
+			look: g => g.say('nyStreet.prisonFromOutHere') //The prison. From out here it looks almost friendly. Almost.
 		},
 		{
 			id: 'payphone',
-			name: 'Payphone',
+			name: 'nyStreet.payphone',
 			x: 114,
 			y: 96,
 			width: 26,
 			height: 60,
 			walkTo: { x: 127, y: 160, dir: 'N' },
-			look: g => g.say('A payphone. The Macrospore hotline works from any booth, they said.'),
+			look: g => g.say('nyStreet.payphoneMacrosporeHotlineWorks'), //A payphone. The Macrospore hotline works from any booth, they said.
 			interact: async g => {
 				g.sound('dial');
-				await g.say('Hello, hotline? Home, please.');
-				await g.narrate('A recording: "Your hotline plan does not include international calls. Goodbye."');
-				await g.say('Macrospore. Even our phones are cheap.');
+				await g.say('nyStreet.helloHotlineHomePlease'); //Hello, hotline? Home, please.
+				await g.narrate('nyStreet.recordingYourHotlinePlanDoes'); //A recording: "Your hotline plan does not include international calls. Goodbye."
+				await g.say('nyStreet.macrosporeEvenOurPhones'); //Macrospore. Even our phones are cheap.
 			}
 		},
 		{
 			id: 'taxi',
-			name: 'Taxi',
+			name: 'nyStreet.taxi',
 			x: 186,
 			y: 104,
 			width: 134,
@@ -116,7 +116,7 @@ export default {
 			baseline: 150,
 			draw: paintTaxi,
 			walkTo: { x: 166, y: 163, dir: 'E' },
-			look: g => g.say('A yellow cab, waiting outside the prison. Good business, I suppose.'),
+			look: g => g.say('nyStreet.yellowCabWaitingOutsidePrison'), //A yellow cab, waiting outside the prison. Good business, I suppose.
 			interact: g => g.dialog('taxi')
 		},
 		{
@@ -149,12 +149,12 @@ export default {
 
 //Kennedy is so rich that every driver in New York knows him; his account works, and comes to mind once another way to pay has failed
 export async function rideToKennedy(g) {
-	await g.say('taxiDriver', 'Kennedy? The Kennedy with the villa? Half the cabs in town drive his guests, and he pays for every one.');
-	await g.say('taxiDriver', 'Who\'s paying, pal? Not you, by the look of you.');
-	const kennedy = 'Put it on Mr. Kennedy\'s account.',
-		answers = ['I\'ll pay in Czech crowns.', 'Put it on Macrospore\'s account.', 'I\'ll pay when we get there.',
+	await g.say('taxiDriver', 'nyStreet.kennedyKennedyWithVillaHalf'); //Kennedy? The Kennedy with the villa? Half the cabs in town drive his guests, and he pays for every one.
+	await g.say('taxiDriver', 'nyStreet.whosPayingPalNotYou'); //Who's paying, pal? Not you, by the look of you.
+	const kennedy = 'nyStreet.putItOnMrKennedys', //Put it on Mr. Kennedy's account.
+		answers = ['nyStreet.illPayInCzechCrowns', 'nyStreet.putItOnMacrosporesAccount', 'nyStreet.illPayWhenWeGet', //I'll pay in Czech crowns. | Put it on Macrospore's account. | I'll pay when we get there.
 			...g.flag('taxiRefused') ? [kennedy] : []],
-		replies = ['Crowns? What is that, a board game?', 'Macro-what? Never heard of them.', 'Sure. And I\'m the Statue of Liberty.'],
+		replies = ['nyStreet.crownsWhatIsThatBoard', 'nyStreet.macroWhatNeverHeard', 'nyStreet.sureAndImStatue'], //Crowns? What is that, a board game? | Macro-what? Never heard of them. | Sure. And I'm the Statue of Liberty.
 		choice = await g.choose(answers, { shuffle: true });
 
 	await g.say(answers[choice]);
@@ -165,9 +165,9 @@ export async function rideToKennedy(g) {
 	}
 
 	await g.cutscene(async () => {
-		await g.say('taxiDriver', 'Mr. Kennedy\'s account? Why didn\'t you say so. Hop in.');
+		await g.say('taxiDriver', 'nyStreet.mrKennedysAccountWhyDidnt'); //Mr. Kennedy's account? Why didn't you say so. Hop in.
 		g.sound('car');
-		await g.narrate('The cab crosses Manhattan, then a bridge, then a great deal of lawn.');
+		await g.narrate('nyStreet.cabCrossesManhattanThenBridge'); //The cab crosses Manhattan, then a bridge, then a great deal of lawn.
 	});
 	await g.goTo('kennedyVilla', 'taxi');
 }

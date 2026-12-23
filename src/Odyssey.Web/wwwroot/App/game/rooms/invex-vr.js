@@ -16,7 +16,7 @@ const far = { x: 160, y: 98 },
 
 //pavilion A: virtual reality, with a hopeless queue and a floppy disk seller
 export default {
-	name: 'Virtual reality',
+	name: 'rooms.invexVr',
 	music: 'invex',
 	...hallRoom,
 	background: paintBackground,
@@ -35,45 +35,45 @@ export default {
 			baseline: 3,
 			draw: paintFront
 		},
-		sideExit('map', 'Invex', 'left', 'invexMap'),
-		sideExit('sgi', 'Silicon Graphics', 'right', 'invexSgi', 'vr'),
+		sideExit('map', 'invexVr.invex', 'left', 'invexMap'),
+		sideExit('sgi', 'invexVr.siliconGraphics', 'right', 'invexSgi', 'vr'),
 		{
 			id: 'goggles',
-			name: 'Man in the goggles',
+			name: 'invexVr.goggles',
 			x: 124,
 			y: 84,
 			width: 30,
 			height: 40,
 			walkTo: { x: 158, y: 152, dir: 'N' },
-			look: g => g.say('A man in huge goggles and a glove, fighting something nobody else can see.'),
-			interact: g => g.say('He is busy saving a world that does not exist. I know the feeling.')
+			look: g => g.say('invexVr.manInHugeGoggles'), //A man in huge goggles and a glove, fighting something nobody else can see.
+			interact: g => g.say('invexVr.heIsBusySavingWorld') //He is busy saving a world that does not exist. I know the feeling.
 		},
 		{
 			id: 'monitor',
-			name: 'Monitor',
+			name: 'invexVr.monitor',
 			x: monitor.x - 3,
 			y: monitor.y - 3,
 			width: monitor.width + 6,
 			height: monitor.height + 6,
-			look: g => g.say('What he sees: grey blocks attacking grey blocks. The future.')
+			look: g => g.say('invexVr.whatHeSeesGreyBlocks') //What he sees: grey blocks attacking grey blocks. The future.
 		},
 		{
 			id: 'queue',
-			name: 'Queue',
+			name: 'invexVr.queue',
 			polygon: [0, 102, 100, 100, 114, 100, 114, 126, 0, 153],
 			walkTo: { x: 80, y: 160, dir: 'N' },
-			look: g => g.say('The queue for virtual reality. It ends somewhere in pavilion B.'),
-			interact: g => g.say('I\'d be back in real reality by the time it\'s my turn. Hopeless.')
+			look: g => g.say('invexVr.queueForVirtualReality'), //The queue for virtual reality. It ends somewhere in pavilion B.
+			interact: g => g.say('invexVr.idBeBackInReal') //I'd be back in real reality by the time it's my turn. Hopeless.
 		},
 		{
 			id: 'diskStand',
-			name: 'Disk stand',
+			name: 'invexVr.diskStand',
 			x: 220,
 			y: 98,
 			width: 50,
 			height: 51,
 			walkTo: { x: 236, y: 166, dir: 'E' },
-			look: g => g.say('Boxes of floppy disks. Cheapest at the fair, says the sign.'),
+			look: g => g.say('invexVr.boxesOfFloppyDisksCheapest'), //Boxes of floppy disks. Cheapest at the fair, says the sign.
 			interact: buyDisks
 		}
 	]
@@ -81,15 +81,15 @@ export default {
 
 export async function buyDisks(g) {
 	if (g.has('floppies') || g.flag('copiedRender')) {
-		await g.say('One box is plenty.');
+		await g.say('invexVr.oneBoxIsPlenty'); //One box is plenty.
 		return;
 	}
 
-	await g.say('A box of floppy disks, please.');
-	await g.say('diskSeller', 'Ten disks, formatted. Cheapest at the fair.');
+	await g.say('invexVr.boxOfFloppyDisksPlease'); //A box of floppy disks, please.
+	await g.say('diskSeller', 'invexVr.tenDisksFormattedCheapest'); //Ten disks, formatted. Cheapest at the fair.
 	g.sound('coins');
 	g.give('floppies');
-	await g.say('I\'ll put it on expenses.');
+	await g.say('invexVr.illPutItOnExpenses'); //I'll put it on expenses.
 }
 
 //a point of an arch that is so big: along runs from -1 at its left foot over 0 at the top to 1 at its right foot

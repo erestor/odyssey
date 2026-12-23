@@ -12,7 +12,7 @@ const ink = '#2c2420',
 
 //the shop on the Street: groceries, batteries, and carnival masks; the dolphin mask costs Haquel's cash
 export default {
-	name: 'Shop',
+	name: 'rooms.shop',
 	music: 'indoors',
 	background: paintBackground,
 	walkArea: [10, 160, 156, 160, 162, 154, 310, 154, 316, 199, 4, 199],
@@ -21,10 +21,10 @@ export default {
 		street: { x: 160, y: 188, dir: 'N', sound: 'shopDoor' }
 	},
 	objects: [
-		nearExit('door', 'Street', { room: 'street', entry: 'shop' }),
+		nearExit('door', 'shop.street', { room: 'street', entry: 'shop' }),
 		{
 			id: 'counters',
-			name: 'Counters',
+			name: 'shop.counters',
 			x: 22,
 			y: 26,
 			width: 132,
@@ -32,19 +32,19 @@ export default {
 			baseline: 157,
 			draw: paintCounter,
 			walkTo: { x: 64, y: 163, dir: 'N' },
-			look: g => g.say('Counters of groceries and batteries. And a whole shelf of tinned something.'),
-			interact: g => g.say('Nothing I need from there.')
+			look: g => g.say('shop.countersOfGroceriesAndBatteries'), //Counters of groceries and batteries. And a whole shelf of tinned something.
+			interact: g => g.say('shop.nothingINeedFromThere') //Nothing I need from there.
 		},
 		{
 			id: 'masks',
-			name: 'Carnival masks',
+			name: 'shop.masks',
 			x: 186,
 			y: 18,
 			width: 118,
 			height: 64,
 			walkTo: { x: 230, y: 160, dir: 'N' },
-			look: g => g.say(g.has('mask') ? 'Carnival masks. A cat, a devil, a pig. The dolphin is mine now.' :
-				'Carnival masks. A cat, a devil, a pig... and a dolphin.'),
+			look: g => g.say(g.has('mask') ? 'shop.carnivalMasksCatDevilPig' : //Carnival masks. A cat, a devil, a pig. The dolphin is mine now.
+				'shop.carnivalMasksCatDevilPigAnd'), //Carnival masks. A cat, a devil, a pig... and a dolphin.
 			interact: buyMask
 		},
 		{
@@ -68,21 +68,21 @@ export default {
 
 export async function buyMask(g) {
 	if (g.has('mask')) {
-		await g.say('One dolphin is enough.');
+		await g.say('shop.oneDolphinIsEnough'); //One dolphin is enough.
 		return;
 	}
 
 	if (!g.has('cash')) {
-		await g.say('The dolphin mask. I have no money for it.');
+		await g.say('shop.dolphinMaskIHaveNo'); //The dolphin mask. I have no money for it.
 		return;
 	}
 
-	await g.say('The dolphin mask, please.');
-	await g.say('shopAssistant', 'The dolphin? Nobody ever takes the dolphin. Carnival is in February, you know.');
+	await g.say('shop.dolphinMaskPlease'); //The dolphin mask, please.
+	await g.say('shopAssistant', 'shop.dolphinNobodyEverTakesDolphin'); //The dolphin? Nobody ever takes the dolphin. Carnival is in February, you know.
 	g.sound('coins');
 	g.take('cash');
 	g.give('mask');
-	await g.say('Haquel\'s cash, well spent. Probably.');
+	await g.say('shop.haquelsCashWellSpentProbably'); //Haquel's cash, well spent. Probably.
 }
 
 //seen from the door: the counter on the left with the shelves behind it, the stockroom in the middle, and on the right the masks over

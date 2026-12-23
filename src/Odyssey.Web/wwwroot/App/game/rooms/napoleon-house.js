@@ -17,7 +17,7 @@ const view = camera([400, 110], 60, 260),
 
 //Napoleon's house in Brno: he talks through the door, which is also where Marinel learns talking, the map and the hotline booth
 export default {
-	name: 'Napoleon\'s house',
+	name: 'rooms.napoleonHouse',
 	music: 'brno',
 	background: paintBackground,
 	walkArea: {
@@ -32,28 +32,28 @@ export default {
 	objects: [
 		{
 			id: 'map',
-			name: 'Brno',
+			name: 'napoleonHouse.map',
 			polygon: [134, 189, 319, 189, 319, 199, 96, 199],
 			walkTo: { x: 200, y: 198, dir: 'S' },
 			exit: { room: 'brnoMap' }
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'napoleonHouse.door',
 			...area(recess, 191, 230, 0, 78),
 			walkTo: { x: 173, y: 185, dir: 'W' },
-			look: g => g.say('A door with the name plate "N. B." Napoleon Bonaparte, I presume.'),
+			look: g => g.say('napoleonHouse.doorWithNamePlateN'), //A door with the name plate "N. B." Napoleon Bonaparte, I presume.
 			interact: async g => {
 				g.sound('locked');
-				await g.say('Locked. There is a bell.');
+				await g.say('napoleonHouse.lockedThereIsBell'); //Locked. There is a bell.
 			}
 		},
 		{
 			id: 'bell',
-			name: 'Doorbell',
+			name: 'napoleonHouse.bell',
 			...area(front, 242, 252, 32, 48),
 			walkTo: { x: 194, y: 174, dir: 'W' },
-			look: g => g.say('A doorbell. It still works, judging by the wear.'),
+			look: g => g.say('napoleonHouse.doorbellItStillWorksJudging'), //A doorbell. It still works, judging by the wear.
 			interact: ring
 		},
 		{
@@ -82,16 +82,16 @@ export default {
 async function ring(g) {
 	const napoleon = g.actor('napoleon');
 	if (g.flag('tired')) {
-		await g.say('Let him sleep. One of us should.');
+		await g.say('napoleonHouse.letHimSleepOne'); //Let him sleep. One of us should.
 		return;
 	}
 
 	if (!napoleon.visible) {
 		g.sound('doorbell');
-		await g.say('(ring)');
+		await g.say('napoleonHouse.ring'); //(ring)
 		napoleon.visible = true;
 		napoleon.face(g.player);
-		await g.say('napoleon', 'Yes? I am not buying anything.');
+		await g.say('napoleon', 'napoleonHouse.yesIAmNotBuying'); //Yes? I am not buying anything.
 	}
 	await talkToNapoleon(g);
 }
@@ -102,10 +102,10 @@ export async function talkToNapoleon(g) {
 	if (!g.flag('tired'))
 		return;
 
-	await g.say('napoleon', 'Good night. Or good day. I lose track.');
-	await g.say('napoleon', 'There is a phone booth by my house, if you need to get home. Your kind always has a hotline.');
+	await g.say('napoleon', 'napoleonHouse.goodNightOrGoodDay'); //Good night. Or good day. I lose track.
+	await g.say('napoleon', 'napoleonHouse.thereIsPhoneBooth'); //There is a phone booth by my house, if you need to get home. Your kind always has a hotline.
 	g.actor('napoleon').visible = false;
-	await g.say('A Macrospore hotline. Home is one call away. And I could sleep for a week. Jet lag, they call it.');
+	await g.say('napoleonHouse.macrosporeHotlineHomeIsOne'); //A Macrospore hotline. Home is one call away. And I could sleep for a week. Jet lag, they call it.
 }
 
 //The light: a clear autumn afternoon going to evening, with the sun low behind the camera on the right. It lights the fronts warmly,

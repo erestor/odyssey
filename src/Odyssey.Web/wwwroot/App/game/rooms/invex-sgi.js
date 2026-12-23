@@ -8,8 +8,8 @@ import { outlines, paintOnlooker } from './invex-escom.js';
 //the supercomputer stands free on a round platform in the middle of the hall, and people walk behind it
 const copy = {
 		floppy: async g => {
-			await g.say('Not enough room. Somebody kept a lot of holiday reports.');
-			await g.say('I won\'t delete them. They might be evidence.');
+			await g.say('invexSgi.notEnoughRoomSomebodyKept'); //Not enough room. Somebody kept a lot of holiday reports.
+			await g.say('invexSgi.iWontDeleteThemThey'); //I won't delete them. They might be evidence.
 		},
 		floppies: copyRender
 	},
@@ -25,7 +25,7 @@ const copy = {
 	ropes = [hang([208, 176], [264, 181], 9), hang([170, 203], [204, 176], 4)];
 
 export default {
-	name: 'Silicon Graphics',
+	name: 'rooms.invexSgi',
 	music: 'invex',
 	...hallRoom,
 	//the camera stands close to the stand, so everybody is bigger here than in the other halls
@@ -42,28 +42,28 @@ export default {
 			baseline: 2,
 			draw: paintLife
 		},
-		sideExit('vr', 'Virtual reality', 'left', 'invexVr', 'sgi'),
+		sideExit('vr', 'invexSgi.virtualReality', 'left', 'invexVr', 'sgi'),
 		{
 			id: 'supercomputer',
-			name: 'Supercomputer',
+			name: 'invexSgi.supercomputer',
 			x: 108,
 			y: 17,
 			width: 104,
 			height: 135,
 			walkTo: { x: 160, y: 170, dir: 'N' },
-			look: g => g.say('A Silicon Graphics supercomputer. It costs more than the house in Prague. And the street.'),
+			look: g => g.say('invexSgi.siliconGraphicsSupercomputerItCosts'), //A Silicon Graphics supercomputer. It costs more than the house in Prague. And the street.
 			interact: browse,
 			useItem: copy
 		},
 		{
 			id: 'render',
-			name: 'Monitor',
+			name: 'invexSgi.render',
 			...monitor,
-			look: g => g.say(g.flag('sawRender') ? 'The render of the heroine. All Brno is talking about her.' : 'Pictures, one after another.')
+			look: g => g.say(g.flag('sawRender') ? 'invexSgi.renderOfHeroineAllBrno' : 'invexSgi.picturesOneAfterAnother') //The render of the heroine. All Brno is talking about her. | Pictures, one after another.
 		},
 		{
 			id: 'chair',
-			name: 'Chair',
+			name: 'invexSgi.chair',
 			x: 98,
 			y: 122,
 			width: 28,
@@ -73,24 +73,24 @@ export default {
 		},
 		{
 			id: 'drive',
-			name: 'Disk drive',
+			name: 'invexSgi.drive',
 			x: 140,
 			y: 107,
 			width: 42,
 			height: 9,
 			walkTo: { x: 160, y: 170, dir: 'N' },
-			look: g => g.say('A disk drive, the only part of the machine I can afford.'),
+			look: g => g.say('invexSgi.diskDriveOnlyPart'), //A disk drive, the only part of the machine I can afford.
 			useItem: copy
 		},
 		{
 			id: 'magnet',
-			name: 'Demonstration stand',
+			name: 'invexSgi.magnet',
 			x: 10,
 			y: 80,
 			width: 50,
 			height: 67,
 			walkTo: { x: 40, y: 160, dir: 'N' },
-			look: g => g.say('Some demonstration on the other side. Data storage of the future, or something.')
+			look: g => g.say('invexSgi.someDemonstrationOnOtherSide') //Some demonstration on the other side. Data storage of the future, or something.
 		},
 		{
 			//the rope post and the two who watch stand in front of everybody
@@ -106,39 +106,39 @@ export default {
 };
 
 async function browse(g) {
-	await g.say('I sit down and browse the pictures. A molecule. A dinosaur. A teapot. And...');
-	await g.say('...her. So that\'s the most beautiful woman at Invex.');
+	await g.say('invexSgi.iSitDownAndBrowse'); //I sit down and browse the pictures. A molecule. A dinosaur. A teapot. And...
+	await g.say('invexSgi.herSoThatsMostBeautiful'); //...her. So that's the most beautiful woman at Invex.
 	g.setFlag('sawRender');
 }
 
 async function copyRender(g) {
 	if (!g.flag('sawRender')) {
-		await g.say('Copy what? I haven\'t even looked at the pictures.');
+		await g.say('invexSgi.copyWhatIHaventEven'); //Copy what? I haven't even looked at the pictures.
 		return;
 	}
 
 	await g.cutscene(async () => {
 		const saleswoman = g.actor('saleswoman');
 		saleswoman.face(g.player);
-		await g.say('saleswoman', 'Excuse me, sir. Are you interested in buying it?');
-		const answers = ['Yes.', 'Just looking.'],
+		await g.say('saleswoman', 'invexSgi.excuseMeSirAreYou'); //Excuse me, sir. Are you interested in buying it?
+		const answers = ['invexSgi.yes', 'invexSgi.justLooking'], //Yes. | Just looking.
 			answer = await g.choose(answers, { shuffle: true });
 
 		await g.say(answers[answer]);
 		if (answer === 1) {
-			await g.say('saleswoman', 'Then please don\'t touch the million-dollar machine.');
+			await g.say('saleswoman', 'invexSgi.thenPleaseDontTouchMillion'); //Then please don't touch the million-dollar machine.
 			return;
 		}
 
-		await g.say('saleswoman', 'You... want to buy it? Nobody has ever... I\'ll get the forms!');
+		await g.say('saleswoman', 'invexSgi.youWantToBuy'); //You... want to buy it? Nobody has ever... I'll get the forms!
 		await g.walk(300, 160, 'saleswoman');
-		await g.say('Quick, before she comes back.');
+		await g.say('invexSgi.quickBeforeSheComesBack'); //Quick, before she comes back.
 		g.sound('floppyDrive');
 		g.take('floppies');
 		g.give('renderDisk');
 		g.setFlag('copiedRender');
 		await g.walk(220, 170, 'saleswoman');
-		await g.say('saleswoman', 'Sir? Sir! The forms!');
+		await g.say('saleswoman', 'invexSgi.sirSirForms'); //Sir? Sir! The forms!
 		await g.walk(40, 164);
 		await g.walk(10, 180);
 		await g.goTo('invexVr', 'sgi');

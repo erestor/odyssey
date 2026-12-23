@@ -35,7 +35,7 @@ const view = camera([160, 88], 80, 260, 0.55),
 //pavilion B: the ESCOM stand, where the prize draw waits for the thousandth survey ticket
 
 export default {
-	name: 'ESCOM',
+	name: 'rooms.invexEscom',
 	music: 'invex',
 	walkArea: [0, 181, 58, 173, 62, 166, 104, 163, 110, 172, 134, 170, 152, 179, 196, 171, 186, 199, 0, 199],
 	scaling: view.scaling(163, 199),
@@ -50,68 +50,68 @@ export default {
 			draw: paintLife
 		},
 		{
-			...sideExit('map', 'Invex', 'left', 'invexMap'),
+			...sideExit('map', 'invexEscom.invex', 'left', 'invexMap'),
 			polygon: [0, 150, 4, 150, 4, 178, 20, 176, 20, 199, 0, 199],
 			walkTo: { x: 10, y: 192, dir: 'W' }
 		},
 		{
 			id: 'tickets',
-			name: 'Survey tickets',
+			name: 'invexEscom.tickets',
 			...area(facing(68), -120, -76, 0, 34),
 			walkTo: { x: 34, y: 184, dir: 'N' },
-			look: g => g.say('Survey tickets for the prize draw. "What is your favourite computer company?"'),
+			look: g => g.say('invexEscom.surveyTicketsForPrizeDraw'), //Survey tickets for the prize draw. "What is your favourite computer company?"
 			interact: async g => {
 				if (g.has('ticket') || g.flag('drawStarted')) {
-					await g.say('One ticket is enough.');
+					await g.say('invexEscom.oneTicketIsEnough'); //One ticket is enough.
 					return;
 				}
 
 				g.give('ticket');
-				await g.say('Favourite computer company: Macrospore. Obviously.');
+				await g.say('invexEscom.favouriteComputerCompanyMacrosporeObviously'); //Favourite computer company: Macrospore. Obviously.
 			}
 		},
 		{
 			id: 'aquarium',
-			name: 'Aquarium',
+			name: 'invexEscom.aquarium',
 			...area(facing(100), -66, -26, 0, 60),
 			walkTo: { x: 84, y: 168, dir: 'N' },
-			look: g => g.say(g.flag('drawStarted') ? 'An aquarium full of tickets, one of them mine.' : 'An aquarium full of survey tickets. No fish.'),
+			look: g => g.say(g.flag('drawStarted') ? 'invexEscom.aquariumFullOfTicketsOne' : 'invexEscom.aquariumFullOfSurveyTickets'), //An aquarium full of tickets, one of them mine. | An aquarium full of survey tickets. No fish.
 			useItem: {
 				ticket: startDraw
 			}
 		},
 		{
 			id: 'stage',
-			name: 'Stage',
+			name: 'invexEscom.stage',
 			polygon: [119, 46, 152, 17, 320, 44, 320, 140, 156, 174, 119, 153],
-			look: g => g.say('The stage for the prize draw. First prize: a computer.')
+			look: g => g.say('invexEscom.stageForPrizeDrawFirst') //The stage for the prize draw. First prize: a computer.
 		},
 		{
 			id: 'crowd',
-			name: 'Crowd',
+			name: 'invexEscom.crowd',
 			polygon: [216, 114, 320, 96, 320, 199, 184, 199, 184, 160, 216, 150],
-			look: g => g.say('Everybody is waiting for the draw.')
+			look: g => g.say('invexEscom.everybodyIsWaitingForDraw') //Everybody is waiting for the draw.
 		},
 		{
 			id: 'counter',
-			name: 'Ticket counter',
+			name: 'invexEscom.counter',
 			...area(facing(137), -110, -50, 96, 124),
-			look: g => g.say(g.flag('drawStarted') ? 'One thousand. The last one was mine.' : 'Nine hundred and ninety-nine tickets.')
+			look: g => g.say(g.flag('drawStarted') ? 'invexEscom.oneThousandLastOne' : 'invexEscom.nineHundredAndNinetyNine') //One thousand. The last one was mine. | Nine hundred and ninety-nine tickets.
 		},
 		{
 			id: 'lostWallet',
-			name: 'Lost wallet',
+			name: 'invexEscom.lostWallet',
 			x: 158,
 			y: 189,
 			width: 14,
 			height: 8,
 			draw: paintWallet,
 			visible: g => g.flag('drawStarted') && !g.flag('foundIdCard'),
-			look: g => g.say('Somebody left a wallet behind.'),
+			look: g => g.say('invexEscom.somebodyLeftWalletBehind'), //Somebody left a wallet behind.
 			interact: async g => {
 				g.setFlag('foundIdCard');
 				g.give('idCard');
-				await g.say('Empty, apart from an ID card. Jiří Bezoš. The winner of the first prize.');
+				await g.say('invexEscom.emptyApartFromIdCard'); //Empty, apart from an ID card. Jiří Bezoš. The winner of the first prize.
 			}
 		},
 		{
@@ -131,31 +131,31 @@ async function startDraw(g) {
 	g.take('ticket');
 	g.setFlag('drawStarted');
 	await g.cutscene(async () => {
-		await g.say('Ticket number one thousand. Not that I can win. Macrospore staff.');
+		await g.say('invexEscom.ticketNumberOneThousandNot'); //Ticket number one thousand. Not that I can win. Macrospore staff.
 		g.sound('applause');
-		await g.say('host', 'One thousand! Ladies and gentlemen, the draw begins!');
-		await g.say('host', 'This may take a while.');
-		await g.narrate('Some people in the crowd lose patience and leave.');
-		await g.say('host', ['A T-shirt for Mrs. Dvořáková!', 'Floppy disks for Mr. Novák!', 'A sound card for Petr!',
-			'And the game Odyssey for Mr. Svoboda!']);
-		await g.say('host', 'And the first prize, a computer, goes to... Jiří Bezoš! Mr. Bezoš?');
+		await g.say('host', 'invexEscom.oneThousandLadiesAndGentlemen'); //One thousand! Ladies and gentlemen, the draw begins!
+		await g.say('host', 'invexEscom.thisMayTakeWhile'); //This may take a while.
+		await g.narrate('invexEscom.somePeopleInCrowdLose'); //Some people in the crowd lose patience and leave.
+		await g.say('host', ['invexEscom.tShirtForMrsDvorakova', 'invexEscom.floppyDisksForMrNovak', 'invexEscom.soundCardForPetr', //A T-shirt for Mrs. Dvořáková! | Floppy disks for Mr. Novák! | A sound card for Petr!
+			'invexEscom.andGameOdysseyForMr']); //And the game Odyssey for Mr. Svoboda!
+		await g.say('host', 'invexEscom.andFirstPrizeComputerGoes'); //And the first prize, a computer, goes to... Jiří Bezoš! Mr. Bezoš?
 		await g.wait(1000);
-		await g.say('host', 'Mr. Bezoš? Anybody?');
+		await g.say('host', 'invexEscom.mrBezosAnybody'); //Mr. Bezoš? Anybody?
 	});
 }
 
 //the host claims the first prize with the found ID card
 export async function claimPrize(g) {
 	g.take('idCard');
-	await g.say('I am Jiří Bezoš.');
-	await g.say('host', 'Let me see the card...');
+	await g.say('invexEscom.iAmJiriBezos'); //I am Jiří Bezoš.
+	await g.say('host', 'invexEscom.letMeSeeCard'); //Let me see the card...
 	await g.wait(1500);
-	await g.say('host', 'You\'ve lost weight.');
+	await g.say('host', 'invexEscom.youveLostWeight'); //You've lost weight.
 	g.sound('applause');
-	await g.say('host', 'The computer is too big to carry, so we\'ll deliver it. Here is the deed of gift.');
+	await g.say('host', 'invexEscom.computerIsTooBig'); //The computer is too big to carry, so we'll deliver it. Here is the deed of gift.
 	g.give('deed');
 	g.setFlag('wonComputer');
-	await g.say('I can\'t keep it anyway. Macrospore would call it a bribe. Now who would want a bribe...');
+	await g.say('invexEscom.iCantKeepItAnyway'); //I can't keep it anyway. Macrospore would call it a bribe. Now who would want a bribe...
 }
 
 //Daylight comes in through the slanted windows of the roof from the upper left, and lamps hang under the girders; the far wall with

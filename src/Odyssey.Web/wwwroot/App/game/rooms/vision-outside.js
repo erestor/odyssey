@@ -46,7 +46,7 @@ const view = camera([120, 88], 72, 250, -0.7),
 
 //the street in front of the Vision game shop at Národní třída
 export default {
-	name: 'Vision',
+	name: 'rooms.visionOutside',
 	music: 'prague',
 	walkArea: [...ground([-302, wall - 14], [-10, wall - 14]), 319, 199, ...ground([-57, kerb + 11], [-302, kerb + 11])],
 	scaling: view.scaling(138, 199),
@@ -73,28 +73,28 @@ export default {
 			draw: (context, time, g) => paintWalker(context, walker, time, g)
 		})),
 		{
-			...sideExit('map', 'Prague', 'left', 'pragueMap'),
+			...sideExit('map', 'visionOutside.prague', 'left', 'pragueMap'),
 			polygon: [0, 92, 68, 92, 68, 137, 30, 150, 0, 150],
 			walkTo: { x: 40, y: 143, dir: 'W' }
 		},
 		{
 			id: 'sign',
-			name: 'Sign',
+			name: 'visionOutside.sign',
 			...area(front, -218, -82, 84, 106),
-			look: g => g.say('"VISION. Original games only." They say it like a virtue.')
+			look: g => g.say('visionOutside.visionOriginalGamesOnlyThey') //"VISION. Original games only." They say it like a virtue.
 		},
 		...windows.map(([from, to], index) => ({
 			id: `window${index + 1}`,
-			name: 'Shop window',
+			name: 'visionOutside.shopWindow',
 			...area(front, from, to, sill, lintel),
-			look: g => g.say('Game boxes in the window. Every price tag is bigger than the box art.')
+			look: g => g.say('visionOutside.gameBoxesInWindowEvery') //Game boxes in the window. Every price tag is bigger than the box art.
 		})),
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'visionOutside.door',
 			...area(recess, door[0], door[1], 0, 68),
 			walkTo: { x: 142, y: 162, dir: 'N' },
-			look: g => g.say('The door of the Vision shop.'),
+			look: g => g.say('visionOutside.doorOfVisionShop'), //The door of the Vision shop.
 			exit: { room: 'vision', entry: 'door' }
 		},
 		{

@@ -13,7 +13,7 @@ const desk = (along, out) => [24 + 152 * along + 24 * out, 126 - 11 * along + 20
 
 //the dream of Elba: the Emperor's study, on the layout of the dropped Francouz's cave
 export default {
-	name: 'Elba',
+	name: 'rooms.elbaStudy',
 	music: 'elba',
 	background: paintBackground,
 	walkArea: [34, 199, 52, 186, 208, 167, 200, 142, 236, 138, 250, 150, 280, 154, 320, 152, 320, 178, 266, 182, 258, 199],
@@ -24,71 +24,71 @@ export default {
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (firstVisit)
-			await g.cutscene(() => g.say('Elba? In 1814? I don\'t remember booking this.'));
+			await g.cutscene(() => g.say('elbaStudy.elbaIn1814IDont')); //Elba? In 1814? I don't remember booking this.
 	},
 	objects: [
 		{
 			id: 'terrace',
-			name: 'Terrace',
+			name: 'elbaStudy.terrace',
 			...area(right, 0.5, 0.96, 0, 0.86),
 			walkTo: { x: 300, y: 158, dir: 'E' },
 			exit: { room: 'elbaTerrace', entry: 'study' }
 		},
 		{
 			id: 'desk',
-			name: 'Writing paper',
+			name: 'elbaStudy.desk',
 			x: 44,
 			y: 126,
 			width: 56,
 			height: 16,
 			walkTo: { x: 80, y: 185, dir: 'N' },
-			look: g => g.say('The Emperor\'s writing paper, with a quill and ink. Plenty of it.'),
+			look: g => g.say('elbaStudy.emperorsWritingPaperWithQuill'), //The Emperor's writing paper, with a quill and ink. Plenty of it.
 			interact: async g => {
 				if (g.has('paper')) {
-					await g.say('One sheet is enough for now.');
+					await g.say('elbaStudy.oneSheetIsEnough'); //One sheet is enough for now.
 					return;
 				}
 
 				g.give('paper');
-				await g.say('He won\'t miss one sheet.');
+				await g.say('elbaStudy.heWontMissOneSheet'); //He won't miss one sheet.
 			}
 		},
 		{
 			id: 'candles',
-			name: 'Candles',
+			name: 'elbaStudy.candles',
 			x: 102,
 			y: 86,
 			width: 38,
 			height: 46,
 			walkTo: { x: 120, y: 181, dir: 'N' },
-			look: g => g.say('Red candles, dripping wax all over the desk.'),
+			look: g => g.say('elbaStudy.redCandlesDrippingWaxAll'), //Red candles, dripping wax all over the desk.
 			interact: async g => {
 				if (g.has('wax')) {
-					await g.say('I have some wax already.');
+					await g.say('elbaStudy.iHaveSomeWaxAlready'); //I have some wax already.
 					return;
 				}
 
 				g.give('wax');
-				await g.say('A blob of warm wax. Ouch.');
+				await g.say('elbaStudy.blobOfWarmWaxOuch'); //A blob of warm wax. Ouch.
 			}
 		},
 		{
 			id: 'disk',
-			name: 'Floppy disk',
+			name: 'elbaStudy.disk',
 			x: 146,
 			y: 121,
 			width: 31,
 			height: 13,
 			walkTo: { x: 164, y: 176, dir: 'N' },
-			look: g => g.say('A floppy disk with a label: "Dark Force". On Elba. In 1814. Nobody here finds it strange.'),
-			interact: g => g.say('It would not fit in this century.')
+			look: g => g.say('elbaStudy.floppyDiskWithLabelDark'), //A floppy disk with a label: "Dark Force". On Elba. In 1814. Nobody here finds it strange.
+			interact: g => g.say('elbaStudy.itWouldNotFit') //It would not fit in this century.
 		},
 		{
 			id: 'maps',
-			name: 'Maps',
+			name: 'elbaStudy.maps',
 			...area(left, 0.42, 0.96, 0.42, 0.8),
 			walkTo: { x: 100, y: 183, dir: 'N' },
-			look: g => g.say('Maps of France, with a route from Elba to Paris pencilled in. Subtle.')
+			look: g => g.say('elbaStudy.mapsOfFranceWithRoute') //Maps of France, with a route from Elba to Paris pencilled in. Subtle.
 		},
 		{
 			id: 'life',

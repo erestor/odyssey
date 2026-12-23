@@ -6,31 +6,31 @@ export default {
 			options: [
 				{
 					id: 'door',
-					text: 'Why do you keep watching that door?',
-					run: g => g.say('campbell', 'Orders, sir. The Emperor might leave without saying goodbye. Most impolite.')
+					text: 'campbell.whyDoYouKeepWatching', //Why do you keep watching that door?
+					run: g => g.say('campbell', 'campbell.ordersSirEmperorMightLeave') //Orders, sir. The Emperor might leave without saying goodbye. Most impolite.
 				},
 				{
 					id: 'lady',
-					text: 'You seem far away, Colonel.',
+					text: 'campbell.youSeemFarAwayColonel', //You seem far away, Colonel.
 					run: async g => {
-						await g.say('campbell', 'There is a lady in Livorno, sir. She wrote to me once.');
-						await g.say('campbell', 'I have read it so often the ink is getting tired.');
-						await g.say('campbell', 'She never writes first.');
+						await g.say('campbell', 'campbell.thereIsLadyInLivorno'); //There is a lady in Livorno, sir. She wrote to me once.
+						await g.say('campbell', 'campbell.iHaveRead'); //I have read it so often the ink is getting tired.
+						await g.say('campbell', 'campbell.sheNeverWritesFirst'); //She never writes first.
 					}
 				},
 				{
 					id: 'sea',
-					text: 'Lovely view of the sea.',
+					text: 'campbell.lovelyViewOfSea', //Lovely view of the sea.
 					run: async g => {
-						await g.say('campbell', 'Isn\'t it? Italy is just over there, sir.');
-						await g.say('campbell', 'Not that I look. Much.');
+						await g.say('campbell', 'campbell.isntItItalyIsJust'); //Isn't it? Italy is just over there, sir.
+						await g.say('campbell', 'campbell.notThatILookMuch'); //Not that I look. Much.
 					}
 				},
 				{
 					id: 'bye',
-					text: 'Good day, Colonel.',
+					text: 'campbell.goodDayColonel', //Good day, Colonel.
 					end: true,
-					run: g => g.say('campbell', 'Good day, sir. Do come again. It is terribly dull here.')
+					run: g => g.say('campbell', 'campbell.goodDaySirDoCome') //Good day, sir. Do come again. It is terribly dull here.
 				}
 			]
 		}

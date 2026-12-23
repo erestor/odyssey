@@ -4,21 +4,21 @@ import { area, boxFaces, camera, paintBox, paintInFront, paintShaded, paintShado
 
 //what the officer finds in Marinel's pockets, in this order, each worse than the last; the police keep all of it
 const weapons = [
-	{ item: 'waterPistol', officer: 'A gun!', marinel: 'A water pistol. It\'s green. Guns aren\'t green.' },
-	{ item: 'rod', officer: 'A fishing rod. In your pocket.', marinel: 'It telescopes.' },
-	{ item: 'softwareBadge', officer: 'A police badge. "SOFTWARE", in pencil. Impersonating an officer, too?', marinel: 'Only a software one.' },
-	{ item: 'badge', officer: 'A police badge. Police of what?', marinel: 'It doesn\'t say. That\'s the beauty of it.' },
-	{ item: 'bayonet', officer: 'A bayonet. Sir, this is getting worse.', marinel: 'It\'s for bread. Brazilian bread is very hard.' },
-	{ item: 'magazine', officer: 'Ammunition. Of course.', marinel: 'Bitten, though. It hardly counts.' },
-	{ item: 'launcher', officer: 'And what... what in God\'s name is THAT?', marinel: 'A Brazilian bullet launcher. It throws bullets, it doesn\'t fire them. Totally different.' },
-	{ item: 'loadedLauncher', officer: 'And what... what in God\'s name is THAT? Is it loaded?', marinel: 'A Brazilian bullet launcher. Loaded, but it only throws them. Totally different.' }
+	{ item: 'waterPistol', officer: 'nyAirport.gun', marinel: 'nyAirport.waterPistolItsGreenGuns' }, //A gun! | A water pistol. It's green. Guns aren't green.
+	{ item: 'rod', officer: 'nyAirport.fishingRodInYourPocket', marinel: 'nyAirport.itTelescopes' }, //A fishing rod. In your pocket. | It telescopes.
+	{ item: 'softwareBadge', officer: 'nyAirport.policeBadgeSoftwareInPencil', marinel: 'nyAirport.onlySoftwareOne' }, //A police badge. "SOFTWARE", in pencil. Impersonating an officer, too? | Only a software one.
+	{ item: 'badge', officer: 'nyAirport.policeBadgePoliceOfWhat', marinel: 'nyAirport.itDoesntSayThatsBeauty' }, //A police badge. Police of what? | It doesn't say. That's the beauty of it.
+	{ item: 'bayonet', officer: 'nyAirport.bayonetSirThisIsGetting', marinel: 'nyAirport.itsForBreadBrazilianBread' }, //A bayonet. Sir, this is getting worse. | It's for bread. Brazilian bread is very hard.
+	{ item: 'magazine', officer: 'nyAirport.ammunitionOfCourse', marinel: 'nyAirport.bittenThoughItHardlyCounts' }, //Ammunition. Of course. | Bitten, though. It hardly counts.
+	{ item: 'launcher', officer: 'nyAirport.andWhatWhatInGods', marinel: 'nyAirport.brazilianBulletLauncherItThrows' }, //And what... what in God's name is THAT? | A Brazilian bullet launcher. It throws bullets, it doesn't fire them. Totally different.
+	{ item: 'loadedLauncher', officer: 'nyAirport.andWhatWhatInGodsName', marinel: 'nyAirport.brazilianBulletLauncherLoaded' } //And what... what in God's name is THAT? Is it loaded? | A Brazilian bullet launcher. Loaded, but it only throws them. Totally different.
 ];
 
 //the last question before the cell; the sign over the checks says what not to answer
 const questions = [
-	{ marinel: 'A price list. It\'s sealed.', officer: 'Sealed. Of course it is.' },
-	{ marinel: 'No, sir.', officer: 'That\'s what they all say.' },
-	{ marinel: 'Only the bomb in the briefcase.' }
+	{ marinel: 'nyAirport.priceListItsSealed', officer: 'nyAirport.sealedOfCourseItIs' }, //A price list. It's sealed. | Sealed. Of course it is.
+	{ marinel: 'nyAirport.noSir', officer: 'nyAirport.thatsWhatTheyAllSay' }, //No, sir. | That's what they all say.
+	{ marinel: 'nyAirport.onlyBombInBriefcase' } //Only the bomb in the briefcase.
 ];
 
 //The hall is seen from the end of the queue by a camera turned to the right, so its long wall runs away to the right: the queue and
@@ -71,7 +71,7 @@ const view = camera([96, 46], 72, 300, 0.36),
 
 //the arrival hall in New York: the checks, where the police already know about the unpaid ticket
 export default {
-	name: 'New York airport',
+	name: 'rooms.nyAirport',
 	music: 'newYork',
 	background: paintBackground,
 	walkArea: [...place(112, 206), ...place(140, 206), ...place(140, 238), ...place(232, 238), 250, 124, 268, 141, 300, 153, 316, 157, 316, 166,
@@ -85,8 +85,8 @@ export default {
 			return;
 
 		await g.cutscene(async () => {
-			await g.narrate('New York.');
-			await g.say('Back home, and nobody at the office knows. Let\'s keep it that way. Just walk through like a man with nothing to hide.');
+			await g.narrate('nyAirport.newYork'); //New York.
+			await g.say('nyAirport.backHomeAndNobody'); //Back home, and nobody at the office knows. Let's keep it that way. Just walk through like a man with nothing to hide.
 		});
 	},
 	objects: [
@@ -112,36 +112,36 @@ export default {
 		},
 		{
 			id: 'checks',
-			name: 'Passport control',
+			name: 'nyAirport.checks',
 			...area((right, up) => view.spot(right, up, booths[0].near), booths[0].left, booths[1].right, 0, 61),
 			walkTo: stop,
-			look: g => g.say('Passport control, then customs, then a lot of uniforms. Then New York.'),
+			look: g => g.say('nyAirport.passportControlThenCustomsThen'), //Passport control, then customs, then a lot of uniforms. Then New York.
 			interact: arrest
 		},
 		{
 			id: 'exit',
-			name: 'Way out',
+			name: 'nyAirport.exit',
 			...area((away, up) => end(away, up), doors[0], doors[1], 0, doors[2] + 16),
 			walkTo: stop,
-			look: g => g.say('The way out to the city. Behind the checks, of course.'),
+			look: g => g.say('nyAirport.wayOutToCityBehind'), //The way out to the city. Behind the checks, of course.
 			interact: arrest
 		},
 		{
 			id: 'sign',
-			name: 'Sign',
+			name: 'nyAirport.sign',
 			...area((right, up) => view.spot(right, up, sign.away), sign.left, sign.right, sign.low, sign.high),
-			look: g => g.say('"No fruit. No meat. No jokes about bombs." The last line is underlined. Twice.')
+			look: g => g.say('nyAirport.noFruitNoMeatNo') //"No fruit. No meat. No jokes about bombs." The last line is underlined. Twice.
 		},
 		{
 			id: 'travellers',
-			name: 'Travellers',
+			name: 'nyAirport.travellers',
 			x: 0,
 			y: 72,
 			width: 128,
 			height: 84,
 			baseline: place(108, 203)[1],
 			draw: paintQueue,
-			look: g => g.say('Travellers, every one of them with a stamp in the passport and a paid ticket. Smug.')
+			look: g => g.say('nyAirport.travellersEveryOneOfThem') //Travellers, every one of them with a stamp in the passport and a paid ticket. Smug.
 		},
 		{
 			//the traveller at the end of the queue, his suitcase and the post stand in front of everybody
@@ -166,26 +166,26 @@ export async function arrest(g) {
 	await g.cutscene(async () => {
 		await g.walk(stop.x, stop.y);
 		g.face(g.actor('customsOfficer'));
-		await g.say('customsOfficer', 'Hold it. Mr. Marinel Smith?');
-		await g.say('Who\'s asking?');
-		await g.say('customsOfficer', 'The airline. Prague telexed us. One ticket to New York, never paid for.');
-		await g.say('A misunderstanding. The money is on its way.');
-		await g.say('customsOfficer', 'So are you. Empty your pockets, sir. Slowly.');
+		await g.say('customsOfficer', 'nyAirport.holdItMrMarinelSmith'); //Hold it. Mr. Marinel Smith?
+		await g.say('nyAirport.whosAsking'); //Who's asking?
+		await g.say('customsOfficer', 'nyAirport.airlinePragueTelexedUsOne'); //The airline. Prague telexed us. One ticket to New York, never paid for.
+		await g.say('nyAirport.misunderstandingMoney'); //A misunderstanding. The money is on its way.
+		await g.say('customsOfficer', 'nyAirport.soAreYouEmpty'); //So are you. Empty your pockets, sir. Slowly.
 		for (const weapon of weapons.filter(weapon => g.has(weapon.item))) {
 			g.take(weapon.item);
 			await g.say('customsOfficer', weapon.officer);
 			await g.say(weapon.marinel);
 		}
 
-		await g.say('customsOfficer', 'Anything else you want to tell me? Think before you answer, sir. There\'s a sign.');
+		await g.say('customsOfficer', 'nyAirport.anythingElseYouWant'); //Anything else you want to tell me? Think before you answer, sir. There's a sign.
 		const answer = questions[await g.choose(questions.map(question => question.marinel), { shuffle: true })];
 		await g.say(answer.marinel);
 		if (!answer.officer)
 			await jokeAboutBomb(g);
 
 		await g.say('customsOfficer', answer.officer);
-		await g.say('customsOfficer', 'Officers!');
-		await g.say('policeman', 'You have the right to remain silent. Use it, pal.');
+		await g.say('customsOfficer', 'nyAirport.officers'); //Officers!
+		await g.say('policeman', 'nyAirport.youHaveRightToRemain'); //You have the right to remain silent. Use it, pal.
 	});
 	g.setFlag('nyStash', [...g.state.inventory]);
 	g.state.inventory = [];
@@ -193,12 +193,12 @@ export async function arrest(g) {
 }
 
 async function jokeAboutBomb(g) {
-	await g.say('customsOfficer', '...');
-	await g.say('It was a joke.');
+	await g.say('customsOfficer', 'nyAirport.ellipsis'); //...
+	await g.say('nyAirport.itWasJoke'); //It was a joke.
 	g.sound('siren');
-	await g.narrate('Forty policemen, six dogs and a robot later...');
-	await g.say('customsOfficer', 'The judge liked it too. Twenty years.');
-	await g.gameOver('Twenty years for one joke. When Marinel Smith gets out, nobody remembers what a floppy disk was.');
+	await g.narrate('nyAirport.fortyPolicemenSixDogs'); //Forty policemen, six dogs and a robot later...
+	await g.say('customsOfficer', 'nyAirport.judgeLikedItTooTwenty'); //The judge liked it too. Twenty years.
+	await g.gameOver('nyAirport.twentyYearsForOneJoke'); //Twenty years for one joke. When Marinel Smith gets out, nobody remembers what a floppy disk was.
 }
 
 //how big a figure painted into the hall is with its feet at a height of the screen: as big as Marinel would be there

@@ -5,9 +5,9 @@ async function worse(g) {
 	if (sides < 2)
 		return;
 
-	await g.say('silver', 'Even Dolphine says Sierra is better!');
-	await g.say('ted', 'Dolphine says that because Sierra...');
-	await g.say('ted', '...');
+	await g.say('silver', 'quarrel.evenDolphineSaysSierra'); //Even Dolphine says Sierra is better!
+	await g.say('ted', 'quarrel.dolphineSaysThatBecauseSierra'); //Dolphine says that because Sierra...
+	await g.say('ted', 'quarrel.ellipsis'); //...
 	g.setFlag('heardDolphine');
 }
 
@@ -18,43 +18,43 @@ export default {
 			options: [
 				{
 					id: 'ted',
-					text: 'Ted is right. Dying every five minutes is no fun.',
+					text: 'quarrel.tedIsRightDyingEvery', //Ted is right. Dying every five minutes is no fun.
 					when: g => !g.flag('heardDolphine'),
 					run: async g => {
-						await g.say('silver', 'No fun? It\'s called a challenge! LucasArts games play themselves!');
-						await g.say('ted', 'At least you can finish them without a box of save disks!');
+						await g.say('silver', 'quarrel.noFunItsCalledChallenge'); //No fun? It's called a challenge! LucasArts games play themselves!
+						await g.say('ted', 'quarrel.atLeastYouCanFinish'); //At least you can finish them without a box of save disks!
 						await worse(g);
 					}
 				},
 				{
 					id: 'silver',
-					text: 'Silver has a point. Danger keeps you awake.',
+					text: 'quarrel.silverHasPointDangerKeeps', //Silver has a point. Danger keeps you awake.
 					when: g => !g.flag('heardDolphine'),
 					run: async g => {
-						await g.say('ted', 'Awake? You walk three steps in Space Quest and a rock falls on you!');
-						await g.say('silver', 'And in Monkey Island you can\'t even drown! Where\'s the tension?');
+						await g.say('ted', 'quarrel.awakeYouWalkThreeSteps'); //Awake? You walk three steps in Space Quest and a rock falls on you!
+						await g.say('silver', 'quarrel.andInMonkeyIslandYou'); //And in Monkey Island you can't even drown! Where's the tension?
 						await worse(g);
 					}
 				},
 				{
 					id: 'tetris',
-					text: 'Can\'t we all just play Tetris?',
+					text: 'quarrel.cantWeAllJustPlay', //Can't we all just play Tetris?
 					when: g => !g.flag('heardDolphine'),
 					run: async g => {
-						await g.say('ted', 'Stay out of this!');
-						await g.say('silver', 'Stay out of this!');
+						await g.say('ted', 'quarrel.stayOutOfThis'); //Stay out of this!
+						await g.say('silver', 'quarrel.stayOutOfThis'); //Stay out of this!
 						await worse(g);
 					}
 				},
 				{
 					id: 'dolphine',
-					text: 'Who is Dolphine?',
+					text: 'quarrel.whoIsDolphine', //Who is Dolphine?
 					when: g => g.flag('heardDolphine'),
 					end: true,
 					run: async g => {
-						await g.say('ted', 'Dolphine? The big shot. Everybody knows that.');
-						await g.say('silver', 'Big shot? He lives in a shack! Here, the address. Go and see for yourself.');
-						await g.say('ted', 'I\'m going home. Sierra. Unbelievable.');
+						await g.say('ted', 'quarrel.dolphineBigShotEverybodyKnows'); //Dolphine? The big shot. Everybody knows that.
+						await g.say('silver', 'quarrel.bigShotHeLives'); //Big shot? He lives in a shack! Here, the address. Go and see for yourself.
+						await g.say('ted', 'quarrel.imGoingHomeSierraUnbelievable'); //I'm going home. Sierra. Unbelievable.
 						g.setFlag('knowsDolphine');
 						const ted = g.actor('ted');
 						await g.walk(24, 176, 'ted');
@@ -65,7 +65,7 @@ export default {
 				},
 				{
 					id: 'bye',
-					text: 'I\'ll let you two talk.',
+					text: 'quarrel.illLetYouTwoTalk', //I'll let you two talk.
 					end: true
 				}
 			]

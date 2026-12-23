@@ -8,41 +8,41 @@ export default {
 			options: [
 				{
 					id: 'olda',
-					text: 'Where does Mr. Olda live?',
-					run: g => g.say('peterLee', 'Olda? Never heard of him. He\'s my boss. Never heard of him.')
+					text: 'peterLee.whereDoesMrOldaLive', //Where does Mr. Olda live?
+					run: g => g.say('peterLee', 'peterLee.oldaNeverHeardOfHim') //Olda? Never heard of him. He's my boss. Never heard of him.
 				},
 				{
 					id: 'who',
-					text: 'Who would know?',
+					text: 'peterLee.whoWouldKnow', //Who would know?
 					when: g => !named(g),
 					run: async g => {
-						await g.say('peterLee', 'Simmers. Two simulator maniacs, Penguin and Bob. They know every rivet of every plane.');
-						await g.say('peterLee', 'Penguin lives at Nové Butovice, in a house like a penguin. Bob has a shack by Radlická. Heats it with a fireplace.');
-						await g.say('peterLee', 'They won\'t talk to you, of course. Nobody will. Olda\'s orders. Except me. I\'m a master.');
+						await g.say('peterLee', 'peterLee.simmersTwoSimulatorManiacsPenguin'); //Simmers. Two simulator maniacs, Penguin and Bob. They know every rivet of every plane.
+						await g.say('peterLee', 'peterLee.penguinLivesAtNoveButovice'); //Penguin lives at Nové Butovice, in a house like a penguin. Bob has a shack by Radlická. Heats it with a fireplace.
+						await g.say('peterLee', 'peterLee.theyWontTalkToYou'); //They won't talk to you, of course. Nobody will. Olda's orders. Except me. I'm a master.
 						g.setFlag('knowsSimmers');
-						await g.say('barman', 'Gentlemen. The bill.');
+						await g.say('barman', 'peterLee.gentlemenBill'); //Gentlemen. The bill.
 						g.setFlag('billDue');
-						await g.say('Six drinks on my tab. And my wallet is for other things.');
+						await g.say('peterLee.sixDrinksOnMyTab'); //Six drinks on my tab. And my wallet is for other things.
 					}
 				},
 				{
 					id: 'simmers',
-					text: 'Where do Penguin and Bob live again?',
+					text: 'peterLee.whereDoPenguinAndBob', //Where do Penguin and Bob live again?
 					when: named,
-					run: g => g.say('peterLee', 'Penguin at Nové Butovice, the penguin house. Bob by Radlická, the shack with the smoke.')
+					run: g => g.say('peterLee', 'peterLee.penguinAtNoveButovicePenguin') //Penguin at Nové Butovice, the penguin house. Bob by Radlická, the shack with the smoke.
 				},
 				{
 					id: 'cheque',
-					text: 'About the bill, master...',
+					text: 'peterLee.aboutBillMaster', //About the bill, master...
 					when: g => g.flag('billDue') && !g.has('cheque'),
 					goto: 'cheque',
-					run: g => g.say('peterLee', 'The bill? A master does not see bills. They are beneath him.')
+					run: g => g.say('peterLee', 'peterLee.billMasterDoesNotSee') //The bill? A master does not see bills. They are beneath him.
 				},
 				{
 					id: 'bye',
-					text: 'Rest, master.',
+					text: 'peterLee.restMaster', //Rest, master.
 					end: true,
-					run: g => g.say('peterLee', 'Master... rests. Not sleeps. Rests.')
+					run: g => g.say('peterLee', 'peterLee.masterRestsNotSleepsRests') //Master... rests. Not sleeps. Rests.
 				}
 			]
 		},
@@ -50,23 +50,23 @@ export default {
 			options: [
 				{
 					id: 'invited',
-					text: 'But you were drinking.',
-					run: g => g.say('peterLee', 'A master does not drink. A master is poured for.')
+					text: 'peterLee.butYouWereDrinking', //But you were drinking.
+					run: g => g.say('peterLee', 'peterLee.masterDoesNotDrinkMaster') //A master does not drink. A master is poured for.
 				},
 				{
 					id: 'split',
-					text: 'We could split it.',
-					run: g => g.say('peterLee', 'A master does not split. Except boards. With his hand. Hai!')
+					text: 'peterLee.weCouldSplitIt', //We could split it.
+					run: g => g.say('peterLee', 'peterLee.masterDoesNotSplitExcept') //A master does not split. Except boards. With his hand. Hai!
 				},
 				{
 					id: 'flourish',
-					text: 'They say a true master signs a cheque in one stroke.',
+					text: 'peterLee.theySayTrueMasterSigns', //They say a true master signs a cheque in one stroke.
 					end: true,
 					run: signCheque
 				},
 				{
 					id: 'back',
-					text: 'Never mind.',
+					text: 'peterLee.neverMind', //Never mind.
 					goto: 'root'
 				}
 			]
@@ -75,11 +75,11 @@ export default {
 };
 
 async function signCheque(g) {
-	await g.say('peterLee', 'One stroke? ONE stroke? Watch the master.');
+	await g.say('peterLee', 'peterLee.oneStrokeOneStrokeWatch'); //One stroke? ONE stroke? Watch the master.
 	g.sound('pencil');
-	await g.narrate('Peter Lee signs a cheque with a kung fu flourish...');
+	await g.narrate('peterLee.peterLeeSignsCheque'); //Peter Lee signs a cheque with a kung fu flourish...
 	g.give('cheque');
 	g.sound('snore');
-	await g.narrate('...and falls asleep on the bar.');
+	await g.narrate('peterLee.andFallsAsleepOnBar'); //...and falls asleep on the bar.
 	g.setFlag('peterLeeAsleep');
 }

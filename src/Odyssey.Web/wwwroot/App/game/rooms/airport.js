@@ -64,7 +64,7 @@ const flightsOver = g => g.flag('dundyFree'),
 	letters = 'ABCDEFGHIKLMNOPRSTUVWYZ';
 
 export default {
-	name: 'Prague airport',
+	name: 'rooms.airport',
 	music: 'prague',
 	background: paintBackground,
 	//the floor without the counter, behind which the clerk stands, and without what stands along the wall
@@ -78,17 +78,17 @@ export default {
 	},
 	onEnter: async (g, { entry }) => {
 		if (entry === 'plane')
-			await g.cutscene(() => g.narrate('Back in Prague.'));
+			await g.cutscene(() => g.narrate('airport.backInPrague')); //Back in Prague.
 		else if (g.flag('clerkAway'))
-			await g.narrate('From the back office: "...four hundred and twelve... four hundred and thirteen..."');
+			await g.narrate('airport.fromBackOfficeFourHundred'); //From the back office: "...four hundred and twelve... four hundred and thirteen..."
 	},
 	objects: [
 		{
 			id: 'doors',
-			name: 'Doors out',
+			name: 'airport.doors',
 			...area(at, 0, 24, 0, 80),
 			walkTo: stand(12, 14, 'N'),
-			look: g => g.say('The doors out, to the bus and Prague.'),
+			look: g => g.say('airport.doorsOutToBus'), //The doors out, to the bus and Prague.
 			exit: { room: 'pragueMap' }
 		},
 		{
@@ -128,7 +128,7 @@ export default {
 		},
 		{
 			id: 'board',
-			name: 'Departures board',
+			name: 'airport.board',
 			...area(onBoard, 110, 210, 20, 54),
 			baseline: 1,
 			draw: paintBoard,
@@ -136,20 +136,20 @@ export default {
 		},
 		{
 			id: 'forms',
-			name: 'Order forms',
+			name: 'airport.forms',
 			...area(onForms, 98, 114, 126, 138),
 			walkTo: stand(114, 36, 'N'),
-			look: g => g.say('Ticket order forms. For people with money.'),
-			interact: g => inAct2(g) ? fillInForm(g) : g.say('I have nothing to fill in. Nothing to pay with, either.')
+			look: g => g.say('airport.ticketOrderFormsForPeople'), //Ticket order forms. For people with money.
+			interact: g => inAct2(g) ? fillInForm(g) : g.say('airport.iHaveNothingToFill') //I have nothing to fill in. Nothing to pay with, either.
 		},
 		{
 			id: 'counter',
-			name: 'Counter',
+			name: 'airport.counter',
 			...area(onCounter, 124, 194, 120, 152),
 			baseline: counterFoot,
 			walkTo: stand(159, 60, 'N'),
 			draw: paintCounter,
-			look: g => g.say('The ticket counter.'),
+			look: g => g.say('airport.ticketCounter'), //The ticket counter.
 			interact: buyTicket,
 			useItem: {
 				fee: buyTicket,
@@ -158,7 +158,7 @@ export default {
 		},
 		{
 			id: 'nameTag',
-			name: 'Name tag',
+			name: 'airport.nameTag',
 			...area(onCounter, 135, 153, 128, 135),
 			baseline: counterFoot + 1,
 			draw: context => {
@@ -170,13 +170,13 @@ export default {
 			},
 			walkTo: stand(144, 60, 'N'),
 			look: async g => {
-				await g.say('"Jana Veselá, tickets. Direct line 2470."');
+				await g.say('airport.janaVeselaTicketsDirectLine'); //"Jana Veselá, tickets. Direct line 2470."
 				g.setFlag('knowsClerkLine');
 			}
 		},
 		{
 			id: 'ticket',
-			name: 'Ticket to New York',
+			name: 'airport.ticket',
 			x: ticketPlace.x,
 			y: ticketPlace.y - 2,
 			width: ticketPlace.width,
@@ -188,28 +188,28 @@ export default {
 				polygon(context, corners(onLid, 170, 115, 3, 5), '#3a5a9a');
 			},
 			walkTo: stand(172, 60, 'N'),
-			look: g => g.say('My ticket to New York. Made out to me, waiting for me. Only the money is missing.'),
+			look: g => g.say('airport.myTicketToNewYork'), //My ticket to New York. Made out to me, waiting for me. Only the money is missing.
 			interact: takeTicket
 		},
 		{
 			id: 'office',
-			name: 'Back office',
+			name: 'airport.office',
 			...area(onOffice, 198, 214, 104, 150),
 			baseline: 3,
 			draw: paintOffice,
-			look: g => g.say(g.flag('clerkAway') ? 'The back office. Somebody in there is counting.' : 'The door to the back office. Staff only.')
+			look: g => g.say(g.flag('clerkAway') ? 'airport.backOfficeSomebodyInThere' : 'airport.doorToBackOfficeStaff') //The back office. Somebody in there is counting. | The door to the back office. Staff only.
 		},
 		{
 			id: 'booth',
-			name: 'Phone booth',
+			name: 'airport.booth',
 			...area((along, up) => at(along, up, 26), 28, 54, 0, 70),
 			walkTo: stand(41, 36, 'N'),
-			look: g => g.say('A Macrospore hotline booth. Even at the airport.'),
+			look: g => g.say('airport.macrosporeHotlineBoothEven'), //A Macrospore hotline booth. Even at the airport.
 			interact: phone
 		},
 		{
 			id: 'gate',
-			name: 'Gate 2',
+			name: 'airport.gate',
 			...area(at, 266, 318, 0, 84),
 			walkTo: stand(264, 30, 'E'),
 			look: g => g.say(gateText(g)),
@@ -240,26 +240,26 @@ export async function board(g) {
 	}
 
 	if (flightsOver(g)) {
-		await g.say('attendant', 'The Brazil flight is cancelled, sir. For good.');
+		await g.say('attendant', 'airport.brazilFlightIsCancelledSir'); //The Brazil flight is cancelled, sir. For good.
 		return;
 	}
 
 	if (!g.has('brazilTicket')) {
-		await g.say('attendant', 'Ticket, please. No ticket, no Brazil.');
+		await g.say('attendant', 'airport.ticketPleaseNoTicketNo'); //Ticket, please. No ticket, no Brazil.
 		return;
 	}
 
 	if (!salts.some(salt => g.has(salt))) {
-		await g.say('Hold on. "They only trust a man whose fire burns red." And I have nothing to make a fire burn anything.');
-		if (await g.choose(['Fly anyway.', 'Not yet.']) === 1)
+		await g.say('airport.holdOnTheyOnlyTrust'); //Hold on. "They only trust a man whose fire burns red." And I have nothing to make a fire burn anything.
+		if (await g.choose(['airport.flyAnyway', 'airport.notYet']) === 1) //Fly anyway. | Not yet.
 			return;
 	}
 
 	await g.cutscene(async () => {
-		await g.say('attendant', 'Have a nice flight, sir.');
+		await g.say('attendant', 'airport.haveNiceFlightSir'); //Have a nice flight, sir.
 		g.take('brazilTicket');
 		g.sound('propeller');
-		await g.narrate('To Brazil...');
+		await g.narrate('airport.toBrazil'); //To Brazil...
 	});
 	await g.goTo('brazilAirfield', 'plane');
 }
@@ -271,88 +271,88 @@ export async function buyTicket(g) {
 	}
 
 	if (flightsOver(g)) {
-		await g.say('clerk', 'No more flights to Brazil, sir. Somewhere else?');
+		await g.say('clerk', 'airport.noMoreFlightsToBrazil'); //No more flights to Brazil, sir. Somewhere else?
 		return;
 	}
 
 	if (g.has('brazilTicket')) {
-		await g.say('clerk', 'You have a ticket already, sir.');
+		await g.say('clerk', 'airport.youHaveTicketAlreadySir'); //You have a ticket already, sir.
 		return;
 	}
 
 	if (!g.has('fee')) {
-		await g.say('clerk', 'A ticket to Brazil? That would be more than you have, sir. Much more.');
+		await g.say('clerk', 'airport.ticketToBrazilThatWould'); //A ticket to Brazil? That would be more than you have, sir. Much more.
 		return;
 	}
 
-	await g.say('One ticket to Brazil, please. Here, every crown of it.');
+	await g.say('airport.oneTicketToBrazilPlease'); //One ticket to Brazil, please. Here, every crown of it.
 	g.sound('coins');
 	g.take('fee');
 	g.give('brazilTicket');
-	await g.say('clerk', 'Exactly the price. Have a nice flight.');
+	await g.say('clerk', 'airport.exactlyPriceHaveNiceFlight'); //Exactly the price. Have a nice flight.
 }
 
 //the order form needs a reason to fly: Kennedy, whom Bob names
 async function fillInForm(g) {
 	if (g.flag('flewToNewYork')) {
-		await g.say('I\'ve had my one trip to New York.');
+		await g.say('airport.iveHadMyOneTrip'); //I've had my one trip to New York.
 		return;
 	}
 
 	if (!g.flag('knowsKennedy')) {
-		await g.say('Fly where? Nobody I need to see lives abroad. Yet.');
+		await g.say('airport.flyWhereNobodyINeed'); //Fly where? Nobody I need to see lives abroad. Yet.
 		return;
 	}
 
 	if (g.has('orderForm') || g.flag('ticketPrinted')) {
-		await g.say('One form is enough. They read the first one, if I\'m lucky.');
+		await g.say('airport.oneFormIsEnoughThey'); //One form is enough. They read the first one, if I'm lucky.
 		return;
 	}
 
 	g.sound('pencil');
-	await g.narrate('Marinel fills in an order form: one ticket to New York, one way, Mr. Marinel Smith.');
-	await g.say('Method of payment... I\'ll leave that blank.');
+	await g.narrate('airport.marinelFillsInOrderForm'); //Marinel fills in an order form: one ticket to New York, one way, Mr. Marinel Smith.
+	await g.say('airport.methodOfPaymentIllLeave'); //Method of payment... I'll leave that blank.
 	g.give('orderForm');
 }
 
 //the clerk takes only a man in a jacket seriously; she prints the ticket and lays it on the counter until he pays
 async function orderTicket(g) {
 	if (g.flag('flewToNewYork')) {
-		await g.say('clerk', 'Mr. Smith. You still owe us for New York. And New York knows it.');
-		await g.say('Believe me, I know they know.');
+		await g.say('clerk', 'airport.mrSmithYouStillOwe'); //Mr. Smith. You still owe us for New York. And New York knows it.
+		await g.say('airport.believeMeIKnowThey'); //Believe me, I know they know.
 		return;
 	}
 
 	if (g.flag('clerkAway')) {
-		await g.say('Nobody at the counter. Just my ticket.');
+		await g.say('airport.nobodyAtCounterJust'); //Nobody at the counter. Just my ticket.
 		return;
 	}
 
 	if (!g.has('jacket')) {
-		await g.say('clerk', 'New York, sir? Tickets to New York are for businessmen. Come back when you look like one.');
-		await g.say('What\'s wrong with how I look?');
-		await g.say('clerk', 'Nothing a businessman would wear.');
+		await g.say('clerk', 'airport.newYorkSirTickets'); //New York, sir? Tickets to New York are for businessmen. Come back when you look like one.
+		await g.say('airport.whatsWrongWithHow'); //What's wrong with how I look?
+		await g.say('clerk', 'airport.nothingBusinessmanWouldWear'); //Nothing a businessman would wear.
 		return;
 	}
 
 	if (g.flag('ticketPrinted')) {
-		await g.say('clerk', 'Your ticket is ready, Mr. Smith. Only the money is missing.');
-		await g.say('It\'s on its way.');
+		await g.say('clerk', 'airport.yourTicketIsReadyMr'); //Your ticket is ready, Mr. Smith. Only the money is missing.
+		await g.say('airport.itsOnItsWay'); //It's on its way.
 		return;
 	}
 
 	if (!g.has('orderForm')) {
-		await g.say('clerk', 'Certainly, sir. Fill in an order form first, please.');
+		await g.say('clerk', 'airport.certainlySirFillInOrder'); //Certainly, sir. Fill in an order form first, please.
 		return;
 	}
 
 	g.take('orderForm');
-	await g.say('clerk', 'Mr. Marinel Smith, Prague to New York, one way.');
+	await g.say('clerk', 'airport.mrMarinelSmithPrague'); //Mr. Marinel Smith, Prague to New York, one way.
 	g.sound('typewriter');
-	await g.narrate('The clerk types out the ticket and lays it on the counter.');
-	await g.say('clerk', 'Twenty-four thousand crowns, sir.');
-	await g.say('Twenty-four... Of course. I\'ll just get the money. From the bank. Outside.');
-	await g.say('clerk', 'The ticket will wait for you, sir.');
+	await g.narrate('airport.clerkTypesOutTicket'); //The clerk types out the ticket and lays it on the counter.
+	await g.say('clerk', 'airport.twentyFourThousandCrownsSir'); //Twenty-four thousand crowns, sir.
+	await g.say('airport.twentyFourOfCourseIll'); //Twenty-four... Of course. I'll just get the money. From the bank. Outside.
+	await g.say('clerk', 'airport.ticketWillWaitForYou'); //The ticket will wait for you, sir.
 	g.setFlag('ticketPrinted');
 }
 
@@ -360,15 +360,15 @@ async function orderTicket(g) {
 async function phone(g) {
 	if (!g.flag('knowsClerkLine') || !inAct2(g) || g.flag('clerkAway') || g.flag('flewToNewYork')) {
 		g.sound('dial');
-		await g.say('Hello, hotline? Home, please.');
+		await g.say('airport.helloHotlineHomePlease'); //Hello, hotline? Home, please.
 		await g.goTo('house', 'booth');
 		return;
 	}
 
-	const choice = await g.choose(['Call the clerk\'s direct line.', 'Call home.', 'Hang up.']);
+	const choice = await g.choose(['airport.callClerksDirectLine', 'airport.callHome', 'airport.hangUp']); //Call the clerk's direct line. | Call home. | Hang up.
 	if (choice === 1) {
 		g.sound('dial');
-		await g.say('Hello, hotline? Home, please.');
+		await g.say('airport.helloHotlineHomePlease'); //Hello, hotline? Home, please.
 		await g.goTo('house', 'booth');
 	} else if (choice === 0) {
 		await callClerk(g);
@@ -377,38 +377,38 @@ async function phone(g) {
 
 async function callClerk(g) {
 	if (!g.flag('ticketPrinted')) {
-		await g.say('And say what? There\'s nothing on that counter worth calling her away from.');
+		await g.say('airport.andSayWhatTheresNothing'); //And say what? There's nothing on that counter worth calling her away from.
 		return;
 	}
 
 	const clerk = g.actor('clerk');
 	await g.cutscene(async () => {
 		g.sound('dial');
-		await g.narrate('Marinel dials 2470. In the back office, a telephone rings.');
+		await g.narrate('airport.marinelDials2470InBack'); //Marinel dials 2470. In the back office, a telephone rings.
 		g.sound('telephone');
-		await g.say('clerk', 'My direct line? Excuse me.');
+		await g.say('clerk', 'airport.myDirectLineExcuseMe'); //My direct line? Excuse me.
 		await g.walk(officePlace.x, officePlace.y, 'clerk');
 		clerk.visible = false;
-		await g.narrate('From the back office: "Veselá speaking?"');
+		await g.narrate('airport.fromBackOfficeVeselaSpeaking'); //From the back office: "Veselá speaking?"
 	});
 
 	const lines = [
-		'Czech Telecom. We are testing your line. Please count to a thousand. Slowly.',
-		'Hello, it\'s the man with the order form.',
-		'Congratulations! You\'ve won a car!'
+		'airport.czechTelecomWeAreTesting', //Czech Telecom. We are testing your line. Please count to a thousand. Slowly.
+		'airport.helloItsManWithOrder', //Hello, it's the man with the order form.
+		'airport.congratulationsYouveWonCar' //Congratulations! You've won a car!
 	];
 
 	const choice = await g.choose(lines, { shuffle: true });
 	await g.say(lines[choice]);
 	if (choice === 0) {
-		await g.narrate('From the back office: "One... two... three..."');
-		await g.say('The receiver can hang here for a while.');
+		await g.narrate('airport.fromBackOfficeOneTwo'); //From the back office: "One... two... three..."
+		await g.say('airport.receiverCanHangHere'); //The receiver can hang here for a while.
 		g.setFlag('clerkAway');
 		return;
 	}
 
 	await g.cutscene(async () => {
-		await g.narrate(choice === 1 ? 'From the back office: "You could have just waved, sir."' : 'From the back office: "Prank callers. Even on my own line."');
+		await g.narrate(choice === 1 ? 'airport.fromBackOfficeYouCould' : 'airport.fromBackOfficePrankCallers'); //From the back office: "You could have just waved, sir." | From the back office: "Prank callers. Even on my own line."
 		clerk.visible = true;
 		await g.walk(clerkPlace.x, clerkPlace.y, 'clerk');
 		clerk.face('S');
@@ -418,41 +418,41 @@ async function callClerk(g) {
 //the ticket can be taken only while the clerk is away counting
 async function takeTicket(g) {
 	if (!g.flag('clerkAway')) {
-		await g.say('clerk', 'After you pay, sir.');
+		await g.say('clerk', 'airport.afterYouPaySir'); //After you pay, sir.
 		return;
 	}
 
 	g.give('nyTicket');
 	g.setFlag('tookNyTicket');
-	await g.narrate('From the back office: "...two hundred and six... two hundred and seven..."');
-	await g.say('My ticket. Made out to me. Practically mine already.');
+	await g.narrate('airport.fromBackOfficeTwoHundred'); //From the back office: "...two hundred and six... two hundred and seven..."
+	await g.say('airport.myTicketMadeOut'); //My ticket. Made out to me. Practically mine already.
 }
 
 //the ticket has no PAID stamp, and only the jacket convinces the attendant
 async function boardForNewYork(g) {
 	if (g.flag('flewToNewYork')) {
-		await g.say('attendant', 'No more New York for you, sir. The airline was very clear.');
+		await g.say('attendant', 'airport.noMoreNewYork'); //No more New York for you, sir. The airline was very clear.
 		return;
 	}
 
 	if (!g.has('nyTicket')) {
-		await g.say('attendant', 'Gate 2, New York. Ticket, please. No ticket, no New York.');
+		await g.say('attendant', 'airport.gate2NewYorkTicket'); //Gate 2, New York. Ticket, please. No ticket, no New York.
 		return;
 	}
 
-	await g.say('attendant', 'Your ticket, sir... There is no PAID stamp on it.');
-	const jacket = 'Look at this jacket. Does this look like a man who doesn\'t pay?',
-		answers = ['The stamp is in the post.', 'I\'m a Macrospore agent. On a mission.', jacket, 'Paid? Look how crumpled it is.'],
+	await g.say('attendant', 'airport.yourTicketSirThere'); //Your ticket, sir... There is no PAID stamp on it.
+	const jacket = 'airport.lookAtThisJacketDoes', //Look at this jacket. Does this look like a man who doesn't pay?
+		answers = ['airport.stampIsInPost', 'airport.imMacrosporeAgentOnMission', jacket, 'airport.paidLookHowCrumpled'], //The stamp is in the post. | I'm a Macrospore agent. On a mission. | Paid? Look how crumpled it is.
 		answer = answers[await g.choose(answers, { shuffle: true })];
 
 	await g.say(answer);
 	if (answer !== jacket) {
-		await g.say('attendant', 'No stamp, no New York, sir.');
+		await g.say('attendant', 'airport.noStampNoNewYork'); //No stamp, no New York, sir.
 		return;
 	}
 
 	await g.cutscene(async () => {
-		await g.say('attendant', '...No, sir. It does not. Have a nice flight.');
+		await g.say('attendant', 'airport.noSirItDoesNot'); //...No, sir. It does not. Have a nice flight.
 		g.take('nyTicket');
 		g.setFlag('flewToNewYork');
 
@@ -464,23 +464,23 @@ async function boardForNewYork(g) {
 		clerk.y = clerkPlace.y;
 		clerk.face('S');
 		g.sound('takeOff');
-		await g.narrate('To New York...');
+		await g.narrate('airport.toNewYork'); //To New York...
 	});
 	await g.goTo('nyAirport', 'plane');
 }
 
 function boardText(g) {
 	if (inAct2(g))
-		return g.flag('flewToNewYork') ? 'Departures. New York is crossed out. For me, anyway.' : 'Departures. New York, gate 2. Everything else is in Czech.';
+		return g.flag('flewToNewYork') ? 'airport.departuresNewYorkIsCrossed' : 'airport.departuresNewYorkGate2'; //Departures. New York is crossed out. For me, anyway. | Departures. New York, gate 2. Everything else is in Czech.
 
-	return flightsOver(g) ? 'Departures. The Brazil flight is crossed out. Good.' : 'Departures. Brazil, gate 2. Everything else is in Czech.';
+	return flightsOver(g) ? 'airport.departuresBrazilFlightIsCrossed' : 'airport.departuresBrazilGate2Everything'; //Departures. The Brazil flight is crossed out. Good. | Departures. Brazil, gate 2. Everything else is in Czech.
 }
 
 function gateText(g) {
 	if (inAct2(g))
-		return g.flag('flewToNewYork') ? 'Gate 2. My New York days are over.' : 'Gate 2, New York. A real jumbo this time.';
+		return g.flag('flewToNewYork') ? 'airport.gate2MyNewYork' : 'airport.gate2NewYorkReal'; //Gate 2. My New York days are over. | Gate 2, New York. A real jumbo this time.
 
-	return flightsOver(g) ? 'Gate 2. No more flights to Brazil.' : 'Gate 2, Brazil. The plane looks like it has seen a few stones.';
+	return flightsOver(g) ? 'airport.gate2NoMoreFlights' : 'airport.gate2BrazilPlaneLooks'; //Gate 2. No more flights to Brazil. | Gate 2, Brazil. The plane looks like it has seen a few stones.
 }
 
 //paints rectangles of a face's picture; one as thin as a line is drawn as a line, so that the angle does not lose it

@@ -11,8 +11,8 @@ describe('Act 1 walkthrough', () => {
 
 	describe('Prologue', () => {
 		it('the briefing and the flight bring Marinel to the safe house with the letter', async () => {
-			const w = await Walkthrough.start('I\'m as busy as she is, sir. Busier.');
-			expect(w.said).toContain('Splendid. You have been picked to go.');
+			const w = await Walkthrough.start('boardroom.imAsBusyAsShe');
+			expect(w.said).toContain('boardroom.splendidYouHaveBeenPicked');
 			expect(w.room.id).toBe('house');
 			expect(w.has('letter')).toBeTrue();
 			expect(w.has('briefcase')).toBeTrue();
@@ -25,11 +25,11 @@ describe('Act 1 walkthrough', () => {
 		it('the letter leads to Napoleon, who talks until he is tired', async () => {
 			const w = await Walkthrough.at('arrival');
 			await w.interact('bed');
-			expect(w.said).toEqual(['I\'m not tired.']);
+			expect(w.said).toEqual(['house.imNotTired']);
 			await w.interact('booth');
-			expect(w.said).toEqual(['The hotline only connects to the booths of places I have been to. So far, none.']);
+			expect(w.said).toEqual(['house.hotlineOnlyConnectsToBooths']);
 			await w.interact('computer');
-			expect(w.said).toEqual(['I could finish a game and review it, but I have nothing to save the review on.']);
+			expect(w.said).toEqual(['house.iCouldFinishGame']);
 
 			await w.lookAtItem('letter');
 			expect(w.flag('readLetter')).toBeTrue();
@@ -38,12 +38,12 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('napoleon');
 			expect(w.room.id).toBe('napoleonHouse');
 
-			await w.answer('Napoleon, formerly of Excalibur?', 'I\'ll come back later.').interact('bell');
+			await w.answer('napoleon.napoleonFormerlyOfExcalibur', 'napoleon.illComeBackLater').interact('bell');
 			expect(w.flag('tired')).toBeFalsy();
-			await w.answer('You wrote to Macrospore.', 'Where does Excalibur get its games?', 'Who else could tell me more?', 'You look tired.')
+			await w.answer('napoleon.youWroteToMacrospore', 'napoleon.whereDoesExcaliburGet', 'napoleon.whoElseCouldTellMe', 'napoleon.youLookTired')
 				.interact('napoleon');
 
-			expect(w.said).toContain('They know nothing, but they know it loudly.');
+			expect(w.said).toContain('napoleon.theyKnowNothingButThey');
 			expect(w.reached('napoleon')).toBeTrue();
 		});
 
@@ -51,7 +51,7 @@ describe('Act 1 walkthrough', () => {
 			const w = await Walkthrough.at('arrival');
 			await w.goTo('pragueMap');
 			await w.interact('station');
-			expect(w.said).toContain('Plenty of time to read that letter at last.');
+			expect(w.said).toContain('pragueMap.plentyOfTimeToRead');
 			expect(w.flag('readLetter')).toBeTrue();
 			await w.look('napoleon');
 		});
@@ -61,7 +61,7 @@ describe('Act 1 walkthrough', () => {
 		it('a forged and sealed letter sends Campbell away, and the Emperor ends the dream', async () => {
 			const w = await Walkthrough.at('napoleon');
 			await w.interact('bell');
-			expect(w.said).toEqual(['Let him sleep. One of us should.']);
+			expect(w.said).toEqual(['napoleonHouse.letHimSleepOne']);
 			await w.interact('booth');
 			expect(w.room.id).toBe('house');
 			await w.interact('bed');
@@ -69,38 +69,38 @@ describe('Act 1 walkthrough', () => {
 			expect(w.state.inventory).toEqual([]);
 
 			await w.interact('emperor');
-			expect(w.said).toContain('(whispering) The colonel. Get rid of him.');
+			expect(w.said).toContain('emperor.whisperingColonelGetRid');
 			await w.interact('desk');
 			await w.interact('candles');
 			expect(w.has('paper')).toBeTrue();
 			expect(w.has('wax')).toBeTrue();
 
 			await w.interact('terrace');
-			await w.answer('You seem far away, Colonel.', 'Good day, Colonel.').interact('campbell');
-			expect(w.said).toContain('She never writes first.');
+			await w.answer('campbell.youSeemFarAwayColonel', 'campbell.goodDayColonel').interact('campbell');
+			expect(w.said).toContain('campbell.sheNeverWritesFirst');
 			waitForSea(w, false);
 			await w.interact('diary');
-			expect(w.said).toEqual(['My diary, sir. Private, I\'m afraid.']);
+			expect(w.said).toEqual(['elbaTerrace.myDiarySirPrivateIm']);
 			await w.use('paper', 'diary');
-			expect(w.said).toEqual(['Not while he is watching me.']);
+			expect(w.said).toEqual(['elba.notWhileHeIsWatching']);
 
 			waitForSea(w);
 			await w.use('paper', 'diary');
-			expect(w.said).toEqual(['I would need to know her hand first.']);
+			expect(w.said).toEqual(['elba.iWouldNeedToKnow']);
 			await w.interact('diary');
-			await w.answer('I am terribly ill, come quickly.').use('paper', 'diary');
+			await w.answer('elba.iAmTerriblyIllCome').use('paper', 'diary');
 			await w.use('forgedLetter', 'campbell');
-			expect(w.said).toContain('An open letter? She would never send an open letter. Somebody has been reading it, surely.');
+			expect(w.said).toContain('campbell.openLetterSheWouldNever');
 			await w.combine('wax', 'forgedLetter');
 			await w.use('sealedLetter', 'campbell');
-			expect(w.said).toContain('Ill? Poor thing. I shall send a doctor at once.');
+			expect(w.said).toContain('elba.illPoorThingIShall');
 			expect(w.flag('campbellGone')).toBeFalsy();
 
 			await w.interact('study');
 			await w.interact('candles');
 			await w.interact('terrace');
 			waitForSea(w);
-			await w.answer('My husband is away.').use('paper', 'diary');
+			await w.answer('elba.myHusbandIsAway').use('paper', 'diary');
 			await w.combine('forgedLetter', 'wax');
 			await w.use('sealedLetter', 'campbell');
 			expect(w.flag('campbellGone')).toBeTrue();
@@ -108,7 +108,7 @@ describe('Act 1 walkthrough', () => {
 
 			await w.interact('study');
 			await w.interact('emperor');
-			expect(w.said).toContain('...and they can never speak against you.');
+			expect(w.said).toContain('elba.andTheyCanNeverSpeak');
 			expect(w.room.id).toBe('house');
 			expect(w.state.inventory).toEqual(['letter', 'briefcase', 'wallet']);
 			expect(w.reached('elba')).toBeTrue();
@@ -120,29 +120,29 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('bed');
 			await w.interact('desk');
 			await w.interact('desk');
-			expect(w.said).toEqual(['One sheet is enough for now.']);
+			expect(w.said).toEqual(['elbaStudy.oneSheetIsEnough']);
 			await w.interact('candles');
 			await w.interact('candles');
-			expect(w.said).toEqual(['I have some wax already.']);
+			expect(w.said).toEqual(['elbaStudy.iHaveSomeWaxAlready']);
 
 			await w.interact('terrace');
 			await w.look('ship');
-			expect(w.said).toEqual(['A ship at anchor, waiting for a reason to sail.']);
+			expect(w.said).toEqual(['elbaTerrace.shipAtAnchorWaiting']);
 			waitForSea(w, false);
 			await w.look('campbell');
-			expect(w.said).toEqual(['Colonel Campbell, the British watchdog. He keeps an eye on the door of the study.']);
+			expect(w.said).toEqual(['campbell.colonelCampbellBritishWatchdogHe']);
 			waitForSea(w);
 			await w.look('campbell');
-			expect(w.said).toEqual(['Colonel Campbell, looking at the sea through his spyglass.']);
+			expect(w.said).toEqual(['campbell.colonelCampbellLookingAtSea']);
 			await w.interact('diary');
-			await w.answer('Never mind.').use('paper', 'diary');
+			await w.answer('elba.neverMind').use('paper', 'diary');
 			expect(w.has('forgedLetter')).toBeFalse();
 
-			await w.answer('I have found your other letters.').use('paper', 'diary');
+			await w.answer('elba.iHaveFoundYourOther').use('paper', 'diary');
 			await w.combine('wax', 'forgedLetter');
 			await w.use('sealedLetter', 'campbell');
-			expect(w.said).toContain('He has locked himself in his room. On the wrong side of the door.');
-			expect(w.said).toContain('I have thought it over. She cannot have found them. I burned them.');
+			expect(w.said).toContain('elba.heHasLockedHimself');
+			expect(w.said).toContain('elba.iHaveThoughtItOver');
 			expect(w.flag('campbellGone')).toBeFalsy();
 			expect(w.canClick('campbell')).toBeTrue();
 
@@ -150,11 +150,11 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('candles');
 			await w.interact('terrace');
 			waitForSea(w);
-			await w.answer('My husband is away.').use('paper', 'diary');
+			await w.answer('elba.myHusbandIsAway').use('paper', 'diary');
 			await w.combine('wax', 'forgedLetter');
 			await w.use('sealedLetter', 'campbell');
 			await w.interact('diary');
-			expect(w.said).toEqual(['He took the lady\'s letter with him. Naturally.']);
+			expect(w.said).toEqual(['elbaTerrace.heTookLadysLetter']);
 			expect(w.canClick('ship')).toBeFalse();
 		});
 	});
@@ -163,16 +163,16 @@ describe('Act 1 walkthrough', () => {
 		it('Ted comes along once he has heard both LucasArts and Sierra', async () => {
 			const w = await Walkthrough.at('elba');
 			await w.interact('bed');
-			expect(w.said).toEqual(['I\'m not tired.']);
+			expect(w.said).toEqual(['house.imNotTired']);
 			await w.interact('door');
 			await w.interact('station');
 			expect(w.canClick('silver')).toBeFalse();
 			await w.interact('ruska');
 
-			await w.answer('I\'d like to ask you about Excalibur.', 'Silver has great new games.', 'Origin.').interact('ted');
-			expect(w.said).toContain('Origin? There are only two companies, pal. LucasArts and the wrong one.');
+			await w.answer('ted.idLikeToAskYou', 'ted.silverHasGreatNewGames', 'ted.origin').interact('ted');
+			expect(w.said).toContain('ted.originThereAreOnlyTwo');
 			expect(w.flag('tedComing')).toBeFalsy();
-			await w.answer('Silver has great new games.', 'Sierra.', 'LucasArts.', 'Come and see for yourself.').interact('ted');
+			await w.answer('ted.silverHasGreatNewGames', 'ted.sierra', 'ted.lucasArts', 'ted.comeAndSeeForYourself').interact('ted');
 			expect(w.flag('tedComing')).toBeTrue();
 			expect(w.canClick('ted')).toBeFalse();
 
@@ -181,7 +181,7 @@ describe('Act 1 walkthrough', () => {
 			expect(w.canClick('ted')).toBeFalse();
 			await w.interact('map');
 			await w.interact('silver');
-			expect(w.said).toEqual(['Silver with LucasArts games. This I have to see.']);
+			expect(w.said).toEqual(['silverBlock.silverWithLucasArtsGamesThis']);
 			expect(w.reached('ted')).toBeTrue();
 		});
 	});
@@ -192,13 +192,13 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('entrance');
 			await w.interact('bell');
 			expect(w.room.id).toBe('silverFlat');
-			expect(w.said).toContain('At least you can die!');
+			expect(w.said).toContain('silverFlat.atLeastYouCanDie');
 
-			await w.answer('Can\'t we all just play Tetris?', 'I\'ll let you two talk.').interact('silver');
+			await w.answer('quarrel.cantWeAllJustPlay', 'quarrel.illLetYouTwoTalk').interact('silver');
 			expect(w.flag('heardDolphine')).toBeFalsy();
-			await w.answer('Silver has a point. Danger keeps you awake.', 'Who is Dolphine?').interact('silver');
-			expect(w.said).toContain('Even Dolphine says Sierra is better!');
-			expect(w.said).toContain('Big shot? He lives in a shack! Here, the address. Go and see for yourself.');
+			await w.answer('quarrel.silverHasPointDangerKeeps', 'quarrel.whoIsDolphine').interact('silver');
+			expect(w.said).toContain('quarrel.evenDolphineSaysSierra');
+			expect(w.said).toContain('quarrel.bigShotHeLives');
 
 			await w.interact('door');
 			await w.interact('map');
@@ -215,10 +215,10 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('entrance');
 			await w.interact('bell');
 			expect(w.room.id).toBe('silverFlat');
-			expect(w.said).not.toContain('At least you can die!');
+			expect(w.said).not.toContain('silverFlat.atLeastYouCanDie');
 			expect(w.canClick('ted')).toBeTrue();
 
-			await w.answer('Silver has a point. Danger keeps you awake.', 'Can\'t we all just play Tetris?', 'Who is Dolphine?')
+			await w.answer('quarrel.silverHasPointDangerKeeps', 'quarrel.cantWeAllJustPlay', 'quarrel.whoIsDolphine')
 				.interact('silver');
 
 			expect(w.flag('knowsDolphine')).toBeTrue();
@@ -226,14 +226,14 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('map');
 			await w.interact('ruska');
 			await w.interact('ted');
-			expect(w.said).toEqual(['Not one LucasArts game in Silver\'s flat. I knew it.']);
+			expect(w.said).toEqual(['ted.notOneLucasArtsGame']);
 		});
 
 		it('Silver does not open without Ted', async () => {
 			const w = await Walkthrough.at('silver');
 			await w.goTo('silverDoor');
 			await w.interact('bell');
-			expect(w.said).toContain('Never heard of it. Go away.');
+			expect(w.said).toContain('silverDoor.neverHeardOfItGo');
 			expect(w.room.id).toBe('silverDoor');
 		});
 	});
@@ -242,8 +242,8 @@ describe('Act 1 walkthrough', () => {
 		it('the ESCOM draw wins a computer and the render is copied on new disks', async () => {
 			const w = await Walkthrough.at('silver');
 			await w.interact('door');
-			await w.answer('Are you Dolphine?', 'Who is above you?', 'Busy social life?', 'Goodbye.').interact('peephole');
-			expect(w.said).toContain('But all Brno talks about one woman now. The one at the Silicon Graphics stand at Invex.');
+			await w.answer('dolphine.areYouDolphine', 'dolphine.whoIsAboveYou', 'dolphine.busySocialLife', 'dolphine.goodbye').interact('peephole');
+			expect(w.said).toContain('dolphine.butAllBrnoTalksAbout');
 
 			await w.interact('back');
 			await w.interact('map');
@@ -256,7 +256,7 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('invex');
 			await w.interact('b');
 			await w.interact('host');
-			expect(w.said).toContain('The draw starts at the thousandth. Rules are rules.');
+			expect(w.said).toContain('host.drawStartsAtThousandthRules');
 			expect(w.canClick('lostWallet')).toBeFalse();
 
 			await w.interact('tickets');
@@ -264,7 +264,7 @@ describe('Act 1 walkthrough', () => {
 			expect(w.flag('drawStarted')).toBeTrue();
 			await w.interact('lostWallet');
 			await w.use('idCard', 'host');
-			expect(w.said).toContain('You\'ve lost weight.');
+			expect(w.said).toContain('invexEscom.youveLostWeight');
 			expect(w.has('deed')).toBeTrue();
 
 			await w.interact('map');
@@ -272,14 +272,14 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('diskStand');
 			await w.interact('sgi');
 			await w.use('floppy', 'drive');
-			expect(w.said).toContain('I won\'t delete them. They might be evidence.');
+			expect(w.said).toContain('invexSgi.iWontDeleteThemThey');
 			await w.use('floppies', 'supercomputer');
-			expect(w.said).toEqual(['Copy what? I haven\'t even looked at the pictures.']);
+			expect(w.said).toEqual(['invexSgi.copyWhatIHaventEven']);
 			await w.interact('supercomputer');
-			await w.answer('Just looking.').use('floppies', 'supercomputer');
+			await w.answer('invexSgi.justLooking').use('floppies', 'supercomputer');
 			expect(w.has('renderDisk')).toBeFalse();
 
-			await w.answer('Yes.').use('floppies', 'supercomputer');
+			await w.answer('invexSgi.yes').use('floppies', 'supercomputer');
 			expect(w.room.id).toBe('invexVr');
 			expect(w.has('renderDisk')).toBeTrue();
 			expect(w.has('floppies')).toBeFalse();
@@ -292,42 +292,41 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('invex');
 			await w.interact('sigma');
 			await w.interact('exhibition');
-			expect(w.said).toEqual(['Welcome to the history of computers. Nineteen seventy-one. Nineteen seventy-two. ' +
-				'Please do not touch the glass.']);
+			expect(w.said).toEqual(['invexHistory.welcomeToHistoryOfComputers']);
 
 			await w.interact('intel');
-			expect(w.said).toEqual(['Please do not touch the glass.']);
+			expect(w.said).toEqual(['invexHistory.pleaseDoNotTouchGlass']);
 
 			await w.interact('score');
 			await w.interact('map');
 			await w.interact('b');
 			await w.look('aquarium');
-			expect(w.said).toEqual(['An aquarium full of survey tickets. No fish.']);
+			expect(w.said).toEqual(['invexEscom.aquariumFullOfSurveyTickets']);
 			await w.interact('tickets');
 			await w.interact('tickets');
-			expect(w.said).toEqual(['One ticket is enough.']);
+			expect(w.said).toEqual(['invexEscom.oneTicketIsEnough']);
 			await w.use('ticket', 'aquarium');
 			await w.look('aquarium');
-			expect(w.said).toEqual(['An aquarium full of tickets, one of them mine.']);
+			expect(w.said).toEqual(['invexEscom.aquariumFullOfTicketsOne']);
 
 			await w.interact('map');
 			await w.interact('a');
 			await w.interact('diskStand');
 			await w.interact('diskStand');
-			expect(w.said).toEqual(['One box is plenty.']);
+			expect(w.said).toEqual(['invexVr.oneBoxIsPlenty']);
 			await w.interact('sgi');
 			await w.look('render');
-			expect(w.said).toEqual(['Pictures, one after another.']);
+			expect(w.said).toEqual(['invexSgi.picturesOneAfterAnother']);
 			await w.interact('saleswoman');
-			expect(w.said).toEqual(['Can I help you, sir?']);
+			expect(w.said).toEqual(['saleswoman.canIHelpYouSir']);
 			await w.interact('supercomputer');
 			await w.look('render');
-			expect(w.said).toEqual(['The render of the heroine. All Brno is talking about her.']);
+			expect(w.said).toEqual(['invexSgi.renderOfHeroineAllBrno']);
 
-			await w.answer('Yes.').use('floppies', 'supercomputer');
+			await w.answer('invexSgi.yes').use('floppies', 'supercomputer');
 			await w.interact('sgi');
 			await w.interact('saleswoman');
-			expect(w.said).toEqual(['Sir! About the forms...']);
+			expect(w.said).toEqual(['saleswoman.sirAboutForms']);
 		});
 	});
 
@@ -336,13 +335,13 @@ describe('Act 1 walkthrough', () => {
 			const w = await Walkthrough.at('invex');
 			await w.interact('door');
 			await w.use('floppy', 'gap');
-			expect(w.said).toEqual(['What is that supposed to be? Keep it.']);
+			expect(w.said).toEqual(['dolphineDoor.whatIsThatSupposed']);
 			await w.use('deed', 'gap');
-			expect(w.said).toContain('Nice. But not quite enough.');
+			expect(w.said).toContain('dolphineDoor.niceButNotQuiteEnough');
 			expect(w.flag('knowsLudwig')).toBeFalsy();
 
 			await w.use('renderDisk', 'gap');
-			expect(w.said).toContain('Women come and go. This is forever.');
+			expect(w.said).toContain('dolphineDoor.womenComeAndGoThis');
 			expect(w.has('renderDisk')).toBeFalse();
 			expect(w.has('deed')).toBeFalse();
 
@@ -356,12 +355,12 @@ describe('Act 1 walkthrough', () => {
 			const w = await Walkthrough.at('invex');
 			await w.goTo('informatics', 'door');
 			await w.look('kleinert');
-			expect(w.said).toEqual(['A man talking to the teacher. Talking and talking.']);
+			expect(w.said).toEqual(['kleinert.manTalkingToTeacherTalking']);
 			await w.interact('computer');
-			expect(w.said).toEqual(['The computers are no use to me. I don\'t even know who that is, talking over there.']);
+			expect(w.said).toEqual(['informatics.computersAreNoUse']);
 			expect(w.flag('urbanekLecturing')).toBeFalsy();
 			await w.interact('kleinert');
-			expect(w.said).toContain('Excuse me... no. I don\'t even know who that is.');
+			expect(w.said).toContain('informatics.excuseMeNoIDont');
 		});
 	});
 });

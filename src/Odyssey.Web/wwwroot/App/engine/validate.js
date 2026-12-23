@@ -137,7 +137,8 @@ export function validateGame(definition) {
 	return problems;
 }
 
-//texts said inside scripts cannot be found here; a missing translation of those is reported in the console while playing
+//every language must have the texts of the names and dialog options, and the same keys as the source language.
+//keys used inside scripts cannot be found here; the tests check those, and a missing text is reported in the console while playing
 function validateTranslations(definition, report) {
 	const source = definition.language ?? 'en',
 		languages = definition.languages;
@@ -148,19 +149,25 @@ function validateTranslations(definition, report) {
 	if (!languages[source])
 		report('game', `the source language '${source}' is not in languages`);
 
-	const texts = staticTexts(definition);
-	Object.entries(languages).filter(([id]) => id !== source).forEach(([id, language]) => {
+	const sourceStrings = languages[source]?.strings ?? {},
+		keys = [...new Set([...staticTexts(definition), ...Object.keys(sourceStrings)])];
+
+	Object.entries(languages).forEach(([id, language]) => {
 		const where = `language '${id}'`,
 			strings = { ...engineTranslations[id], ...language.strings };
 
-		texts.filter(text => strings[text] === undefined).forEach(text => report(where, `missing translation of '${text}'`));
+		keys.filter(key => strings[key] === undefined).forEach(key => report(where, `missing text of '${key}'`));
+		Object.keys(language.strings ?? {})
+			.filter(key => sourceStrings[key] === undefined)
+			.forEach(key => report(where, `'${key}' is not in the source language`));
+
 		Object.entries(language.strings ?? {})
 			.filter(([, entry]) => typeof entry !== 'string' && typeof entry?.text !== 'string')
-			.forEach(([text]) => report(where, `translation of '${text}' must be a text or { text, ...forms }`));
+			.forEach(([key]) => report(where, `text of '${key}' must be a text or { text, ...forms }`));
 	});
 }
 
-//names, pick up texts, dialog options and messages of the game definition
+//the keys of names, pick up texts, dialog options and messages of the game definition
 function staticTexts(definition) {
 	const texts = new Set(),
 		add = text => [text ?? []].flat().forEach(item => texts.add(item));

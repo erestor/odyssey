@@ -8,26 +8,26 @@ export default {
 			options: [
 				{
 					id: 'olda',
-					text: 'Where does Mr. Olda live?',
+					text: 'uvula.whereDoesMrOldaLive', //Where does Mr. Olda live?
 					when: g => !g.flag('uvulaDone'),
 					run: uvulaThinks
 				},
 				{
 					id: 'vlada',
-					text: 'What about Cpt. Vlada?',
+					text: 'uvula.whatAboutCptVlada', //What about Cpt. Vlada?
 					run: uvulaOnVlada
 				},
 				{
 					id: 'tray',
-					text: 'Could I have that ice cube tray?',
+					text: 'uvula.couldIHaveThatIce', //Could I have that ice cube tray?
 					when: g => !g.flag('gaveDiamond'),
-					run: g => g.say('uvula', 'My treasury? Never. Not for all the... well. For something that sparkles, maybe.')
+					run: g => g.say('uvula', 'uvula.myTreasuryNeverNot') //My treasury? Never. Not for all the... well. For something that sparkles, maybe.
 				},
 				{
 					id: 'bye',
-					text: 'Goodbye.',
+					text: 'uvula.goodbye', //Goodbye.
 					end: true,
-					run: g => g.say('uvula', 'Go. The gold stays.')
+					run: g => g.say('uvula', 'uvula.goGoldStays') //Go. The gold stays.
 				}
 			]
 		}

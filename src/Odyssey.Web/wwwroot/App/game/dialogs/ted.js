@@ -8,21 +8,21 @@ export default {
 			options: [
 				{
 					id: 'excalibur',
-					text: 'I\'d like to ask you about Excalibur.',
-					run: g => g.say('ted', ['Excalibur? Napoleon? Never heard of him.', 'Of either of them.'])
+					text: 'ted.idLikeToAskYou', //I'd like to ask you about Excalibur.
+					run: g => g.say('ted', ['ted.excaliburNapoleonNeverHeard', 'ted.ofEitherOfThem']) //Excalibur? Napoleon? Never heard of him. | Of either of them.
 				},
 				{
 					id: 'games',
-					text: 'Silver has great new games.',
+					text: 'ted.silverHasGreatNewGames', //Silver has great new games.
 					when: g => !g.flag('tedComing'),
 					goto: 'company',
-					run: g => g.say('ted', 'Silver? That Sierra fanatic? New games from whom?')
+					run: g => g.say('ted', 'ted.silverThatSierraFanaticNew') //Silver? That Sierra fanatic? New games from whom?
 				},
 				{
 					id: 'bye',
-					text: 'Never mind.',
+					text: 'ted.neverMind', //Never mind.
 					end: true,
-					run: g => g.say('ted', 'I never do.')
+					run: g => g.say('ted', 'ted.iNeverDo') //I never do.
 				}
 			]
 		},
@@ -30,38 +30,38 @@ export default {
 			options: [
 				{
 					id: 'lucasArts',
-					text: 'LucasArts.',
+					text: 'ted.lucasArts', //LucasArts.
 					when: g => !g.flag('saidLucasArts'),
 					run: async g => {
-						await g.say('ted', 'LucasArts? Silver? He swore he would never touch a LucasArts game.');
-						await g.say('ted', 'Has he finally seen the light?');
+						await g.say('ted', 'ted.lucasArtsSilverHeSworeHe'); //LucasArts? Silver? He swore he would never touch a LucasArts game.
+						await g.say('ted', 'ted.hasHeFinallySeenLight'); //Has he finally seen the light?
 						g.setFlag('saidLucasArts');
 					}
 				},
 				{
 					id: 'sierra',
-					text: 'Sierra.',
+					text: 'ted.sierra', //Sierra.
 					when: g => !g.flag('saidSierra'),
 					run: async g => {
-						await g.say('ted', 'Sierra. Of course. More ways to die every five minutes.');
+						await g.say('ted', 'ted.sierraOfCourseMoreWays'); //Sierra. Of course. More ways to die every five minutes.
 						g.setFlag('saidSierra');
 					}
 				},
 				{
 					id: 'origin',
-					text: 'Origin.',
+					text: 'ted.origin', //Origin.
 					when: g => !both(g),
 					end: true,
-					run: g => g.say('ted', 'Origin? There are only two companies, pal. LucasArts and the wrong one.')
+					run: g => g.say('ted', 'ted.originThereAreOnlyTwo') //Origin? There are only two companies, pal. LucasArts and the wrong one.
 				},
 				{
 					id: 'go',
-					text: 'Come and see for yourself.',
+					text: 'ted.comeAndSeeForYourself', //Come and see for yourself.
 					when: both,
 					end: true,
 					run: async g => {
-						await g.say('ted', 'LucasArts and Sierra on one shelf? This I have to see.');
-						await g.say('ted', 'Somebody has to tell him which one is better. Let\'s go.');
+						await g.say('ted', 'ted.lucasArtsAndSierraOnOne'); //LucasArts and Sierra on one shelf? This I have to see.
+						await g.say('ted', 'ted.somebodyHasToTellHim'); //Somebody has to tell him which one is better. Let's go.
 						g.setFlag('tedComing');
 						g.actor('ted').room = null;
 					}

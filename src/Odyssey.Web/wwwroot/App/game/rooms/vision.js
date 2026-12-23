@@ -20,24 +20,24 @@ const view = camera([165, 40], 88, 250, -0.18),
 	shelves = [
 		{
 			id: 'adventures',
-			name: 'Adventure shelf',
+			name: 'vision.adventures',
 			left: -140,
 			color: '#c03030',
-			look: '"Castle of the Seven Keys". Macrospore. 1,490 Kč. Our own game, and even I couldn\'t afford it.'
+			look: 'vision.castleOfSevenKeysMacrospore' //"Castle of the Seven Keys". Macrospore. 1,490 Kč. Our own game, and even I couldn't afford it.
 		},
 		{
 			id: 'simulators',
-			name: 'Simulator shelf',
+			name: 'vision.simulators',
 			left: -93,
 			color: '#30a050',
-			look: '"Zephyr 3.0". 1,690 Kč. Bob would sell his fireplace for it.'
+			look: 'vision.zephyr301690' //"Zephyr 3.0". 1,690 Kč. Bob would sell his fireplace for it.
 		},
 		{
 			id: 'sequels',
-			name: 'Sequel shelf',
+			name: 'vision.sequels',
 			left: -46,
 			color: '#e0c040',
-			look: '"Space Courier 2". 1,290 Kč. The sequel nobody asked for, at a price nobody can pay.'
+			look: 'vision.spaceCourier21290' //"Space Courier 2". 1,290 Kč. The sequel nobody asked for, at a price nobody can pay.
 		}
 	],
 	boards = [10, 34, 58], //the glass shelves, by their height
@@ -76,7 +76,7 @@ const view = camera([165, 40], 88, 250, -0.18),
 
 //inside Vision: originals and their prices, a place to see what a game costs before the ending names Macrospore's new price
 export default {
-	name: 'Vision',
+	name: 'rooms.vision',
 	music: 'indoors',
 	background: paintBackground,
 	walkArea: [...floor([-126, 246], [-3, 246], [-3, 231], [19, 231], [19, 191]), 319, 168, 319, 178, 150, 178, 56, 172,
@@ -98,10 +98,10 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'vision.door',
 			...area(glass, door[0], door[1], 0, 68),
 			walkTo: at(-134, 202, 'W'),
-			look: g => g.say('The way out, to Národní třída.'),
+			look: g => g.say('vision.wayOutToNarodniTrida'), //The way out, to Národní třída.
 			exit: { room: 'visionOutside', entry: 'door' }
 		},
 		...shelves.map(shelf => ({
@@ -110,20 +110,20 @@ export default {
 			...area(front, shelf.left, shelf.left + wide, 0, tall + 12),
 			walkTo: at(shelf.left + wide / 2, back - deep - 7, 'N'),
 			look: g => g.say(shelf.look),
-			interact: g => g.say('Not on my wallet. It\'s for pizza and films.')
+			interact: g => g.say('vision.notOnMyWallet') //Not on my wallet. It's for pizza and films.
 		})),
 		{
 			id: 'poster',
-			name: 'Poster',
+			name: 'vision.poster',
 			...area(wall, 3, 29, 48, 92),
-			look: g => g.say('"DARK FORCE. Coming soon. Pre-order now: 1,990 Kč." So that\'s what they will ask. Unless the price list in my briefcase says otherwise.')
+			look: g => g.say('vision.darkForceComingSoonPre') //"DARK FORCE. Coming soon. Pre-order now: 1,990 Kč." So that's what they will ask. Unless the price list in my briefcase says otherwise.
 		},
 		{
 			id: 'counter',
-			name: 'Counter',
+			name: 'vision.counter',
 			polygon: [...view.spot(counter.left, till.high, counter.far).map(Math.round), 319, 92, 319, 166,
 				...view.spot(counter.left, 0, counter.near).map(Math.round)],
-			look: g => g.say('The counter, with a till as big as a computer. At these prices, it needs to be.')
+			look: g => g.say('vision.counterWithTillAsBig') //The counter, with a till as big as a computer. At these prices, it needs to be.
 		},
 		{
 			id: 'counterFront',

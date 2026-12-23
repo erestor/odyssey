@@ -62,7 +62,7 @@ const patience = 7000,
 
 //Penguin's house from inside: the stairs to the first floor, the door, and Penguin at his computer
 export default {
-	name: 'Penguin\'s house',
+	name: 'rooms.penguinInside',
 	music: 'indoors',
 	background: paintBackground,
 	walkArea: [14, 196, 14, 166, 32, 153, 53, 145, 73, 139, 91, 134, 109, 132, 115, 136, 166, 132, 174, 134, 150, 146, 147, 151, 183, 187,
@@ -82,8 +82,8 @@ export default {
 			return;
 
 		await g.say('penguin', [
-			'A Macrospore briefcase. Olda said you\'d come.',
-			'Planes, yes. Olda, no.'
+			'penguinInside.macrosporeBriefcaseOldaSaidYoud', //A Macrospore briefcase. Olda said you'd come.
+			'penguinInside.planesYesOldaNo' //Planes, yes. Olda, no.
 		]);
 	},
 	objects: [
@@ -106,32 +106,32 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'penguinInside.door',
 			...area(doorWall, -15, 15, 0, 64),
 			walkTo: place(tangent(-0.66, 16)(0), 'W'),
-			look: g => g.say('The way out, through the belly.'),
+			look: g => g.say('penguinInside.wayOutThroughBelly'), //The way out, through the belly.
 			exit: { room: 'penguinHouse', entry: 'door' }
 		},
 		{
 			id: 'stairs',
-			name: 'Stairs',
+			name: 'penguinInside.stairs',
 			polygon: rounded([...view.spot(flight.left, 0, flight.foot), ...view.spot(flight.right, 0, flight.foot),
 				...view.spot(flight.right, beam, flight.foot + flight.steps * flight.run),
 				...view.spot(flight.left, beam, flight.foot + flight.steps * flight.run)]),
 			walkTo: place(view.spot(74, 0, 164), 'N'),
-			look: g => g.say('Stairs to the first floor. The penguin\'s head, I suppose.'),
-			interact: g => g.say('penguin', 'Upstairs is the hangar. Nobody goes into the hangar.')
+			look: g => g.say('penguinInside.stairsToFirstFloorPenguins'), //Stairs to the first floor. The penguin's head, I suppose.
+			interact: g => g.say('penguin', 'penguinInside.upstairsIsHangarNobodyGoes') //Upstairs is the hangar. Nobody goes into the hangar.
 		},
 		{
 			id: 'computer',
-			name: 'Computer',
+			name: 'penguinInside.computer',
 			polygon: rounded([...deck.spot(tube.left, tube.high, tube.far), ...deck.spot(tube.right, tube.high, tube.far),
 				...deck.spot(tube.right, tube.high, tube.near), ...deck.spot(panel.right, 0, panel.near), ...deck.spot(panel.left, 0, panel.near),
 				...deck.spot(panel.left, 0, panel.far), ...deck.spot(panel.left, panel.high, panel.far)]),
 			walkTo: place(deck.spot(138, 0, 130), 'N'),
 			draw: paintComputer,
-			look: g => g.say('A computer with a joystick, a throttle and a set of pedals. More cockpit than computer.'),
-			interact: g => g.say('penguin', 'Hands off the joystick. It\'s calibrated.')
+			look: g => g.say('penguinInside.computerWithJoystickThrottle'), //A computer with a joystick, a throttle and a set of pedals. More cockpit than computer.
+			interact: g => g.say('penguin', 'penguinInside.handsOffJoystickItsCalibrated') //Hands off the joystick. It's calibrated.
 		},
 		{
 			id: 'bench',
@@ -148,13 +148,13 @@ export default {
 //Penguin admires the forged sequel; praise it and ask for the interview before he reaches for the computer
 export async function showSequel(g) {
 	await g.say('penguin', [
-		'Strike Captain II?! Nineteen ninety-five?!',
-		'That\'s not even announced! Nobody has this!'
+		'penguinInside.strikeCaptainIiNineteenNinety', //Strike Captain II?! Nineteen ninety-five?!
+		'penguinInside.thatsNotEvenAnnouncedNobody' //That's not even announced! Nobody has this!
 	]);
 
-	const praise = 'The finest simulator ever made. And this one is even better.',
-		interview = 'So, about that interview...',
-		planes = 'Nice model planes.';
+	const praise = 'penguinInside.finestSimulatorEverMade', //The finest simulator ever made. And this one is even better.
+		interview = 'penguinInside.soAboutThatInterview', //So, about that interview...
+		planes = 'penguinInside.niceModelPlanes'; //Nice model planes.
 
 	let praised = false;
 	for (;;) {
@@ -166,39 +166,39 @@ export async function showSequel(g) {
 
 		if (choice === praise) {
 			praised = true;
-			await g.say('penguin', 'Better. Yes. You can feel it through the cellophane.');
+			await g.say('penguin', 'penguinInside.betterYesYouCanFeel'); //Better. Yes. You can feel it through the cellophane.
 			continue;
 		}
 
 		if (choice === interview && praised)
 			return giveInterview(g);
 
-		await g.say('penguin', choice === interview ? 'Interview? Later. First let\'s see it run.' :
-			choice === planes ? 'Mm. Let\'s see it run.' : 'Well. Let\'s see it run.');
-		await g.narrate('Penguin reaches for the computer. Marinel snatches the box back.');
-		await g.say('It\'s... a collector\'s edition. Unopened is worth more.');
-		await g.say('penguin', 'Unopened. Of course. Can I hold it again?');
+		await g.say('penguin', choice === interview ? 'penguinInside.interviewLaterFirstLetsSee' : //Interview? Later. First let's see it run.
+			choice === planes ? 'penguinInside.mmLetsSeeItRun' : 'penguinInside.wellLetsSeeItRun'); //Mm. Let's see it run. | Well. Let's see it run.
+		await g.narrate('penguinInside.penguinReachesForComputerMarinel'); //Penguin reaches for the computer. Marinel snatches the box back.
+		await g.say('penguinInside.itsCollectorsEditionUnopened'); //It's... a collector's edition. Unopened is worth more.
+		await g.say('penguin', 'penguinInside.unopenedOfCourseCan'); //Unopened. Of course. Can I hold it again?
 		return;
 	}
 }
 
 async function giveInterview(g) {
 	await g.say('penguin', [
-		'Olda said not to talk to you.',
-		'But Olda doesn\'t have Strike Captain II. Ask.'
+		'penguinInside.oldaSaidNotToTalk', //Olda said not to talk to you.
+		'penguinInside.butOldaDoesntHaveStrike' //But Olda doesn't have Strike Captain II. Ask.
 	]);
-	await g.say('Where does Mr. Olda live?');
+	await g.say('penguinInside.whereDoesMrOldaLive'); //Where does Mr. Olda live?
 	await g.say('penguin', [
-		'No idea. He moves more often than I upgrade.',
-		'Bob might know more. But Bob trusts nobody except pilots.'
+		'penguinInside.noIdeaHeMovesMore', //No idea. He moves more often than I upgrade.
+		'penguinInside.bobMightKnowMore' //Bob might know more. But Bob trusts nobody except pilots.
 	]);
 	g.sound('stamp');
-	await g.narrate('Penguin stamps a card with a penguin and hands it over.');
+	await g.narrate('penguinInside.penguinStampsCardWithPenguin'); //Penguin stamps a card with a penguin and hands it over.
 	g.give('recommendation');
-	await g.say('penguin', 'A gamer\'s recommendation. Fill in your name and show it to Bob.');
-	await g.say('Keep the box. But don\'t open it.');
+	await g.say('penguin', 'penguinInside.gamersRecommendationFill'); //A gamer's recommendation. Fill in your name and show it to Bob.
+	await g.say('penguinInside.keepBoxButDontOpen'); //Keep the box. But don't open it.
 	g.take('sequelBox');
-	await g.say('penguin', 'Never. It goes straight into the glass case.');
+	await g.say('penguin', 'penguinInside.neverItGoesStraightInto'); //Never. It goes straight into the glass case.
 	g.setFlag('penguinDone');
 }
 

@@ -17,7 +17,7 @@ const front = plane(248, groundFloor, 80, 196, 148, 62),
 //the research station: a botanist who talks only about the rare wood, a weapons engineer bored in botany and an absent-minded professor
 //who decides everything after long deliberation, and wrongly. The rare wood buys the bullet launcher.
 export default {
-	name: 'Research station',
+	name: 'rooms.station',
 	music: 'jungle',
 	...groundRoom,
 	background: paintBackground,
@@ -35,31 +35,31 @@ export default {
 			baseline: 200,
 			draw: paintCatapult
 		},
-		jungleExit('map', 'Jungle', 'left'),
+		jungleExit('map', 'station.jungle', 'left'),
 		{
 			id: 'instruments',
-			name: 'Instruments',
+			name: 'station.instruments',
 			x: 32,
 			y: 106,
 			width: 76,
 			height: 50,
-			look: g => g.say('Microscopes, scales, a barometer and a very large magnifying glass. All of it for wood.'),
-			interact: g => g.say('The botanist would have my hands. Possibly as a sample.')
+			look: g => g.say('station.microscopesScalesBarometerAndVery'), //Microscopes, scales, a barometer and a very large magnifying glass. All of it for wood.
+			interact: g => g.say('station.botanistWouldHaveMyHands') //The botanist would have my hands. Possibly as a sample.
 		},
 		{
 			id: 'shed',
-			name: 'Shed',
+			name: 'station.shed',
 			polygon: [198, 10, 306, 10, 306, 50, 319, 86, 316, 150, 248, 156, 196, 148, 190, 86, 206, 60],
-			look: g => g.say('The shed they live in. The research station is mostly the sign.')
+			look: g => g.say('station.shedTheyLiveInResearch') //The shed they live in. The research station is mostly the sign.
 		}
 	]
 };
 
 //the ordinary wood is the wrong wood, after long deliberation; Marinel promises whatever they ask for, if they build him a weapon
 export async function showOrdinaryWood(g) {
-	await g.say('professor', 'Wood! Let us deliberate.');
-	await g.narrate('The professor deliberates. At length.');
-	await g.say('professor', 'It is the wrong wood.');
+	await g.say('professor', 'station.woodLetUsDeliberate'); //Wood! Let us deliberate.
+	await g.narrate('station.professorDeliberatesAtLength'); //The professor deliberates. At length.
+	await g.say('professor', 'station.itIsWrongWood'); //It is the wrong wood.
 	g.take('ordinaryWood');
 	await promiseWeapon(g);
 }
@@ -68,18 +68,18 @@ async function promiseWeapon(g) {
 	if (g.flag('weaponDeal'))
 		return;
 
-	await g.say('I\'ll bring you the right one. Whatever you ask for. If you build me a weapon.');
-	await g.say('engineer', 'A weapon? Finally, somebody needs me!');
-	await g.say('professor', 'After due deliberation... agreed.');
+	await g.say('station.illBringYouRightOne'); //I'll bring you the right one. Whatever you ask for. If you build me a weapon.
+	await g.say('engineer', 'station.weaponFinallySomebodyNeedsMe'); //A weapon? Finally, somebody needs me!
+	await g.say('professor', 'station.afterDueDeliberationAgreed'); //After due deliberation... agreed.
 	g.setFlag('weaponDeal');
 }
 
 export async function giveRareWood(g) {
 	await promiseWeapon(g);
 	g.take('rareWood');
-	await g.say('botanist', 'The rare wood! Look at the grain! Look at the rings!');
-	await g.say('engineer', 'And here is your weapon. A bullet launcher. It throws the bullets rather than firing them. Much safer for a botanical station.');
-	await g.say('engineer', 'There is a knife built in, like a bayonet. In case of a very stubborn plant.');
+	await g.say('botanist', 'station.rareWoodLookAtGrain'); //The rare wood! Look at the grain! Look at the rings!
+	await g.say('engineer', 'station.andHereIsYourWeapon'); //And here is your weapon. A bullet launcher. It throws the bullets rather than firing them. Much safer for a botanical station.
+	await g.say('engineer', 'station.thereIsKnifeBuilt'); //There is a knife built in, like a bayonet. In case of a very stubborn plant.
 	g.give('launcher');
 }
 

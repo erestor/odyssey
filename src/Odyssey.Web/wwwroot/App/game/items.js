@@ -5,8 +5,8 @@ import { readAdvert } from './pirate.js';
 export async function readLetter(g) {
 	g.sound('paper');
 	await g.say([
-		'"To Macrospore, New York. I have escaped. I know where your games go. Come to Brno. Napoleon, formerly of Excalibur."',
-		'His address is on the back. Brno. Wherever that is.'
+		'items.toMacrosporeNewYork', //"To Macrospore, New York. I have escaped. I know where your games go. Come to Brno. Napoleon, formerly of Excalibur."
+		'items.hisAddressIsOnBack' //His address is on the back. Brno. Wherever that is.
 	]);
 	g.setFlag('readLetter');
 }
@@ -14,7 +14,7 @@ export async function readLetter(g) {
 //icons are painted at 24x16 logical pixels; replace the painter with a path such as 'items/letter.png' once art exists
 export default {
 	letter: {
-		name: 'Napoleon\'s letter',
+		name: 'items.letter',
 		icon: context => {
 			polygon(context, [3, 4, 19, 2, 21, 13, 5, 14], '#e8e0c8', '#b8b098', 0.3);
 			rect(context, 7, 6, 9, 1, '#5a5a8a');
@@ -24,380 +24,380 @@ export default {
 		look: readLetter
 	},
 	briefcase: {
-		name: 'Briefcase',
+		name: 'items.briefcase',
 		icon: context => {
 			rect(context, 3, 5, 18, 10, '#3a2a1a');
 			rect(context, 3, 5, 18, 2, '#5a4028');
 			rect(context, 9, 2, 6, 3, '#2a1a10');
 			rect(context, 11, 8, 2, 2, '#c8a848');
 		},
-		look: g => g.say('The Macrospore briefcase. The new price list, for Mr. Olda\'s eyes only, and a review copy. Both sealed.')
+		look: g => g.say('items.macrosporeBriefcaseNewPriceList') //The Macrospore briefcase. The new price list, for Mr. Olda's eyes only, and a review copy. Both sealed.
 	},
 	wallet: {
-		name: 'Wallet',
+		name: 'items.wallet',
 		icon: context => {
 			rect(context, 5, 4, 14, 10, '#4a2a1a');
 			rect(context, 5, 4, 14, 2, '#6a4028');
 			rect(context, 15, 8, 4, 3, '#2a1a10');
 		},
-		look: g => g.say('As for expenses, bring receipts, he said.')
+		look: g => g.say('items.asForExpensesBringReceipts') //As for expenses, bring receipts, he said.
 	},
 	paper: {
-		name: 'Sheet of paper',
+		name: 'items.paper',
 		icon: context => polygon(context, [5, 2, 18, 2, 18, 15, 5, 15], '#f0e8d0', '#c8c0a8', 0.2),
-		look: g => g.say('A sheet of the Emperor\'s writing paper. There is plenty more.')
+		look: g => g.say('items.sheetOfEmperorsWritingPaper') //A sheet of the Emperor's writing paper. There is plenty more.
 	},
 	wax: {
-		name: 'Candle wax',
+		name: 'items.wax',
 		icon: context => {
 			ellipse(context, 12, 9, 6, 4, '#c02828');
 			ellipse(context, 11, 8, 3, 2, '#e04848');
 		},
-		look: g => g.say('A blob of red sealing wax from the Emperor\'s candles.'),
+		look: g => g.say('items.blobOfRedSealingWax'), //A blob of red sealing wax from the Emperor's candles.
 		combine: {
 			forgedLetter: async g => {
 				g.sound('stamp');
 				g.take('wax');
 				g.take('forgedLetter');
 				g.give('sealedLetter');
-				await g.say('I seal the letter and stamp the wax with a button of my coat. Very aristocratic.');
+				await g.say('items.iSealLetterAndStamp'); //I seal the letter and stamp the wax with a button of my coat. Very aristocratic.
 			}
 		}
 	},
 	forgedLetter: {
-		name: 'Forged letter',
+		name: 'items.forgedLetter',
 		icon: context => {
 			polygon(context, [3, 4, 19, 2, 21, 13, 5, 14], '#f0e8d0', '#c8c0a8', 0.2);
 			rect(context, 7, 6, 10, 1, '#4a3a6a');
 			rect(context, 7, 9, 8, 1, '#4a3a6a');
 		},
-		look: g => g.say('A letter in the lady\'s hand. It is still open.')
+		look: g => g.say('items.letterInLadysHand') //A letter in the lady's hand. It is still open.
 	},
 	sealedLetter: {
-		name: 'Sealed letter',
+		name: 'items.sealedLetter',
 		icon: context => {
 			polygon(context, [3, 4, 19, 2, 21, 13, 5, 14], '#f0e8d0', '#c8c0a8', 0.2);
 			ellipse(context, 12, 9, 3, 3, '#c02828');
 		},
-		look: g => g.say('A sealed letter in the lady\'s hand, for the colonel.')
+		look: g => g.say('items.sealedLetterInLadysHand') //A sealed letter in the lady's hand, for the colonel.
 	},
 
 	//Dolphine and Invex
 	floppy: {
-		name: 'Floppy disk',
+		name: 'items.floppy',
 		icon: paintDisk('#3a3a3a'),
-		look: g => g.say('The previous agent\'s floppy disk. Almost full of his files. Holiday reports, mostly.')
+		look: g => g.say('items.previousAgentsFloppyDiskAlmost') //The previous agent's floppy disk. Almost full of his files. Holiday reports, mostly.
 	},
 	floppies: {
-		name: 'Floppy disks',
+		name: 'items.floppies',
 		icon: context => {
 			rect(context, 4, 3, 16, 12, '#2050a0');
 			rect(context, 6, 1, 14, 12, '#3060c0');
 			rect(context, 10, 1, 6, 4, '#c8c8d0');
 		},
-		look: g => g.say('A box of ten empty floppy disks, formatted. On expenses.')
+		look: g => g.say('items.boxOfTenEmptyFloppy') //A box of ten empty floppy disks, formatted. On expenses.
 	},
 	ticket: {
-		name: 'Survey ticket',
+		name: 'items.ticket',
 		icon: context => {
 			rect(context, 4, 4, 16, 9, '#e8e0c8');
 			rect(context, 6, 6, 10, 1, '#5a5a8a');
 			rect(context, 6, 9, 8, 1, '#5a5a8a');
 		},
-		look: g => g.say('A survey ticket for the ESCOM prize draw, filled in.')
+		look: g => g.say('items.surveyTicketForEscomPrize') //A survey ticket for the ESCOM prize draw, filled in.
 	},
 	idCard: {
-		name: 'ID card',
+		name: 'items.idCard',
 		icon: context => {
 			rect(context, 3, 3, 18, 11, '#c8d8e8');
 			rect(context, 5, 5, 6, 7, '#8a7a6a');
 			rect(context, 13, 6, 6, 1, '#3a3a5a');
 			rect(context, 13, 9, 5, 1, '#3a3a5a');
 		},
-		look: g => g.say('Jiří Bezoš. The photo looks nothing like me. He is twice my size.')
+		look: g => g.say('items.jiriBezosPhotoLooksNothing') //Jiří Bezoš. The photo looks nothing like me. He is twice my size.
 	},
 	deed: {
-		name: 'Deed of gift',
+		name: 'items.deed',
 		icon: context => {
 			polygon(context, [5, 2, 18, 2, 18, 15, 5, 15], '#f0e8d0', '#c8c0a8', 0.2);
 			ellipse(context, 14, 12, 2, 2, '#c02828');
 		},
-		look: g => g.say('A deed of gift for a computer, the first prize from ESCOM. It will be delivered.')
+		look: g => g.say('items.deedOfGiftForComputer') //A deed of gift for a computer, the first prize from ESCOM. It will be delivered.
 	},
 	renderDisk: {
-		name: 'Disk with the render',
+		name: 'items.renderDisk',
 		icon: paintDisk('#3060c0'),
-		look: g => g.say('A copy of the render. The most beautiful woman at Invex, on a floppy disk.')
+		look: g => g.say('items.copyOfRenderMostBeautiful') //A copy of the render. The most beautiful woman at Invex, on a floppy disk.
 	},
 
 	//Ludwig, Kleinert and Haquel
 	waterPistol: {
-		name: 'Water pistol',
+		name: 'items.waterPistol',
 		icon: context => {
 			rect(context, 4, 5, 14, 5, '#40a040');
 			rect(context, 6, 10, 4, 5, '#40a040');
 			rect(context, 18, 6, 3, 2, '#2a7a2a');
 		},
-		look: g => g.say('A green water pistol. In bad light, to a short-sighted man, it might pass.')
+		look: g => g.say('items.greenWaterPistolInBad') //A green water pistol. In bad light, to a short-sighted man, it might pass.
 	},
 	receipt: {
-		name: 'Receipt',
+		name: 'items.receipt',
 		icon: context => {
 			rect(context, 7, 2, 10, 13, '#f0f0e8');
 			rect(context, 9, 5, 6, 1, '#5a5a8a');
 			rect(context, 9, 8, 5, 1, '#5a5a8a');
 			rect(context, 9, 11, 6, 1, '#c02828');
 		},
-		look: g => g.say('An Excalibur subscription receipt. "Paid in full, ten years in advance." Signed, Martin Ludwig.')
+		look: g => g.say('items.excaliburSubscriptionReceiptPaid') //An Excalibur subscription receipt. "Paid in full, ten years in advance." Signed, Martin Ludwig.
 	},
 	chipCard: {
-		name: 'Chip card',
+		name: 'items.chipCard',
 		icon: context => {
 			rect(context, 3, 4, 18, 10, '#d0c040');
 			rect(context, 6, 7, 4, 3, '#a08020');
 		},
-		look: g => g.say('Kleinert\'s chip card. It must open something.')
+		look: g => g.say('items.kleinertsChipCardItMust') //Kleinert's chip card. It must open something.
 	},
 	leaf: {
-		name: 'Leaf',
+		name: 'items.leaf',
 		icon: context => {
 			ellipse(context, 12, 8, 7, 4, '#a87030');
 			rect(context, 5, 8, 14, 1, '#6a4020');
 		},
-		look: g => g.say('A brown leaf from the park on Slovanské náměstí.')
+		look: g => g.say('items.brownLeafFromPark') //A brown leaf from the park on Slovanské náměstí.
 	},
 	brazilTicket: {
-		name: 'Ticket to Brazil',
+		name: 'items.brazilTicket',
 		icon: context => {
 			rect(context, 3, 4, 18, 9, '#e0e8f0');
 			rect(context, 3, 4, 5, 9, '#40a060');
 			rect(context, 10, 7, 8, 1, '#3a3a5a');
 		},
-		look: g => g.say('A plane ticket to Brazil, paid by a pile of leaves.')
+		look: g => g.say('items.planeTicketToBrazilPaid') //A plane ticket to Brazil, paid by a pile of leaves.
 	},
 	cash: {
-		name: 'Cash',
+		name: 'items.cash',
 		icon: context => {
 			rect(context, 4, 4, 16, 9, '#7aa06a');
 			ellipse(context, 12, 8, 3, 3, '#5a805a');
 		},
-		look: g => g.say('Haquel\'s cash. Slightly crumpled, and smelling of autumn.')
+		look: g => g.say('items.haquelsCashSlightlyCrumpled') //Haquel's cash. Slightly crumpled, and smelling of autumn.
 	},
 	coin: {
-		name: 'Coin',
+		name: 'items.coin',
 		icon: context => ellipse(context, 12, 8, 5, 5, '#d0b040', '#f0d060', 0.3),
-		look: g => g.say('A coin from Haquel. For emergencies, he said.')
+		look: g => g.say('items.coinFromHaquelForEmergencies') //A coin from Haquel. For emergencies, he said.
 	},
 
 	//Brazil
 	lithiumSulphate: {
-		name: 'Lithium sulphate',
+		name: 'items.lithiumSulphate',
 		icon: saltIcon('#f0f0f0'),
-		look: g => g.say('A little lithium sulphate from the lab.')
+		look: g => g.say('items.littleLithiumSulphateFromLab') //A little lithium sulphate from the lab.
 	},
 	copperSulphate: {
-		name: 'Copper sulphate',
+		name: 'items.copperSulphate',
 		icon: saltIcon('#3a7ac8'),
-		look: g => g.say('A little copper sulphate from the lab. Blue crystals.')
+		look: g => g.say('items.littleCopperSulphateFromLab') //A little copper sulphate from the lab. Blue crystals.
 	},
 	tableSalt: {
-		name: 'Table salt',
+		name: 'items.tableSalt',
 		icon: saltIcon('#e8e8e8'),
-		look: g => g.say('Table salt from the lab. The only chemical I could also put on chips.')
+		look: g => g.say('items.tableSaltFromLabOnly') //Table salt from the lab. The only chemical I could also put on chips.
 	},
 	potassiumChloride: {
-		name: 'Potassium chloride',
+		name: 'items.potassiumChloride',
 		icon: saltIcon('#e8e0f0'),
-		look: g => g.say('A little potassium chloride from the lab.')
+		look: g => g.say('items.littlePotassiumChlorideFromLab') //A little potassium chloride from the lab.
 	},
 	zinc: {
-		name: 'Zinc',
+		name: 'items.zinc',
 		icon: saltIcon('#8a8a90'),
-		look: g => g.say('Zinc shavings from the lab, for the battery.')
+		look: g => g.say('items.zincShavingsFromLab') //Zinc shavings from the lab, for the battery.
 	},
 	sulphuricAcid: {
-		name: 'Sulphuric acid',
+		name: 'items.sulphuricAcid',
 		icon: context => {
 			ellipse(context, 12, 14, 6, 6, '#e0d0a0');
 			rect(context, 10, 3, 4, 6, '#d0e0e8');
 			rect(context, 9, 2, 6, 2, '#8a8a8a');
 		},
-		look: g => g.say('A little sulphuric acid from the lab. I hold it at arm\'s length.')
+		look: g => g.say('items.littleSulphuricAcidFromLab') //A little sulphuric acid from the lab. I hold it at arm's length.
 	},
 	ammoniumChloride: {
-		name: 'Ammonium chloride',
+		name: 'items.ammoniumChloride',
 		icon: saltIcon('#f0f0f0'),
-		look: g => g.say('A little ammonium chloride from the lab, for the battery.')
+		look: g => g.say('items.littleAmmoniumChlorideFromLab') //A little ammonium chloride from the lab, for the battery.
 	},
 	carbonRod: {
-		name: 'Carbon rod',
+		name: 'items.carbonRod',
 		icon: context => {
 			rect(context, 11, 3, 3, 18, '#2a2a2a');
 			rect(context, 11, 3, 1, 18, '#5a5a5a');
 		},
-		look: g => g.say('A carbon rod from the lab. The plus pole, if I remember my chemistry. I don\'t.')
+		look: g => g.say('items.carbonRodFromLabPlus') //A carbon rod from the lab. The plus pole, if I remember my chemistry. I don't.
 	},
 	manganeseDioxide: {
-		name: 'Manganese dioxide',
+		name: 'items.manganeseDioxide',
 		icon: saltIcon('#2a2a2a'),
-		look: g => g.say('A little manganese dioxide from the lab. Black powder.')
+		look: g => g.say('items.littleManganeseDioxideFromLab') //A little manganese dioxide from the lab. Black powder.
 	},
 	fee: {
-		name: 'Review fee',
+		name: 'items.fee',
 		icon: context => {
 			rect(context, 4, 5, 16, 8, '#a0b090');
 			rect(context, 6, 7, 4, 4, '#7a8a6a');
 		},
-		look: g => g.say('Ludwig\'s fee for a review. Miserable, and exactly the price of a ticket to Brazil.')
+		look: g => g.say('items.ludwigsFeeForReviewMiserable') //Ludwig's fee for a review. Miserable, and exactly the price of a ticket to Brazil.
 	},
 	potatoes: {
-		name: 'Potatoes',
+		name: 'items.potatoes',
 		icon: context => {
 			ellipse(context, 8, 9, 4, 3, '#b8904a');
 			ellipse(context, 15, 7, 4, 3, '#a8803a');
 			ellipse(context, 13, 12, 4, 3, '#c09a52');
 		},
-		look: g => g.say('Five potatoes from the overturned truck.')
+		look: g => g.say('items.fivePotatoesFromOverturnedTruck') //Five potatoes from the overturned truck.
 	},
 	fish: {
-		name: 'Small fish',
+		name: 'items.fish',
 		icon: context => {
 			ellipse(context, 11, 8, 6, 3, '#8aa0b0');
 			rect(context, 16, 6, 3, 5, '#6a8090');
 		},
-		look: g => g.say('A small fish, fresh from the river.')
+		look: g => g.say('items.smallFishFreshFromRiver') //A small fish, fresh from the river.
 	},
 	ordinaryWood: {
-		name: 'Wood',
+		name: 'items.ordinaryWood',
 		icon: woodIcon('#8a6a3a'),
-		look: g => g.say('Ordinary wood from the village.')
+		look: g => g.say('items.ordinaryWoodFromVillage') //Ordinary wood from the village.
 	},
 	rareWood: {
-		name: 'Rare wood',
+		name: 'items.rareWood',
 		icon: woodIcon('#a03a2a'),
-		look: g => g.say('Wood of the rare tree. The villagers gave it to the man whose fire burns red.')
+		look: g => g.say('items.woodOfRareTreeVillagers') //Wood of the rare tree. The villagers gave it to the man whose fire burns red.
 	},
 	rod: {
-		name: 'Rod',
+		name: 'items.rod',
 		icon: context => {
 			rect(context, 3, 13, 18, 2, '#8a6a3a');
 			rect(context, 19, 3, 1, 10, '#c8c8c8');
 		},
-		look: g => g.say('The fisherman\'s rod.')
+		look: g => g.say('items.fishermansRod') //The fisherman's rod.
 	},
 	magazine: {
-		name: 'Magazine',
+		name: 'items.magazine',
 		icon: context => {
 			rect(context, 8, 3, 8, 12, '#3a3a3a');
 			rect(context, 9, 3, 6, 2, '#c8a040');
 		},
-		look: g => g.say('An ammunition magazine from the river. Still slightly bitten.'),
+		look: g => g.say('items.ammunitionMagazineFromRiverStill'), //An ammunition magazine from the river. Still slightly bitten.
 		combine: {
 			launcher: async g => {
 				g.sound('click');
 				g.take('magazine');
 				g.take('launcher');
 				g.give('loadedLauncher');
-				await g.say('The magazine clicks in. Now it has bullets to throw.');
+				await g.say('items.magazineClicksInNow'); //The magazine clicks in. Now it has bullets to throw.
 			}
 		}
 	},
 	launcher: {
-		name: 'Bullet launcher',
+		name: 'items.launcher',
 		icon: launcherIcon,
 		look: g => g.say(g.has('bayonet') ?
-			'A bullet launcher, without its bayonet. It still throws bullets, if I had any.' :
-			'A bullet launcher. It throws bullets rather than firing them, and has a bayonet built in.')
+			'items.bulletLauncherWithoutItsBayonet' : //A bullet launcher, without its bayonet. It still throws bullets, if I had any.
+			'items.bulletLauncherItThrowsBullets') //A bullet launcher. It throws bullets rather than firing them, and has a bayonet built in.
 	},
 	loadedLauncher: {
-		name: 'Loaded bullet launcher',
+		name: 'items.loadedLauncher',
 		icon: context => {
 			launcherIcon(context);
 			rect(context, 10, 10, 4, 5, '#3a3a3a');
 		},
-		look: g => g.say('The bullet launcher, loaded. Ready to throw.')
+		look: g => g.say('items.bulletLauncherLoadedReady') //The bullet launcher, loaded. Ready to throw.
 	},
 	pencils: {
-		name: 'Pencils',
+		name: 'items.pencils',
 		icon: context => {
 			for (let y = 5; y < 14; y += 3) {
 				rect(context, 4, y, 14, 2, '#e0c040');
 				rect(context, 18, y, 2, 2, '#f0d0a0');
 			}
 		},
-		look: g => g.say(g.flag('bakedPencils') ? 'One pencil left. The other three are a diamond now.' : 'Four pencils from the house. Sharpened, and ready for anything.'),
+		look: g => g.say(g.flag('bakedPencils') ? 'items.onePencilLeftOtherThree' : 'items.fourPencilsFromHouseSharpened'), //One pencil left. The other three are a diamond now. | Four pencils from the house. Sharpened, and ready for anything.
 		combine: {
 			strikeCaptainBox: async g => {
 				g.sound('pencil');
 				g.take('strikeCaptainBox');
 				g.give('sequelBox');
-				await g.say('A "II" after the title, and 1994 becomes 1995. Strike Captain II. Orion Systems should hire me.');
+				await g.say('items.iiAfterTitleAnd1994'); //A "II" after the title, and 1994 becomes 1995. Strike Captain II. Orion Systems should hire me.
 			},
 			recommendation: async g => {
 				g.sound('pencil');
 				g.take('recommendation');
 				g.give('filledRecommendation');
-				await g.say('My name, in my neatest capitals. Now I\'m a recommended gamer.');
+				await g.say('items.myNameInMyNeatest'); //My name, in my neatest capitals. Now I'm a recommended gamer.
 			},
 			registrationCard: async g => {
 				if (!g.flag('zephyrDone')) {
-					await g.say('The card wants the password from the end of the game. I haven\'t seen the end.');
+					await g.say('items.cardWantsPasswordFromEnd'); //The card wants the password from the end of the game. I haven't seen the end.
 					return;
 				}
 
 				g.sound('pencil');
 				g.take('registrationCard');
 				g.give('filledCard');
-				await g.say('The password from the end of Zephyr 3.0: CONTRAIL. Spectral Software can check it.');
+				await g.say('items.passwordFromEndOfZephyr'); //The password from the end of Zephyr 3.0: CONTRAIL. Spectral Software can check it.
 			},
 			badge: async g => {
 				g.sound('pencil');
 				g.take('badge');
 				g.give('softwareBadge');
-				await g.say('In my neatest capitals: "SOFTWARE". Now it\'s a Software Police badge. Almost.');
+				await g.say('items.inMyNeatestCapitalsSoftware'); //In my neatest capitals: "SOFTWARE". Now it's a Software Police badge. Almost.
 			},
 			leaf: async g => {
 				g.sound('pencil');
 				g.take('leaf');
 				g.give('leafNote');
-				await g.say('Something he cannot resist: "Your hundred blank disks have arrived."');
+				await g.say('items.somethingHeCannotResist'); //Something he cannot resist: "Your hundred blank disks have arrived."
 			}
 		}
 	},
 
 	//the Pirate
 	tearGas: {
-		name: 'Tear gas',
+		name: 'items.tearGas',
 		icon: context => {
 			rect(context, 8, 4, 8, 12, '#c03030');
 			rect(context, 10, 2, 4, 2, '#3a3a3a');
 		},
-		look: g => g.say('Tear gas from the pawnshop, on credit. Pledged against a water pistol.')
+		look: g => g.say('items.tearGasFromPawnshop') //Tear gas from the pawnshop, on credit. Pledged against a water pistol.
 	},
 	badge: {
-		name: 'Police badge',
+		name: 'items.badge',
 		icon: paintBadge,
-		look: g => g.say('A police badge from the pawnshop. Police of what, it doesn\'t say.')
+		look: g => g.say('items.policeBadgeFromPawnshopPolice') //A police badge from the pawnshop. Police of what, it doesn't say.
 	},
 	softwareBadge: {
-		name: 'Software Police badge',
+		name: 'items.softwareBadge',
 		icon: context => {
 			paintBadge(context);
 			rect(context, 8, 12, 8, 1, '#5a5a5a');
 		},
-		look: g => g.say('A police badge with "SOFTWARE" pencilled on it. From a distance, in bad light...')
+		look: g => g.say('items.policeBadgeWithSoftwarePencilled') //A police badge with "SOFTWARE" pencilled on it. From a distance, in bad light...
 	},
 	leafNote: {
-		name: 'Leaf with a message',
+		name: 'items.leafNote',
 		icon: context => {
 			ellipse(context, 12, 8, 7, 4, '#a87030');
 			rect(context, 8, 7, 8, 1, '#3a3a3a');
 			rect(context, 8, 9, 6, 1, '#3a3a3a');
 		},
-		look: g => g.say('"Your hundred blank disks have arrived." In pencil, on a leaf.')
+		look: g => g.say('items.yourHundredBlankDisksHave') //"Your hundred blank disks have arrived." In pencil, on a leaf.
 	},
 	newspaper: {
-		name: 'Newspaper',
+		name: 'items.newspaper',
 		icon: context => {
 			rect(context, 4, 3, 16, 12, '#e0dcc8');
 			rect(context, 6, 5, 12, 2, '#3a3a3a');
@@ -408,306 +408,306 @@ export default {
 		look: readAdvert
 	},
 	mask: {
-		name: 'Dolphin mask',
+		name: 'items.mask',
 		icon: context => {
 			ellipse(context, 12, 8, 8, 6, '#5a8ac8');
 			rect(context, 18, 8, 4, 2, '#5a8ac8');
 			rect(context, 8, 6, 2, 2, '#000');
 		},
-		look: g => g.say('A carnival mask of a dolphin. From a distance, and to Shadow, I am Dolphine.')
+		look: g => g.say('items.carnivalMaskOfDolphin') //A carnival mask of a dolphin. From a distance, and to Shadow, I am Dolphine.
 	},
 	bayonet: {
-		name: 'Bayonet',
+		name: 'items.bayonet',
 		icon: context => {
 			polygon(context, [4, 12, 16, 4, 18, 6, 6, 14], '#c8c8d0');
 			rect(context, 3, 12, 4, 3, '#5a3a1a');
 		},
-		look: g => g.say('The bayonet from the launcher.')
+		look: g => g.say('items.bayonetFromLauncher') //The bayonet from the launcher.
 	},
 
 	//Act 2
 	cheque: {
-		name: 'Cheque',
+		name: 'items.cheque',
 		icon: context => {
 			rect(context, 3, 5, 18, 9, '#e8e0c0');
 			rect(context, 5, 7, 8, 1, '#5a5a8a');
 			polygon(context, [10, 12, 14, 9, 19, 12, 15, 11], '#2a2a6a');
 		},
-		look: g => g.say('Peter Lee\'s cheque, signed with a kung fu flourish. Half of the signature is a footprint.')
+		look: g => g.say('items.peterLeesChequeSigned') //Peter Lee's cheque, signed with a kung fu flourish. Half of the signature is a footprint.
 	},
 	strikeCaptainBox: {
-		name: 'Strike Captain box',
+		name: 'items.strikeCaptainBox',
 		icon: context => paintGameBox(context, '#3060c0'),
-		look: g => g.say('An empty box of Strike Captain, Orion Systems, 1994. A display copy for the shops.')
+		look: g => g.say('items.emptyBoxOfStrikeCaptain') //An empty box of Strike Captain, Orion Systems, 1994. A display copy for the shops.
 	},
 	sequelBox: {
-		name: 'Strike Captain II box',
+		name: 'items.sequelBox',
 		icon: context => {
 			paintGameBox(context, '#3060c0');
 			rect(context, 14, 4, 1, 4, '#f0f0f0');
 			rect(context, 16, 4, 1, 4, '#f0f0f0');
 		},
-		look: g => g.say('Strike Captain II, 1995. In pencil, but very convincing. And very empty.')
+		look: g => g.say('items.strikeCaptainIi1995') //Strike Captain II, 1995. In pencil, but very convincing. And very empty.
 	},
 	recommendation: {
-		name: 'Gamer\'s recommendation',
+		name: 'items.recommendation',
 		icon: paintCard,
-		look: g => g.say('A gamer\'s recommendation with a penguin stamp. The name is left blank.')
+		look: g => g.say('items.gamersRecommendationWithPenguinStamp') //A gamer's recommendation with a penguin stamp. The name is left blank.
 	},
 	filledRecommendation: {
-		name: 'Gamer\'s recommendation',
+		name: 'items.filledRecommendation',
 		icon: context => {
 			paintCard(context);
 			rect(context, 6, 11, 8, 1, '#3a3a3a');
 		},
-		look: g => g.say('A gamer\'s recommendation with a penguin stamp, made out to me. For Bob.')
+		look: g => g.say('items.gamersRecommendationWithPenguinStampMade') //A gamer's recommendation with a penguin stamp, made out to me. For Bob.
 	},
 	registrationCard: {
-		name: 'Registration card',
+		name: 'items.registrationCard',
 		icon: paintRegistration,
-		look: g => g.say('"Register your copy of Zephyr 3.0 and join our elite pilots. Enter the password shown at the end of the game."')
+		look: g => g.say('items.registerYourCopyOfZephyr') //"Register your copy of Zephyr 3.0 and join our elite pilots. Enter the password shown at the end of the game."
 	},
 	filledCard: {
-		name: 'Registration card',
+		name: 'items.filledCard',
 		icon: context => {
 			paintRegistration(context);
 			rect(context, 7, 11, 10, 1, '#3a3a3a');
 		},
-		look: g => g.say('The registration card of Zephyr 3.0, with the password from the end of the game. Ready to post.')
+		look: g => g.say('items.registrationCardOfZephyr3') //The registration card of Zephyr 3.0, with the password from the end of the game. Ready to post.
 	},
 	invitation: {
-		name: 'Invitation',
+		name: 'items.invitation',
 		icon: context => {
 			rect(context, 3, 4, 18, 11, '#f0e8d8');
 			rect(context, 3, 4, 18, 1, '#5a8ac8');
 			rect(context, 10, 8, 4, 3, '#c02020');
 		},
-		look: g => g.say('Spectral Software invites "an elite pilot" to tour their headquarters. No name, just warm words.')
+		look: g => g.say('items.spectralSoftwareInvitesElitePilot') //Spectral Software invites "an elite pilot" to tour their headquarters. No name, just warm words.
 	},
 	film: {
-		name: 'Neon Rain',
+		name: 'items.film',
 		icon: context => {
 			rect(context, 4, 3, 16, 11, '#1a1a1a');
 			rect(context, 6, 5, 12, 7, '#30c0a0');
 			rect(context, 8, 6, 1, 5, '#a0f0ff');
 			rect(context, 13, 7, 1, 4, '#a0f0ff');
 		},
-		look: g => g.say('"Neon Rain", a cyberpunk film on VHS from Video-Boss. Rewind before returning.')
+		look: g => g.say('items.neonRainCyberpunkFilm') //"Neon Rain", a cyberpunk film on VHS from Video-Boss. Rewind before returning.
 	},
 	cassette: {
-		name: 'Cassette',
+		name: 'items.cassette',
 		icon: context => {
 			rect(context, 4, 4, 16, 10, '#3a3a3a');
 			rect(context, 6, 5, 12, 4, '#f0e8d0');
 			ellipse(context, 9, 11, 1, 1, '#c8c8c8');
 			ellipse(context, 15, 11, 1, 1, '#c8c8c8');
 		},
-		look: g => g.say('A cassette labelled "Mixtape 1989". The previous agent\'s handwriting. Three song titles, then nothing.')
+		look: g => g.say('items.cassetteLabelledMixtape1989Previous') //A cassette labelled "Mixtape 1989". The previous agent's handwriting. Three song titles, then nothing.
 	},
 	jacket: {
-		name: 'Jacket',
+		name: 'items.jacket',
 		icon: context => {
 			polygon(context, [6, 2, 18, 2, 21, 15, 3, 15], '#6a5a3a');
 			polygon(context, [9, 2, 12, 9, 15, 2], '#e8e0d0');
 			rect(context, 11, 10, 2, 5, '#4a3a22');
 		},
-		look: g => g.say('The previous agent\'s jacket. Tweed, with leather elbows. In it I look like a man with money.')
+		look: g => g.say('items.previousAgentsJacketTweed') //The previous agent's jacket. Tweed, with leather elbows. In it I look like a man with money.
 	},
 	orderForm: {
-		name: 'Order form',
+		name: 'items.orderForm',
 		icon: context => {
 			rect(context, 5, 2, 14, 13, '#f0f0e8');
 			for (let y = 5; y < 13; y += 3)
 				rect(context, 7, y, 10, 1, '#8a8a9a');
 		},
-		look: g => g.say('An order form for one ticket to New York, one way, made out to Mr. Marinel Smith. Method of payment: blank.')
+		look: g => g.say('items.orderFormForOneTicket') //An order form for one ticket to New York, one way, made out to Mr. Marinel Smith. Method of payment: blank.
 	},
 	nyTicket: {
-		name: 'Ticket to New York',
+		name: 'items.nyTicket',
 		icon: context => {
 			rect(context, 3, 4, 18, 9, '#e8e8f0');
 			rect(context, 3, 4, 5, 9, '#3a5a9a');
 			rect(context, 10, 6, 8, 1, '#5a5a5a');
 			rect(context, 10, 9, 6, 1, '#5a5a5a');
 		},
-		look: g => g.say('A ticket to New York in my name. Everything on it is in order, except the PAID stamp, which is missing.')
+		look: g => g.say('items.ticketToNewYork') //A ticket to New York in my name. Everything on it is in order, except the PAID stamp, which is missing.
 	},
 	file: {
-		name: 'File',
+		name: 'items.file',
 		icon: context => {
 			rect(context, 4, 7, 13, 3, '#9a9aa0');
 			rect(context, 17, 7, 4, 3, '#5a3a1a');
 		},
-		look: g => g.say('A file, baked into prison bread. Somebody in this prison likes old films.')
+		look: g => g.say('items.fileBakedIntoPrisonBread') //A file, baked into prison bread. Somebody in this prison likes old films.
 	},
 	colaCan: {
-		name: 'Cola can',
+		name: 'items.colaCan',
 		icon: context => {
 			rect(context, 8, 3, 8, 12, '#c02020');
 			rect(context, 8, 3, 8, 1, '#c8c8c8');
 			rect(context, 9, 7, 6, 2, '#f0f0f0');
 		},
-		look: g => g.say('An empty can of Coca-Cola from a rich man\'s trash. It still smells of the real thing.')
+		look: g => g.say('items.emptyCanOfCocaCola') //An empty can of Coca-Cola from a rich man's trash. It still smells of the real thing.
 	},
 
 	//Uvula and Cpt. Vlada
 	savings: {
-		name: 'Money',
+		name: 'items.savings',
 		icon: paintMoney,
-		look: g => g.say(g.flag('soldEarly') ? 'What is left of the pillow money after the exchange had its way with it.' : 'The previous agent\'s savings, out of the pillow. Early retirement, my foot.')
+		look: g => g.say(g.flag('soldEarly') ? 'items.whatIsLeftOfPillow' : 'items.previousAgentsSavingsOut') //What is left of the pillow money after the exchange had its way with it. | The previous agent's savings, out of the pillow. Early retirement, my foot.
 	},
 	shares: {
-		name: 'Shares',
+		name: 'items.shares',
 		icon: context => {
 			rect(context, 4, 3, 16, 12, '#e8e0c0');
 			rect(context, 6, 5, 12, 2, '#3a6a3a');
 			rect(context, 6, 9, 9, 1, '#8a8a7a');
 			rect(context, 6, 11, 11, 1, '#8a8a7a');
 		},
-		look: g => g.say('Shares, printed on very good paper. Which is something, as the price falls.')
+		look: g => g.say('items.sharesPrintedOnVeryGood') //Shares, printed on very good paper. Which is something, as the price falls.
 	},
 	fortune: {
-		name: 'Fortune',
+		name: 'items.fortune',
 		icon: context => {
 			paintMoney(context);
 			rect(context, 2, 12, 20, 3, '#3a7a3a');
 		},
-		look: g => g.say('A fortune, from shares that soared. Gold has never been cheaper, they say.')
+		look: g => g.say('items.fortuneFromSharesThatSoared') //A fortune, from shares that soared. Gold has never been cheaper, they say.
 	},
 	gold: {
-		name: 'Pile of gold',
+		name: 'items.gold',
 		icon: context => {
 			polygon(context, [2, 15, 8, 5, 16, 5, 22, 15], '#e0b030');
 			rect(context, 9, 7, 6, 2, '#f8e070');
 		},
-		look: g => g.say('A pile of gold, bought cheap. Heavy, and getting heavier.')
+		look: g => g.say('items.pileOfGoldBoughtCheap') //A pile of gold, bought cheap. Heavy, and getting heavier.
 	},
 	diamond: {
-		name: 'Diamond',
+		name: 'items.diamond',
 		icon: context => {
 			polygon(context, [7, 6, 17, 6, 20, 9, 12, 16, 4, 9], '#c8f0ff');
 			rect(context, 9, 7, 6, 1, '#ffffff');
 		},
-		look: g => g.say('A small diamond, from three pencils and a very bad day in the kiln.')
+		look: g => g.say('items.smallDiamondFromThreePencils') //A small diamond, from three pencils and a very bad day in the kiln.
 	},
 	iceTray: {
-		name: 'Ice cube tray',
+		name: 'items.iceTray',
 		icon: context => paintTray(context, '#c0e8f8'),
-		look: g => g.say('A plastic ice cube tray. Uvula kept his jewels sorted in it, one per compartment. Worthless now, he says.')
+		look: g => g.say('items.plasticIceCubeTrayUvula') //A plastic ice cube tray. Uvula kept his jewels sorted in it, one per compartment. Worthless now, he says.
 	},
 	pizza: {
-		name: 'Pizza',
+		name: 'items.pizza',
 		icon: context => {
 			rect(context, 3, 5, 18, 10, '#f0f0e8');
 			rect(context, 3, 5, 18, 2, '#c02020');
 		},
-		look: g => g.say('A pizza in a box, still warm. It isn\'t for me. A captain gets it, with cola.')
+		look: g => g.say('items.pizzaInBoxStillWarm') //A pizza in a box, still warm. It isn't for me. A captain gets it, with cola.
 	},
 	pepsi: {
-		name: 'Pepsi',
+		name: 'items.pepsi',
 		icon: context => {
 			rect(context, 8, 3, 8, 12, '#2050c0');
 			rect(context, 8, 3, 8, 1, '#c8c8c8');
 			ellipse(context, 12, 9, 2, 2, '#f0f0f0');
 		},
-		look: g => g.say('A cold Pepsi from the ice box. Liquid, brown and fizzy. To a civilian, the same thing.'),
+		look: g => g.say('items.coldPepsiFromIceBox'), //A cold Pepsi from the ice box. Liquid, brown and fizzy. To a civilian, the same thing.
 		combine: {
 			colaCan: async g => {
 				g.sound('fizz');
 				g.take('pepsi');
 				g.take('colaCan');
 				g.give('filledCan');
-				await g.say('Pepsi, poured into the Coca-Cola can. On the outside, the real thing.');
+				await g.say('items.pepsiPouredIntoCocaCola'); //Pepsi, poured into the Coca-Cola can. On the outside, the real thing.
 			}
 		}
 	},
 	filledCan: {
-		name: 'Full cola can',
+		name: 'items.filledCan',
 		icon: context => {
 			rect(context, 8, 3, 8, 12, '#c02020');
 			rect(context, 8, 3, 8, 1, '#c8c8c8');
 			rect(context, 9, 7, 6, 2, '#f0f0f0');
 			rect(context, 11, 2, 2, 1, '#2050c0');
 		},
-		look: g => g.say('A Coca-Cola can, full of Pepsi. A captain will never know. I hope.')
+		look: g => g.say('items.cocaColaCanFull') //A Coca-Cola can, full of Pepsi. A captain will never know. I hope.
 	},
 
 	//Ice and Andrew: ice for Ice's window, water for the electrician, and the spare key from under Andrew's doormat
 	bottle: {
-		name: 'Empty bottle',
+		name: 'items.bottle',
 		icon: context => paintBottle(context, null),
-		look: g => g.say('An empty bottle, kept cold in the fridge. The previous agent\'s idea of a full fridge.')
+		look: g => g.say('items.emptyBottleKeptCold') //An empty bottle, kept cold in the fridge. The previous agent's idea of a full fridge.
 	},
 	waterBottle: {
-		name: 'Bottle of water',
+		name: 'items.waterBottle',
 		icon: context => paintBottle(context, '#60a0e0'),
-		look: g => g.say('A bottle of Prague tap water. Conducts electricity nicely, I\'m told.')
+		look: g => g.say('items.bottleOfPragueTapWater') //A bottle of Prague tap water. Conducts electricity nicely, I'm told.
 	},
 	waterTray: {
-		name: 'Tray of water',
+		name: 'items.waterTray',
 		icon: context => paintTray(context, '#60a0e0'),
-		look: g => g.say('The ice cube tray, full of water. It wants a night in the fridge.')
+		look: g => g.say('items.iceCubeTrayFull') //The ice cube tray, full of water. It wants a night in the fridge.
 	},
 	iceCubes: {
-		name: 'Ice cubes',
+		name: 'items.iceCubes',
 		icon: context => paintTray(context, '#f0f8ff'),
-		look: g => g.say('A tray of ice cubes, frozen hard. Small, cold, and from a distance it knocks like a fan.')
+		look: g => g.say('items.trayOfIceCubesFrozen') //A tray of ice cubes, frozen hard. Small, cold, and from a distance it knocks like a fan.
 	},
 	key: {
-		name: 'Key',
+		name: 'items.key',
 		icon: context => {
 			rect(context, 4, 7, 6, 6, '#a08040');
 			rect(context, 10, 9, 10, 2, '#a08040');
 			rect(context, 16, 11, 2, 3, '#a08040');
 			rect(context, 6, 9, 2, 2, '#4a3a20');
 		},
-		look: g => g.say('Andrew\'s spare key, from under the doormat. Rusty: he never needed it.')
+		look: g => g.say('items.andrewsSpareKeyFromUnder') //Andrew's spare key, from under the doormat. Rusty: he never needed it.
 	},
 	deadReceiver: {
-		name: 'Dead receiver',
+		name: 'items.deadReceiver',
 		icon: context => paintReceiver(context, '#2a2a2a'),
-		look: g => g.say('Andrew\'s old radio receiver. The blackout killed it, just before tonight\'s broadcast. It smells of it, too.')
+		look: g => g.say('items.andrewsOldRadioReceiverBlackout') //Andrew's old radio receiver. The blackout killed it, just before tonight's broadcast. It smells of it, too.
 	},
 	receiver: {
-		name: 'Receiver',
+		name: 'items.receiver',
 		icon: context => paintReceiver(context, '#2a2a2a'),
-		look: g => g.say('Andrew\'s receiver, rebuilt by Fuk. It wants a battery nobody has made for thirty years.')
+		look: g => g.say('items.andrewsReceiverRebuiltByFuk') //Andrew's receiver, rebuilt by Fuk. It wants a battery nobody has made for thirty years.
 	},
 	copperWire: {
-		name: 'Copper wire',
+		name: 'items.copperWire',
 		icon: context => {
 			rect(context, 4, 14, 6, 2, '#c87a3a');
 			rect(context, 8, 10, 6, 2, '#c87a3a');
 			rect(context, 12, 6, 6, 2, '#c87a3a');
 			rect(context, 16, 4, 2, 4, '#e09a5a');
 		},
-		look: g => g.say('A copper wire from Fuk, for the terminals of a battery I don\'t have yet.')
+		look: g => g.say('items.copperWireFromFuk') //A copper wire from Fuk, for the terminals of a battery I don't have yet.
 	},
 	battery: {
-		name: 'Battery',
+		name: 'items.battery',
 		icon: context => {
 			rect(context, 7, 4, 10, 16, '#8a8a90');
 			rect(context, 7, 4, 10, 3, '#c87a3a');
 			rect(context, 11, 2, 2, 2, '#3a3a3a');
 			rect(context, 9, 10, 6, 4, '#3a3a3a');
 		},
-		look: g => g.say('A home-made battery. It looks like a sausage, but it hums.'),
+		look: g => g.say('items.homeMadeBatteryItLooks'), //A home-made battery. It looks like a sausage, but it hums.
 		combine: {
 			receiver: async g => {
 				g.sound('crackle');
 				g.take('battery');
 				g.take('receiver');
 				g.give('workingReceiver');
-				await g.say('The battery goes in, with a little persuasion. A crackle, then a hiss. It works!');
+				await g.say('items.batteryGoesInWithLittle'); //The battery goes in, with a little persuasion. A crackle, then a hiss. It works!
 			}
 		}
 	},
 	workingReceiver: {
-		name: 'Working receiver',
+		name: 'items.workingReceiver',
 		icon: context => paintReceiver(context, '#40c040'),
 		look: g => g.say(g.flag('radioDone') ?
-			'The receiver. The Richard John Night Show comes on every night, at midnight.' :
-			'The receiver works. Andrew listened to the radio at night.')
+			'items.receiverRichardJohnNightShow' : //The receiver. The Richard John Night Show comes on every night, at midnight.
+			'items.receiverWorksAndrewListened') //The receiver works. Andrew listened to the radio at night.
 	}
 };
 

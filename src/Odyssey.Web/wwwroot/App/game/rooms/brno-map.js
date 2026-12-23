@@ -36,7 +36,7 @@ const ink = '#2a2418';
 //Napoleon's house once the letter is read, and the other places once the story names them.
 //Act 2 keeps only the station, Invex, the school and Video-Boss.
 const map = {
-	name: 'Brno',
+	name: 'rooms.brnoMap',
 	music: 'brno',
 	map: true,
 	background: paintBackground,
@@ -52,132 +52,132 @@ const map = {
 		},
 		place({
 			id: 'station',
-			name: 'Train to Prague',
-			label: 'Station',
+			name: 'brnoMap.station',
+			label: 'brnoMap.stationLabel',
 			x: 160,
 			y: 150,
 			picture: paintStation,
-			look: 'Brno main station. Trains to Prague leave all the time.',
+			look: 'brnoMap.brnoMainStationTrains', //Brno main station. Trains to Prague leave all the time.
 			interact: async g => {
 				g.sound('train');
-				await g.cutscene(() => g.narrate('By train to Prague...'));
+				await g.cutscene(() => g.narrate('brnoMap.byTrainToPrague')); //By train to Prague...
 				await g.goTo('pragueMap');
 			}
 		}),
 		place({
 			id: 'napoleon',
-			name: 'Napoleon\'s house',
-			label: 'Napoleon',
+			name: 'brnoMap.napoleon',
+			label: 'brnoMap.napoleonLabel',
 			x: 94,
 			y: 66,
 			visible: g => inAct1(g) && g.flag('readLetter'),
-			look: 'The address from the back of Napoleon\'s letter.',
+			look: 'brnoMap.addressFromBackOfNapoleons', //The address from the back of Napoleon's letter.
 			exit: { room: 'napoleonHouse', entry: 'street' }
 		}),
 		place({
 			id: 'street',
-			name: 'Street',
-			label: 'Street',
+			name: 'brnoMap.street',
+			label: 'brnoMap.street',
 			x: 164,
 			y: 86,
 			picture: paintStreet,
 			visible: inAct1,
-			look: 'The shopping street, with a phone booth, a directory, a shop, a pawnshop and a newsstand.',
+			look: 'brnoMap.shoppingStreetWithPhoneBooth', //The shopping street, with a phone booth, a directory, a shop, a pawnshop and a newsstand.
 			exit: { room: 'street', entry: 'map' }
 		}),
 		place({
 			id: 'invex',
-			name: 'Invex',
-			label: 'Invex',
+			name: 'brnoMap.invex',
+			label: 'brnoMap.invex',
 			x: 30,
 			y: 104,
 			picture: paintPavilion,
-			look: 'Invex, the computer fair at the Brno exhibition centre.',
+			look: 'brnoMap.invexComputerFairAtBrno', //Invex, the computer fair at the Brno exhibition centre.
 			exit: { room: 'invexMap' }
 		}),
 		place({
 			id: 'school',
-			name: 'Slovanské náměstí',
-			label: 'School',
+			name: 'brnoMap.school',
+			label: 'brnoMap.schoolLabel',
 			x: 142,
 			y: 10,
 			picture: paintSchool,
-			look: 'Slovanské náměstí, with the grammar school and a park.',
+			look: 'brnoMap.slovanskeNamestiWithGrammarSchool', //Slovanské náměstí, with the grammar school and a park.
 			exit: { room: 'square', entry: 'map' }
 		}),
 		place({
 			id: 'videoBoss',
-			name: 'Video-Boss',
-			label: 'Video-Boss',
+			name: 'brnoMap.videoBoss',
+			label: 'brnoMap.videoBoss',
 			x: 218,
 			y: 100,
 			picture: context => paintShop(context, '#c03030'),
-			look: 'The Video-Boss video rental, in the centre of Brno.',
+			look: 'brnoMap.videoBossVideoRental', //The Video-Boss video rental, in the centre of Brno.
 			exit: { room: 'videoBossOutside', entry: 'map' }
 		}),
 		place({
 			id: 'ruska',
-			name: 'Ruská',
-			label: 'Ruská',
+			name: 'brnoMap.ruska',
+			label: 'brnoMap.ruska',
 			x: 206,
 			y: 30,
 			picture: paintStreet,
 			visible: g => inAct1(g) && g.flag('dreamDone'),
-			look: 'Ruská, where Ted Johnson walks around all day.',
+			look: 'brnoMap.ruskaWhereTedJohnsonWalks', //Ruská, where Ted Johnson walks around all day.
 			exit: { room: 'ruska', entry: 'map' }
 		}),
 		place({
 			id: 'silver',
-			name: 'Silver\'s block of flats',
-			label: 'Silver',
+			name: 'brnoMap.silver',
+			label: 'brnoMap.silverLabel',
 			x: 26,
 			y: 152,
 			picture: paintBlock,
 			visible: g => inAct1(g) && g.flag('tedComing'),
-			look: 'The block of flats where Silver lives.',
+			look: 'brnoMap.blockOfFlatsWhereSilver', //The block of flats where Silver lives.
 			exit: { room: 'silverBlock', entry: 'map' }
 		}),
 		place({
 			id: 'dolphine',
-			name: 'Dolphine\'s house',
-			label: 'Dolphine',
+			name: 'brnoMap.dolphine',
+			label: 'brnoMap.dolphineLabel',
 			x: 222,
 			y: 156,
 			picture: paintShack,
 			visible: g => inAct1(g) && g.flag('knowsDolphine'),
-			look: 'Dolphine\'s shack. The big shot lives modestly.',
+			look: 'brnoMap.dolphinesShackBigShotLives', //Dolphine's shack. The big shot lives modestly.
 			exit: { room: 'dolphineHouse', entry: 'map' }
 		}),
 		place({
 			id: 'cejl',
-			name: 'Cejl',
-			label: 'Cejl',
+			name: 'brnoMap.cejl',
+			label: 'brnoMap.cejl',
 			x: 262,
 			y: 58,
 			picture: paintStreet,
 			visible: g => inAct1(g) && g.flag('knowsLudwig'),
-			look: 'Cejl, on the way to Martin Ludwig. Lovely neighbourhood, I hear.',
+			look: 'brnoMap.cejlOnWayToMartin', //Cejl, on the way to Martin Ludwig. Lovely neighbourhood, I hear.
 			exit: { room: 'cejl', entry: 'map' }
 		}),
 		place({
 			id: 'haquel',
-			name: 'Haquel\'s villa',
-			label: 'Haquel',
+			name: 'brnoMap.haquel',
+			label: 'brnoMap.haquelLabel',
 			x: 50,
 			y: 30,
 			picture: paintVilla,
 			visible: g => inAct1(g) && g.flag('knowsHaquel'),
-			look: 'The villa of Haquel P. Tickwa, from the phone directory.',
+			look: 'brnoMap.villaOfHaquelPTickwa', //The villa of Haquel P. Tickwa, from the phone directory.
 			exit: { room: 'haquelVilla', entry: 'map' }
 		}),
 		place({
 			id: 'charvatska',
-			name: 'Charvatská',
-			label: 'Charvatská',
+			name: 'brnoMap.charvatska',
+			label: 'brnoMap.charvatska',
 			x: 252,
 			y: 8,
 			visible: g => inAct1(g) && g.flag('knowsCharvatska'),
-			look: 'The house on Charvatská that Shadow named.',
+			look: 'brnoMap.houseOnCharvatskaThatShadow', //The house on Charvatská that Shadow named.
 			exit: { room: 'charvatska', entry: 'map' }
 		})
 	]

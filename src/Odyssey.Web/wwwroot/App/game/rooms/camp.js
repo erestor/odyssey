@@ -18,14 +18,14 @@ const guarded = g => !g.flag('guardInPit'),
 	trapAt = [186, 127],
 	night = ['#10241c', '#1c3c28', '#34603c'],
 	bush = {
-		name: 'Bush',
+		name: 'camp.bush',
 		x: 170,
 		y: 96,
 		width: 36,
 		height: 23,
 		baseline: 2,
 		draw: paintBush,
-		look: g => g.say('A thick bush. In the jungle, something is always rustling.')
+		look: g => g.say('camp.thickBushInJungleSomething') //A thick bush. In the jungle, something is always rustling.
 	},
 	//milliseconds between two bullets, their flight, and how long the bush shakes after them
 	bullets = 3,
@@ -44,7 +44,7 @@ let shotAt = -Infinity,
 	fallAt = Infinity;
 
 export default {
-	name: 'Terrorist camp',
+	name: 'rooms.camp',
 	music: 'tension',
 	//between the huts the ground is open as far as the trap at the back
 	walkArea: [0, 156, 168, 156, 176, 137, 204, 137, 212, 156, 320, 156, 320, 199, 0, 199],
@@ -96,26 +96,26 @@ export default {
 			baseline: 200,
 			draw: paintNearLeaves
 		},
-		jungleExit('map', 'Jungle', 'left'),
+		jungleExit('map', 'camp.jungle', 'left'),
 		{
 			id: 'huts',
-			name: 'Huts',
+			name: 'camp.huts',
 			x: 20,
 			y: 86,
 			width: 132,
 			height: 66,
-			look: g => g.say('Two huts full of snoring. The terrorists sleep.'),
-			interact: g => g.say('Let sleeping terrorists lie.')
+			look: g => g.say('camp.twoHutsFullOfSnoring'), //Two huts full of snoring. The terrorists sleep.
+			interact: g => g.say('camp.letSleepingTerroristsLie') //Let sleeping terrorists lie.
 		},
 		{
 			id: 'litHut',
-			name: 'Lit hut',
+			name: 'camp.litHut',
 			x: 212,
 			y: 82,
 			width: 78,
 			height: 74,
 			walkTo: { x: 230, y: 170, dir: 'E' },
-			look: g => g.say('The third hut, with a lamp burning. Somebody is reading in there.'),
+			look: g => g.say('camp.thirdHutWithLampBurning'), //The third hut, with a lamp burning. Somebody is reading in there.
 			interact: g => talkToDundy(g)
 		},
 		{
@@ -124,10 +124,10 @@ export default {
 			visible: guarded,
 			//behind the big leaves in the corner, where the guard cannot see him
 			walkTo: { x: 42, y: 198, dir: 'E' },
-			interact: g => g.say('It\'s right out in the open. The guard would see me.'),
+			interact: g => g.say('camp.itsRightOutInOpen'), //It's right out in the open. The guard would see me.
 			useItem: {
 				loadedLauncher: throwBullets,
-				launcher: g => g.say('The launcher is empty.')
+				launcher: g => g.say('camp.launcherIsEmpty') //The launcher is empty.
 			}
 		},
 		{
@@ -135,11 +135,11 @@ export default {
 			id: 'unguardedBush',
 			visible: g => !guarded(g),
 			walkTo: { x: 202, y: 138, dir: 'N' },
-			interact: g => g.say('Thorns. No, thank you.')
+			interact: g => g.say('camp.thornsNoThankYou') //Thorns. No, thank you.
 		},
 		{
 			id: 'pit',
-			name: 'Pit',
+			name: 'camp.pit',
 			x: 168,
 			y: 119,
 			width: 36,
@@ -148,38 +148,38 @@ export default {
 			visible: g => !guarded(g),
 			draw: paintPit,
 			walkTo: { x: 202, y: 138, dir: 'W' },
-			look: g => g.say('A jaguar trap. The guard forgot about it. Now he remembers.'),
-			interact: g => g.say('guard', 'Get me out of here!')
+			look: g => g.say('camp.jaguarTrapGuardForgotAbout'), //A jaguar trap. The guard forgot about it. Now he remembers.
+			interact: g => g.say('guard', 'camp.getMeOutOfHere') //Get me out of here!
 		}
 	]
 };
 
 export async function talkToDundy(g) {
 	if (guarded(g)) {
-		await g.say('guard', 'Hey! Nobody goes near the prisoner.');
+		await g.say('guard', 'camp.heyNobodyGoesNearPrisoner'); //Hey! Nobody goes near the prisoner.
 		return;
 	}
 
-	await g.say('dundy', 'Oh, hello. Have you come to rescue me? Splendid. One moment, I\'ll finish the chapter.');
-	await g.say('You\'re tied up.');
-	await g.say('dundy', 'Yes, it makes turning the pages a nuisance.');
+	await g.say('dundy', 'camp.ohHelloHaveYouCome'); //Oh, hello. Have you come to rescue me? Splendid. One moment, I'll finish the chapter.
+	await g.say('camp.youreTiedUp'); //You're tied up.
+	await g.say('dundy', 'camp.yesItMakesTurningPages'); //Yes, it makes turning the pages a nuisance.
 }
 
 //the launcher comes apart for the bayonet
 export async function takeApart(g) {
 	if (guarded(g)) {
-		await g.say('guard', 'Hey! Nobody goes near the prisoner.');
+		await g.say('guard', 'camp.heyNobodyGoesNearPrisoner'); //Hey! Nobody goes near the prisoner.
 		return;
 	}
 
 	if (g.has('bayonet')) {
-		await g.say('The bayonet is off already. Now the ropes.');
+		await g.say('camp.bayonetIsOffAlreadyNow'); //The bayonet is off already. Now the ropes.
 		return;
 	}
 
-	await g.say('The ropes want a blade. The launcher has one built in.');
+	await g.say('camp.ropesWantBladeLauncherHas'); //The ropes want a blade. The launcher has one built in.
 	g.sound('bayonet');
-	await g.narrate('Marinel takes the launcher apart. The bayonet comes off.');
+	await g.narrate('camp.marinelTakesLauncherApartBayonet'); //Marinel takes the launcher apart. The bayonet comes off.
 	g.give('bayonet');
 }
 
@@ -187,14 +187,14 @@ export async function takeApart(g) {
 export async function cutFree(g) {
 	await g.cutscene(async () => {
 		g.sound('ropes');
-		await g.narrate('Marinel cuts the ropes.');
-		await g.say('dundy', 'Free! Haquel sent you? Of course he did. Did I ever tell you about the time in Lima...');
-		await g.narrate('On the flight home Dundy talks without stopping.');
-		await g.say('dundy', '...and the llama ate the map, so we went by the stars, and the stars were wrong...');
-		await g.say('dundy', '...a lovely man, the Pirate\'s main contact, Shadow of the Beast. He has feathers. Anyway, in Quito...');
-		await g.say('Wait. Who?');
-		await g.say('dundy', 'Shadow of the Beast. Now, in Quito...');
-		await g.narrate('Back in Brno.');
+		await g.narrate('camp.marinelCutsRopes'); //Marinel cuts the ropes.
+		await g.say('dundy', 'camp.freeHaquelSentYou'); //Free! Haquel sent you? Of course he did. Did I ever tell you about the time in Lima...
+		await g.narrate('camp.onFlightHomeDundyTalks'); //On the flight home Dundy talks without stopping.
+		await g.say('dundy', 'camp.andLlamaAteMap'); //...and the llama ate the map, so we went by the stars, and the stars were wrong...
+		await g.say('dundy', 'camp.lovelyManPiratesMainContact'); //...a lovely man, the Pirate's main contact, Shadow of the Beast. He has feathers. Anyway, in Quito...
+		await g.say('camp.waitWho'); //Wait. Who?
+		await g.say('dundy', 'camp.shadowOfBeastNow'); //Shadow of the Beast. Now, in Quito...
+		await g.narrate('camp.backInBrno'); //Back in Brno.
 	});
 	g.setFlag('dundyFree');
 	g.setFlag('knowsShadow');
@@ -204,7 +204,7 @@ export async function cutFree(g) {
 async function throwBullets(g) {
 	const guard = g.actor('guard');
 	await g.cutscene(async () => {
-		await g.say('Behind these leaves he can\'t see me.');
+		await g.say('camp.behindTheseLeavesHeCant'); //Behind these leaves he can't see me.
 		g.pose('aiming');
 		await g.wait(700);
 		shotAt = g.time;
@@ -218,7 +218,7 @@ async function throwBullets(g) {
 		g.sound('rustle');
 		await g.wait(flight + shaking - bulletPause);
 		g.pose(null);
-		await g.say('guard', 'Who\'s there? A jaguar?');
+		await g.say('guard', 'camp.whosThereJaguar'); //Who's there? A jaguar?
 		await g.walk(204, 160, 'guard');
 		await g.walk(188, 137, 'guard');
 		guard.visible = false;
@@ -227,8 +227,8 @@ async function throwBullets(g) {
 		g.sound('pitFall');
 		await g.wait(fallen - gives);
 		g.setFlag('guardInPit');
-		await g.narrate('The guard falls into the pit. His own jaguar trap.');
-		await g.say('guard', 'Who dug this?!');
+		await g.narrate('camp.guardFallsIntoPit'); //The guard falls into the pit. His own jaguar trap.
+		await g.say('guard', 'camp.whoDugThis'); //Who dug this?!
 	});
 	g.take('loadedLauncher');
 	g.give('launcher');

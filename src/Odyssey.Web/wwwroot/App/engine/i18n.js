@@ -1,21 +1,22 @@
 import cs from './translations/cs.js';
+import en from './translations/en.js';
 
-//translations of the engine's own texts (menus, default replies), merged under the game's translations
-export const engineTranslations = { cs };
+//the engine's own texts (menus, default replies), merged under the texts of the game
+export const engineTranslations = { en, cs };
 
 const placeholder = /\{(\w+)(?:\.(\w+))?\}/g;
 
-//translates texts written in the game's source language. A catalog maps a source text to its translation,
-//or to { text, [form]: translation } when a name needs other grammatical forms (Czech cases) in templates such as 'Use {item.acc}'.
-//texts without a translation stay as they are and are reported once in the console (the engine's own texts are English).
-//languages are { id: { name, strings: catalog } } from the game definition; the source language needs no strings.
+//turns the keys used in the content into texts. The catalog of a language maps a key to its text,
+//or to { text, [form]: text } when a name needs other grammatical forms (Czech cases) in templates such as 'Use {item.acc}'.
+//a key without a text shows the text of the source language, or itself when there is none, and is reported once in the console.
+//languages are { id: { name, strings: catalog } } from the game definition.
 export class Translator {
 	constructor(sourceLanguage = 'en', languages = null) {
 		this.sourceLanguage = sourceLanguage;
 		this.languages = languages ?? { [sourceLanguage]: { name: sourceLanguage } };
 		this.language = sourceLanguage;
-		this._catalog = {};
-		this._engineTexts = new Set(Object.values(engineTranslations).flatMap(Object.keys));
+		this._source = { ...engineTranslations.en, ...this._texts(sourceLanguage) };
+		this._catalog = this._source;
 		this._reported = new Set();
 	}
 
@@ -27,31 +28,34 @@ export class Translator {
 
 	use(language) {
 		this.language = language;
-		this._catalog = { ...engineTranslations[language], ...this.languages[language]?.strings };
+		this._catalog = this._texts(language);
 	}
 
-	//translates the text and fills its placeholders;
-	//placeholder values are source texts too and are translated in the form the placeholder names
-	translate(text, values = null) {
-		const result = this._lookup(text);
-		return values ? result.replace(placeholder, (match, key, form) => key in values ? this._lookup(values[key], form) : match) : result;
+	//the text of the key with its placeholders filled in; placeholder values are keys too, their texts are taken in the form the placeholder names
+	translate(key, values = null) {
+		const result = this._lookup(key);
+		return values ? result.replace(placeholder, (match, name, form) => name in values ? this._lookup(values[name], form) : match) : result;
 	}
 
-	_lookup(text, form = null) {
-		const entry = this._catalog?.[text];
-		if (entry === undefined) {
-			this._reportMissing(text);
-			return text;
-		}
+	//all texts of a language, the engine's and the game's
+	_texts(language) {
+		return { ...engineTranslations[language], ...this.languages[language]?.strings };
+	}
+
+	_lookup(key, form = null) {
+		if (this._catalog[key] === undefined)
+			this._reportMissing(key);
+
+		const entry = this._catalog[key] ?? this._source[key] ?? key;
 		return typeof entry === 'string' ? entry : entry[form] ?? entry.text;
 	}
 
-	_reportMissing(text) {
-		const key = `${this.language}:${text}`;
-		if (this.language === this.sourceLanguage || this.language === 'en' && this._engineTexts.has(text) || this._reported.has(key))
+	_reportMissing(key) {
+		const id = `${this.language}:${key}`;
+		if (this._reported.has(id))
 			return;
 
-		this._reported.add(key);
-		console.warn(`missing ${this.language} translation: '${text}'`);
+		this._reported.add(id);
+		console.warn(`missing ${this.language} text: '${key}'`);
 	}
 }

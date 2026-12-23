@@ -4,29 +4,29 @@ import { marketNews } from './exchange.js';
 
 //the hotline booths Marinel can call from the house, once he has been to their places; the Brno ones are closed in Act 2
 const booths = [
-	{ room: 'napoleonHouse', name: 'Napoleon\'s house, Brno', brno: true },
-	{ room: 'street', name: 'The Street, Brno', brno: true },
-	{ room: 'airport', name: 'Prague airport' }
+	{ room: 'napoleonHouse', name: 'house.napoleonsHouseBrno', brno: true },
+	{ room: 'street', name: 'house.streetBrno', brno: true },
+	{ room: 'airport', name: 'house.pragueAirport' }
 ];
 
 //the games Marinel finishes on the computer for a review; each is finished by answering its riddle, and they come round again
 const games = [
 	{
-		title: 'Castle of the Seven Keys. Macrospore, of course.',
-		riddle: 'The gatekeeper asks: "What has keys but opens no locks?"',
-		answers: ['A jailer.', 'A piano.', 'The seventh key.'],
+		title: 'house.castleOfSevenKeysMacrospore', //Castle of the Seven Keys. Macrospore, of course.
+		riddle: 'house.gatekeeperAsksWhatHasKeys', //The gatekeeper asks: "What has keys but opens no locks?"
+		answers: ['house.jailer', 'house.piano', 'house.seventhKey'], //A jailer. | A piano. | The seventh key.
 		right: 1
 	},
 	{
-		title: 'Space Courier 2. The sequel nobody asked for.',
-		riddle: 'The ship wants the launch code: "the year the first man walked on the Moon".',
-		answers: ['1957.', '1984.', '1969.'],
+		title: 'house.spaceCourier2SequelNobody', //Space Courier 2. The sequel nobody asked for.
+		riddle: 'house.shipWantsLaunchCodeYear', //The ship wants the launch code: "the year the first man walked on the Moon".
+		answers: ['house.1957', 'house.1984', 'house.1969'], //1957. | 1984. | 1969.
 		right: 2
 	},
 	{
-		title: 'The Mystery of the Mill. Ninety disks of mill.',
-		riddle: 'The miller asks: "What gets wetter the more it dries?"',
-		answers: ['A towel.', 'The river.', 'My flour, if you are clumsy.'],
+		title: 'house.mysteryOfMillNinetyDisks', //The Mystery of the Mill. Ninety disks of mill.
+		riddle: 'house.millerAsksWhatGetsWetter', //The miller asks: "What gets wetter the more it dries?"
+		answers: ['house.towel', 'house.river', 'house.myFlourIfYou'], //A towel. | The river. | My flour, if you are clumsy.
 		right: 0
 	}
 ];
@@ -62,7 +62,7 @@ const eye = [192, 44], //the vanishing point, at the height of the camera
 	mug = [114, 92]; //on the desk, with the pencils in it
 
 export default {
-	name: 'Safe house',
+	name: 'rooms.house',
 	music: 'indoors',
 	background: paintBackground,
 	walkArea: [104, 130, 300, 130, 316, 142, 316, 168, 84, 168],
@@ -87,46 +87,46 @@ export default {
 
 		await g.cutscene(async () => {
 			await g.walk(176, 150);
-			await g.say('So this is the safe house. The last agent took early retirement. Right.');
-			await g.narrate('Left click to walk and interact. Right click to look. Your things are in the bag in the corner.');
+			await g.say('house.soThisIsSafeHouse'); //So this is the safe house. The last agent took early retirement. Right.
+			await g.narrate('house.leftClickToWalk'); //Left click to walk and interact. Right click to look. Your things are in the bag in the corner.
 		});
 	},
 	objects: [
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'house.door',
 			...area(rightWall, 0.04, 0.24, 0, 0.7),
 			walkTo: { x: 300, y: 142, dir: 'E' },
-			look: g => g.say('The way out to Prague.'),
+			look: g => g.say('house.wayOutToPrague'), //The way out to Prague.
 			exit: { room: 'pragueMap', sound: 'door' }
 		},
 		{
 			id: 'bed',
-			name: 'Bed',
+			name: 'house.bed',
 			...blockArea(bed),
 			walkTo: { x: 100, y: 152, dir: 'W' },
-			look: g => g.say('A bed with a brass bedpost. The previous agent\'s, I suppose.'),
+			look: g => g.say('house.bedWithBrassBedpostPrevious'), //A bed with a brass bedpost. The previous agent's, I suppose.
 			interact: sleep
 		},
 		{
 			id: 'pillow',
-			name: 'Pillow',
+			name: 'house.pillow',
 			...blockArea(pillow),
 			walkTo: { x: 106, y: 140, dir: 'W' },
-			look: g => g.say(g.flag('rippedPillow') ? 'A pillow, ripped open. Feathers now, only feathers.' : 'A lumpy pillow. It rustles.'),
+			look: g => g.say(g.flag('rippedPillow') ? 'house.pillowRippedOpenFeathersNow' : 'house.lumpyPillowItRustles'), //A pillow, ripped open. Feathers now, only feathers. | A lumpy pillow. It rustles.
 			interact: ripPillow
 		},
 		{
 			id: 'computer',
-			name: 'Computer',
+			name: 'house.computer',
 			...blockArea(monitor),
 			walkTo: { x: 135, y: 132, dir: 'N' },
-			look: g => g.say('A PC with a disk drive. It could run anything Macrospore ever made.'),
+			look: g => g.say('house.pcWithDiskDrive'), //A PC with a disk drive. It could run anything Macrospore ever made.
 			interact: g => g.flag('act2') ? flyZephyr(g) : writeReview(g)
 		},
 		{
 			id: 'zephyr',
-			name: 'Zephyr 3.0 box',
+			name: 'house.zephyr',
 			...blockArea(zephyr),
 			visible: g => g.flag('act2'),
 			draw: context => {
@@ -134,56 +134,56 @@ export default {
 				paintFace(context, zephyr.to, 170, 180, 62, 64, '#e0e0e0');
 			},
 			walkTo: { x: 176, y: 131, dir: 'N' },
-			look: g => g.say('Zephyr 3.0 by Spectral Software, an original. The previous agent never got past the first mission.'),
+			look: g => g.say('house.zephyr30BySpectral'), //Zephyr 3.0 by Spectral Software, an original. The previous agent never got past the first mission.
 			interact: async g => {
 				if (g.flag('tookCard')) {
-					await g.say('Only the manual is left. Four hundred pages on how to take off.');
+					await g.say('house.onlyManualIsLeftFour'); //Only the manual is left. Four hundred pages on how to take off.
 					return;
 				}
 
 				g.give('registrationCard');
 				g.setFlag('tookCard');
-				await g.say('A registration card. "Join our elite pilots." Never filled in, of course.');
+				await g.say('house.registrationCardJoinOurElite'); //A registration card. "Join our elite pilots." Never filled in, of course.
 			}
 		},
 		{
 			id: 'wardrobe',
-			name: 'Wardrobe',
+			name: 'house.wardrobe',
 			...blockArea(wardrobe),
 			walkTo: { x: 88, y: 166, dir: 'W' },
-			look: g => g.say('A wardrobe. The previous agent\'s clothes, the previous agent\'s smell.'),
+			look: g => g.say('house.wardrobePreviousAgentsClothesPrevious'), //A wardrobe. The previous agent's clothes, the previous agent's smell.
 			interact: async g => {
 				if (g.flag('tookJacket')) {
-					await g.say('The rest is shirts. Ironed, at least.');
+					await g.say('house.restIsShirtsIroned'); //The rest is shirts. Ironed, at least.
 					return;
 				}
 
 				g.give('jacket');
 				g.setFlag('tookJacket');
-				await g.say('A tweed jacket with leather elbows. It fits, more or less. I\'ll keep it on.');
+				await g.say('house.tweedJacketWithLeatherElbows'); //A tweed jacket with leather elbows. It fits, more or less. I'll keep it on.
 			}
 		},
 		{
 			id: 'cassettes',
-			name: 'Cassette rack',
+			name: 'house.cassettes',
 			...area(leftWall, 0.19, 0.245, 0.42, 0.66),
 			draw: paintCassettes,
 			walkTo: { x: 106, y: 138, dir: 'W' },
-			look: g => g.say('A rack of cassettes. The previous agent liked music. Or at least owned some.'),
+			look: g => g.say('house.rackOfCassettesPreviousAgent'), //A rack of cassettes. The previous agent liked music. Or at least owned some.
 			interact: async g => {
 				if (g.flag('tookCassette')) {
-					await g.say('The rest are blank. Or worse, they\'re not.');
+					await g.say('house.restAreBlankOrWorse'); //The rest are blank. Or worse, they're not.
 					return;
 				}
 
 				g.give('cassette');
 				g.setFlag('tookCassette');
-				await g.say('"Mixtape 1989". The only one with a label.');
+				await g.say('house.mixtape1989OnlyOne'); //"Mixtape 1989". The only one with a label.
 			}
 		},
 		{
 			id: 'invitation',
-			name: 'Invitation',
+			name: 'house.invitation',
 			x: 284,
 			y: 132,
 			width: 12,
@@ -192,71 +192,71 @@ export default {
 			visible: g => g.flag('invitationArrived'),
 			draw: context => polygon(context, onFloor(262, 272, 0.1, 0.16), '#f0e8d8'),
 			walkTo: { x: 282, y: 140, dir: 'E' },
-			look: g => g.say('A letter, pushed through the letter slot.'),
-			pickUpText: '"To an elite pilot." Spectral Software invites me to tour their headquarters.'
+			look: g => g.say('house.letterPushedThroughLetterSlot'), //A letter, pushed through the letter slot.
+			pickUpText: 'house.toElitePilotSpectralSoftware' //"To an elite pilot." Spectral Software invites me to tour their headquarters.
 		},
 		{
 			id: 'fridge',
-			name: 'Fridge',
+			name: 'house.fridge',
 			...blockArea(fridge),
 			walkTo: { x: 176, y: 131, dir: 'N' },
-			look: g => g.say('A fridge. It hums in Czech.'),
+			look: g => g.say('house.fridgeItHumsInCzech'), //A fridge. It hums in Czech.
 			interact: openFridge,
 			useItem: {
 				waterTray: freezeTray,
-				iceTray: g => g.say('An empty tray freezes into an empty tray. Water first.')
+				iceTray: g => g.say('house.emptyTrayFreezesIntoEmpty') //An empty tray freezes into an empty tray. Water first.
 			}
 		},
 		{
 			id: 'tap',
-			name: 'Tap',
+			name: 'house.tap',
 			...blockArea({ ...sink, top: 84 }),
 			walkTo: { x: 112, y: 134, dir: 'W' },
-			look: g => g.say('A tap over a little sink. Prague water: it tastes of pipes, but honestly.'),
-			interact: g => g.say('I\'m not thirsty. Not for this.'),
+			look: g => g.say('house.tapOverLittleSinkPrague'), //A tap over a little sink. Prague water: it tastes of pipes, but honestly.
+			interact: g => g.say('house.imNotThirstyNot'), //I'm not thirsty. Not for this.
 			useItem: {
 				bottle: async g => {
 					g.sound('tap');
 					g.take('bottle');
 					g.give('waterBottle');
-					await g.say('A bottle of water. Prague\'s finest, from the tap.');
+					await g.say('house.bottleOfWaterPraguesFinest'); //A bottle of water. Prague's finest, from the tap.
 				},
 				iceTray: async g => {
 					g.sound('tap');
 					g.take('iceTray');
 					g.give('waterTray');
-					await g.say('Water in every compartment. Uvula\'s treasury, liquidated.');
+					await g.say('house.waterInEveryCompartmentUvulas'); //Water in every compartment. Uvula's treasury, liquidated.
 				},
 				waterPistol: async g => {
 					g.sound('tap');
-					await g.say('Filled to the brim. Now it\'s a toy that shoots water. Still a toy.');
+					await g.say('house.filledToBrimNow'); //Filled to the brim. Now it's a toy that shoots water. Still a toy.
 				},
-				waterBottle: g => g.say('It\'s full already.'),
-				waterTray: g => g.say('It\'s full already.')
+				waterBottle: g => g.say('house.itsFullAlready'), //It's full already.
+				waterTray: g => g.say('house.itsFullAlready') //It's full already.
 			}
 		},
 		{
 			id: 'lab',
-			name: 'Cellar door',
+			name: 'house.lab',
 			x: 200,
 			y: 57,
 			width: 28,
 			height: 59,
 			walkTo: { x: 214, y: 131, dir: 'N' },
-			look: g => g.say('The cellar door. The previous agent did chemistry down there. Or something like it.'),
+			look: g => g.say('house.cellarDoorPreviousAgentDid'), //The cellar door. The previous agent did chemistry down there. Or something like it.
 			exit: { room: 'lab', entry: 'house' }
 		},
 		{
 			id: 'booth',
-			name: 'Telephone',
+			name: 'house.booth',
 			...blockArea({ ...table, top: 86 }),
 			walkTo: { x: 258, y: 132, dir: 'N' },
-			look: g => g.say('A red telephone, the Macrospore hotline, right here in the house. It connects to the booths of the places I know.'),
+			look: g => g.say('house.redTelephoneMacrosporeHotlineRight'), //A red telephone, the Macrospore hotline, right here in the house. It connects to the booths of the places I know.
 			interact: callHotline
 		},
 		{
 			id: 'pencils',
-			name: 'Pencils',
+			name: 'house.pencils',
 			x: mug[0] - 2,
 			y: mug[1] - 7,
 			width: 9,
@@ -269,11 +269,11 @@ export default {
 				rect(context, x + 4, y - 4, 1, 4, '#d06030');
 			},
 			walkTo: { x: 120, y: 132, dir: 'N' },
-			look: g => g.say('Four pencils by the computer. The previous agent wrote things down. Then took early retirement.')
+			look: g => g.say('house.fourPencilsByComputerPrevious') //Four pencils by the computer. The previous agent wrote things down. Then took early retirement.
 		},
 		{
 			id: 'floppy',
-			name: 'Floppy disk',
+			name: 'house.floppy',
 			x: 146,
 			y: 94,
 			width: 10,
@@ -281,15 +281,15 @@ export default {
 			item: 'floppy',
 			draw: context => polygon(context, corners([146, desk.top, 0.03], [152, desk.top, 0.03], [152, desk.top, 0.07], [146, desk.top, 0.07]), '#3a3a3a'),
 			walkTo: { x: 150, y: 132, dir: 'N' },
-			look: g => g.say('A floppy disk the previous agent left by the computer.')
+			look: g => g.say('house.floppyDiskPreviousAgentLeft') //A floppy disk the previous agent left by the computer.
 		},
 		{
 			id: 'mouseHole',
-			name: 'Mouse hole',
+			name: 'house.mouseHole',
 			...area(leftWall, 0.17, 0.2, 0, 0.06),
 			walkTo: { x: 106, y: 136, dir: 'W' },
-			look: g => g.say('Thirty years ago, there\'d have been something in here.'),
-			interact: g => g.say('I\'d rather not put my hand in there.')
+			look: g => g.say('house.thirtyYearsAgoTheredHave'), //Thirty years ago, there'd have been something in here.
+			interact: g => g.say('house.idRatherNotPut') //I'd rather not put my hand in there.
 		},
 		{
 			id: 'life',
@@ -318,9 +318,9 @@ export default {
 async function sleep(g) {
 	if (g.flag('act2')) {
 		await g.cutscene(async () => {
-			await g.say('Good night, Prague.');
+			await g.say('house.goodNightPrague'); //Good night, Prague.
 			g.sound('snore');
-			await g.narrate('Marinel sleeps.');
+			await g.narrate('house.marinelSleeps'); //Marinel sleeps.
 		});
 		if (g.has('workingReceiver'))
 			await nightShow(g);
@@ -331,14 +331,14 @@ async function sleep(g) {
 	}
 
 	if (!g.flag('tired') || g.flag('dreamDone')) {
-		await g.say('I\'m not tired.');
+		await g.say('house.imNotTired'); //I'm not tired.
 		return;
 	}
 
 	await g.cutscene(async () => {
-		await g.say('Finally. A bed. Jet lag, Napoleon, Czechoslovakia... I mean, the Czech Republic...');
+		await g.say('house.finallyBedJetLagNapoleon'); //Finally. A bed. Jet lag, Napoleon, Czechoslovakia... I mean, the Czech Republic...
 		await g.wait(800);
-		await g.narrate('Marinel dreams...');
+		await g.narrate('house.marinelDreams'); //Marinel dreams...
 	});
 
 	//the normal inventory is put away during the dream
@@ -350,12 +350,12 @@ async function sleep(g) {
 //finishing a game for a review, the side quest that pays for another ticket to Brazil
 async function writeReview(g) {
 	if (!g.has('floppy')) {
-		await g.say('I could finish a game and review it, but I have nothing to save the review on.');
+		await g.say('house.iCouldFinishGame'); //I could finish a game and review it, but I have nothing to save the review on.
 		return;
 	}
 
 	if (g.flag('reviewReady')) {
-		await g.say('There is a review on the floppy disk already. Ludwig first.');
+		await g.say('house.thereIsReviewOnFloppy'); //There is a review on the floppy disk already. Ludwig first.
 		return;
 	}
 
@@ -365,14 +365,14 @@ async function writeReview(g) {
 	await g.say(game.title);
 	await g.say(game.riddle);
 	if (await g.choose(game.answers, { shuffle: true }) !== game.right) {
-		await g.say('Game over. Nobody will read a review of a game I couldn\'t finish.');
+		await g.say('house.gameOverNobodyWillRead'); //Game over. Nobody will read a review of a game I couldn't finish.
 		return;
 	}
 
 	g.sound('fanfare');
-	await g.say('Finished! Now the review: "Long, but at least it ends."');
+	await g.say('house.finishedNowReviewLong'); //Finished! Now the review: "Long, but at least it ends."
 	g.sound('floppyDrive');
-	await g.narrate('Marinel saves the review on the floppy disk.');
+	await g.narrate('house.marinelSavesReviewOnFloppy'); //Marinel saves the review on the floppy disk.
 	g.setFlag('reviews', count + 1);
 	g.setFlag('reviewReady');
 }
@@ -380,23 +380,23 @@ async function writeReview(g) {
 //flying Zephyr 3.0 to the end, the proof Bob wants; the end shows the password for the registration card
 async function flyZephyr(g) {
 	if (g.flag('zephyrDone')) {
-		await g.say('I finished Zephyr 3.0 already. The password at the end was CONTRAIL.');
+		await g.say('house.iFinishedZephyr30'); //I finished Zephyr 3.0 already. The password at the end was CONTRAIL.
 		return;
 	}
 
-	await g.say('Zephyr 3.0. The previous agent\'s save: mission one, crashed into a hangar.');
+	await g.say('house.zephyr30PreviousAgents'); //Zephyr 3.0. The previous agent's save: mission one, crashed into a hangar.
 	g.sound('flyingGame');
-	await g.narrate('Marinel flies mission after mission, until the last one.');
-	await g.say('The last mission. Fuel low, a crosswind, the runway ahead. The manual says: "Always land..."');
-	if (await g.choose(['...with the wind behind you, for speed."', '...into the wind."', '...on the hangar, like the previous agent."'], { shuffle: true }) !== 1) {
+	await g.narrate('house.marinelFliesMissionAfterMission'); //Marinel flies mission after mission, until the last one.
+	await g.say('house.lastMissionFuelLowCrosswind'); //The last mission. Fuel low, a crosswind, the runway ahead. The manual says: "Always land..."
+	if (await g.choose(['house.withWindBehindYou', 'house.intoWind', 'house.onHangarLikePreviousAgent'], { shuffle: true }) !== 1) { //...with the wind behind you, for speed." | ...into the wind." | ...on the hangar, like the previous agent."
 		g.sound('crash');
-		await g.say('Crashed. The previous agent and I have that in common now.');
+		await g.say('house.crashedPreviousAgent'); //Crashed. The previous agent and I have that in common now.
 		return;
 	}
 
 	g.sound('fanfare');
-	await g.narrate('The end credits roll. Then a password: CONTRAIL.');
-	await g.say('Only one pilot in a thousand sees this. Now I\'m one of them.');
+	await g.narrate('house.endCreditsRollThenPassword'); //The end credits roll. Then a password: CONTRAIL.
+	await g.say('house.onlyOnePilotInThousand'); //Only one pilot in a thousand sees this. Now I'm one of them.
 	g.setFlag('zephyrDone');
 }
 
@@ -406,42 +406,42 @@ async function nightShow(g) {
 	g.setFlag('night');
 	await g.cutscene(async () => {
 		g.sound('crackle');
-		await g.narrate('Midnight. Marinel switches on the receiver.');
+		await g.narrate('house.midnightMarinelSwitchesOnReceiver'); //Midnight. Marinel switches on the receiver.
 		await g.say('radio', [
-			'Good evening, night owls, and good morning, insomniacs.',
-			'This is RJ-99, the Richard John Night Show, on a frequency nobody gave us.',
-			'Tonight\'s dedications, as always, for those who know who they are.',
-			'First, for Jarmila in Kladno, from somebody still waiting by the phone. Jarmila, the phone works.',
-			'"Ring Me Never", by the Wet Pavements.'
+			'house.goodEveningNightOwls', //Good evening, night owls, and good morning, insomniacs.
+			'house.thisIsRj99Richard', //This is RJ-99, the Richard John Night Show, on a frequency nobody gave us.
+			'house.tonightsDedicationsAsAlways', //Tonight's dedications, as always, for those who know who they are.
+			'house.firstForJarmilaInKladno', //First, for Jarmila in Kladno, from somebody still waiting by the phone. Jarmila, the phone works.
+			'house.ringMeNeverByWet' //"Ring Me Never", by the Wet Pavements.
 		]);
 		g.sound('songBad');
-		await g.narrate('A song plays. It is not good.');
+		await g.narrate('house.songPlaysItIsNot'); //A song plays. It is not good.
 		await g.say('radio', [
-			'Next, from a friend who lives up high and keeps cool.',
-			'"For our friend at the end of the green line, and not the end where Irena lives."',
-			'"Last Stop", by Signal Box.'
+			'house.nextFromFriendWhoLives', //Next, from a friend who lives up high and keeps cool.
+			'house.forOurFriendAtEnd', //"For our friend at the end of the green line, and not the end where Irena lives."
+			'house.lastStopBySignalBox' //"Last Stop", by Signal Box.
 		]);
 		g.sound('songSynthesiser');
-		await g.narrate('Something with a lot of synthesiser plays.');
+		await g.narrate('house.somethingWithLotOfSynthesiser'); //Something with a lot of synthesiser plays.
 		await g.say('radio', [
-			'A request in the form of orders, from a captain who did not give his name.',
-			'"And for the boss, who sits in meetings until six and only then gets to do any real work. Hang in there. Over."',
-			'"Overtime", by the Punch Clocks.'
+			'house.requestInFormOfOrders', //A request in the form of orders, from a captain who did not give his name.
+			'house.andForBossWhoSits', //"And for the boss, who sits in meetings until six and only then gets to do any real work. Hang in there. Over."
+			'house.overtimeByPunchClocks' //"Overtime", by the Punch Clocks.
 		]);
 		g.sound('songTimeClock');
-		await g.narrate('A song with a time clock in the rhythm section plays.');
+		await g.narrate('house.songWithTimeClock'); //A song with a time clock in the rhythm section plays.
 		await g.say('radio', [
-			'And a request from under Vyšehrad, with a bill: the next one will cost us a bar of gold. This one is a free sample.',
-			'Nothing this week from our friend with the joystick. Andrew, if you can hear this... No. You can\'t.',
-			'That\'s all for tonight. Sleep well, and tell nobody where you heard it.'
+			'house.andRequestFromUnderVysehrad', //And a request from under Vyšehrad, with a bill: the next one will cost us a bar of gold. This one is a free sample.
+			'house.nothingThisWeek', //Nothing this week from our friend with the joystick. Andrew, if you can hear this... No. You can't.
+			'house.thatsAllForTonightSleep' //That's all for tonight. Sleep well, and tell nobody where you heard it.
 		]);
 		g.sound('static');
-		await g.narrate('Static.');
+		await g.narrate('house.static'); //Static.
 		if (!g.flag('radioDone')) {
 			await g.say([
-				'The end of the green line, and not the end where Irena lives. Irena lives at Skalka. The other end is Dejvická.',
-				'And a boss in meetings until six, who only then gets to do any real work. A businessman by day...',
-				'Olda is in Dejvice. After six.'
+				'house.endOfGreenLine', //The end of the green line, and not the end where Irena lives. Irena lives at Skalka. The other end is Dejvická.
+				'house.andBossInMeetingsUntil', //And a boss in meetings until six, who only then gets to do any real work. A businessman by day...
+				'house.oldaIsInDejviceAfter' //Olda is in Dejvice. After six.
 			]);
 		}
 	});
@@ -450,7 +450,7 @@ async function nightShow(g) {
 }
 
 async function wakeUpAgain(g) {
-	await g.narrate('The next morning.');
+	await g.narrate('house.nextMorning'); //The next morning.
 	const news = marketNews(g);
 	if (news)
 		await g.narrate(news);
@@ -460,7 +460,7 @@ async function wakeUpAgain(g) {
 
 	g.setFlag('invitationArrived');
 	g.sound('letterbox');
-	await g.narrate('Something drops through the letter slot.');
+	await g.narrate('house.somethingDropsThroughLetterSlot'); //Something drops through the letter slot.
 }
 
 //the fridge holds the empty bottle, and freezes a tray of water overnight
@@ -468,56 +468,56 @@ async function openFridge(g) {
 	const frozenOn = g.flag('trayInFridge');
 	if (frozenOn !== undefined && frozenOn !== false) {
 		if ((g.flag('days') || 0) <= frozenOn) {
-			await g.say('Still water. Ice takes a night.');
+			await g.say('house.stillWaterIceTakesNight'); //Still water. Ice takes a night.
 			return;
 		}
 
 		g.setFlag('trayInFridge', false);
 		g.give('iceCubes');
-		await g.say('Frozen hard. A whole tray of ice cubes.');
+		await g.say('house.frozenHardWholeTray'); //Frozen hard. A whole tray of ice cubes.
 		return;
 	}
 
 	if (!g.flag('act2') || g.flag('tookBottle')) {
-		await g.say('Empty, apart from a light that works.');
+		await g.say('house.emptyApartFromLight'); //Empty, apart from a light that works.
 		return;
 	}
 
 	g.setFlag('tookBottle');
 	g.give('bottle');
-	await g.say('An empty bottle, kept cold. The only thing in here.');
+	await g.say('house.emptyBottleKeptColdOnly'); //An empty bottle, kept cold. The only thing in here.
 }
 
 async function freezeTray(g) {
 	g.take('waterTray');
 	g.setFlag('trayInFridge', g.flag('days') || 0);
-	await g.say('In it goes. Ice takes a night.');
+	await g.say('house.inItGoesIceTakes'); //In it goes. Ice takes a night.
 }
 
 //the pillow rustles because the previous agent kept his savings in it; Marinel rips it open only once Uvula wants gold
 async function ripPillow(g) {
 	if (g.flag('rippedPillow')) {
-		await g.say('Only feathers left. And a few more on me.');
+		await g.say('house.onlyFeathersLeftAndFew'); //Only feathers left. And a few more on me.
 		return;
 	}
 
 	if (!g.flag('uvulaWantsGold')) {
-		await g.say('Something in it rustles. The previous agent\'s business, not mine. For now.');
+		await g.say('house.somethingInItRustlesPrevious'); //Something in it rustles. The previous agent's business, not mine. For now.
 		return;
 	}
 
 	g.sound('rip');
 	g.setFlag('rippedPillow');
 	g.give('savings');
-	await g.narrate('Marinel rips the pillow open. Feathers, and banknotes.');
-	await g.say('The previous agent\'s savings. Not enough for a pile of gold. Unless it grows.');
+	await g.narrate('house.marinelRipsPillowOpenFeathers'); //Marinel rips the pillow open. Feathers, and banknotes.
+	await g.say('house.previousAgentsSavingsNotEnough'); //The previous agent's savings. Not enough for a pile of gold. Unless it grows.
 }
 
 //the morning after the Pirate's arrest, the start of Act 2
 async function wakeUp(g) {
 	await g.cutscene(async () => {
-		await g.narrate('Prague, the next morning.');
-		await g.say('One letter. How hard can it be?');
+		await g.narrate('house.pragueNextMorning'); //Prague, the next morning.
+		await g.say('house.oneLetterHowHardCan'); //One letter. How hard can it be?
 	});
 	g.setFlag('woke');
 }
@@ -525,11 +525,11 @@ async function wakeUp(g) {
 async function callHotline(g) {
 	const places = booths.filter(booth => g.state.visited[booth.room] && !(booth.brno && g.flag('act2')));
 	if (!places.length) {
-		await g.say('The hotline only connects to the booths of places I have been to. So far, none.');
+		await g.say('house.hotlineOnlyConnectsToBooths'); //The hotline only connects to the booths of places I have been to. So far, none.
 		return;
 	}
 
-	const choice = await g.choose([...places.map(booth => booth.name), 'Hang up.']);
+	const choice = await g.choose([...places.map(booth => booth.name), 'house.hangUp']); //Hang up.
 	g.sound(choice < places.length ? 'dial' : 'hangUp');
 	if (choice < places.length)
 		await g.goTo(places[choice].room, 'booth');

@@ -22,7 +22,7 @@ const floors = 12,
 
 //the block of flats where Silver lives
 export default {
-	name: 'Silver\'s block of flats',
+	name: 'rooms.silverBlock',
 	music: 'brno',
 	background: paintBackground,
 	walkArea: [0, 174, 124, 174, 130, 162, 212, 162, 220, 174, 320, 174, 320, 199, 0, 199],
@@ -39,7 +39,7 @@ export default {
 			ted.y = g.player.y;
 			ted.face(g.player);
 			if (entry === 'map')
-				await g.say('ted', 'Silver with LucasArts games. This I have to see.');
+				await g.say('ted', 'silverBlock.silverWithLucasArtsGamesThis'); //Silver with LucasArts games. This I have to see.
 		}
 	},
 	objects: [
@@ -50,29 +50,29 @@ export default {
 		},
 		{
 			id: 'map',
-			name: 'Brno',
+			name: 'silverBlock.map',
 			polygon: [0, 172, 14, 172, 14, 199, 0, 199],
 			walkTo: { x: 10, y: 182, dir: 'W' },
 			exit: { room: 'brnoMap' }
 		},
 		{
 			id: 'entrance',
-			name: 'Entrance',
+			name: 'silverBlock.entrance',
 			...area(front, 0.43, 0.57, 0.08, 0.9),
 			walkTo: { x: 160, y: 166, dir: 'N' },
-			look: g => g.say('The entrance of a prefab block. Twelve floors of identical windows.'),
+			look: g => g.say('silverBlock.entranceOfPrefabBlockTwelve'), //The entrance of a prefab block. Twelve floors of identical windows.
 			exit: { room: 'silverDoor' }
 		},
 		{
 			id: 'doorbells',
-			name: 'Doorbells',
+			name: 'silverBlock.doorbells',
 			x: 204,
 			y: 114,
 			width: 27,
 			height: 30,
 			walkTo: { x: 206, y: 168, dir: 'N' },
-			look: g => g.say('Forty doorbells. One of them says "Silver".'),
-			interact: g => g.say('The door downstairs is open anyway. Silver\'s flat is upstairs.')
+			look: g => g.say('silverBlock.fortyDoorbellsOneOfThem'), //Forty doorbells. One of them says "Silver".
+			interact: g => g.say('silverBlock.doorDownstairsIsOpenAnyway') //The door downstairs is open anyway. Silver's flat is upstairs.
 		},
 		{
 			//the bench and the dustbins stand in front of everybody

@@ -116,6 +116,7 @@ import vladaHall from './rooms/vlada-hall.js';
 import vladaHouse from './rooms/vlada-house.js';
 import { paintTitle } from './title.js';
 import cs from './translations/cs.js';
+import en from './translations/en.js';
 
 //the game definition: everything the engine needs to know about the story.
 //the story is built in slices that follow docs/ACT1.md and docs/ACT2.md; so far the prologue, Napoleon, the dream of Elba, Ted and Silver, Dolphine, Invex,
@@ -123,11 +124,11 @@ import cs from './translations/cs.js';
 //Radio and Mr. Olda, with the credits
 export default {
 	id: 'odyssey',
-	name: 'Odyssey',
+	name: 'game.name',
 	player: 'hero',
 	language: 'en',
 	languages: {
-		en: { name: 'English' },
+		en: { name: 'English', strings: en },
 		cs: { name: 'Čeština', strings: cs }
 	},
 	start: { room: 'manhattan' },

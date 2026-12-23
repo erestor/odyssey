@@ -8,7 +8,7 @@ const electricianStanding = g => g.flag('electricianCalled') && !g.flag('electri
 
 //Andrew's door on the third floor, a close-up: the bell, the peephole, the doormat with the spare key under it, and later the electrician
 export default {
-	name: 'Andrew\'s door',
+	name: 'rooms.andrewDoor',
 	music: 'prague',
 	map: true,
 	background: paintBackground,
@@ -20,14 +20,14 @@ export default {
 		},
 		{
 			id: 'stairs',
-			name: 'Stairs down',
+			name: 'andrewDoor.stairs',
 			polygon: [0, 176, 320, 176, 320, 200, 0, 200],
-			look: g => g.say('The stairs down to the street.'),
+			look: g => g.say('andrewDoor.stairsDownToStreet'), //The stairs down to the street.
 			exit: { room: 'andrewStreet', entry: 'door' }
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'andrewDoor.door',
 			x: 110,
 			y: 20,
 			width: 100,
@@ -36,7 +36,7 @@ export default {
 				if (g.flag('flatOpen'))
 					rect(context, 114, 24, 92, 146, '#141018');
 			},
-			look: g => g.say(g.flag('flatOpen') ? 'Andrew\'s door, unlocked and open.' : 'Andrew\'s door. A sticker on it: "Do not disturb. Ever."'),
+			look: g => g.say(g.flag('flatOpen') ? 'andrewDoor.andrewsDoorUnlockedAndOpen' : 'andrewDoor.andrewsDoorSticker'), //Andrew's door, unlocked and open. | Andrew's door. A sticker on it: "Do not disturb. Ever."
 			interact: openDoor,
 			useItem: {
 				key: useKey
@@ -44,63 +44,63 @@ export default {
 		},
 		{
 			id: 'bell',
-			name: 'Bell',
+			name: 'andrewDoor.bell',
 			x: 222,
 			y: 84,
 			width: 10,
 			height: 10,
-			look: g => g.say('A bell. Andrew doesn\'t hear it, Ice says. Not with the computer on.'),
+			look: g => g.say('andrewDoor.bellAndrewDoesntHear'), //A bell. Andrew doesn't hear it, Ice says. Not with the computer on.
 			interact: ring
 		},
 		{
 			id: 'peephole',
-			name: 'Peephole',
+			name: 'andrewDoor.peephole',
 			x: 154,
 			y: 60,
 			width: 12,
 			height: 10,
-			look: g => g.say('A peephole. From this side it shows nothing, which is how it should be.'),
-			interact: g => g.say('All I can see is my own eye, backwards.')
+			look: g => g.say('andrewDoor.peepholeFromThisSide'), //A peephole. From this side it shows nothing, which is how it should be.
+			interact: g => g.say('andrewDoor.allICanSee') //All I can see is my own eye, backwards.
 		},
 		{
 			id: 'doormat',
-			name: 'Doormat',
+			name: 'andrewDoor.doormat',
 			x: 104,
 			y: 166,
 			width: 112,
 			height: 10,
-			look: g => g.say('A doormat that says "GAME OVER". Something under one corner makes a bump.'),
+			look: g => g.say('andrewDoor.doormatThatSaysGameOver'), //A doormat that says "GAME OVER". Something under one corner makes a bump.
 			interact: async g => {
 				if (g.has('key')) {
-					await g.say('The key is in my pocket. It goes back when the door is locked.');
+					await g.say('andrewDoor.keyIsInMyPocket'); //The key is in my pocket. It goes back when the door is locked.
 					return;
 				}
 
 				g.give('key');
-				await g.say('A key under the doormat. Rusty: he never needed it. He never goes out.');
+				await g.say('andrewDoor.keyUnderDoormatRustyHe'); //A key under the doormat. Rusty: he never needed it. He never goes out.
 			}
 		},
 		{
 			id: 'electrician',
-			name: 'Electrician',
+			name: 'andrewDoor.electrician',
 			x: 236,
 			y: 70,
 			width: 40,
 			height: 106,
 			visible: g => electricianStanding(g) || electricianLying(g),
 			draw: paintElectrician,
-			look: g => g.say(electricianLying(g) ? 'The electrician. Out cold, and smiling.' : 'An electrician in blue overalls, with a toolbox. He is reading the sticker on the door.'),
+			look: g => g.say(electricianLying(g) ? 'andrewDoor.electricianOutColdAndSmiling' : 'andrewDoor.electricianInBlueOveralls'), //The electrician. Out cold, and smiling. | An electrician in blue overalls, with a toolbox. He is reading the sticker on the door.
 			interact: async g => {
 				if (electricianLying(g)) {
-					await g.say('Let him sleep. He\'s earned it.');
+					await g.say('andrewDoor.letHimSleepHesEarned'); //Let him sleep. He's earned it.
 					return;
 				}
 
-				await g.say('electrician', ['Andrew, third floor, they said. But the sticker says "Do not disturb. Ever."', 'So I\'m not disturbing. I\'m paid by the hour.']);
+				await g.say('electrician', ['andrewDoor.andrewThirdFloorTheySaid', 'andrewDoor.soImNotDisturbingIm']); //Andrew, third floor, they said. But the sticker says "Do not disturb. Ever." | So I'm not disturbing. I'm paid by the hour.
 			},
 			useItem: {
 				waterBottle: douse,
-				bottle: g => g.say('An empty bottle? He\'d only laugh. Water first.')
+				bottle: g => g.say('andrewDoor.emptyBottleHedOnlyLaugh') //An empty bottle? He'd only laugh. Water first.
 			}
 		}
 	]
@@ -119,11 +119,11 @@ async function openDoor(g) {
 		g.sound('muffledGame');
 
 	if (g.flag('andrewDone'))
-		await g.say('Locked. Behind it, explosions. Level nine.');
+		await g.say('andrewDoor.lockedBehindItExplosionsLevel'); //Locked. Behind it, explosions. Level nine.
 	else if (andrewOut(g))
-		await g.say('Locked. Andrew is out, and the spare key is where spare keys always are, I bet.');
+		await g.say('andrewDoor.lockedAndrewIsOut'); //Locked. Andrew is out, and the spare key is where spare keys always are, I bet.
 	else
-		await g.say('Locked. Behind it, explosions and someone saying "yes!".');
+		await g.say('andrewDoor.lockedBehindItExplosions'); //Locked. Behind it, explosions and someone saying "yes!".
 }
 
 //the key opens the door while Andrew is out, and locks it again; locked, it goes back under the doormat
@@ -132,19 +132,19 @@ async function useKey(g) {
 		g.setFlag('flatOpen', false);
 		g.sound('keyTurn');
 		g.take('key');
-		await g.say('Locked, and the key back under the mat. As if I\'d never been here.');
+		await g.say('andrewDoor.lockedAndKeyBackUnder'); //Locked, and the key back under the mat. As if I'd never been here.
 		return;
 	}
 
 	if (!andrewOut(g)) {
-		await g.say('Not while he\'s at home. Even Andrew would notice a man in his hall. Eventually.');
+		await g.say('andrewDoor.notWhileHesAtHome'); //Not while he's at home. Even Andrew would notice a man in his hall. Eventually.
 		return;
 	}
 
 	g.setFlag('flatOpen');
 	g.setFlag('wasInside');
 	g.sound('keyTurn');
-	await g.narrate('The key turns. The door opens on darkness and the hum of a computer.');
+	await g.narrate('andrewDoor.keyTurnsDoorOpens'); //The key turns. The door opens on darkness and the hum of a computer.
 	await g.goTo('andrewFlat', 'door');
 }
 
@@ -153,27 +153,27 @@ async function douse(g) {
 	g.take('waterBottle');
 	g.setFlag('electricianDown');
 	g.sound('zap');
-	await g.narrate('Marinel throws the water. The electrician conducts it nicely, and lies down for a rest.');
-	await g.say('Sorry. Andrew needs an interview more than he needs light.');
+	await g.narrate('andrewDoor.marinelThrowsWaterElectricianConducts'); //Marinel throws the water. The electrician conducts it nicely, and lies down for a rest.
+	await g.say('andrewDoor.sorryAndrewNeedsInterviewMore'); //Sorry. Andrew needs an interview more than he needs light.
 }
 
 //the bell: nobody answers while the computer is on; in the dark, only the electrician is let in
 async function ring(g) {
 	if (electricianStanding(g)) {
-		await g.say('electrician', 'Hey, queue up. I was here first.');
+		await g.say('electrician', 'andrewDoor.heyQueueUp'); //Hey, queue up. I was here first.
 		return;
 	}
 
 	g.sound('buzzer');
 	if (!electricianLying(g)) {
-		await g.say(andrewOut(g) ? 'Nobody home. He\'s out buying a game.' : 'Nobody answers. Ice was right: not with the computer on.');
+		await g.say(andrewOut(g) ? 'andrewDoor.nobodyHomeHesOutBuying' : 'andrewDoor.nobodyAnswersIceWasRight'); //Nobody home. He's out buying a game. | Nobody answers. Ice was right: not with the computer on.
 		return;
 	}
 
-	await g.narrate('Marinel rings.');
-	await g.say('andrew', 'Who is it?');
-	const answers = ['Macrospore.', 'The electrician.', 'A Score reader.', 'Your new game.'],
-		replies = ['Go away. I have no power and no patience.', '', 'Readers write letters. Go away.', 'I\'ve got my new game. I can\'t play it. Thanks for reminding me.'],
+	await g.narrate('andrewDoor.marinelRings'); //Marinel rings.
+	await g.say('andrew', 'andrewDoor.whoIsIt'); //Who is it?
+	const answers = ['andrewDoor.macrospore', 'andrewDoor.electrician2', 'andrewDoor.scoreReader', 'andrewDoor.yourNewGame'], //Macrospore. | The electrician. | A Score reader. | Your new game.
+		replies = ['andrewDoor.goAwayIHaveNo', '', 'andrewDoor.readersWriteLettersGoAway', 'andrewDoor.iveGotMyNewGame'], //Go away. I have no power and no patience. | Readers write letters. Go away. | I've got my new game. I can't play it. Thanks for reminding me.
 		choice = await g.choose(answers, { shuffle: true });
 
 	await g.say(answers[choice]);
@@ -182,8 +182,8 @@ async function ring(g) {
 		return;
 	}
 
-	await g.say('andrew', 'Finally! Come in, it\'s dark as a dungeon in here.');
-	await g.narrate('The door opens. Marinel steps past the electrician.');
+	await g.say('andrew', 'andrewDoor.finallyComeInItsDark'); //Finally! Come in, it's dark as a dungeon in here.
+	await g.narrate('andrewDoor.doorOpensMarinelStepsPast'); //The door opens. Marinel steps past the electrician.
 	await g.goTo('andrewFlat', 'interview');
 }
 

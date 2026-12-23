@@ -5,10 +5,10 @@ import { colors } from './theme.js';
 
 const saveSlots = 8,
 	checkpointsPerPage = 10,
-	textSpeeds = [{ value: 'slow', name: 'Slow' }, { value: 'normal', name: 'Normal' }, { value: 'fast', name: 'Fast' }],
-	scaleModes = [{ value: 'integer', name: 'Sharp pixels' }, { value: 'fit', name: 'Fit window' }, { value: 'none', name: 'None' },
-		{ value: '2x', name: '2x' }, { value: '3x', name: '3x' }],
-	volumes = [{ value: 0, name: 'Off' }, { value: 0.3, name: 'Quiet' }, { value: 0.6, name: 'Normal' }, { value: 1, name: 'Loud' }];
+	textSpeeds = [{ value: 'slow', name: 'engine.slow' }, { value: 'normal', name: 'engine.normal' }, { value: 'fast', name: 'engine.fast' }],
+	scaleModes = [{ value: 'integer', name: 'engine.sharpPixels' }, { value: 'fit', name: 'engine.fitWindow' }, { value: 'none', name: 'engine.none' },
+		{ value: '2x', name: 'engine.scale2x' }, { value: '3x', name: 'engine.scale3x' }],
+	volumes = [{ value: 0, name: 'engine.off' }, { value: 0.3, name: 'engine.quiet' }, { value: 0.6, name: 'engine.normal' }, { value: 1, name: 'engine.loud' }];
 
 export async function openTitleMenu(game) {
 	const saves = await game.storage.list(),
@@ -18,10 +18,10 @@ export async function openTitleMenu(game) {
 	game.openOverlay(new Menu(game, {
 		top: 76,
 		items: [
-			{ label: t('New game'), action: () => game.newGame() },
-			{ label: t('Continue'), action: () => game.loadGame(latest.slot), disabled: () => !latest },
-			{ label: t('Load game'), action: () => openLoadMenu(game, saves), disabled: () => !saves.length },
-			{ label: t('Settings'), action: () => openSettingsMenu(game) }
+			{ label: t('engine.newGame'), action: () => game.newGame() },
+			{ label: t('engine.continue'), action: () => game.loadGame(latest.slot), disabled: () => !latest },
+			{ label: t('engine.loadGame'), action: () => openLoadMenu(game, saves), disabled: () => !saves.length },
+			{ label: t('engine.settings'), action: () => openSettingsMenu(game) }
 		]
 	}));
 }
@@ -70,13 +70,13 @@ export function openGameOverMenu(game, text) {
 		top: 138,
 		backdrop: context => {
 			rect(context, 0, 0, logicalWidth, logicalHeight, '#000');
-			game.text.draw(context, game.t('Game over'), logicalWidth / 2, 28, { color: colors.title, scale: 3 });
+			game.text.draw(context, game.t('engine.gameOver'), logicalWidth / 2, 28, { color: colors.title, scale: 3 });
 			game.text.draw(context, game.t(text), logicalWidth / 2, 80, { maxWidth: 260 });
 		},
 		items: [
-			{ label: game.t('Try again'), action: () => game.restart() },
-			{ label: game.t('Load game'), action: async () => openLoadMenu(game, await game.storage.list()) },
-			{ label: game.t('Quit to title'), action: () => game.quitToTitle() }
+			{ label: game.t('engine.tryAgain'), action: () => game.restart() },
+			{ label: game.t('engine.loadGame'), action: async () => openLoadMenu(game, await game.storage.list()) },
+			{ label: game.t('engine.quitToTitle'), action: () => game.quitToTitle() }
 		]
 	});
 
@@ -85,17 +85,17 @@ export function openGameOverMenu(game, text) {
 }
 
 export function openPauseMenu(game) {
-	openSubmenu(game, 'Paused', [
+	openSubmenu(game, 'engine.paused', [
 		//a script in progress is not saved, so a save in the middle of it could leave the story stuck
-		{ label: 'Save game', action: async () => openSaveMenu(game, await game.storage.list()), disabled: () => game.busy > 0 },
-		{ label: 'Load game', action: async () => openLoadMenu(game, await game.storage.list()) },
-		{ label: 'Settings', action: () => openSettingsMenu(game) },
-		{ label: 'Quit to title', action: () => game.quitToTitle() }
-	], 'Resume', true);
+		{ label: 'engine.saveGame', action: async () => openSaveMenu(game, await game.storage.list()), disabled: () => game.busy > 0 },
+		{ label: 'engine.loadGame', action: async () => openLoadMenu(game, await game.storage.list()) },
+		{ label: 'engine.settings', action: () => openSettingsMenu(game) },
+		{ label: 'engine.quitToTitle', action: () => game.quitToTitle() }
+	], 'engine.resume', true);
 }
 
 function openSaveMenu(game, saves) {
-	openSubmenu(game, 'Save game', slotNumbers(1).map(slot => ({
+	openSubmenu(game, 'engine.saveGame', slotNumbers(1).map(slot => ({
 		label: () => slotLabel(game, slot, saves),
 		action: async () => {
 			await game.saveGame(slot);
@@ -106,7 +106,7 @@ function openSaveMenu(game, saves) {
 }
 
 function openLoadMenu(game, saves) {
-	openSubmenu(game, 'Load game', slotNumbers(0).map(slot => ({
+	openSubmenu(game, 'engine.loadGame', slotNumbers(0).map(slot => ({
 		label: () => slotLabel(game, slot, saves),
 		action: () => game.loadGame(slot),
 		disabled: () => !saves.some(save => save.slot === slot)
@@ -124,43 +124,43 @@ function openSettingsMenu(game) {
 		profiles = Object.values(renderProfiles),
 		languages = game.translator.languages,
 		languageItems = game.mode === 'title' && Object.keys(languages).length > 1 ?
-			[{ label: () => `${t('Language')}: ${languages[settings.language].name}`, action: () => changeLanguage(game) }] :
+			[{ label: () => `${t('engine.language')}: ${languages[settings.language].name}`, action: () => changeLanguage(game) }] :
 			[];
 
-	openSubmenu(game, 'Settings', [
+	openSubmenu(game, 'engine.settings', [
 		...languageItems,
 		{
-			label: () => `${t('Text speed')}: ${t(textSpeeds.find(speed => speed.value === settings.textSpeed)?.name ?? 'Normal')}`,
+			label: () => `${t('engine.textSpeed')}: ${t(textSpeeds.find(speed => speed.value === settings.textSpeed)?.name ?? 'engine.normal')}`,
 			action: () => change('textSpeed', next(textSpeeds, speed => speed.value === settings.textSpeed).value)
 		},
 		{
-			label: () => `${t('Music')}: ${t(volumes.find(volume => volume.value === settings.music)?.name ?? 'Normal')}`,
+			label: () => `${t('engine.music')}: ${t(volumes.find(volume => volume.value === settings.music)?.name ?? 'engine.normal')}`,
 			action: () => change('music', next(volumes, volume => volume.value === settings.music).value)
 		},
 		{
-			label: () => game.t('Sounds: {volume.plural}', { volume: volumes.find(volume => volume.value === settings.sound)?.name ?? 'Normal' }),
+			label: () => game.t('engine.sounds', { volume: volumes.find(volume => volume.value === settings.sound)?.name ?? 'engine.normal' }),
 			action: () => change('sound', next(volumes, volume => volume.value === settings.sound).value)
 		},
 		{
-			label: () => `${t('Scaling')}: ${t(scaleModes.find(mode => mode.value === settings.scaleMode)?.name ?? 'Sharp pixels')}`,
+			label: () => `${t('engine.scaling')}: ${t(scaleModes.find(mode => mode.value === settings.scaleMode)?.name ?? 'engine.sharpPixels')}`,
 			action: () => change('scaleMode', next(scaleModes, mode => mode.value === settings.scaleMode).value)
 		},
 		{
-			label: () => `${t('Aspect')}: ${settings.aspectCorrection ? '4:3' : '16:10'}`,
+			label: () => `${t('engine.aspect')}: ${settings.aspectCorrection ? '4:3' : '16:10'}`,
 			action: () => change('aspectCorrection', !settings.aspectCorrection)
 		},
 		{
-			label: () => `${t('Graphics')}: ${renderProfiles[settings.profile]?.name ?? settings.profile}`,
+			label: () => `${t('engine.graphics')}: ${renderProfiles[settings.profile]?.name ?? settings.profile}`,
 			action: () => change('profile', next(profiles, profile => profile.id === settings.profile).id)
 		},
 		//iPhones cannot show a page in fullscreen
-		...document.fullscreenEnabled ? [{ label: 'Fullscreen', action: () => game.display.toggleFullscreen() }] : []
+		...document.fullscreenEnabled ? [{ label: 'engine.fullscreen', action: () => game.display.toggleFullscreen() }] : []
 	]);
 }
 
 //a menu that closes on Escape or right click and has a closing item (Back) at the end or, with closeFirst, at the start.
 //the title and plain string labels are translated here; function labels translate their own texts
-function openSubmenu(game, title, items, closeLabel = 'Back', closeFirst = false) {
+function openSubmenu(game, title, items, closeLabel = 'engine.back', closeFirst = false) {
 	const close = { label: closeLabel, action: () => game.closeOverlay(menu) },
 		translated = (closeFirst ? [close, ...items] : [...items, close])
 			.map(item => typeof item.label === 'string' ? { ...item, label: game.t(item.label) } : item),
@@ -173,12 +173,13 @@ function slotNumbers(first) {
 	return Array.from({ length: saveSlots - first + 1 }, (_, index) => first + index);
 }
 
-//save labels are room names in the source language, so they are shown in the current one
+//the name of the saved room in the current language
 function slotLabel(game, slot, saves) {
 	const save = saves.find(record => record.slot === slot),
-		name = slot === 0 ? game.t('Autosave') : `${slot}.`;
+		room = game.definition.rooms[save?.state.room],
+		name = slot === 0 ? game.t('engine.autosave') : `${slot}.`;
 
-	return save ? `${name} ${game.t(save.label)}  ${formatDate(save.savedAt)}` : `${name} ---`;
+	return save ? `${name} ${game.t(room?.name ?? save.label)}  ${formatDate(save.savedAt)}` : `${name} ---`;
 }
 
 function formatDate(timestamp) {

@@ -30,12 +30,12 @@ const falling = [1, 0.8, 0.65, 0.4, 0.2],
 const segments = [[1, 0, 2, 1], [3, 1, 1, 2], [3, 4, 1, 2], [1, 6, 2, 1], [0, 4, 1, 2], [0, 1, 1, 2], [1, 3, 2, 1]],
 	digits = ['012345', '12', '01346', '01236', '1256', '02356', '023456', '012', '0123456', '012356'];
 
-const excuses = ['I\'m in the middle of something else, sir.', 'I\'ve just started on another case. A big one.', 'I\'m as busy as she is, sir. Busier.'];
+const excuses = ['boardroom.imInMiddleOfSomething', 'boardroom.iveJustStartedOnAnother', 'boardroom.imAsBusyAsShe']; //I'm in the middle of something else, sir. | I've just started on another case. A big one. | I'm as busy as she is, sir. Busier.
 
 //prologue: the briefing, with one choice that changes nothing. It is cut by a look at the Pirate's lair.
 //the boss sits at the far head of the table, the others along its sides and Marinel apart from them, nearest the camera
 export default {
-	name: 'Boardroom',
+	name: 'rooms.boardroom',
 	music: 'newYork',
 	background: paintBackground,
 	walkArea: [78, 92, 242, 92, 320, 185, 320, 199, 0, 199, 0, 185],
@@ -81,39 +81,39 @@ export default {
 };
 
 async function briefingStart(g) {
-	await g.say('boss', 'Gentlemen, piracy is eating us alive. From today, we lower our prices worldwide.');
-	await g.say('boss', 'Somebody has to take the new price list to Czechoslovakia.');
-	await g.say('executive', 'It\'s the Czech Republic now, sir.');
-	await g.say('boss', 'Since when?');
-	await g.say('executive', 'And it is urgent. Our unfinished Dark Force is already on sale there.');
-	await g.say('boss', 'How much for?');
-	await g.say('executive', 'About the price of a blank disk.');
-	await g.say('boss', 'And then there is this. A letter from Brno, signed "Napoleon, formerly of Excalibur".');
-	await g.say('colleague', 'Is he... all right?');
-	await g.say('boss', 'He says he escaped. He didn\'t say from where.');
-	await g.say('boss', 'Somebody will have to go and ask him.');
+	await g.say('boss', 'boardroom.gentlemenPiracyIsEatingUs'); //Gentlemen, piracy is eating us alive. From today, we lower our prices worldwide.
+	await g.say('boss', 'boardroom.somebodyHasToTakeNew'); //Somebody has to take the new price list to Czechoslovakia.
+	await g.say('executive', 'boardroom.itsCzechRepublicNowSir'); //It's the Czech Republic now, sir.
+	await g.say('boss', 'boardroom.sinceWhen'); //Since when?
+	await g.say('executive', 'boardroom.andItIsUrgent'); //And it is urgent. Our unfinished Dark Force is already on sale there.
+	await g.say('boss', 'boardroom.howMuchFor'); //How much for?
+	await g.say('executive', 'boardroom.aboutPriceOfBlankDisk'); //About the price of a blank disk.
+	await g.say('boss', 'boardroom.andThenThereIsThis'); //And then there is this. A letter from Brno, signed "Napoleon, formerly of Excalibur".
+	await g.say('colleague', 'boardroom.isHeAllRight'); //Is he... all right?
+	await g.say('boss', 'boardroom.heSaysHeEscapedHe'); //He says he escaped. He didn't say from where.
+	await g.say('boss', 'boardroom.somebodyWillHaveToGo'); //Somebody will have to go and ask him.
 }
 
 async function briefingEnd(g) {
-	await g.say('boss', 'You. Will you go?');
-	await g.say('colleague', 'I\'m terribly busy with the spring catalogue, sir.');
-	await g.say('boss', 'Of course you are. Marinel, what do you think about it?');
+	await g.say('boss', 'boardroom.youWillYouGo'); //You. Will you go?
+	await g.say('colleague', 'boardroom.imTerriblyBusyWithSpring'); //I'm terribly busy with the spring catalogue, sir.
+	await g.say('boss', 'boardroom.ofCourseYouAreMarinel'); //Of course you are. Marinel, what do you think about it?
 	await g.say(excuses[await g.choose(excuses, { shuffle: true })]);
-	await g.say('boss', 'Splendid. You have been picked to go.');
-	await g.say('But, sir...');
-	await g.say('boss', 'None of that false modesty. You are the best man for the job, and your plane leaves tomorrow.');
-	await g.say('boss', 'Here is the letter. Give Napoleon our regards.');
+	await g.say('boss', 'boardroom.splendidYouHaveBeenPicked'); //Splendid. You have been picked to go.
+	await g.say('boardroom.butSir'); //But, sir...
+	await g.say('boss', 'boardroom.noneOfThatFalseModesty'); //None of that false modesty. You are the best man for the job, and your plane leaves tomorrow.
+	await g.say('boss', 'boardroom.hereIsLetterGiveNapoleon'); //Here is the letter. Give Napoleon our regards.
 	g.give('letter');
-	await g.say('executive', 'The new price list, for Mr. Olda\'s eyes only. And a review copy of the finished game.');
+	await g.say('executive', 'boardroom.newPriceListForMr'); //The new price list, for Mr. Olda's eyes only. And a review copy of the finished game.
 	g.give('briefcase');
-	await g.say('And what are the prices?');
+	await g.say('boardroom.andWhatArePrices'); //And what are the prices?
 	//the boss and the executive look at each other
 	g.face('N', 'executive');
 	await g.wait(1200);
 	g.face('W', 'executive');
-	await g.say('executive', 'Very new.');
-	await g.say('boss', 'You will stay in our safe house in Prague. The last agent took early retirement.');
-	await g.say('boss', 'As for expenses, bring receipts.');
+	await g.say('executive', 'boardroom.veryNew'); //Very new.
+	await g.say('boss', 'boardroom.youWillStay'); //You will stay in our safe house in Prague. The last agent took early retirement.
+	await g.say('boss', 'boardroom.asForExpensesBringReceipts'); //As for expenses, bring receipts.
 	g.give('wallet');
 	g.setFlag('briefed');
 }

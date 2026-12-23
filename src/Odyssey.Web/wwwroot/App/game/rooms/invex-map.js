@@ -29,7 +29,7 @@ const routes = [
 
 //the map of Invex: pavilions Sigma, A and B. Entrance is free for "the press".
 const map = {
-	name: 'Invex',
+	name: 'rooms.invexMap',
 	music: 'invex',
 	map: true,
 	background: paintBackground,
@@ -38,7 +38,7 @@ const map = {
 			g.setFlag('invexFrom', from);
 
 		if (firstVisit)
-			await g.say('"Press," I tell the girl at the gate. She waves me through. Macrospore is press now.');
+			await g.say('invexMap.pressITellGirl'); //"Press," I tell the girl at the gate. She waves me through. Macrospore is press now.
 	},
 	objects: [
 		{
@@ -46,13 +46,13 @@ const map = {
 			baseline: 1000,
 			draw: paintLife
 		},
-		pavilion('sigma', 'Pavilion Sigma', [18, 20, 92, 68], 'The Score magazine stand and an exhibition on the history of computers.',
+		pavilion('sigma', 'invexMap.pavilionSigma', [18, 20, 92, 68], 'invexMap.scoreMagazineStandAndExhibition', //The Score magazine stand and an exhibition on the history of computers.
 			{ room: 'invexScore', entry: 'map' }),
-		pavilion('a', 'Pavilion A', [168, 20, 126, 70], 'Virtual reality and Silicon Graphics.', { room: 'invexVr', entry: 'map' }),
-		pavilion('b', 'Pavilion B', [150, 120, 92, 46], 'ESCOM, with a prize draw.', { room: 'invexEscom', entry: 'map' }),
+		pavilion('a', 'invexMap.pavilion', [168, 20, 126, 70], 'invexMap.virtualRealityAndSiliconGraphics', { room: 'invexVr', entry: 'map' }), //Virtual reality and Silicon Graphics.
+		pavilion('b', 'invexMap.pavilionB', [150, 120, 92, 46], 'invexMap.escomWithPrizeDraw', { room: 'invexEscom', entry: 'map' }), //ESCOM, with a prize draw.
 		{
 			id: 'brno',
-			name: 'Brno',
+			name: 'invexMap.brno',
 			x: 250,
 			y: 150,
 			width: 54,

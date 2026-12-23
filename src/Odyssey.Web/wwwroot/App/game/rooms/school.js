@@ -19,7 +19,7 @@ const outer = plane(54, streetFloor, 114, 118, 160, 132),
 
 //the grammar school on Slovanské náměstí, from outside
 export default {
-	name: 'Grammar school',
+	name: 'rooms.school',
 	music: 'brno',
 	...streetRoom,
 	walkArea: [0, front, 320, front, 320, 199, 0, 199],
@@ -35,10 +35,10 @@ export default {
 			width: 0,
 			height: 0
 		},
-		sideExit('square', 'Slovanské náměstí', 'left', 'square', 'school'),
+		sideExit('square', 'school.slovanskeNamesti', 'left', 'square', 'school'),
 		{
 			id: 'entrance',
-			name: 'Entrance',
+			name: 'school.entrance',
 			...area(doors, 0.42, 0.98, 0, 0.92),
 			walkTo: { x: 190, y: 168, dir: 'N' },
 			exit: { room: 'schoolCorridor', entry: 'entrance' }

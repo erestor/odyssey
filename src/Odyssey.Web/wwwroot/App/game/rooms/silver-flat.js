@@ -30,7 +30,7 @@ const view = camera([160, 44], 70, 260, 0.42),
 
 //Silver's flat, where Ted finds the Sierra shelf and the great flame war of the time breaks out
 export default {
-	name: 'Silver\'s flat',
+	name: 'rooms.silverFlat',
 	music: 'indoors',
 	background: paintBackground,
 	walkArea: floor([-22, 197], [86, 193], [86, 157], [125, 157], [125, 188], [132, 188], [132, 166], [126, 164], [126, 100], [100, 92], [44, 126],
@@ -51,12 +51,12 @@ export default {
 			return;
 
 		await g.cutscene(async () => {
-			await g.say('silver', 'New games? I have no new games. And I know nothing, before you ask.');
+			await g.say('silver', 'silverFlat.newGamesIHaveNo'); //New games? I have no new games. And I know nothing, before you ask.
 			await g.walk(224, 133, 'ted');
 			ted.face('N');
-			await g.say('ted', 'Where is the LucasArts? Nothing but Sierra! King\'s Quest, Space Quest, Leisure Suit Larry...');
-			await g.say('ted', 'You can die in Sierra games!');
-			await g.say('silver', 'At least you can die!');
+			await g.say('ted', 'silverFlat.whereIsLucasArtsNothing'); //Where is the LucasArts? Nothing but Sierra! King's Quest, Space Quest, Leisure Suit Larry...
+			await g.say('ted', 'silverFlat.youCanDieInSierra'); //You can die in Sierra games!
+			await g.say('silver', 'silverFlat.atLeastYouCanDie'); //At least you can die!
 		});
 	},
 	objects: [
@@ -67,19 +67,19 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'silverFlat.door',
 			...area(back, door[0], door[1], 0, door[2]),
 			walkTo: { x: 30, y: 148, dir: 'N' },
 			exit: { room: 'silverBlock', entry: 'door' }
 		},
 		{
 			id: 'sierraShelf',
-			name: 'Sierra shelf',
+			name: 'silverFlat.sierraShelf',
 			...area(shelfFace, sierra.near, sierra.far, sierra.low, sierra.high),
 			walkTo: { x: 211, y: 128, dir: 'N' },
 			look: g => g.say([
-				'King\'s Quest, Space Quest, Police Quest, Leisure Suit Larry. The scandal of the year, apparently.',
-				'All of it on a shelf that hangs on one nail.'
+				'silverFlat.kingsQuestSpaceQuestPolice', //King's Quest, Space Quest, Police Quest, Leisure Suit Larry. The scandal of the year, apparently.
+				'silverFlat.allOfItOnShelf' //All of it on a shelf that hangs on one nail.
 			]),
 			interact: takeSierraGame
 		},
@@ -95,31 +95,31 @@ export default {
 		},
 		{
 			id: 'shelves',
-			name: 'Shelves of games',
+			name: 'silverFlat.shelves',
 			...area(shelfFace, bookcase.near, bookcase.far, 0, bookcase.high),
 			walkTo: { x: 240, y: 151, dir: 'E' },
-			look: g => g.say('Boxes and boxes of games. Not one of them new, he says.')
+			look: g => g.say('silverFlat.boxesAndBoxesOfGames') //Boxes and boxes of games. Not one of them new, he says.
 		},
 		{
 			id: 'computer',
-			name: 'Computer',
+			name: 'silverFlat.computer',
 			...area((right, up) => view.spot(right, up, monitor.near), monitor.left, monitor.right, monitor.low, monitor.high),
 			walkTo: { x: 138, y: 140, dir: 'N' },
-			look: g => g.say('A 486 with a turbo button. The turbo light is on. Of course it is.')
+			look: g => g.say('silverFlat.486WithTurboButtonTurbo') //A 486 with a turbo button. The turbo light is on. Of course it is.
 		},
 		{
 			id: 'sofa',
-			name: 'Sofa',
+			name: 'silverFlat.sofa',
 			...area((right, up) => view.spot(right, up, sofa.near), sofa.left, sofa.right, 0, 26),
 			walkTo: { x: 166, y: 139, dir: 'E' },
-			look: g => g.say('A sofa that has seen a lot of long nights.')
+			look: g => g.say('silverFlat.sofaThatHasSeenLot') //A sofa that has seen a lot of long nights.
 		},
 		{
 			id: 'tv',
-			name: 'TV',
+			name: 'silverFlat.tv',
 			...area((right, up) => view.spot(right, up, tv.near), tv.left, tv.right, tv.low, tv.high),
 			walkTo: { x: 86, y: 147, dir: 'N' },
-			look: g => g.say('A TV with a Sega plugged in. Ted pretends not to see it.')
+			look: g => g.say('silverFlat.tvWithSegaPlugged') //A TV with a Sega plugged in. Ted pretends not to see it.
 		},
 		{
 			//the low table stands in front of Silver on his sofa and of whoever walks behind it
@@ -148,8 +148,8 @@ export default {
 async function takeSierraGame(g) {
 	if (!g.flag('warnedShelf')) {
 		g.setFlag('warnedShelf');
-		await g.say('silver', 'Hands off! That shelf hangs on one nail. It\'ll kill somebody one day.');
-		await g.say('A shelf that kills people. How very Sierra.');
+		await g.say('silver', 'silverFlat.handsOffThatShelfHangs'); //Hands off! That shelf hangs on one nail. It'll kill somebody one day.
+		await g.say('silverFlat.shelfThatKillsPeopleHow'); //A shelf that kills people. How very Sierra.
 		return;
 	}
 
@@ -163,18 +163,18 @@ async function takeSierraGame(g) {
 		}
 
 		g.face('N');
-		await g.say('Just one box. What could happen?');
+		await g.say('silverFlat.justOneBoxWhatCould'); //Just one box. What could happen?
 		g.sound('shelfFalls');
-		await g.narrate('The box comes out. So does the nail.');
+		await g.narrate('silverFlat.boxComesOutSoDoes'); //The box comes out. So does the nail.
 		g.player.visible = false;
 		g.setFlag('shelfFell');
 		g.face('E', 'silver');
 		await g.wait(1200);
 		if (tedHere)
-			await g.say('ted', 'You see? One wrong click and you\'re dead! Sierra!');
+			await g.say('ted', 'silverFlat.youSeeOneWrongClick'); //You see? One wrong click and you're dead! Sierra!
 
-		await g.say('silver', 'He should have saved first.');
-		await g.gameOver('Killed by forty-one Sierra games. In a LucasArts game this would never have happened.');
+		await g.say('silver', 'silverFlat.heShouldHaveSavedFirst'); //He should have saved first.
+		await g.gameOver('silverFlat.killedByFortyOneSierra'); //Killed by forty-one Sierra games. In a LucasArts game this would never have happened.
 	});
 }
 

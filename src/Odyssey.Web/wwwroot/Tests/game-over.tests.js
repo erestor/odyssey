@@ -45,22 +45,18 @@ describe('restart', () => {
 });
 
 describe('The fatal mistakes', () => {
-	const texts = definition.languages.cs.strings,
-		expectDeath = (w, text) => {
-			expect(w.over).toBe(text);
-			[...w.said, ...w.choices.flat(), w.over].filter(line => line !== '...').forEach(line => expect(texts[line]).withContext(line).toBeDefined());
-		};
+	const expectDeath = (w, text) => expect(w.over).toBe(text);
 
 	it('Silver warns about the shelf, and the second try brings it down on Marinel', async () => {
 		const w = await Walkthrough.at('ted');
 		await w.goTo('silverFlat', 'door');
 		await w.interact('sierraShelf');
-		expect(w.said[0]).toBe('Hands off! That shelf hangs on one nail. It\'ll kill somebody one day.');
+		expect(w.said[0]).toBe('silverFlat.handsOffThatShelfHangs');
 		expect(w.over).toBeNull();
 
 		await w.interact('sierraShelf');
-		expect(w.said).toContain('You see? One wrong click and you\'re dead! Sierra!');
-		expectDeath(w, 'Killed by forty-one Sierra games. In a LucasArts game this would never have happened.');
+		expect(w.said).toContain('silverFlat.youSeeOneWrongClick');
+		expectDeath(w, 'silverFlat.killedByFortyOneSierra');
 	});
 
 	it('Ted has nothing to say about the shelf once he is gone', async () => {
@@ -68,7 +64,7 @@ describe('The fatal mistakes', () => {
 		await w.goTo('silverFlat', 'door');
 		await w.interact('sierraShelf');
 		await w.interact('sierraShelf');
-		expect(w.said).not.toContain('You see? One wrong click and you\'re dead! Sierra!');
+		expect(w.said).not.toContain('silverFlat.youSeeOneWrongClick');
 		expect(w.over).not.toBeNull();
 	});
 
@@ -76,12 +72,12 @@ describe('The fatal mistakes', () => {
 		const w = await Walkthrough.at('elba');
 		await w.goTo('ruska', 'map');
 		await w.interact('road');
-		expect(w.said).toContain('One more step and I\'m dead. I\'d better use the zebra crossing.');
+		expect(w.said).toContain('ruska.oneMoreStepAndIm');
 		expect(w.over).toBeNull();
 
 		await w.interact('road');
-		expect(w.said).toContain('In a LucasArts game the bus would have missed.');
-		expectDeath(w, 'Marinel Smith crossed the road ten metres from a zebra crossing. The bus was on time, for once.');
+		expect(w.said).toContain('ruska.inLucasArtsGameBusWould');
+		expectDeath(w, 'ruska.marinelSmithCrossedRoadTen');
 	});
 
 	it('the pavements of Ruská are joined only by the zebra crossings', () => {
@@ -94,29 +90,29 @@ describe('The fatal mistakes', () => {
 	it('the fisherman warns about questions, and shoots whoever asks about his work', async () => {
 		const w = await Walkthrough.at('brazil');
 		await w.goTo('river', 'map');
-		await w.answer('You fish with a submachine gun?', 'Good luck.').interact('fisherman');
-		expect(w.choices[0]).not.toContain('You\'re one of the terrorists! What have you done with Dundy?');
-		expect(w.said).toContain('People ask me about my work. I do not like it when people ask.');
+		await w.answer('fisherman.youFishWithSubmachineGun', 'fisherman.goodLuck').interact('fisherman');
+		expect(w.choices[0]).not.toContain('fisherman.youreOneOfTerroristsWhat');
+		expect(w.said).toContain('fisherman.peopleAskMeAbout');
 		expect(w.over).toBeNull();
 
-		await w.answer('You\'re one of the terrorists! What have you done with Dundy?').interact('fisherman');
-		expectDeath(w, 'Marinel Smith was the best bait of the season. There are fish in the river after all.');
+		await w.answer('fisherman.youreOneOfTerroristsWhat').interact('fisherman');
+		expectDeath(w, 'river.marinelSmithWasBestBait');
 	});
 
 	it('a joke about a bomb at the New York customs ends in prison for good', async () => {
 		const w = await Walkthrough.at('kennedy');
 		await w.goTo('nyAirport', 'plane');
 		await w.look('sign');
-		expect(w.said).toEqual(['"No fruit. No meat. No jokes about bombs." The last line is underlined. Twice.']);
-		await w.answer('Only the bomb in the briefcase.').interact('checks');
-		expectDeath(w, 'Twenty years for one joke. When Marinel Smith gets out, nobody remembers what a floppy disk was.');
+		expect(w.said).toEqual(['nyAirport.noFruitNoMeatNo']);
+		await w.answer('nyAirport.onlyBombInBriefcase').interact('checks');
+		expectDeath(w, 'nyAirport.twentyYearsForOneJoke');
 		expect(w.room.id).toBe('nyAirport');
 	});
 
 	it('the other answers at the New York customs lead to the cell', async () => {
 		const w = await Walkthrough.at('kennedy');
 		await w.goTo('nyAirport', 'plane');
-		await w.answer('No, sir.').interact('checks');
+		await w.answer('nyAirport.noSir').interact('checks');
 		expect(w.over).toBeNull();
 		expect(w.room.id).toBe('prisonCell');
 	});

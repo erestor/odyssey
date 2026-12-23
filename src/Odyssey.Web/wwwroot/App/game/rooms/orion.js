@@ -2,7 +2,7 @@ import { ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from 
 import { paintPerson } from '../people.js';
 import { boxFaces, camera, paintBox, paintInFront, paintShaded, paintShadows, smallLettering } from '../view.js';
 
-const dontLook = g => g.say('receptionist', 'Please don\'t look at anything. Company policy.'),
+const dontLook = g => g.say('receptionist', 'orion.pleaseDontLookAtAnything'), //Please don't look at anything. Company policy.
 	//Orion is seen from behind its reception desk, beside the glass door, by a camera turned to the right: the wall with the staff door and
 	//the programmers runs away to the corner on its right, and the wall with the shelves comes from that corner towards the camera.
 	//A place in the room is given as for camera in view.js, and what stands in it as boxes.
@@ -56,7 +56,7 @@ const dontLook = g => g.say('receptionist', 'Please don\'t look at anything. Com
 
 //inside Orion Systems: a woman at the door makes sure nobody sees anything, and gives away a display box just to be rid of Marinel
 export default {
-	name: 'Orion Systems',
+	name: 'rooms.orion',
 	music: 'indoors',
 	background: paintBackground,
 	walkArea: [...floor([34, 282], [116, 282], [116, 270], [156, 270], [156, 252], [272, 252], [272, 232], [254, 226], [254, 176]), 310, 172,
@@ -67,28 +67,28 @@ export default {
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (firstVisit)
-			await g.say('receptionist', 'Welcome to Orion Systems! How can I help you? Please don\'t look at anything.');
+			await g.say('receptionist', 'orion.welcomeToOrionSystemsHow'); //Welcome to Orion Systems! How can I help you? Please don't look at anything.
 	},
 	onUpdate: standInTheWay,
 	objects: [
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'orion.door',
 			polygon: [0, 190, 320, 190, 320, 199, 0, 199],
 			walkTo: { x: 206, y: 194, dir: 'S' },
-			look: g => g.say('The glass door. Back to Náměstí Republiky.'),
+			look: g => g.say('orion.glassDoorBackToNamesti'), //The glass door. Back to Náměstí Republiky.
 			exit: { room: 'orionOutside', entry: 'orion' }
 		},
 		{
 			id: 'shelves',
-			name: 'Shelves',
+			name: 'orion.shelves',
 			polygon: view.along(shelves.right, shelves.low, shelves.high, shelves.far, shelves.near).map(Math.round),
 			look: dontLook,
 			interact: dontLook
 		},
 		{
 			id: 'computers',
-			name: 'Computers',
+			name: 'orion.computers',
 			...bounds({ ...bench, high: 50, far: 286 }),
 			baseline: 1,
 			draw: paintProgrammers,

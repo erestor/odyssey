@@ -25,7 +25,7 @@ let arrival = -Infinity;
 
 //prologue: the tallest of three skyscrapers, with the Macrospore sign
 export default {
-	name: 'Macrospore',
+	name: 'rooms.headquarters',
 	music: 'newYork',
 	map: true, //a cutscene screen without Marinel
 	background: paintBackground,
@@ -42,7 +42,7 @@ export default {
 	onEnter: async g => {
 		arrival = g.time;
 		//the shot takes its time, also when a click puts the caption away
-		await g.cutscene(() => Promise.all([g.narrate('Macrospore headquarters.', 4500), g.wait(8900)]));
+		await g.cutscene(() => Promise.all([g.narrate('headquarters.macrosporeHeadquarters', 4500), g.wait(8900)])); //Macrospore headquarters.
 		await g.goTo('boardroom');
 	}
 };

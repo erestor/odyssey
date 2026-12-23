@@ -36,7 +36,7 @@ const view = camera([118, 46], 70, 200),
 
 //Cpt. Vlada's hall: a carpet, a framed army photo and pizza boxes stacked with military precision
 export default {
-	name: 'Cpt. Vlada\'s hall',
+	name: 'rooms.vladaHall',
 	music: 'indoors',
 	background: paintBackground,
 	walkArea: floor([-34, 200], [76, 200], [76, 146], [88, 146], [88, 128], [-34, 128]),
@@ -47,7 +47,7 @@ export default {
 	onEnter: async g => {
 		g.actor('vlada').face(g.player);
 		if (!g.flag('vladaFed'))
-			await g.say('vlada', 'The tasting. Serve it. Then out.');
+			await g.say('vlada', 'vladaHall.tastingServeItThenOut'); //The tasting. Serve it. Then out.
 	},
 	objects: [
 		{
@@ -57,32 +57,32 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'vladaHall.door',
 			...area(rightWall, door[0], door[1], 0, door[2]),
 			walkTo: at(86, 131, 'E'),
-			look: g => g.say('The door out. Three locks on this side too.'),
+			look: g => g.say('vladaHall.doorOutThreeLocks'), //The door out. Three locks on this side too.
 			exit: { room: 'vladaHouse', entry: 'hall' }
 		},
 		{
 			id: 'photo',
-			name: 'Army photo',
+			name: 'vladaHall.photo',
 			...area(back, ...photo),
-			look: g => g.say('A framed army photo: a young Vlada and his unit, everybody at attention, even the tank.')
+			look: g => g.say('vladaHall.framedArmyPhotoYoungVlada') //A framed army photo: a young Vlada and his unit, everybody at attention, even the tank.
 		},
 		{
 			id: 'boxes',
-			name: 'Pizza boxes',
+			name: 'vladaHall.boxes',
 			x: place(stack(stacks[0]).left, 205)[0],
 			y: place(0, 192, 28)[1] - 2,
 			width: place(rightX, 150)[0] - place(stack(stacks[0]).left, 205)[0],
 			height: place(0, 150)[1] - place(0, 192, 28)[1] + 2,
-			look: g => g.say('Pizza boxes, stacked with military precision. The corners line up. Every one of them was free, I bet.')
+			look: g => g.say('vladaHall.pizzaBoxesStackedWithMilitary') //Pizza boxes, stacked with military precision. The corners line up. Every one of them was free, I bet.
 		},
 		{
 			id: 'carpet',
-			name: 'Carpet',
+			name: 'vladaHall.carpet',
 			polygon: view.flat(...carpet.slice(0, 2), 0, ...carpet.slice(2)).map(Math.round),
-			look: g => g.say('A carpet with a pattern of straight lines. Even the fringes are in step.')
+			look: g => g.say('vladaHall.carpetWithPatternOfStraight') //A carpet with a pattern of straight lines. Even the fringes are in step.
 		},
 		{
 			//the chest stands in front of whoever walks behind it
@@ -105,7 +105,7 @@ export async function serve(g) {
 	}
 
 	if (!g.has('filledCan')) {
-		await g.say('vlada', g.has('pepsi') ? 'A Pepsi can. Pepsi is for civilians. Out!' : 'An empty can. Is this a joke, civilian? Out!');
+		await g.say('vlada', g.has('pepsi') ? 'vladaHall.pepsiCanPepsi' : 'vladaHall.emptyCanIsThisJoke'); //A Pepsi can. Pepsi is for civilians. Out! | An empty can. Is this a joke, civilian? Out!
 
 		await g.goTo('vladaHouse', 'hall');
 		return;
@@ -114,10 +114,10 @@ export async function serve(g) {
 	g.take('pizza');
 	g.take('filledCan');
 	await g.cutscene(async () => {
-		await g.narrate('Cpt. Vlada eats in military silence. Every slice stands at attention before it goes.');
+		await g.narrate('vladaHall.cptVladaEatsInMilitary'); //Cpt. Vlada eats in military silence. Every slice stands at attention before it goes.
 		g.sound('gulp');
-		await g.narrate('He drinks. He pauses. He drinks again.');
-		await g.say('vlada', '...Acceptable. At ease, soldier. Ask.');
+		await g.narrate('vladaHall.heDrinksHePausesHe'); //He drinks. He pauses. He drinks again.
+		await g.say('vlada', 'vladaHall.acceptableAtEaseSoldierAsk'); //...Acceptable. At ease, soldier. Ask.
 	});
 	g.setFlag('vladaFed');
 	await g.dialog('vlada');
@@ -126,9 +126,9 @@ export async function serve(g) {
 //Vlada does not know where Olda lives either, but knows that Andrew can only be reached through Ice
 export async function vladaReports(g) {
 	await g.say('vlada', [
-		'Negative. Olda moved without filing a report.',
-		'Andrew might know. But Andrew answers nobody. Not the bell, not the phone.',
-		'There is only one way to Andrew, soldier, and that is Ice. Ice is the way in.'
+		'vladaHall.negativeOldaMovedWithoutFiling', //Negative. Olda moved without filing a report.
+		'vladaHall.andrewMightKnowButAndrew', //Andrew might know. But Andrew answers nobody. Not the bell, not the phone.
+		'vladaHall.thereIsOnlyOneWay' //There is only one way to Andrew, soldier, and that is Ice. Ice is the way in.
 	]);
 	g.setFlag('vladaDone');
 }
@@ -136,13 +136,13 @@ export async function vladaReports(g) {
 //the hint about the other editor of the pair, useful at any time; once the gold is left it is just a joke
 export async function vladaOnUvula(g) {
 	if (g.flag('goldLeft')) {
-		await g.say('vlada', 'Uvula has his gold, I hear. Next he\'ll melt the fillings out of his own teeth.');
+		await g.say('vlada', 'vladaHall.uvulaHasHisGold'); //Uvula has his gold, I hear. Next he'll melt the fillings out of his own teeth.
 		return;
 	}
 
 	await g.say('vlada', [
-		'Uvula. Melts every honest paycheque into gold.',
-		'Markets are warfare, soldier. When the market retreats, you hold your position. Then the enemy breaks.'
+		'vladaHall.uvulaMeltsEveryHonestPaycheque', //Uvula. Melts every honest paycheque into gold.
+		'vladaHall.marketsAreWarfareSoldierWhen' //Markets are warfare, soldier. When the market retreats, you hold your position. Then the enemy breaks.
 	]);
 }
 

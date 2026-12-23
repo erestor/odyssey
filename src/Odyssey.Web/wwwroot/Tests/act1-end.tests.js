@@ -8,9 +8,9 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('door');
 			expect(w.room.id).toBe('houses');
 			await w.look('pirateDoor');
-			expect(w.said).toEqual(['The Pirate\'s door. Next door to Shadow. All this time.']);
+			expect(w.said).toEqual(['houses.piratesDoorNextDoor']);
 			await w.interact('pirateDoor');
-			expect(w.said).toEqual(['Locked. The Pirate is not home.']);
+			expect(w.said).toEqual(['houses.lockedPirateIsNotHome']);
 			await w.look('pirateBell');
 			expect(w.flag('readPirateBell')).toBeTrue();
 
@@ -18,12 +18,12 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('directory');
 			expect(w.flag('knowsPirateNumber')).toBeTrue();
 			await w.interact('newsstand');
-			expect(w.said).toEqual(['No money. The gang has my wallet.']);
+			expect(w.said).toEqual(['pirate.noMoneyGangHas']);
 			await w.interact('pawnshop');
 			expect(w.has('tearGas')).toBeTrue();
 			expect(w.has('waterPistol')).toBeFalse();
 			await w.interact('pawnshop');
-			expect(w.said).toContain('Pay your debt, then we talk.');
+			expect(w.said).toContain('pirate.payYourDebtThenWe');
 
 			await w.interact('map');
 			await w.interact('cejl');
@@ -31,16 +31,16 @@ describe('Act 1 walkthrough', () => {
 			expect(w.has('wallet')).toBeTrue();
 			expect(w.has('briefcase')).toBeTrue();
 			await w.look('gang');
-			expect(w.said).toEqual(['The gang, still weeping. Nobody has ever been this sorry.']);
+			expect(w.said).toEqual(['gang.gangStillWeepingNobodyHas']);
 			await w.interact('gang');
-			expect(w.said).toEqual(['Sniff.']);
+			expect(w.said).toEqual(['gang.sniff']);
 			await w.interact('map');
 			await w.interact('street');
 			await w.interact('pawnshop');
 			expect(w.has('badge')).toBeTrue();
 			expect(w.has('waterPistol')).toBeTrue();
 			await w.interact('pawnshop');
-			expect(w.said).toEqual(['The pawnbroker taps the sign: "Buy or pawn. No browsing."']);
+			expect(w.said).toEqual(['pirate.pawnbrokerTapsSignBuy']);
 
 			await w.interact('map');
 			await w.interact('school');
@@ -51,12 +51,12 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('street');
 			await w.interact('houses');
 			await w.use('leafNote', 'pirateDoor');
-			expect(w.said).toContain('A hundred blank disks! Where are they?');
+			expect(w.said).toContain('pirate.hundredBlankDisksWhere');
 			await w.look('leaf');
-			expect(w.said).toEqual(['My leaf. "Your hundred blank disks have arrived." Irresistible.']);
+			expect(w.said).toEqual(['houses.myLeafYourHundredBlank']);
 
 			await w.use('badge', 'hoodedPirate');
-			expect(w.said).toContain('Police of what? Traffic?');
+			expect(w.said).toContain('pirate.policeOfWhatTraffic');
 			expect(w.flag('pirateLocked')).toBeFalsy();
 			await w.combine('pencils', 'badge');
 			await w.use('softwareBadge', 'hoodedPirate');
@@ -68,11 +68,11 @@ describe('Act 1 walkthrough', () => {
 			const w = await Walkthrough.at('shadowHall');
 			await w.interact('door');
 			await w.look('pirateDoor');
-			expect(w.said).toEqual(['The door of the house next to Shadow\'s.']);
+			expect(w.said).toEqual(['houses.doorOfHouseNext']);
 			await w.interact('pirateDoor');
-			expect(w.said).toEqual(['Nobody answers. I don\'t even know who lives here.']);
+			expect(w.said).toEqual(['houses.nobodyAnswersIDontEven']);
 			await w.interact('pirateBell');
-			expect(w.said).toEqual(['A bell with a name I don\'t know.']);
+			expect(w.said).toEqual(['houses.bellWithNameIDont']);
 			expect(w.flag('readPirateBell')).toBeFalsy();
 
 			await w.interact('street');
@@ -84,7 +84,7 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('street');
 			await w.interact('houses');
 			await w.use('leafNote', 'pirateDoor');
-			expect(w.said).toEqual(['I don\'t even know who lives here.']);
+			expect(w.said).toEqual(['pirate.iDontEvenKnowWho']);
 			expect(w.has('leafNote')).toBeTrue();
 		});
 
@@ -92,7 +92,7 @@ describe('Act 1 walkthrough', () => {
 			const w = await Walkthrough.at('dolphine');
 			await w.goTo('street', 'map');
 			await w.interact('pawnshop');
-			expect(w.said).toEqual(['Tear gas and a police badge. Nothing I need. Yet.']);
+			expect(w.said).toEqual(['pirate.tearGasAndPoliceBadge']);
 		});
 	});
 
@@ -100,30 +100,30 @@ describe('Act 1 walkthrough', () => {
 		it('the Pirate and the Software Police are called for two o\'clock, and the paper is bought', async () => {
 			const w = await Walkthrough.at('pirate');
 			await w.interact('street');
-			await w.answer('Call the Pirate.').interact('booth');
+			await w.answer('pirate.callPirate').interact('booth');
 			expect(w.flag('calledPirate')).toBeTrue();
 			expect(w.has('mask')).toBeFalse();
-			await w.answer('Call the Software Police.').interact('booth');
+			await w.answer('pirate.callSoftwarePolice').interact('booth');
 			expect(w.flag('calledPolice')).toBeTrue();
 
 			await w.interact('houses');
 			expect(w.flag('meeting')).toBeFalsy();
 			await w.interact('pirateDoor');
-			expect(w.said).toEqual(['Locked, and he won\'t open. Not to the police, anyway.']);
+			expect(w.said).toEqual(['houses.lockedAndHeWontOpen']);
 			await w.interact('street');
 			await w.interact('newsstand');
-			expect(w.said).toContain('The Pirate\'s number. The Pirate advertises.');
+			expect(w.said).toContain('pirate.piratesNumberPirateAdvertises');
 			expect(w.reached('meeting')).toBeTrue();
 			await w.interact('newsstand');
-			expect(w.said).toEqual(['I have today\'s paper already.']);
+			expect(w.said).toEqual(['pirate.iHaveTodaysPaperAlready']);
 		});
 
 		it('the Pirate knows Marinel\'s voice without the mask', async () => {
 			const w = await Walkthrough.at('pirate');
 			await w.interact('street');
 			w.api.take('mask');
-			await w.answer('Call the Pirate.').interact('booth');
-			expect(w.said).toEqual(['He knows my voice now. I need to sound like somebody else.']);
+			await w.answer('pirate.callPirate').interact('booth');
+			expect(w.said).toEqual(['pirate.heKnowsMyVoiceNow']);
 			expect(w.flag('calledPirate')).toBeFalsy();
 		});
 	});
@@ -133,16 +133,16 @@ describe('Act 1 walkthrough', () => {
 			const w = await Walkthrough.at('meeting');
 			await w.interact('houses');
 			expect(w.flag('meeting')).toBeTrue();
-			expect(w.said).toContain('Impersonating an officer. Hands where we can see them.');
+			expect(w.said).toContain('pirate.impersonatingOfficerHandsWhereWe');
 
 			await w.use('wallet', 'officer');
-			expect(w.said).toEqual(['We can\'t go in without evidence.']);
+			expect(w.said).toEqual(['pirate.weCantGoInWithout']);
 			await w.use('newspaper', 'officer');
 			expect(w.flag('showedAdvert')).toBeTrue();
 			await w.interact('officer');
-			expect(w.said).toEqual(['Money first. Then I am a customer.']);
+			expect(w.said).toEqual(['pirate.moneyFirstThenIAm']);
 			await w.use('wallet', 'officer');
-			expect(w.said).toContain('I expected... more.');
+			expect(w.said).toContain('pirate.iExpectedMore');
 			expect(w.room.id).toBe('pirateLair');
 			expect(w.reached('lair')).toBeTrue();
 		});
@@ -152,13 +152,13 @@ describe('Act 1 walkthrough', () => {
 		it('the confession ends Act 1 back in Prague', async () => {
 			const w = await Walkthrough.at('lair');
 			expect(w.flag('searched')).toBeTrue();
-			const early = await w.answer('You could have just waited for a sale.').interact('pirate').catch(error => error);
+			const early = await w.answer('pirate.youCouldHaveJustWaited').interact('pirate').catch(error => error);
 			expect(early.message).toContain('is not offered');
 
 			await w.look('records');
-			expect(w.said[0]).toContain('Score');
-			await w.answer('Why did you do it?', 'And Excalibur?', 'You could have just waited for a sale.').interact('pirate');
-			expect(w.said).toContain('Sales? From Macrospore? Ha.');
+			expect(w.said[0]).toBe('pirateLair.customerRecordsHalfOfBrno');
+			await w.answer('pirate.whyDidYouDoIt', 'pirate.andExcalibur', 'pirate.youCouldHaveJustWaited').interact('pirate');
+			expect(w.said).toContain('pirate.salesFromMacrosporeHa');
 			expect(w.room.id).toBe('house');
 			expect(w.reached('act2')).toBeTrue();
 		});

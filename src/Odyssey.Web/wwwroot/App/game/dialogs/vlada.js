@@ -8,20 +8,20 @@ export default {
 			options: [
 				{
 					id: 'olda',
-					text: 'Where does Mr. Olda live?',
+					text: 'vlada.whereDoesMrOldaLive', //Where does Mr. Olda live?
 					when: g => !g.flag('vladaDone'),
 					run: vladaReports
 				},
 				{
 					id: 'uvula',
-					text: 'What about Uvula?',
+					text: 'vlada.whatAboutUvula', //What about Uvula?
 					run: vladaOnUvula
 				},
 				{
 					id: 'bye',
-					text: 'Goodbye.',
+					text: 'vlada.goodbye', //Goodbye.
 					end: true,
-					run: g => g.say('vlada', 'Dismissed.')
+					run: g => g.say('vlada', 'vlada.dismissed') //Dismissed.
 				}
 			]
 		}

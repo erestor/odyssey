@@ -7,7 +7,7 @@ const opened = g => g.flag('gateOpen'),
 	card = {
 		chipCard: async g => {
 			g.sound('cardLock');
-			await g.say('Kleinert\'s card... the reader blinks green, and the gate swings open.');
+			await g.say('haquelVilla.kleinertsCardReaderBlinksGreen'); //Kleinert's card... the reader blinks green, and the gate swings open.
 			g.take('chipCard');
 			g.setFlag('gateOpen');
 		}
@@ -43,7 +43,7 @@ const opened = g => g.flag('gateOpen'),
 	gateFoot = Math.round(onWall(184, 156)[1]) + 1;
 
 export default {
-	name: 'Haquel\'s villa',
+	name: 'rooms.haquelVilla',
 	music: 'brno',
 	...streetRoom,
 	walkArea: [0, 157, 320, 187, 320, 199, 0, 199],
@@ -69,19 +69,19 @@ export default {
 			picture: (context, width, height) => paintInFront(context, width, height,
 				[lampPost, ...Object.values(boxFaces(view, lampBase)).filter(Boolean)], paintBackground)
 		},
-		{ ...sideExit('map', 'Brno', 'left'), polygon: [0, 153, 14, 154, 14, 199, 0, 199], walkTo: { x: 8, y: 172, dir: 'W' } },
+		{ ...sideExit('map', 'haquelVilla.brno', 'left'), polygon: [0, 153, 14, 154, 14, 199, 0, 199], walkTo: { x: 8, y: 172, dir: 'W' } },
 		{
 			id: 'gate',
-			name: 'Gate',
+			name: 'haquelVilla.gate',
 			...area(onWall, 136, 184, 108, 156),
 			baseline: gateFoot,
 			visible: g => !opened(g),
 			walkTo: stand(150, 'N'),
 			draw: paintGate,
-			look: g => g.say('An iron gate with a card reader. No keyhole, no handle, no luck.'),
+			look: g => g.say('haquelVilla.ironGateWithCardReader'), //An iron gate with a card reader. No keyhole, no handle, no luck.
 			interact: async g => {
 				g.sound('locked');
-				await g.say('Locked. It wants a card.');
+				await g.say('haquelVilla.lockedItWantsCard'); //Locked. It wants a card.
 			},
 			useItem: card
 		},
@@ -93,31 +93,31 @@ export default {
 		},
 		{
 			id: 'reader',
-			name: 'Card reader',
+			name: 'haquelVilla.reader',
 			...area(onWall, 197, 207, 130, 146),
 			baseline: 2,
 			draw: paintReader,
 			walkTo: stand(200, 'N'),
-			look: g => g.say(opened(g) ? 'The reader glows green. Kleinert had friends in villas.' : 'A card reader. It wants a chip card.'),
+			look: g => g.say(opened(g) ? 'haquelVilla.readerGlowsGreenKleinertHad' : 'haquelVilla.cardReaderItWantsChip'), //The reader glows green. Kleinert had friends in villas. | A card reader. It wants a chip card.
 			useItem: card
 		},
 		{
 			id: 'bell',
-			name: 'Bell',
+			name: 'haquelVilla.bell',
 			...area(onWall, 210, 267, 130, 143),
 			walkTo: stand(214, 'N'),
-			look: g => g.say('A bell. "H. P. Tickwa."'),
+			look: g => g.say('haquelVilla.bellHPTickwa'), //A bell. "H. P. Tickwa."
 			interact: async g => {
 				g.sound('doorbell');
-				await g.say('(ring) Nobody. Of course nobody.');
+				await g.say('haquelVilla.ringNobodyOfCourseNobody'); //(ring) Nobody. Of course nobody.
 			}
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'haquelVilla.door',
 			...area(onVilla, 150, 170, 76, 108),
 			walkTo: stand(160, 'N'),
-			look: g => g.say(opened(g) ? 'The villa door. There is a note pinned to it.' : 'The villa door, behind the gate.'),
+			look: g => g.say(opened(g) ? 'haquelVilla.villaDoorThereIsNote' : 'haquelVilla.villaDoorBehindGate'), //The villa door. There is a note pinned to it. | The villa door, behind the gate.
 			interact: readNote
 		},
 		rain
@@ -126,12 +126,12 @@ export default {
 
 async function readNote(g) {
 	if (!opened(g)) {
-		await g.say('I can\'t get to it through the gate.');
+		await g.say('haquelVilla.iCantGet'); //I can't get to it through the gate.
 		return;
 	}
 
-	await g.say('A note: "I\'m in the park, with the leaves."');
-	await g.say('The park. Slovanské náměstí has a park. And it\'s October, so it has leaves.');
+	await g.say('haquelVilla.noteImInPark'); //A note: "I'm in the park, with the leaves."
+	await g.say('haquelVilla.parkSlovanskeNamestiHasPark'); //The park. Slovanské náměstí has a park. And it's October, so it has leaves.
 	g.setFlag('readNote');
 }
 

@@ -5,14 +5,14 @@ describe('Hotline phones', () => {
 	it('the house booth connects only to booths of places visited', async () => {
 		const w = await Walkthrough.at('arrival');
 		await w.interact('booth');
-		expect(w.said).toEqual(['The hotline only connects to the booths of places I have been to. So far, none.']);
+		expect(w.said).toEqual(['house.hotlineOnlyConnectsToBooths']);
 
 		await w.goTo('napoleonHouse', 'booth');
 		await w.goTo('house', 'booth');
-		await w.answer('Hang up.').interact('booth');
-		expect(w.choices).toEqual([['Napoleon\'s house, Brno', 'Hang up.']]);
+		await w.answer('house.hangUp').interact('booth');
+		expect(w.choices).toEqual([['house.napoleonsHouseBrno', 'house.hangUp']]);
 		expect(w.room.id).toBe('house');
-		await w.answer('Napoleon\'s house, Brno').interact('booth');
+		await w.answer('house.napoleonsHouseBrno').interact('booth');
 		expect(w.room.id).toBe('napoleonHouse');
 	});
 
@@ -20,19 +20,19 @@ describe('Hotline phones', () => {
 		const w = await Walkthrough.at('act2');
 		await w.goTo('house', 'booth');
 		await w.interact('booth');
-		expect(w.said).toEqual(['The hotline only connects to the booths of places I have been to. So far, none.']);
+		expect(w.said).toEqual(['house.hotlineOnlyConnectsToBooths']);
 
 		await w.goTo('airport', 'map');
 		await w.goTo('house', 'booth');
-		await w.answer('Prague airport').interact('booth');
-		expect(w.choices).toEqual([['Prague airport', 'Hang up.']]);
+		await w.answer('house.pragueAirport').interact('booth');
+		expect(w.choices).toEqual([['house.pragueAirport', 'house.hangUp']]);
 		expect(w.room.id).toBe('airport');
 	});
 
 	it('the booth by Napoleon\'s house calls home', async () => {
 		const w = await Walkthrough.at('napoleon');
 		await w.interact('booth');
-		expect(w.said).toContain('Hello, hotline? Home, please.');
+		expect(w.said).toContain('brno.helloHotlineHomePlease');
 		expect(w.room.id).toBe('house');
 	});
 
@@ -45,10 +45,10 @@ describe('Hotline phones', () => {
 
 		const later = await Walkthrough.at('pirate');
 		await later.interact('street');
-		await later.answer('Hang up.').interact('booth');
-		expect(later.choices).toEqual([['Call the safe house.', 'Call the Pirate.', 'Call the Software Police.', 'Hang up.']]);
+		await later.answer('pirate.hangUp').interact('booth');
+		expect(later.choices).toEqual([['pirate.callSafeHouse', 'pirate.callPirate', 'pirate.callSoftwarePolice', 'pirate.hangUp']]);
 		expect(later.room.id).toBe('street');
-		await later.answer('Call the safe house.').interact('booth');
+		await later.answer('pirate.callSafeHouse').interact('booth');
 		expect(later.room.id).toBe('house');
 	});
 
@@ -63,7 +63,7 @@ describe('Hotline phones', () => {
 		const w = await Walkthrough.at('haquel');
 		await w.goTo('airport', 'map');
 		await w.interact('booth');
-		expect(w.said).toContain('Hello, hotline? Home, please.');
+		expect(w.said).toContain('airport.helloHotlineHomePlease');
 		expect(w.room.id).toBe('house');
 
 		const act2 = await Walkthrough.at('kennedy');
@@ -72,10 +72,10 @@ describe('Hotline phones', () => {
 		expect(act2.room.id).toBe('house');
 		await act2.goTo('airport', 'map');
 		await act2.look('nameTag');
-		await act2.answer('Hang up.').interact('booth');
-		expect(act2.choices).toEqual([['Call the clerk\'s direct line.', 'Call home.', 'Hang up.']]);
+		await act2.answer('airport.hangUp').interact('booth');
+		expect(act2.choices).toEqual([['airport.callClerksDirectLine', 'airport.callHome', 'airport.hangUp']]);
 		expect(act2.room.id).toBe('airport');
-		await act2.answer('Call home.').interact('booth');
+		await act2.answer('airport.callHome').interact('booth');
 		expect(act2.room.id).toBe('house');
 	});
 
@@ -83,7 +83,7 @@ describe('Hotline phones', () => {
 		const w = await Walkthrough.at('kennedy');
 		await w.goTo('nyStreet', 'prison');
 		await w.interact('payphone');
-		expect(w.said).toContain('A recording: "Your hotline plan does not include international calls. Goodbye."');
+		expect(w.said).toContain('nyStreet.recordingYourHotlinePlanDoes');
 		expect(w.room.id).toBe('nyStreet');
 	});
 });

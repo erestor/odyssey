@@ -54,7 +54,7 @@ let smokeBanks = null; //painted with the background, so that the smoke does not
 
 //prologue: the flight to Prague. Marinel rants at the gate, the safety demonstration cuts him off, and the smokers take over the cabin.
 export default {
-	name: 'Jumbo jet',
+	name: 'rooms.jumbo',
 	music: 'flight',
 	background: paintBackground,
 	//the left aisle and Marinel's seat beside it
@@ -152,17 +152,17 @@ export default {
 
 async function flight(g) {
 	await g.say([
-		'Prague. He sends me to Prague. In October.',
-		'Chechnya, he told accounting. Chechnya! I only noticed because of the travel insurance.',
-		'Twelve years with the company, and what do I get? A briefcase and a letter from a madman.',
-		'And the food there. I hear they eat dumplings with everything. With dumplings, even...'
+		'jumbo.pragueHeSendsMe', //Prague. He sends me to Prague. In October.
+		'jumbo.chechnyaHeToldAccountingChechnya', //Chechnya, he told accounting. Chechnya! I only noticed because of the travel insurance.
+		'jumbo.twelveYearsWithCompany', //Twelve years with the company, and what do I get? A briefcase and a letter from a madman.
+		'jumbo.andFoodThereIHear' //And the food there. I hear they eat dumplings with everything. With dumplings, even...
 	]);
 	await g.walk(across(-2.5, 132), 132, 'stewardess');
-	await g.say('stewardess', 'Ladies and gentlemen, welcome on board. Please fasten your seat belts.');
+	await g.say('stewardess', 'jumbo.ladiesAndGentlemenWelcome'); //Ladies and gentlemen, welcome on board. Please fasten your seat belts.
 	await g.walk(across(-2.5, 150), 150, 'stewardess');
-	await g.say('stewardess', 'Oxygen masks will drop from the panel above you. Life vests are under your seats.');
-	await g.say('stewardess', 'Smoking is permitted in rows 20 to 40.');
-	await g.say('Row 19. Of course.');
+	await g.say('stewardess', 'jumbo.oxygenMasksWillDrop'); //Oxygen masks will drop from the panel above you. Life vests are under your seats.
+	await g.say('stewardess', 'jumbo.smokingIsPermittedInRows'); //Smoking is permitted in rows 20 to 40.
+	await g.say('jumbo.row19OfCourse'); //Row 19. Of course.
 	g.sound('takeOff');
 	g.setFlag('takenOff');
 	g.actor('stewardess').visible = false;
@@ -170,8 +170,8 @@ async function flight(g) {
 		g.setFlag('smoke', step / 240);
 		await g.wait(16);
 	}
-	await g.say('(cough) Let\'s see what this Napoleon has to say...');
-	await g.say('I can\'t read a thing through this smoke.');
+	await g.say('jumbo.coughLetsSeeWhatThis'); //(cough) Let's see what this Napoleon has to say...
+	await g.say('jumbo.iCantReadThingThrough'); //I can't read a thing through this smoke.
 }
 
 //The cabin by evening: the strips of light over the aisles light the ceiling, the fronts of the lockers and the tops of the seats,

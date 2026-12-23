@@ -41,7 +41,7 @@ const view = camera([185, 40], 72, 135, 0.25),
 	mug = { left: 38, right: 42, low: 16, high: 21.5, far: 50, near: 46 };
 
 export default {
-	name: 'Prison cell',
+	name: 'rooms.prisonCell',
 	music: 'tension',
 	background: paintBackground,
 	walkArea: [...place(6, 106), ...place(12, 106), ...place(12, 98), ...place(42, 98), ...place(42, 64), ...place(6, 72)],
@@ -55,9 +55,9 @@ export default {
 
 		await g.cutscene(async () => {
 			g.sound('cellDoor');
-			await g.narrate('The door slams. The key turns. The steps fade towards the guard room.');
-			await g.narrate('A guard slides a loaf of bread through the bars. "Dinner."');
-			await g.say('Bread. In New York. They could have made it a bagel, at least.');
+			await g.narrate('prisonCell.doorSlamsKeyTurnsSteps'); //The door slams. The key turns. The steps fade towards the guard room.
+			await g.narrate('prisonCell.guardSlidesLoafOfBread'); //A guard slides a loaf of bread through the bars. "Dinner."
+			await g.say('prisonCell.breadInNewYorkThey'); //Bread. In New York. They could have made it a bagel, at least.
 		});
 	},
 	objects: [
@@ -68,7 +68,7 @@ export default {
 		},
 		{
 			id: 'bread',
-			name: 'Bread',
+			name: 'prisonCell.bread',
 			x: loaf[0] - 10,
 			y: loaf[1] - 8,
 			width: 20,
@@ -83,42 +83,42 @@ export default {
 
 			},
 			walkTo: stand(29, 82, 'E'),
-			look: g => g.say('Prison bread. Heavier than bread should be.'),
+			look: g => g.say('prisonCell.prisonBreadHeavierThanBread'), //Prison bread. Heavier than bread should be.
 			interact: breakBread
 		},
 		{
 			id: 'bars',
-			name: 'Bars',
+			name: 'prisonCell.bars',
 			polygon: [...back(barsX, ceiling).map(Math.round), 320, 12, 320, 200, ...place(barsX, 50), ...place(barsX, backZ)],
 			walkTo: stand(42, 86, 'E'),
-			look: g => g.say('Bars. Behind them, the guard room. From the guard room, snoring.'),
-			interact: g => g.say('Solid New York steel. Bare hands won\'t do it.'),
+			look: g => g.say('prisonCell.barsBehindThemGuardRoom'), //Bars. Behind them, the guard room. From the guard room, snoring.
+			interact: g => g.say('prisonCell.solidNewYorkSteelBare'), //Solid New York steel. Bare hands won't do it.
 			useItem: {
 				file: fileBars
 			}
 		},
 		{
 			id: 'window',
-			name: 'Window',
+			name: 'prisonCell.window',
 			...area(back, pane.left, pane.right, pane.low, pane.high),
-			look: g => g.say('A window, barred and too high. Somewhere out there is Kennedy. And a taxi, I hope.'),
-			interact: g => g.say('Too high. And barred. And in New York.')
+			look: g => g.say('prisonCell.windowBarredAndTooHigh'), //A window, barred and too high. Somewhere out there is Kennedy. And a taxi, I hope.
+			interact: g => g.say('prisonCell.tooHighAndBarred') //Too high. And barred. And in New York.
 		},
 		{
 			id: 'bunk',
-			name: 'Bunk',
+			name: 'prisonCell.bunk',
 			polygon: [...back(bunk.left, 24), ...back(bunk.right, 24), ...view.spot(bunk.right, 20, bunk.near),
 				...view.spot(bunk.right, bunk.low, bunk.near), ...view.spot(bunk.left, bunk.low, bunk.near)].map(Math.round),
-			look: g => g.say('A bunk. I\'m not staying long enough to need it.')
+			look: g => g.say('prisonCell.bunkImNotStayingLong') //A bunk. I'm not staying long enough to need it.
 		},
 		{
 			id: 'rat',
-			name: 'Rat',
+			name: 'prisonCell.rat',
 			polygon: [...back(-22, 7), ...back(hole + 6, 7), ...back(hole + 6, -2), ...back(-22, -2)].map(Math.round),
 			baseline: 100,
 			draw: paintRat,
-			look: g => g.say('A New York rat. Bigger than the Prague ones, and it knows it.'),
-			interact: g => g.say('It looks at me like I\'m the new one here. I am.')
+			look: g => g.say('prisonCell.newYorkRatBigger'), //A New York rat. Bigger than the Prague ones, and it knows it.
+			interact: g => g.say('prisonCell.itLooksAtMeLike') //It looks at me like I'm the new one here. I am.
 		},
 		{
 			//the stool stands in front of everybody
@@ -137,15 +137,15 @@ async function breakBread(g) {
 	g.sound('breakBread');
 	g.setFlag('brokeBread');
 	g.give('file');
-	await g.narrate('Marinel breaks the bread. Something clinks inside.');
-	await g.say('A file! Somebody in this prison has seen the old films too.');
+	await g.narrate('prisonCell.marinelBreaksBreadSomethingClinks'); //Marinel breaks the bread. Something clinks inside.
+	await g.say('prisonCell.fileSomebodyInThisPrison'); //A file! Somebody in this prison has seen the old films too.
 }
 
 async function fileBars(g) {
 	await g.cutscene(async () => {
 		g.take('file');
 		g.sound('filing');
-		await g.narrate('Marinel files through the bars. It takes most of the night. From the guard room, nothing but snoring.');
+		await g.narrate('prisonCell.marinelFilesThroughBars'); //Marinel files through the bars. It takes most of the night. From the guard room, nothing but snoring.
 	});
 	await g.goTo('guardRoom', 'cell');
 }

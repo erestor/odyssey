@@ -28,14 +28,14 @@ import { colors } from './ui/theme.js';
 const pauseKeys = ['p', 'P', 'Pause'];
 
 const defaultMessages = {
-	look: ['Nothing special about it.', 'Just what it looks like.', 'Hmm. Interesting. Not really.'],
-	interact: ['I can\'t do anything with that.', 'That won\'t work.', 'Nope.'],
-	useItem: ['That doesn\'t work.', 'I don\'t think so.', 'Why would I do that?'],
-	combine: ['Those don\'t go together.', 'That doesn\'t work.'],
-	useLabel: 'Use {item} with...',
-	useWithLabel: 'Use {item} with {target}',
-	emptyInventory: 'Your pockets are empty.',
-	saved: 'Game saved.'
+	look: ['engine.nothingSpecial', 'engine.justWhatItLooksLike', 'engine.interestingNotReally'],
+	interact: ['engine.cantDoAnything', 'engine.wontWork', 'engine.nope'],
+	useItem: ['engine.doesntWork', 'engine.dontThinkSo', 'engine.whyWouldI'],
+	combine: ['engine.dontGoTogether', 'engine.doesntWork'],
+	useLabel: 'engine.useItem',
+	useWithLabel: 'engine.useItemWithTarget',
+	emptyInventory: 'engine.emptyPockets',
+	saved: 'engine.gameSaved'
 };
 
 //runs the game: the main loop, routing of input, rooms, actors, speech, scripts, saving and loading.
@@ -119,11 +119,11 @@ export class Game {
 		this.music.setVolume(settings.music);
 		this.sounds.setVolume(settings.sound);
 		this.translator.use(settings.language);
-		this.display.hint.textContent = this.t('Turn the device sideways for a bigger picture.');
+		this.display.hint.textContent = this.t('engine.turnDevice');
 		this.storage.saveSettings(settings);
 	}
 
-	//translates a text of the game's source language into the current language, see i18n.js
+	//the text of a key in the current language, see i18n.js
 	t(text, values = null) {
 		return this.translator.translate(text, values);
 	}
@@ -935,7 +935,7 @@ export class Game {
 			context.globalAlpha = 1;
 		}
 		if (this.paused)
-			this.text.draw(context, this.t('Paused'), 4, 2, { color: colors.title, align: 'left' });
+			this.text.draw(context, this.t('engine.paused'), 4, 2, { color: colors.title, align: 'left' });
 
 		this.cursor.draw(context);
 		this.display.present();

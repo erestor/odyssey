@@ -2,7 +2,7 @@ import { createCanvas } from '../../engine/canvas.js';
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { area, boxFaces, camera, oval, paintBox, paintInFront, paintShaded } from '../view.js';
 
-const warning = 'Irena, it\'s Olda. A man with a Macrospore briefcase is coming. Tell him nothing.';
+const warning = 'irenaRoom.irenaItsOldaMan'; //Irena, it's Olda. A man with a Macrospore briefcase is coming. Tell him nothing.
 
 //The room is seen from inside it by a camera a little above the heads, turned to the right: the wall with the door, the bed under
 //the posters, the chest of drawers and the window runs away to the right, the desk reaches out from it under the window, and the wall
@@ -50,7 +50,7 @@ const view = camera([222, 40], 72, 360, 0.316),
 
 //Irena's room, where Act 2 opens: the answering machine plays Olda's warning as Marinel walks in
 export default {
-	name: 'Irena\'s room',
+	name: 'rooms.irenaRoom',
 	music: 'indoors',
 	background: paintBackground,
 	walkArea: floor([-78, 329], [-49, 329], [-49, 301], [24, 301], [24, 312], [64, 312], [66, 270], [90, 262], [90, 205], [58, 198],
@@ -86,34 +86,34 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'irenaRoom.door',
 			...area(back, door[0], door[1], 0, door[2]),
 			walkTo: { x: 39, y: 127, dir: 'N' },
 			exit: { room: 'irenaHouse', entry: 'door' }
 		},
 		{
 			id: 'posters',
-			name: 'Posters',
+			name: 'irenaRoom.posters',
 			...area(back, ...posters),
-			look: g => g.say('Adventure game posters. Pirates, castles, a tentacle. Not one of them is Macrospore\'s.')
+			look: g => g.say('irenaRoom.adventureGamePostersPiratesCastles') //Adventure game posters. Pirates, castles, a tentacle. Not one of them is Macrospore's.
 		},
 		{
 			id: 'computer',
-			name: 'Computer',
+			name: 'irenaRoom.computer',
 			...area((right, up) => view.spot(right, up, 300), 96, 121, tower.low, glass[1]),
 			walkTo: { x: 177, y: 125, dir: 'E' },
-			look: g => g.say('A walkthrough, half written. "Step 14: if you are stuck, try everything on everything."'),
-			interact: g => g.say('irena', 'Hands off my walkthrough! It\'s not finished. Neither are you, from the look of it.')
+			look: g => g.say('irenaRoom.walkthroughHalfWrittenStep14'), //A walkthrough, half written. "Step 14: if you are stuck, try everything on everything."
+			interact: g => g.say('irena', 'irenaRoom.handsOffMyWalkthrough') //Hands off my walkthrough! It's not finished. Neither are you, from the look of it.
 		},
 		{
 			id: 'answeringMachine',
-			name: 'Answering machine',
+			name: 'irenaRoom.answeringMachine',
 			...area((right, up) => view.spot(right, up, machine.near), machine.left - 1, machine.right + 1, machine.low - 1, machine.high + 2),
 			walkTo: { x: 158, y: 123, dir: 'N' },
-			look: g => g.say('An answering machine. One message, played many times.'),
+			look: g => g.say('irenaRoom.answeringMachineOneMessagePlayed'), //An answering machine. One message, played many times.
 			interact: async g => {
 				await g.say('olda', warning);
-				await g.say('irena', 'Don\'t. I\'ve heard it eleven times.');
+				await g.say('irena', 'irenaRoom.dontIveHeardItEleven'); //Don't. I've heard it eleven times.
 			}
 		}
 	]
@@ -123,13 +123,13 @@ async function opening(g) {
 	const irena = g.actor('irena');
 	await g.walk(96, 137);
 	g.sound('answeringMachine');
-	await g.narrate('The answering machine clicks.');
+	await g.narrate('irenaRoom.answeringMachineClicks'); //The answering machine clicks.
 	await g.say('olda', warning);
 	irena.attend(g.player);
 	await g.wait(700);
-	await g.narrate('Irena looks at Marinel. Then at the briefcase.');
-	await g.say('irena', 'You busted the Pirate? I saw you in the papers. That\'s the coolest thing ever.');
-	await g.say('irena', 'I\'m not supposed to tell you anything... but I don\'t know anything anyway.');
+	await g.narrate('irenaRoom.irenaLooksAtMarinelThen'); //Irena looks at Marinel. Then at the briefcase.
+	await g.say('irena', 'irenaRoom.youBustedPirateISaw'); //You busted the Pirate? I saw you in the papers. That's the coolest thing ever.
+	await g.say('irena', 'irenaRoom.imNotSupposedToTell'); //I'm not supposed to tell you anything... but I don't know anything anyway.
 	irena.attend(null);
 }
 

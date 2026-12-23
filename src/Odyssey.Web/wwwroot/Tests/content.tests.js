@@ -2,9 +2,36 @@ import { GameState } from '../App/engine/state.js';
 import { validateGame } from '../App/engine/validate.js';
 import definition from '../App/game/index.js';
 
+//the keys written in the game's files, also those in scripts no walkthrough plays; the files are found by following the imports
+async function contentKeys() {
+	const root = new URL('../App/game/', import.meta.url).href,
+		files = new Set([`${root}index.js`]),
+		keys = new Set();
+
+	for (const file of files) {
+		const source = await (await fetch(file)).text();
+		[...source.matchAll(/ from '([^']+)'/g)]
+			.map(([, path]) => new URL(path, file).href)
+			.filter(url => url.startsWith(root) && !url.includes('/translations/'))
+			.forEach(url => files.add(url));
+
+		[...source.matchAll(/'([a-z]\w*\.\w+)'/g)].forEach(([, key]) => keys.add(key));
+	}
+
+	return [...keys];
+}
+
 describe('game content', () => {
 	it('validateGame finds no problems in the game definition', () => {
 		expect(validateGame(definition)).toEqual([]);
+	});
+
+	it('every key in the content files has an English text and every text is used', async () => {
+		const texts = definition.languages.en.strings,
+			keys = await contentKeys();
+
+		expect(keys.filter(key => texts[key] === undefined)).toEqual([]);
+		expect(Object.keys(texts).filter(key => !keys.includes(key))).toEqual([]);
 	});
 
 	//checkpoints may only use the state part of the script api, see docs/AUTHORING.md
@@ -111,14 +138,22 @@ describe('validateGame', () => {
 		]);
 	});
 
-	it('validateGame reports missing and malformed translations of names and dialog options', () => {
+	it('validateGame reports missing and malformed texts of names and dialog options', () => {
 		const dialog = { nodes: { root: { options: [{ id: 'hi', text: 'Hi' }] } } },
-			languages = { en: {}, cs: { strings: { 'Key': { acc: 'klíč' } } } },
+			languages = { en: { strings: { 'Key': 'Key', 'Hi': 'Hi' } }, cs: { strings: { 'Key': { acc: 'klíč' } } } },
 			problems = validateGame(game({ items: { key: { name: 'Key' } }, dialogs: { guard: dialog }, languages }));
 
 		expect(problems).toEqual([
-			'language \'cs\': missing translation of \'Hi\'',
-			'language \'cs\': translation of \'Key\' must be a text or { text, ...forms }'
+			'language \'cs\': missing text of \'Hi\'',
+			'language \'cs\': text of \'Key\' must be a text or { text, ...forms }'
+		]);
+	});
+
+	it('validateGame reports keys that are only in some of the languages', () => {
+		const languages = { en: { strings: { 'old': 'Old', 'both': 'Both' } }, cs: { strings: { 'both': 'Obě', 'new': 'Nový' } } };
+		expect(validateGame(game({ languages }))).toEqual([
+			'language \'cs\': missing text of \'old\'',
+			'language \'cs\': \'new\' is not in the source language'
 		]);
 	});
 

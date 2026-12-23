@@ -39,7 +39,7 @@ const shadow = '#2a2440', //what the shadows of the low sun lean to
 	});
 
 export default {
-	name: 'Slovanské náměstí',
+	name: 'rooms.square',
 	music: 'brno',
 	...streetRoom,
 	walkArea: [0, road, 320, road, 320, 199, 0, 199],
@@ -61,54 +61,54 @@ export default {
 			baseline: 2,
 			draw: paintLife
 		},
-		sideExit('map', 'Brno', 'left'),
+		sideExit('map', 'square.brno', 'left'),
 		trolleybus('trolleybus', false),
 		trolleybus('trolleybusNear', true),
 		{
 			id: 'school',
-			name: 'Grammar school',
+			name: 'square.school',
 			x: 148,
 			y: 30,
 			width: 96,
 			height: 64,
 			walkTo: { x: 196, y: 106, dir: 'N' },
-			look: g => g.say('The grammar school on Slovanské náměstí. Grey, solid and full of children.'),
+			look: g => g.say('square.grammarSchoolOnSlovanskeNamesti'), //The grammar school on Slovanské náměstí. Grey, solid and full of children.
 			exit: { room: 'school', entry: 'square' }
 		},
 		{
 			id: 'benches',
-			name: 'Benches',
+			name: 'square.benches',
 			x: 12,
 			y: 128,
 			width: 60,
 			height: 16,
 			walkTo: { x: 42, y: 152, dir: 'N' },
 			draw: paintBenches,
-			look: g => g.say('Park benches. Pensioners keep them warm in shifts.'),
+			look: g => g.say('square.parkBenchesPensionersKeepThem'), //Park benches. Pensioners keep them warm in shifts.
 			interact: waitOnBench
 		},
 		{
 			id: 'leaves',
-			name: 'Leaves',
+			name: 'square.leaves',
 			x: 14,
 			y: 164,
 			width: 44,
 			height: 16,
 			walkTo: { x: 36, y: 186, dir: 'N' },
-			look: g => g.say('Fallen leaves. October in Brno.'),
+			look: g => g.say('square.fallenLeavesOctoberInBrno'), //Fallen leaves. October in Brno.
 			interact: async g => {
 				if (g.has('leaf')) {
-					await g.say('One leaf is enough. I\'m not starting a collection.');
+					await g.say('square.oneLeafIsEnoughIm'); //One leaf is enough. I'm not starting a collection.
 					return;
 				}
 
 				g.give('leaf');
-				await g.say('A nice brown leaf. You never know.');
+				await g.say('square.niceBrownLeafYouNever'); //A nice brown leaf. You never know.
 			}
 		},
 		{
 			id: 'pile',
-			name: 'Pile of leaves',
+			name: 'square.pile',
 			x: 222,
 			y: 150,
 			width: 36,
@@ -117,7 +117,7 @@ export default {
 			visible: hidden,
 			walkTo: { x: 212, y: 180, dir: 'E' },
 			draw: paintPile,
-			look: g => g.say('A pile of leaves. With eyes.'),
+			look: g => g.say('square.pileOfLeavesWithEyes'), //A pile of leaves. With eyes.
 			interact: g => g.dialog('haquel')
 		},
 		rain
@@ -127,34 +127,34 @@ export default {
 //waiting on the bench moves time on to four o'clock, Shadow's appointment, once Marinel has the mask to pass for Dolphine
 async function waitOnBench(g) {
 	if (g.flag('afternoon')) {
-		await g.say('It\'s past four already. No time to sit around.');
+		await g.say('square.itsPastFourAlreadyNo'); //It's past four already. No time to sit around.
 		return;
 	}
 
 	if (!g.flag('sawCalendar')) {
-		await g.say('No time to sit around. Not yet.');
+		await g.say('square.noTimeToSitAround'); //No time to sit around. Not yet.
 		return;
 	}
 
 	if (!g.has('mask')) {
-		await g.say('Wait until four, and then what? Shadow lets in only Dolphine. I\'d need to look like a dolphin.');
+		await g.say('square.waitUntilFourAndThen'); //Wait until four, and then what? Shadow lets in only Dolphine. I'd need to look like a dolphin.
 		return;
 	}
 
 	await g.cutscene(async () => {
-		await g.narrate('Marinel sits on the bench and waits until four o\'clock.');
-		await g.narrate('Clouds gather over Brno.');
+		await g.narrate('square.marinelSitsOnBench'); //Marinel sits on the bench and waits until four o'clock.
+		await g.narrate('square.cloudsGatherOverBrno'); //Clouds gather over Brno.
 	});
 	g.setFlag('afternoon');
 }
 
 //after the rescue Haquel comes out of the leaves, now willing to help, and gives Shadow's address
 async function comeOut(g) {
-	await g.say('haquel', 'Dundy is home? Then I can come out.');
+	await g.say('haquel', 'square.dundyIsHomeThen'); //Dundy is home? Then I can come out.
 	g.sound('rustle');
-	await g.narrate('Haquel climbs out of the leaves and brushes himself off.');
-	await g.say('haquel', 'Shadow of the Beast, Dundy says. He lives in a house by the Street. Here, I wrote down the address.');
-	await g.say('Shadow of the Beast. Next stop.');
+	await g.narrate('square.haquelClimbsOutOfLeaves'); //Haquel climbs out of the leaves and brushes himself off.
+	await g.say('haquel', 'square.shadowOfBeastDundySays'); //Shadow of the Beast, Dundy says. He lives in a house by the Street. Here, I wrote down the address.
+	await g.say('square.shadowOfBeastNextStop'); //Shadow of the Beast. Next stop.
 }
 
 //the trolleybus that runs through the park, now away into the street beside the school and now back from it.
@@ -167,7 +167,7 @@ function trolleybus(id, near) {
 
 	return {
 		id,
-		name: 'Trolleybus',
+		name: 'square.trolleybus',
 		x: near ? 80 : 74,
 		y: near ? 100 : 76,
 		width: near ? 110 : 60,
@@ -178,7 +178,7 @@ function trolleybus(id, near) {
 			const y = Math.round(roadY(trolleybusDistance(time)));
 			paintTrolleybus(context, middleOf(y), y, Math.round(halfRoad(y) * 1.1), trolleybusComing(time));
 		},
-		look: g => g.say('A trolleybus, right through the middle of the park. The pigeons know the timetable.')
+		look: g => g.say('square.trolleybusRightThroughMiddle') //A trolleybus, right through the middle of the park. The pigeons know the timetable.
 	};
 }
 

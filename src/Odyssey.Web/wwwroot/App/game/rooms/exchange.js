@@ -13,9 +13,9 @@ const nightsHeld = g => (g.flag('days') || 0) - g.flag('sharesDay'),
 
 //the morning radio follows the market while Marinel holds shares
 const news = [
-	'The morning radio: "Prague shares fell overnight. Analysts advise calm."',
-	'The morning radio: "Shares fall for the second night running. Analysts advise calm, and a drink."',
-	'The morning radio: "Prague shares soar! And gold has never been so cheap."'
+	'exchange.morningRadioPragueSharesFell', //The morning radio: "Prague shares fell overnight. Analysts advise calm."
+	'exchange.morningRadioSharesFall', //The morning radio: "Shares fall for the second night running. Analysts advise calm, and a drink."
+	'exchange.morningRadioPragueSharesSoar' //The morning radio: "Prague shares soar! And gold has never been so cheap."
 ];
 
 //The hall is seen from beside the pit, looking along the wall of the counters towards the door in the wall at its far end: the counters
@@ -53,7 +53,7 @@ const view = camera([215, 76], 72, 340, -0.45),
 
 //the stock exchange next to Orion Systems: three counters to invest, three to sell, and the board with the prices
 export default {
-	name: 'Stock exchange',
+	name: 'rooms.exchange',
 	music: 'indoors',
 	background: paintBackground,
 	walkArea: [...floor([endX + 6, frontZ - 5], [-40, frontZ - 5]), 319, 187, 319, 199, 120, 199, 114, 195, 0, 173, 0, 161,
@@ -70,15 +70,15 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'exchange.door',
 			polygon: rounded(view.along(endX, 0, door.high, door.far, door.near)),
 			walkTo: at(endX + 10, 224, 'W'),
-			look: g => g.say('The way out, back to Náměstí Republiky.'),
+			look: g => g.say('exchange.wayOutBackToNamesti'), //The way out, back to Náměstí Republiky.
 			exit: { room: 'orionOutside', entry: 'exchange' }
 		},
 		{
 			id: 'board',
-			name: 'Board',
+			name: 'exchange.board',
 			polygon: rounded(view.facing(board.left - 4, board.right + 4, board.low - 6, board.high + 3, board.away)),
 			draw: paintBoard,
 			look: g => g.say(boardText(g))
@@ -100,21 +100,21 @@ export default {
 		},
 		{
 			id: 'traders',
-			name: 'Traders',
+			name: 'exchange.traders',
 			polygon: [0, 199, 0, 186, 16, 180, 17, 156, 28, 151, 34, 152, 35, 126, 53, 126, 53, 150, 62, 160, 72, 155, 84, 160, 86, 172, 102, 170,
 				104, 164, 114, 160, 125, 166, 126, 186, 140, 194, 140, 199],
 			baseline: 1001,
 			draw: paintTraders,
-			look: g => g.say('Traders, shouting at the board. The board does not listen either.')
+			look: g => g.say('exchange.tradersShoutingAtBoardBoard') //Traders, shouting at the board. The board does not listen either.
 		},
-		counter('orionShares', 'Orion Systems', 0, g => invest(g, 'Orion Systems. Excellent choice, sir. Games are the future.')),
-		counter('glassShares', 'Bohemia Glass', 1, g => invest(g, 'Bohemia Glass. Excellent choice, sir. Glass never breaks. Well, hardly ever.')),
-		counter('millShares', 'Moravia Mills', 2, g => invest(g, 'Moravia Mills. Excellent choice, sir. People will always need flour.')),
-		counter('sales', 'Share sales', 3, sellShares),
-		counter('gold', 'Gold', 4, buyGold),
-		counter('currency', 'Currency exchange', 5, async g => {
-			await g.say('broker', 'Dollars into crowns, sir?');
-			await g.say('Macrospore pays me in dollars. I\'ll keep them, thank you.');
+		counter('orionShares', 'exchange.orionSystems', 0, g => invest(g, 'exchange.orionSystemsExcellentChoiceSir')), //Orion Systems. Excellent choice, sir. Games are the future.
+		counter('glassShares', 'exchange.bohemiaGlass', 1, g => invest(g, 'exchange.bohemiaGlassExcellentChoiceSir')), //Bohemia Glass. Excellent choice, sir. Glass never breaks. Well, hardly ever.
+		counter('millShares', 'exchange.moraviaMills', 2, g => invest(g, 'exchange.moraviaMillsExcellentChoiceSir')), //Moravia Mills. Excellent choice, sir. People will always need flour.
+		counter('sales', 'exchange.shareSales', 3, sellShares),
+		counter('gold', 'exchange.gold', 4, buyGold),
+		counter('currency', 'exchange.currencyExchange', 5, async g => {
+			await g.say('broker', 'exchange.dollarsIntoCrownsSir'); //Dollars into crowns, sir?
+			await g.say('exchange.macrosporePaysMeInDollars'); //Macrospore pays me in dollars. I'll keep them, thank you.
 		})
 	]
 };
@@ -150,24 +150,24 @@ function counter(id, name, index, interact) {
 		name,
 		polygon: rounded(view.facing(left, right, 0, high + 2, near)),
 		walkTo: at((left + right) / 2 + 4, frontZ - 9, 'N'),
-		look: g => g.say('A counter with a clerk behind a little window.'),
+		look: g => g.say('exchange.counterWithClerkBehindLittle'), //A counter with a clerk behind a little window.
 		interact
 	};
 }
 
 async function invest(g, praise) {
 	if (g.has('shares')) {
-		await g.say('broker', 'You hold shares already, sir. Patience is the whole trick.');
+		await g.say('broker', 'exchange.youHoldSharesAlreadySir'); //You hold shares already, sir. Patience is the whole trick.
 		return;
 	}
 
 	if (g.has('fortune') || g.has('gold')) {
-		await g.say('No more shares. Once was exciting enough.');
+		await g.say('exchange.noMoreSharesOnce'); //No more shares. Once was exciting enough.
 		return;
 	}
 
 	if (!g.has('savings')) {
-		await g.say('broker', 'Invest what, sir? Your smile?');
+		await g.say('broker', 'exchange.investWhatSirYourSmile'); //Invest what, sir? Your smile?
 		return;
 	}
 
@@ -176,13 +176,13 @@ async function invest(g, praise) {
 	g.give('shares');
 	g.setFlag('sharesDay', g.flag('days') || 0);
 	await g.say('broker', praise);
-	await g.say('Famous last words.');
+	await g.say('exchange.famousLastWords'); //Famous last words.
 }
 
 //before the third night the shares sell at a loss, but the money can be invested again
 async function sellShares(g) {
 	if (!g.has('shares')) {
-		await g.say('broker', 'Nothing to sell, sir.');
+		await g.say('broker', 'exchange.nothingToSellSir'); //Nothing to sell, sir.
 		return;
 	}
 
@@ -190,26 +190,26 @@ async function sellShares(g) {
 		g.sound('paper');
 		g.take('shares');
 		g.give('fortune');
-		await g.say('broker', 'Up four hundred percent, sir! Congratulations!');
-		await g.say('And gold has never been cheaper. Funny how that works.');
+		await g.say('broker', 'exchange.upFourHundredPercentSir'); //Up four hundred percent, sir! Congratulations!
+		await g.say('exchange.andGoldHasNeverBeen'); //And gold has never been cheaper. Funny how that works.
 		return;
 	}
 
-	await g.say('broker', 'Sell now, sir? At this price you would get back half.');
-	if (await g.choose(['Sell anyway.', 'Hold.']) === 1)
+	await g.say('broker', 'exchange.sellNowSirAtThis'); //Sell now, sir? At this price you would get back half.
+	if (await g.choose(['exchange.sellAnyway', 'exchange.hold']) === 1) //Sell anyway. | Hold.
 		return;
 
 	g.sound('paper');
 	g.take('shares');
 	g.give('savings');
 	g.setFlag('soldEarly');
-	await g.say('broker', 'Half, as promised.');
-	await g.say('Uvula would not approve.');
+	await g.say('broker', 'exchange.halfAsPromised'); //Half, as promised.
+	await g.say('exchange.uvulaWouldNotApprove'); //Uvula would not approve.
 }
 
 async function buyGold(g) {
 	if (g.has('gold') || g.flag('goldLeft')) {
-		await g.say('broker', 'One pile is plenty, sir. Even for a dragon.');
+		await g.say('broker', 'exchange.onePileIsPlentySir'); //One pile is plenty, sir. Even for a dragon.
 		return;
 	}
 
@@ -217,33 +217,33 @@ async function buyGold(g) {
 		g.sound('gold');
 		g.take('fortune');
 		g.give('gold');
-		await g.say('broker', 'A pile of gold, at the lowest price in history. Shall I wrap it?');
-		await g.say('I\'ll carry it. Somehow.');
+		await g.say('broker', 'exchange.pileOfGoldAtLowest'); //A pile of gold, at the lowest price in history. Shall I wrap it?
+		await g.say('exchange.illCarryItSomehow'); //I'll carry it. Somehow.
 		return;
 	}
 
 	if (g.has('shares')) {
-		await g.say('broker', 'Sell your shares first, sir. Two windows down.');
+		await g.say('broker', 'exchange.sellYourSharesFirstSir'); //Sell your shares first, sir. Two windows down.
 		return;
 	}
 
 	if (g.has('savings')) {
-		await g.say('broker', 'For that, sir, a gold tooth. A pile of gold takes a fortune.');
+		await g.say('broker', 'exchange.forThatSirGoldTooth'); //For that, sir, a gold tooth. A pile of gold takes a fortune.
 		return;
 	}
 
-	await g.say('broker', 'Gold is for people with money, sir.');
+	await g.say('broker', 'exchange.goldIsForPeople'); //Gold is for people with money, sir.
 }
 
 function boardText(g) {
 	const day = marketDay(g);
 	if (day === 3)
-		return 'Shares up four hundred percent. Gold at a record low. The traders are crying either way.';
+		return 'exchange.sharesUpFourHundredPercent'; //Shares up four hundred percent. Gold at a record low. The traders are crying either way.
 
 	if (day === null)
-		return 'Shares falling, gold rising. Nobody here looks happy.';
+		return 'exchange.sharesFallingGoldRisingNobody'; //Shares falling, gold rising. Nobody here looks happy.
 
-	return ['My shares, down two percent. Gold, up.', 'My shares, down a fifth. Gold, up again.', 'My shares, down by half. Gold has never been dearer.'][day];
+	return ['exchange.mySharesDownTwoPercent', 'exchange.mySharesDownFifthGold', 'exchange.mySharesDownByHalf'][day]; //My shares, down two percent. Gold, up. | My shares, down a fifth. Gold, up again. | My shares, down by half. Gold has never been dearer.
 }
 
 //the prices on the board change all the time, up in green and down in red; the last row is gold, which goes against the shares

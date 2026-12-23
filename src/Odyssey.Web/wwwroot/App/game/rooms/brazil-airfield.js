@@ -14,7 +14,7 @@ const far = 78,
 
 //the dusty jungle airfield: the plane lands bumping over the stones, and the pilot flies Marinel home for nothing
 export default {
-	name: 'Airfield',
+	name: 'rooms.brazilAirfield',
 	music: 'jungle',
 	...groundRoom,
 	walkArea: [0, 156, 148, 156, 152, 167, 244, 167, 248, 156, 320, 156, 320, 199, 0, 199], //the ground without the plane
@@ -30,8 +30,8 @@ export default {
 
 		await g.cutscene(async () => {
 			g.sound('landing');
-			await g.narrate('The plane lands, bumping over the stones on the runway.');
-			await g.say('pilot', 'Every time.');
+			await g.narrate('brazilAirfield.planeLandsBumpingOverStones'); //The plane lands, bumping over the stones on the runway.
+			await g.say('pilot', 'brazilAirfield.everyTime'); //Every time.
 		});
 		g.setFlag('landedBrazil');
 	},
@@ -41,48 +41,48 @@ export default {
 			baseline: 1,
 			draw: paintLife
 		},
-		jungleExit('map', 'Jungle', 'left'),
-		jungleExit('market', 'Market', 'right', 'market', 'airfield'),
+		jungleExit('map', 'brazilAirfield.jungle', 'left'),
+		jungleExit('market', 'brazilAirfield.market', 'right', 'market', 'airfield'),
 		{
 			id: 'plane',
-			name: 'Plane',
+			name: 'brazilAirfield.plane',
 			x: 140,
 			y: 94,
 			width: 150,
 			height: 66,
 			walkTo: { x: 236, y: 172, dir: 'N' },
-			look: g => g.say('A small plane with a few dents. Every one of them is a stone.'),
+			look: g => g.say('brazilAirfield.smallPlaneWithFewDents'), //A small plane with a few dents. Every one of them is a stone.
 			interact: flyHome
 		},
 		{
 			id: 'stones',
-			name: 'Stones',
+			name: 'brazilAirfield.stones',
 			x: 30,
 			y: 160,
 			width: 110,
 			height: 14,
-			look: g => g.say('The stones on the runway. Nobody has cleared them, ever.'),
-			interact: g => g.say('There are more stones than runway. I\'d need a lifetime.')
+			look: g => g.say('brazilAirfield.stonesOnRunwayNobodyHas'), //The stones on the runway. Nobody has cleared them, ever.
+			interact: g => g.say('brazilAirfield.thereAreMoreStones') //There are more stones than runway. I'd need a lifetime.
 		},
 		{
 			id: 'hut',
-			name: 'Control hut',
+			name: 'brazilAirfield.hut',
 			x: 40,
 			y: 100,
 			width: 80, //with the man asleep in front of it
 			height: 50,
-			look: g => g.say('The control hut. The control is a man with a flag, and he is asleep.')
+			look: g => g.say('brazilAirfield.controlHutControlIsMan') //The control hut. The control is a man with a flag, and he is asleep.
 		}
 	]
 };
 
 async function flyHome(g) {
-	await g.say('pilot', 'Home? Hop in. Mind the stones.');
-	if (await g.choose(['Fly home.', 'Not yet.']) === 1)
+	await g.say('pilot', 'brazilAirfield.homeHopInMindStones'); //Home? Hop in. Mind the stones.
+	if (await g.choose(['brazilAirfield.flyHome', 'brazilAirfield.notYet']) === 1) //Fly home. | Not yet.
 		return;
 
 	g.sound('propeller');
-	await g.cutscene(() => g.narrate('Back to Prague...'));
+	await g.cutscene(() => g.narrate('brazilAirfield.backToPrague')); //Back to Prague...
 	await g.goTo('airport', 'plane');
 }
 

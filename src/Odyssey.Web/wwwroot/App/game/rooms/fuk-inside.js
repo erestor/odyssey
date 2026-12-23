@@ -3,7 +3,7 @@ import { area, boxFaces, camera, paintBox, paintInFront, paintOn, paintShaded, s
 
 //the four things that win Fuk over; he keeps score aloud as they come, in any order
 const points = ['fukFilm', 'fukMusic', 'fukViolin', 'fukTracker'],
-	scoreLines = ['One point.', 'That\'s two points.', 'Three points.', 'Four points. A perfect score.'];
+	scoreLines = ['fukInside.onePoint', 'fukInside.thatsTwoPoints', 'fukInside.threePoints', 'fukInside.fourPointsPerfectScore']; //One point. | That's two points. | Three points. | Four points. A perfect score.
 
 //The bunker is seen from its near right corner by a camera under the ceiling that looks left along the wall everything stands at;
 //the steel door is at the far end of that wall and Fuk's bed against the short wall. A place is given as for camera in view.js,
@@ -45,7 +45,7 @@ const view = camera([160, 56], 84, 460, -0.55),
 
 //inside Fuk's bunker: computers old and new, robot parts, a violin and a piano
 export default {
-	name: 'Fuk\'s bunker',
+	name: 'rooms.fukInside',
 	music: 'indoors',
 	background: paintBackground,
 	//the floor between what stands at the wall and the junk in the bottom corners
@@ -60,8 +60,8 @@ export default {
 
 		g.actor('fuk').face(g.player);
 		await g.say('fuk', [
-			'Macrospore. Olda said you\'d come. I don\'t talk.',
-			'I watch, I play, I build. Talking is not on the list.'
+			'fukInside.macrosporeOldaSaidYoudCome', //Macrospore. Olda said you'd come. I don't talk.
+			'fukInside.iWatchIPlay' //I watch, I play, I build. Talking is not on the list.
 		]);
 	},
 	objects: [
@@ -77,51 +77,51 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'fukInside.door',
 			...area(front, -346, -318, 0, 64),
 			walkTo: { x: 62, y: 144, dir: 'N' },
-			look: g => g.say('The steel door, back to Českomoravská.'),
+			look: g => g.say('fukInside.steelDoorBackToCeskomoravska'), //The steel door, back to Českomoravská.
 			exit: { room: 'fukBunker', entry: 'door' }
 		},
 		{
 			id: 'spectrum',
-			name: 'ZX Spectrum',
+			name: 'fukInside.spectrum',
 			...area(onto(spectrum.near), monitor.left, monitor.right, desk.high, monitor.high),
-			look: g => g.say('A ZX Spectrum, plugged in. Rubber keys, worn shiny. Next to it a PC, also plugged in.'),
-			interact: g => g.say('fuk', 'Hands off. If you want to hear it, ask.')
+			look: g => g.say('fukInside.zxSpectrumPluggedInRubber'), //A ZX Spectrum, plugged in. Rubber keys, worn shiny. Next to it a PC, also plugged in.
+			interact: g => g.say('fuk', 'fukInside.handsOffIfYouWant') //Hands off. If you want to hear it, ask.
 		},
 		{
 			id: 'violin',
-			name: 'Violin',
+			name: 'fukInside.violin',
 			...area(front, -146, -134, 46, 80),
 			walkTo: at(-152, 312, 'E'),
-			look: g => g.say('A violin on the wall. Well kept. Whether it is well played is another question.'),
-			interact: g => g.say('fuk', 'Ask, and I play.')
+			look: g => g.say('fukInside.violinOnWallWellKept'), //A violin on the wall. Well kept. Whether it is well played is another question.
+			interact: g => g.say('fuk', 'fukInside.askAndIPlay') //Ask, and I play.
 		},
 		{
 			id: 'piano',
-			name: 'Piano',
+			name: 'fukInside.piano',
 			...area(onPiano, piano.left, piano.right, 0, piano.high + 8),
 			walkTo: at(-150, 306, 'E'),
-			look: g => g.say('An upright piano with a robot arm on top. The arm looks unfinished. So does the piano.'),
+			look: g => g.say('fukInside.uprightPianoWithRobotArm'), //An upright piano with a robot arm on top. The arm looks unfinished. So does the piano.
 			interact: async g => {
 				g.sound('piano');
-				await g.narrate('Plink.');
-				await g.say('fuk', 'Don\'t.');
+				await g.narrate('fukInside.plink'); //Plink.
+				await g.say('fuk', 'fukInside.dont'); //Don't.
 			}
 		},
 		{
 			id: 'video',
-			name: 'Video',
+			name: 'fukInside.video',
 			...area(tv, rack.left, rack.right, 22, television.high),
-			look: g => g.say('A television, a video recorder, a Betamax and a LaserDisc player. Every film, in every format.')
+			look: g => g.say('fukInside.televisionVideoRecorderBetamax') //A television, a video recorder, a Betamax and a LaserDisc player. Every film, in every format.
 		},
 		{
 			id: 'parts',
-			name: 'Pile of parts',
+			name: 'fukInside.parts',
 			...area(onPile, crates[0].left, crates[1].right, 0, 36),
-			look: g => g.say('Electronic parts, robot arms, cassettes and floppy disks. A tidy man would cry. Fuk is not a tidy man.'),
-			interact: g => g.say('fuk', 'Everything in that pile has a place. The place is the pile.')
+			look: g => g.say('fukInside.electronicPartsRobotArmsCassettes'), //Electronic parts, robot arms, cassettes and floppy disks. A tidy man would cry. Fuk is not a tidy man.
+			interact: g => g.say('fuk', 'fukInside.everythingInThatPileHas') //Everything in that pile has a place. The place is the pile.
 		},
 		{
 			//the junk in the bottom corners is in front of everybody
@@ -140,9 +140,9 @@ export default {
 export async function giveFilm(g) {
 	g.take('film');
 	await g.say('fuk', [
-		'Neon Rain! I have it. On VHS, on Betamax and on LaserDisc.',
-		'But look at that cover. Four stars for the cover, two for the film, five for the rain.',
-		'I\'ll take it back to Brno myself. I go there for the tapes anyway. The gesture, though...'
+		'fukInside.neonRainIHave', //Neon Rain! I have it. On VHS, on Betamax and on LaserDisc.
+		'fukInside.butLookAtThatCover', //But look at that cover. Four stars for the cover, two for the film, five for the rain.
+		'fukInside.illTakeItBack' //I'll take it back to Brno myself. I go there for the tapes anyway. The gesture, though...
 	]);
 	await score(g, 'fukFilm');
 }
@@ -150,12 +150,12 @@ export async function giveFilm(g) {
 //the previous agent's mixtape: three bad songs, then the screech of a Spectrum program
 export async function giveCassette(g) {
 	g.take('cassette');
-	await g.say('fuk', '"Mixtape 1989". Let\'s see what kind of man your predecessor was.');
+	await g.say('fuk', 'fukInside.mixtape1989LetsSeeWhat'); //"Mixtape 1989". Let's see what kind of man your predecessor was.
 	g.sound('screech');
-	await g.narrate('Fuk plays the cassette. Three bad songs. Then a long, loud screech.');
+	await g.narrate('fukInside.fukPlaysCassetteThreeBad'); //Fuk plays the cassette. Three bad songs. Then a long, loud screech.
 	await g.say('fuk', [
-		'That screech... that\'s a Spectrum loading!',
-		'Sample Tracker III! I\'ve been hunting it for years!'
+		'fukInside.thatScreechThatsSpectrumLoading', //That screech... that's a Spectrum loading!
+		'fukInside.sampleTrackerIiiIveBeen' //Sample Tracker III! I've been hunting it for years!
 	]);
 	await score(g, 'fukTracker');
 }
@@ -163,16 +163,16 @@ export async function giveCassette(g) {
 //the blackout killed Andrew's receiver; Fuk rebuilds it around a part that wants a battery nobody makes any more
 export async function rebuildReceiver(g) {
 	g.take('deadReceiver');
-	await g.say('fuk', 'What did you do to it? This was a perfectly good receiver. A Tesla. They built them to survive a war.');
-	await g.say('A blackout.');
+	await g.say('fuk', 'fukInside.whatDidYouDo'); //What did you do to it? This was a perfectly good receiver. A Tesla. They built them to survive a war.
+	await g.say('fukInside.blackout'); //A blackout.
 	g.sound('repair');
-	await g.narrate('Fuk takes the receiver apart, swears in three languages and fits a part from the pile.');
+	await g.narrate('fukInside.fukTakesReceiverApartSwears'); //Fuk takes the receiver apart, swears in three languages and fits a part from the pile.
 	await g.say('fuk', [
-		'There. But that part wants a battery nobody has made for thirty years. No shop sells one.',
-		'A battery is only chemistry, though. Zinc, carbon, a few salts. Got a cellar full of chemicals?'
+		'fukInside.thereButThatPartWants', //There. But that part wants a battery nobody has made for thirty years. No shop sells one.
+		'fukInside.batteryIsOnlyChemistryThough' //A battery is only chemistry, though. Zinc, carbon, a few salts. Got a cellar full of chemicals?
 	]);
-	await g.say('As it happens, I do.');
-	await g.say('fuk', 'Then you\'ll need this. Copper wire, for the terminals. The rest is school chemistry.');
+	await g.say('fukInside.asItHappensIDo'); //As it happens, I do.
+	await g.say('fuk', 'fukInside.thenYoullNeedThisCopper'); //Then you'll need this. Copper wire, for the terminals. The rest is school chemistry.
 	g.setFlag('fukRebuilt');
 	g.give('receiver');
 	g.give('copperWire');
@@ -181,36 +181,36 @@ export async function rebuildReceiver(g) {
 //the most shameless flattery is the right answer
 export async function playSpectrum(g) {
 	g.sound('spectrum');
-	await g.narrate('Fuk plays a tune on the Spectrum. Three channels of beeps, all of them busy.');
-	const praise = 'That\'s not a Spectrum. That\'s an orchestra in a rubber keyboard.',
-		answers = ['Nice.', 'Very good, for an 8-bit computer.', praise, 'Could you turn it down a bit?'],
+	await g.narrate('fukInside.fukPlaysTuneOnSpectrum'); //Fuk plays a tune on the Spectrum. Three channels of beeps, all of them busy.
+	const praise = 'fukInside.thatsNotSpectrumThatsOrchestra', //That's not a Spectrum. That's an orchestra in a rubber keyboard.
+		answers = ['fukInside.nice', 'fukInside.veryGoodFor8Bit', praise, 'fukInside.couldYouTurnItDown'], //Nice. | Very good, for an 8-bit computer. | Could you turn it down a bit?
 		answer = answers[await g.choose(answers, { shuffle: true })];
 
 	await g.say(answer);
 	if (answer !== praise) {
-		await g.say('fuk', answer === 'Nice.' ? 'Nice is for postcards. No points.' : 'No points.');
+		await g.say('fuk', answer === 'fukInside.nice' ? 'fukInside.niceIsForPostcardsNo' : 'fukInside.noPoints'); //Nice. | Nice is for postcards. No points. | No points.
 		return;
 	}
 
-	await g.say('fuk', 'An orchestra. Yes. Somebody finally hears it.');
+	await g.say('fuk', 'fukInside.orchestraYesSomebodyFinallyHears'); //An orchestra. Yes. Somebody finally hears it.
 	await score(g, 'fukMusic');
 }
 
 //the violin is dreadful, so the praise must not be an outright lie
 export async function playViolin(g) {
 	g.sound('violin');
-	await g.narrate('Fuk plays the violin. Somewhere in Prague, a dog howls along.');
-	const truth = 'I\'ve never heard anything like it.',
-		answers = ['Beautiful. Truly beautiful.', 'Maybe a little out of tune?', truth, 'Is there a cat in it?'],
+	await g.narrate('fukInside.fukPlaysViolinSomewhere'); //Fuk plays the violin. Somewhere in Prague, a dog howls along.
+	const truth = 'fukInside.iveNeverHeardAnythingLike', //I've never heard anything like it.
+		answers = ['fukInside.beautifulTrulyBeautiful', 'fukInside.maybeLittleOutOfTune', truth, 'fukInside.isThereCatInIt'], //Beautiful. Truly beautiful. | Maybe a little out of tune? | Is there a cat in it?
 		answer = answers[await g.choose(answers, { shuffle: true })];
 
 	await g.say(answer);
 	if (answer !== truth) {
-		await g.say('fuk', answer === 'Beautiful. Truly beautiful.' ? 'Liar. I heard it too. No points.' : 'No points.');
+		await g.say('fuk', answer === 'fukInside.beautifulTrulyBeautiful' ? 'fukInside.liarIHeardItToo' : 'fukInside.noPoints'); //Beautiful. Truly beautiful. | Liar. I heard it too. No points. | No points.
 		return;
 	}
 
-	await g.say('fuk', 'Nobody has. That\'s the point of it.');
+	await g.say('fuk', 'fukInside.nobodyHasThatsPoint'); //Nobody has. That's the point of it.
 	await score(g, 'fukViolin');
 }
 
@@ -224,13 +224,13 @@ async function score(g, flag) {
 
 //with a perfect score Fuk talks, but he does not know where Olda lives either
 async function thinkHard(g) {
-	await g.say('fuk', 'Olda\'s orders don\'t cover perfect scores. Ask.');
-	await g.say('Where does Mr. Olda live?');
-	await g.narrate('Fuk thinks hard.');
+	await g.say('fuk', 'fukInside.oldasOrdersDontCoverPerfect'); //Olda's orders don't cover perfect scores. Ask.
+	await g.say('fukInside.whereDoesMrOldaLive'); //Where does Mr. Olda live?
+	await g.narrate('fukInside.fukThinksHard'); //Fuk thinks hard.
 	await g.say('fuk', [
-		'No idea. But the two at the top of the masthead might know.',
-		'Uvula lives in a cave under Vyšehrad. Bring gold, or don\'t bother.',
-		'And Cpt. Vlada has a house by Roztyly. He never opens the door. State your business and be quick.'
+		'fukInside.noIdeaButTwo', //No idea. But the two at the top of the masthead might know.
+		'fukInside.uvulaLivesInCaveUnder', //Uvula lives in a cave under Vyšehrad. Bring gold, or don't bother.
+		'fukInside.andCptVladaHasHouse' //And Cpt. Vlada has a house by Roztyly. He never opens the door. State your business and be quick.
 	]);
 	g.setFlag('fukDone');
 }

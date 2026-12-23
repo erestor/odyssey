@@ -52,7 +52,7 @@ const turn = -0.7,
 
 //Ice's block of flats in Jižní Město: the ugliest block in Prague, three storeys, and things poured out of the windows
 export default {
-	name: 'Ice\'s block of flats',
+	name: 'rooms.iceBlock',
 	music: 'prague',
 	background: paintBackground,
 	walkArea: [0, 172, 140, 170, 170, 172, 204, 177, 211, 176, 232, 168, 257, 168, 240, 180, 319, 191, 319, 199, 0, 199],
@@ -64,7 +64,7 @@ export default {
 		g.actor('ice').visible = false;
 	},
 	objects: [
-		sideExit('map', 'Prague', 'left', 'pragueMap'),
+		sideExit('map', 'iceBlock.prague', 'left', 'pragueMap'),
 		{
 			id: 'life',
 			baseline: 2,
@@ -72,43 +72,43 @@ export default {
 		},
 		{
 			id: 'block',
-			name: 'Block of flats',
+			name: 'iceBlock.block',
 			polygon: rounded(front(end), front(end, roof), front(corner, roof), gable(back, roof), gable(back), front(corner)),
 			walkTo: { x: 150, y: 176, dir: 'N' },
-			look: g => g.say('Concrete, three storeys, every balcony a different colour of wrong. A man of taste lives up there, on purpose.'),
-			interact: g => g.say('I\'d have to throw something up there to get anyone\'s attention.'),
+			look: g => g.say('iceBlock.concreteThreeStoreysEveryBalcony'), //Concrete, three storeys, every balcony a different colour of wrong. A man of taste lives up there, on purpose.
+			interact: g => g.say('iceBlock.idHaveToThrowSomething'), //I'd have to throw something up there to get anyone's attention.
 			useItem: {
 				iceCubes: throwIce
 			}
 		},
 		{
 			id: 'window',
-			name: 'Third floor window',
+			name: 'iceBlock.window',
 			...area(front, home[0] - 8, home[0] + pane.wide + 8, home[1] - 34, home[1] + pane.tall + 3),
 			walkTo: { x: 150, y: 176, dir: 'N' },
-			look: g => g.say('The third floor, second window from the left. The only clean window in the block. That\'s Ice\'s.'),
-			interact: g => g.say('Too high to knock. Something small and cold might reach it.'),
+			look: g => g.say('iceBlock.thirdFloorSecondWindow'), //The third floor, second window from the left. The only clean window in the block. That's Ice's.
+			interact: g => g.say('iceBlock.tooHighToKnockSomething'), //Too high to knock. Something small and cold might reach it.
 			useItem: {
 				iceCubes: throwIce,
-				iceTray: g => g.say('An empty tray would only bounce off. It wants ice in it first.'),
-				waterTray: g => g.say('Throw water at the third floor? I\'d only get myself wet.')
+				iceTray: g => g.say('iceBlock.emptyTrayWouldOnlyBounce'), //An empty tray would only bounce off. It wants ice in it first.
+				waterTray: g => g.say('iceBlock.throwWaterAtThirdFloor') //Throw water at the third floor? I'd only get myself wet.
 			}
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'iceBlock.door',
 			...area(front, ...door),
 			walkTo: { x: 158, y: 173, dir: 'N' },
-			look: g => g.say('The door of the block. Next to it, thirty bells and not one name.'),
-			interact: g => g.say('Ice answers no bell. Not since Olda\'s warning.')
+			look: g => g.say('iceBlock.doorOfBlockNext'), //The door of the block. Next to it, thirty bells and not one name.
+			interact: g => g.say('iceBlock.iceAnswersNoBellNot') //Ice answers no bell. Not since Olda's warning.
 		},
 		{
 			id: 'corner',
-			name: 'Corner',
+			name: 'iceBlock.corner',
 			polygon: rounded(front(corner - 10), front(corner - 10, 150), gable(wall, 150), gable(430, 150), gable(430), gable(wall)),
 			walkTo: { x: 228, y: 178, dir: 'N' },
-			look: g => g.say('The corner of the block. A good place to hide, if anybody were looking.'),
-			interact: g => g.say('Hide from whom? Nobody\'s looking. Yet.')
+			look: g => g.say('iceBlock.cornerOfBlockGoodPlace'), //The corner of the block. A good place to hide, if anybody were looking.
+			interact: g => g.say('iceBlock.hideFromWhomNobodysLooking') //Hide from whom? Nobody's looking. Yet.
 		},
 		{
 			id: 'pouring',
@@ -130,54 +130,54 @@ export default {
 //the ice cube flies to the right window by itself; Ice looks out, and only if he sees nobody does he run down with his photo
 async function throwIce(g) {
 	if (g.flag('iceDone')) {
-		await g.say('He\'s had his interview. Once a decade is enough for him.');
+		await g.say('iceBlock.hesHadHisInterviewOnce'); //He's had his interview. Once a decade is enough for him.
 		return;
 	}
 
 	g.sound('iceThrow');
-	await g.narrate('Marinel throws an ice cube. It flies up to the third floor, to the second window from the left. Tock.');
-	const choice = await g.choose(['Hide behind the corner.', 'Wave up at the window.', 'Stay where I am.'], { timeout: 3000, shuffle: true });
+	await g.narrate('iceBlock.marinelThrowsIceCube'); //Marinel throws an ice cube. It flies up to the third floor, to the second window from the left. Tock.
+	const choice = await g.choose(['iceBlock.hideBehindCorner', 'iceBlock.waveUpAtWindow', 'iceBlock.stayWhereIAm'], { timeout: 3000, shuffle: true }); //Hide behind the corner. | Wave up at the window. | Stay where I am.
 	if (choice !== 0) {
 		g.sound('window');
-		await g.narrate('The window opens. A cool face looks out, sees a man with a Macrospore briefcase, and shuts the window.');
-		await g.say('Too slow. Another cube, then.');
+		await g.narrate('iceBlock.windowOpensCoolFaceLooks'); //The window opens. A cool face looks out, sees a man with a Macrospore briefcase, and shuts the window.
+		await g.say('iceBlock.tooSlowAnotherCubeThen'); //Too slow. Another cube, then.
 		return;
 	}
 
 	await g.walk(244, 170);
 	g.sound('window');
-	await g.narrate('The window opens. A cool face looks out, sees nobody at all, and disappears.');
+	await g.narrate('iceBlock.windowOpensCoolFaceLooksOut'); //The window opens. A cool face looks out, sees nobody at all, and disappears.
 	await g.wait(1500);
 	const ice = g.actor('ice');
 	ice.x = 160;
 	ice.y = 173;
 	ice.visible = true;
-	await g.say('ice', 'A fan? A fan has found me! I have a signed photo ready, of course...');
+	await g.say('ice', 'iceBlock.fanFanHasFoundMe'); //A fan? A fan has found me! I have a signed photo ready, of course...
 	await g.walk(188, 177);
 	g.face(ice);
-	await g.say('ice', '...Oh. Only you. With a briefcase.');
+	await g.say('ice', 'iceBlock.ohOnlyYouWithBriefcase'); //...Oh. Only you. With a briefcase.
 	await g.dialog('ice');
 }
 
 //Ice gives in to the cover interview, and gives Andrew's address and the only way to reach him
 export async function iceReports(g) {
 	await g.say('ice', [
-		'Olda moved, and told nobody. Not even me. A man of taste would have told me.',
-		'Andrew might know. Malá Strana, by the castle steps. I\'ll write the address down for you.',
-		'But as long as his computer is on, he won\'t hear the bell, the phone or the end of the world. The only way is a power cut.',
-		'And he leaves the house only to buy new games.'
+		'iceBlock.oldaMovedAndToldNobody', //Olda moved, and told nobody. Not even me. A man of taste would have told me.
+		'iceBlock.andrewMightKnowMalaStrana', //Andrew might know. Malá Strana, by the castle steps. I'll write the address down for you.
+		'iceBlock.butAsLong', //But as long as his computer is on, he won't hear the bell, the phone or the end of the world. The only way is a power cut.
+		'iceBlock.andHeLeavesHouseOnly' //And he leaves the house only to buy new games.
 	]);
 	g.setFlag('iceDone');
 	g.take('iceCubes');
 	g.give('iceTray');
 	await goBackUp(g);
-	await g.say('The rest of the ice can melt. The tray I\'ll keep.');
+	await g.say('iceBlock.restOfIceCanMelt'); //The rest of the ice can melt. The tray I'll keep.
 }
 
 export async function goBackUp(g) {
 	g.actor('ice').visible = false;
 	g.sound('door');
-	await g.narrate('Ice goes back in. The door shuts with taste.');
+	await g.narrate('iceBlock.iceGoesBackInDoor'); //Ice goes back in. The door shuts with taste.
 }
 
 function box([x, y, wide, tall]) {

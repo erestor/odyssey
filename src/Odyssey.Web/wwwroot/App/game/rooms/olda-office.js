@@ -5,8 +5,8 @@ import { rollCredits } from './credits.js';
 const playing = g => !g.flag('oldaCaught');
 
 //while he plays, Olda is as deaf as Andrew: only advice reaches him, and only the one he trusts
-const iddqd = 'Type IDDQD.',
-	advice = ['Shoot the walls.', 'Jump!', 'Look behind you!', 'Mr. Olda? I\'m from Macrospore.', iddqd, 'Never mind.'];
+const iddqd = 'oldaOffice.typeIddqd', //Type IDDQD.
+	advice = ['oldaOffice.shootWalls', 'oldaOffice.jump', 'oldaOffice.lookBehindYou', 'oldaOffice.mrOldaImFromMacrospore', iddqd, 'oldaOffice.neverMind']; //Shoot the walls. | Jump! | Look behind you! | Mr. Olda? I'm from Macrospore. | Never mind.
 
 //The office is seen from high up in its near left corner, as from the top of the filing cabinet that stands there, by a camera turned
 //to the right that looks down on the room: the wall with the desk and the window runs away to the right, the wall with the door comes
@@ -83,7 +83,7 @@ const view = camera([160, -70], 175, 300, 0.5),
 
 //Mr. Olda's office, modelled on the interview in Score 6: the computer with the shooter, the floppy disk with the label, the telephone
 export default {
-	name: 'Mr. Olda\'s office',
+	name: 'rooms.oldaOffice',
 	music: 'tension',
 	background: paintBackground,
 	walkArea: [...floor([64, 252], [112, 252], [112, 230], [136, 230], [136, 252], [166, 252], [252, 218], [262, 208], [262, 190]),
@@ -99,10 +99,10 @@ export default {
 
 		g.actor('olda').face('N');
 		await g.cutscene(async () => {
-			await g.narrate('Mr. Olda is hunched over his computer, his back to the door, lit by the monitor.');
-			await g.say('Mr. Olda?');
+			await g.narrate('oldaOffice.mrOldaIsHunchedOver'); //Mr. Olda is hunched over his computer, his back to the door, lit by the monitor.
+			await g.say('oldaOffice.mrOlda'); //Mr. Olda?
 			g.sound('monster');
-			await g.narrate('Gunfire. A monster screams. Mr. Olda doesn\'t turn round.');
+			await g.narrate('oldaOffice.gunfireMonsterScreamsMrOlda'); //Gunfire. A monster screams. Mr. Olda doesn't turn round.
 		});
 	},
 	objects: [
@@ -113,48 +113,48 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'oldaOffice.door',
 			...area(side, door[0], door[1], 0, door[2]),
 			walkTo: at(252, 214, 'E'),
-			look: g => g.say('The door, the way Mr. Olda left it. Ajar.'),
+			look: g => g.say('oldaOffice.doorWayMrOldaLeft'), //The door, the way Mr. Olda left it. Ajar.
 			exit: { room: 'oldaDoor', sound: 'door' }
 		},
 		{
 			id: 'computer',
-			name: 'Computer',
+			name: 'oldaOffice.computer',
 			...area(tube, base.left, base.right, base.low, monitor.high),
 			draw: paintShooter,
 			walkTo: at(104, 249, 'N'),
 			look: g => g.say(playing(g) ?
-				'A shooter. Corridors, monsters and a lot of shooting. Mr. Olda is losing.' :
-				'GAME OVER, says the screen. It says it with feeling.'),
-			interact: g => g.say(playing(g) ? 'Not while he\'s playing. He\'d bite.' : 'The last level can\'t be won, he says. I believe him.')
+				'oldaOffice.shooterCorridorsMonstersAndLot' : //A shooter. Corridors, monsters and a lot of shooting. Mr. Olda is losing.
+				'oldaOffice.gameOverSaysScreen'), //GAME OVER, says the screen. It says it with feeling.
+			interact: g => g.say(playing(g) ? 'oldaOffice.notWhileHesPlayingHed' : 'oldaOffice.lastLevelCantBeWon') //Not while he's playing. He'd bite. | The last level can't be won, he says. I believe him.
 		},
 		{
 			id: 'floppy',
-			name: 'Floppy disk',
+			name: 'oldaOffice.floppy',
 			...area(onDesk, 145, 154, 259, 268),
 			draw: context => {
 				lay(context, 146, 153, desk.high + 0.1, 267, 260, '#3a3a3a');
 				lay(context, 147, 152, desk.high + 0.2, 264, 260, '#e0e0d0');
 			},
 			walkTo: at(150, 249, 'N'),
-			look: g => g.say('A floppy disk by the keyboard. The label says "Dark Force". The same as on Elba, and in the Pirate\'s lair.'),
-			interact: g => g.say('It\'s Mr. Olda\'s. For now.')
+			look: g => g.say('oldaOffice.floppyDiskByKeyboardLabel'), //A floppy disk by the keyboard. The label says "Dark Force". The same as on Elba, and in the Pirate's lair.
+			interact: g => g.say('oldaOffice.itsMrOldasForNow') //It's Mr. Olda's. For now.
 		},
 		{
 			id: 'telephone',
-			name: 'Telephone',
+			name: 'oldaOffice.telephone',
 			...area(front(phone.near), phone.left, phone.right, phone.low, phone.high + 6),
 			walkTo: at(82, 249, 'N'),
-			look: g => g.say('A telephone, unplugged at the wall. Mr. Olda takes no calls after six.'),
-			interact: g => g.say('It\'s not my phone. And it\'s unplugged.')
+			look: g => g.say('oldaOffice.telephoneUnpluggedAtWallMr'), //A telephone, unplugged at the wall. Mr. Olda takes no calls after six.
+			interact: g => g.say('oldaOffice.itsNotMyPhone') //It's not my phone. And it's unplugged.
 		},
 		{
 			id: 'certificate',
-			name: 'Certificate',
+			name: 'oldaOffice.certificate',
 			...area(back, 60, 92, 49, 73),
-			look: g => g.say('"Publisher of the Year 1993". Under it, smaller: "Score".')
+			look: g => g.say('oldaOffice.publisherOfYear1993Under') //"Publisher of the Year 1993". Under it, smaller: "Score".
 		},
 		//what stands between the figures and the camera: the chair under him, and the top of the filing cabinet
 		{
@@ -181,64 +181,64 @@ export default {
 //any advice but one is ignored; IDDQD he trusts at once, and it gets him killed, as this is not Doom
 export async function advise(g) {
 	if (!playing(g)) {
-		await g.say('olda', 'Go on, then. Cuff me. After that last level I haven\'t the strength to run.');
+		await g.say('olda', 'oldaOffice.goOnThenCuffMe'); //Go on, then. Cuff me. After that last level I haven't the strength to run.
 		return;
 	}
 
 	const answer = advice[await g.choose(advice, { shuffle: advice.length - 1 })];
-	if (answer === 'Never mind.')
+	if (answer === 'oldaOffice.neverMind') //Never mind.
 		return;
 
 	await g.say(answer);
 	if (answer !== iddqd) {
 		g.sound('gunfire');
-		await g.narrate('Mr. Olda plays on. He didn\'t hear a word.');
+		await g.narrate('oldaOffice.mrOldaPlaysOnHe'); //Mr. Olda plays on. He didn't hear a word.
 		return;
 	}
 
 	const olda = g.actor('olda');
 	await g.cutscene(async () => {
-		await g.say('olda', 'IDDQD. Of course!');
+		await g.say('olda', 'oldaOffice.iddqdOfCourse'); //IDDQD. Of course!
 		g.sound('iddqd');
-		await g.narrate('Mr. Olda stops shooting and types I, D, D, Q, D. Nothing happens. A monster walks up and kills him, his hands still on the keys.');
+		await g.narrate('oldaOffice.mrOldaStopsShooting'); //Mr. Olda stops shooting and types I, D, D, Q, D. Nothing happens. A monster walks up and kills him, his hands still on the keys.
 		g.setFlag('oldaCaught');
 		olda.face(g.player);
 		await g.say('olda', [
-			'That\'s Doom. Who are you, and why are you so bad at this?',
-			'Not that it matters. The last level can\'t be won anyway. I\'ve tried all week.'
+			'oldaOffice.thatsDoomWhoAreYou', //That's Doom. Who are you, and why are you so bad at this?
+			'oldaOffice.notThatItMattersLast' //Not that it matters. The last level can't be won anyway. I've tried all week.
 		]);
-		await g.narrate('Marinel\'s eyes go to the floppy disk by the keyboard. "Dark Force". The label from Elba.');
-		await g.say('Dark Force...');
-		await g.narrate('Mr. Olda follows his look, and goes pale.');
-		await g.say('olda', 'Macrospore. I knew it.');
-		await g.narrate('He holds out his wrists for the handcuffs.');
+		await g.narrate('oldaOffice.marinelsEyesGoToFloppy'); //Marinel's eyes go to the floppy disk by the keyboard. "Dark Force". The label from Elba.
+		await g.say('oldaOffice.darkForce'); //Dark Force...
+		await g.narrate('oldaOffice.mrOldaFollowsHisLook'); //Mr. Olda follows his look, and goes pale.
+		await g.say('olda', 'oldaOffice.macrosporeIKnewIt'); //Macrospore. I knew it.
+		await g.narrate('oldaOffice.heHoldsOutHisWrists'); //He holds out his wrists for the handcuffs.
 	});
 }
 
 //the finished game from the briefcase, and the price list nobody has seen until now
 export async function openBriefcase(g) {
 	if (playing(g)) {
-		await g.say('He doesn\'t look up from the game. Not for a briefcase. Not for anything.');
+		await g.say('oldaOffice.heDoesntLookUp'); //He doesn't look up from the game. Not for a briefcase. Not for anything.
 		return;
 	}
 
 	await g.cutscene(async () => {
-		await g.narrate('Instead of handcuffs, Marinel opens the Macrospore briefcase and hands Mr. Olda the review copy. Dark Force, finished and sealed.');
-		await g.say('olda', 'The finished game? With the last level?');
-		await g.say('With the last level.');
-		await g.say('olda', 'And how much will it cost me?');
-		await g.say('I don\'t know. The price list is for your eyes only.');
+		await g.narrate('oldaOffice.insteadOfHandcuffsMarinelOpens'); //Instead of handcuffs, Marinel opens the Macrospore briefcase and hands Mr. Olda the review copy. Dark Force, finished and sealed.
+		await g.say('olda', 'oldaOffice.finishedGameWithLastLevel'); //The finished game? With the last level?
+		await g.say('oldaOffice.withLastLevel'); //With the last level.
+		await g.say('olda', 'oldaOffice.andHowMuchWill'); //And how much will it cost me?
+		await g.say('oldaOffice.iDontKnowPriceList'); //I don't know. The price list is for your eyes only.
 		g.sound('paper');
 		await g.narrate([
-			'Mr. Olda breaks the seal on the price list, braced for the usual robbery.',
-			'"Dark Force: 299 Kč."'
+			'oldaOffice.mrOldaBreaksSeal', //Mr. Olda breaks the seal on the price list, braced for the usual robbery.
+			'oldaOffice.darkForce299Kc' //"Dark Force: 299 Kč."
 		]);
-		await g.say('299? That\'s a pizza and a film.');
-		await g.narrate('A long silence.');
-		await g.say('olda', 'At that price... I might even have bought it.');
+		await g.say('oldaOffice.299ThatsPizzaAndFilm'); //299? That's a pizza and a film.
+		await g.narrate('oldaOffice.longSilence'); //A long silence.
+		await g.say('olda', 'oldaOffice.atThatPriceIMight'); //At that price... I might even have bought it.
 		g.sound('dial');
-		await g.narrate('Mr. Olda plugs in the telephone and dials.');
-		await g.say('olda', 'Irena? You can all stop hiding.');
+		await g.narrate('oldaOffice.mrOldaPlugsInTelephone'); //Mr. Olda plugs in the telephone and dials.
+		await g.say('olda', 'oldaOffice.irenaYouCanAllStop'); //Irena? You can all stop hiding.
 	});
 	g.take('briefcase');
 	g.setFlag('oldaDone');

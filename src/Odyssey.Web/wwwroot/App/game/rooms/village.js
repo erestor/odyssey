@@ -6,10 +6,10 @@ import { salts } from './lab.js';
 
 //the village: fresh river fish buys ordinary wood, and a carmine red fire the wood of the rare tree. A wrong salt only colours the fire.
 const colours = {
-	lithiumSulphate: { line: 'The fire burns carmine red.', colour: '#d02040' },
-	copperSulphate: { line: 'The fire burns green.', colour: '#30c040' },
-	tableSalt: { line: 'The fire burns yellow.', colour: '#f0d020' },
-	potassiumChloride: { line: 'The fire burns violet.', colour: '#a050e0' }
+	lithiumSulphate: { line: 'village.fireBurnsCarmineRed', colour: '#d02040' }, //The fire burns carmine red.
+	copperSulphate: { line: 'village.fireBurnsGreen', colour: '#30c040' }, //The fire burns green.
+	tableSalt: { line: 'village.fireBurnsYellow', colour: '#f0d020' }, //The fire burns yellow.
+	potassiumChloride: { line: 'village.fireBurnsViolet', colour: '#a050e0' } //The fire burns violet.
 };
 
 const building = g => g.flag('hutStarted');
@@ -31,7 +31,7 @@ const far = 98,
 	sun = [0.85, -0.12];
 
 export default {
-	name: 'Village',
+	name: 'rooms.village',
 	music: 'jungle',
 	...groundRoom,
 	background: paintBackground,
@@ -45,39 +45,39 @@ export default {
 			baseline: 1,
 			draw: paintLife
 		},
-		jungleExit('map', 'Jungle', 'left'),
+		jungleExit('map', 'village.jungle', 'left'),
 		{
 			id: 'chiefHut',
-			name: 'Chief\'s hut',
+			name: 'village.chiefHut',
 			x: 196,
 			y: 52,
 			width: 84,
 			height: 106,
 			walkTo: { x: 236, y: 164, dir: 'N' },
-			look: g => g.say('The chief\'s hut, the biggest of the three.'),
+			look: g => g.say('village.chiefsHutBiggestOfThree'), //The chief's hut, the biggest of the three.
 			exit: { room: 'chiefHouse', entry: 'village' }
 		},
 		{
 			id: 'huts',
-			name: 'Huts',
+			name: 'village.huts',
 			polygon: [66, 70, 112, 116, 122, 94, 144, 62, 174, 98, 164, 124, 124, 124, 104, 156, 28, 156, 22, 116],
-			look: g => g.say('Huts of wood and leaves. Hero\'s style, if you ask me.'),
-			interact: g => g.say('Somebody lives there. I\'d rather knock on the chief\'s.')
+			look: g => g.say('village.hutsOfWoodAndLeaves'), //Huts of wood and leaves. Hero's style, if you ask me.
+			interact: g => g.say('village.somebodyLivesThereIdRather') //Somebody lives there. I'd rather knock on the chief's.
 		},
 		{
 			id: 'newHut',
-			name: 'Half-built hut',
+			name: 'village.newHut',
 			x: 280,
 			y: 90,
 			width: 40,
 			height: 72,
 			visible: building,
 			draw: paintNewHut,
-			look: g => g.say('A half-built hut, from what was left of my wood.')
+			look: g => g.say('village.halfBuiltHutFromWhat') //A half-built hut, from what was left of my wood.
 		},
 		{
 			id: 'fire',
-			name: 'Campfire',
+			name: 'village.fire',
 			x: 160,
 			y: 160,
 			width: 30,
@@ -86,8 +86,8 @@ export default {
 			visible: building,
 			walkTo: { x: 150, y: 182, dir: 'E' },
 			draw: paintFire,
-			look: g => g.say(g.flag('redFire') ? 'The fire still burns a little red.' : 'A campfire the villagers lit by the new hut.'),
-			interact: g => g.say('Warm. A fire needs something to make it interesting.'),
+			look: g => g.say(g.flag('redFire') ? 'village.fireStillBurnsLittleRed' : 'village.campfireVillagersLitByNew'), //The fire still burns a little red. | A campfire the villagers lit by the new hut.
+			interact: g => g.say('village.warmFireNeedsSomething'), //Warm. A fire needs something to make it interesting.
 			useItem: Object.fromEntries(salts.map(salt => [salt, g => burn(g, salt)]))
 		},
 		{
@@ -105,16 +105,16 @@ export default {
 
 export async function tradeFish(g) {
 	g.take('fish');
-	await g.say('villagers', 'Fresh from the river! You are brave. Take wood.');
+	await g.say('villagers', 'village.freshFromRiverYou'); //Fresh from the river! You are brave. Take wood.
 	g.sound('wood');
 	g.give('ordinaryWood');
 	g.setFlag('hutStarted');
-	await g.narrate('With the wood that is left, the villagers start building a hut, and light a fire beside it.');
+	await g.narrate('village.withWoodThatIsLeft'); //With the wood that is left, the villagers start building a hut, and light a fire beside it.
 }
 
 async function burn(g, salt) {
 	if (g.flag('redFire')) {
-		await g.say('The fire has done its job.');
+		await g.say('village.fireHasDoneItsJob'); //The fire has done its job.
 		return;
 	}
 
@@ -124,15 +124,15 @@ async function burn(g, salt) {
 	g.setFlag('fireColour', colour);
 	await g.narrate(line);
 	if (salt !== 'lithiumSulphate') {
-		await g.say('villagers', 'Pretty.');
-		await g.say('A shrug. Wrong colour. Back to the lab, then. By plane.');
+		await g.say('villagers', 'village.pretty'); //Pretty.
+		await g.say('village.shrugWrongColourBack'); //A shrug. Wrong colour. Back to the lab, then. By plane.
 		return;
 	}
 
 	g.setFlag('redFire');
-	await g.say('villagers', 'A man whose fire burns red! Bring him the wood of the rare tree!');
+	await g.say('villagers', 'village.manWhoseFireBurnsRed'); //A man whose fire burns red! Bring him the wood of the rare tree!
 	g.sound('wood');
-	await g.narrate('The villagers fetch wood from the rare tree.');
+	await g.narrate('village.villagersFetchWoodFromRare'); //The villagers fetch wood from the rare tree.
 	g.give('rareWood');
 }
 

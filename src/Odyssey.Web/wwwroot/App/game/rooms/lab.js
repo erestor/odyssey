@@ -7,18 +7,18 @@ export const salts = ['lithiumSulphate', 'copperSulphate', 'tableSalt', 'potassi
 //the battery for Andrew's receiver, in the order Professor Jarošová teaches in Act 2
 const recipe = ['zinc', 'sulphuricAcid', 'ammoniumChloride', 'carbonRod', 'manganeseDioxide', 'copperWire'],
 	dishLines = [
-		'A cup of zinc in the dish. The minus pole.',
-		'A drop of sulphuric acid, and the zinc shines.',
-		'Ammonium chloride, stirred into a paste.',
-		'The carbon rod, upright in the middle. The plus pole.',
-		'Manganese dioxide, packed round the rod.'
+		'lab.cupOfZincInDish', //A cup of zinc in the dish. The minus pole.
+		'lab.dropOfSulphuricAcid', //A drop of sulphuric acid, and the zinc shines.
+		'lab.ammoniumChlorideStirredIntoPaste', //Ammonium chloride, stirred into a paste.
+		'lab.carbonRodUprightInMiddle', //The carbon rod, upright in the middle. The plus pole.
+		'lab.manganeseDioxidePackedRoundRod' //Manganese dioxide, packed round the rod.
 	],
 	dishContents = [
-		'The metal dish on the burner, with a cup of zinc in it.',
-		'The metal dish on the burner, with a cup of shiny zinc in it.',
-		'The metal dish on the burner, with a zinc cup of paste in it.',
-		'A zinc cup of paste in the dish, with the carbon rod in the middle.',
-		'Zinc, paste, the rod and the manganese dioxide in the dish. Only the wire is missing.'
+		'lab.metalDishOnBurner', //The metal dish on the burner, with a cup of zinc in it.
+		'lab.metalDishOnBurnerWithCup', //The metal dish on the burner, with a cup of shiny zinc in it.
+		'lab.metalDishOnBurnerWithZinc', //The metal dish on the burner, with a zinc cup of paste in it.
+		'lab.zincCupOfPaste', //A zinc cup of paste in the dish, with the carbon rod in the middle.
+		'lab.zincPasteRodAndManganese' //Zinc, paste, the rod and the manganese dioxide in the dish. Only the wire is missing.
 	],
 	glass = '#c8dce0',
 	iron = '#34383c',
@@ -27,7 +27,7 @@ const recipe = ['zinc', 'sulphuricAcid', 'ammoniumChloride', 'carbonRod', 'manga
 	stairShades = ['#a06c3c', '#c48c54', '#8c5c34', '#d0a064', '#3c2010', '#6c4424', '#54321c'].map(color => ramp([color, '#1c1210'], 12));
 
 export default {
-	name: 'Chemistry lab',
+	name: 'rooms.lab',
 	music: 'school',
 	background: paintBackground,
 	//the floor without the stairs and the table with the burner
@@ -44,7 +44,7 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Stairs up',
+			name: 'lab.door',
 			x: 0,
 			y: 146,
 			width: 62,
@@ -52,58 +52,58 @@ export default {
 			baseline: 181,
 			draw: paintStairs,
 			walkTo: { x: 66, y: 190, dir: 'W' },
-			look: g => g.say('The stairs up to the house.'),
+			look: g => g.say('lab.stairsUpToHouse'), //The stairs up to the house.
 			exit: { room: 'house', entry: 'lab' }
 		},
-		salt('lithiumSulphate', 'Tube of lithium sulphate', 94, 'A test tube labelled "lithium sulphate".', paintTube),
-		salt('copperSulphate', 'Glass of copper sulphate', 115, 'A glass of blue crystals. Copper sulphate.', (context, x) => {
+		salt('lithiumSulphate', 'lab.tubeOfLithiumSulphate', 94, 'lab.testTubeLabelledLithiumSulphate', paintTube), //A test tube labelled "lithium sulphate".
+		salt('copperSulphate', 'lab.glassOfCopperSulphate', 115, 'lab.glassOfBlueCrystalsCopper', (context, x) => { //A glass of blue crystals. Copper sulphate.
 			paintGlass(context, x, '#2c68c8', ['#68a8f0', '#1c489c', '#4888e0']);
 			paintCard(context, x, 'CU');
 		}),
-		salt('tableSalt', 'Salt cellar', 136, 'A salt cellar. Table salt, says the label. For once a label I trust.', (context, x) => {
+		salt('tableSalt', 'lab.saltCellar', 136, 'lab.saltCellarTableSaltSays', (context, x) => { //A salt cellar. Table salt, says the label. For once a label I trust.
 			paintCellar(context, x, '#b0b8bc', '#707880');
 			paintCard(context, x, 'NA');
 		}),
-		salt('potassiumChloride', 'Salt cellar of potassium chloride', 157, 'Another salt cellar. Potassium chloride. Not for the soup.', (context, x) => {
+		salt('potassiumChloride', 'lab.saltCellarOfPotassiumChloride', 157, 'lab.anotherSaltCellarPotassiumChloride', (context, x) => { //Another salt cellar. Potassium chloride. Not for the soup.
 			paintCellar(context, x, '#a080c8', '#604888');
 			paintCard(context, x + 2, 'K');
 		}),
 		{
 			id: 'kiln',
-			name: 'Kiln',
+			name: 'lab.kiln',
 			x: 44,
 			y: 60,
 			width: 38,
 			height: 60,
 			draw: paintKiln,
 			walkTo: { x: 64, y: 130, dir: 'N' },
-			look: g => g.say('A ceramic kiln. The previous agent fired pots. Or tried to.'),
-			interact: g => g.say('It gets hotter than anything in Prague. I\'d need something to put in.'),
+			look: g => g.say('lab.ceramicKilnPreviousAgentFired'), //A ceramic kiln. The previous agent fired pots. Or tried to.
+			interact: g => g.say('lab.itGetsHotterThanAnything'), //It gets hotter than anything in Prague. I'd need something to put in.
 			useItem: {
 				pencils: bakePencils
 			}
 		},
-		chemical('zinc', 'Glass of zinc', 182, 'A glass of zinc shavings.', (context, x) => {
+		chemical('zinc', 'lab.glassOfZinc', 182, 'lab.glassOfZincShavings', (context, x) => { //A glass of zinc shavings.
 			paintGlass(context, x, '#8c949c', ['#d8e0e8', '#5c646c', '#b0b8c0']);
 			paintCard(context, x, 'ZN');
 		}),
-		chemical('ammoniumChloride', 'Flask of ammonium chloride', 202,
-			'A flask of ammonium chloride. Sal ammoniac, the label says, for the old-fashioned.', paintAmmonium),
-		chemical('sulphuricAcid', 'Flask of sulphuric acid', 222,
-			'A flask of sulphuric acid. The label has a skull on it, and the skull looks worried.', paintAcid),
-		chemical('carbonRod', 'Glass with a carbon rod', 243, 'A glass with a carbon rod in it. Pencil lead for giants.', (context, x) => {
+		chemical('ammoniumChloride', 'lab.flaskOfAmmoniumChloride', 202,
+			'lab.flaskOfAmmoniumChlorideSal', paintAmmonium), //A flask of ammonium chloride. Sal ammoniac, the label says, for the old-fashioned.
+		chemical('sulphuricAcid', 'lab.flaskOfSulphuricAcid', 222,
+			'lab.flaskOfSulphuricAcidLabel', paintAcid), //A flask of sulphuric acid. The label has a skull on it, and the skull looks worried.
+		chemical('carbonRod', 'lab.glassWithCarbonRod', 243, 'lab.glassWithCarbonRodInIt', (context, x) => { //A glass with a carbon rod in it. Pencil lead for giants.
 			polygon(context, [x + 5, 97, x + 8, 97, x + 12, 76, x + 9, 76], '#202024');
 			rect(context, x + 9, 76, 3, 1, '#686870');
 			paintGlass(context, x);
 			paintCard(context, x + 2, 'C');
 		}),
-		chemical('manganeseDioxide', 'Glass of manganese dioxide', 264, 'A glass of manganese dioxide. Black powder. Not that black powder.', (context, x) => {
+		chemical('manganeseDioxide', 'lab.glassOfManganeseDioxide', 264, 'lab.glassOfManganeseDioxideBlack', (context, x) => { //A glass of manganese dioxide. Black powder. Not that black powder.
 			paintGlass(context, x, '#28242a', ['#4c444c', '#141216', '#383038']);
 			paintCard(context, x, 'MN');
 		}),
 		{
 			id: 'burner',
-			name: 'Burner',
+			name: 'lab.burner',
 			x: 272,
 			y: 122,
 			width: 48,
@@ -111,7 +111,7 @@ export default {
 			draw: paintBurner,
 			walkTo: { x: 258, y: 170, dir: 'E' },
 			look: lookAtDish,
-			interact: g => g.say('I\'d rather not find out what is boiling.'),
+			interact: g => g.say('lab.idRatherNotFindOut'), //I'd rather not find out what is boiling.
 			useItem: Object.fromEntries(recipe.map(item => [item, g => addToDish(g, item)]))
 		}
 	]
@@ -120,24 +120,24 @@ export default {
 //three pencils and a very bad day in the kiln make a diamond, once Uvula wants something that sparkles
 async function bakePencils(g) {
 	if (g.flag('bakedPencils')) {
-		await g.say('One pencil is all I have left. I need something to write with.');
+		await g.say('lab.onePencilIsAll'); //One pencil is all I have left. I need something to write with.
 		return;
 	}
 
 	if (!g.flag('uvulaWantsGem')) {
-		await g.say('Bake pencils? Why would anybody bake pencils?');
+		await g.say('lab.bakePencilsWhyWouldAnybody'); //Bake pencils? Why would anybody bake pencils?
 		return;
 	}
 
 	await g.cutscene(async () => {
 		g.sound('furnace');
-		await g.narrate('Marinel puts three pencils into the kiln and turns it up all the way. Then further.');
-		await g.narrate('A very bad day in a very hot place later...');
+		await g.narrate('lab.marinelPutsThreePencilsInto'); //Marinel puts three pencils into the kiln and turns it up all the way. Then further.
+		await g.narrate('lab.veryBadDayInVery'); //A very bad day in a very hot place later...
 	});
 	g.setFlag('bakedPencils');
 	g.sound('sparkle');
 	g.give('diamond');
-	await g.say('A diamond! A small one. Professor Houšková was right.');
+	await g.say('lab.diamondSmallOneProfessorHouskova'); //A diamond! A small one. Professor Houšková was right.
 }
 
 //the dry cell, as Professor Jarošová teaches it: zinc cup, acid, paste, rod, manganese dioxide round it and the wire last.
@@ -145,7 +145,7 @@ async function bakePencils(g) {
 async function addToDish(g, item) {
 	const step = g.flag('batteryStep') || 0;
 	if (item === 'copperWire' && step < recipe.length - 1) {
-		await g.say('The wire goes on the poles last. There are no poles yet.');
+		await g.say('lab.wireGoesOnPolesLast'); //The wire goes on the poles last. There are no poles yet.
 		return;
 	}
 
@@ -153,10 +153,10 @@ async function addToDish(g, item) {
 	if (item !== recipe[step]) {
 		g.setFlag('batteryStep', 0);
 		g.sound('fssst');
-		await g.narrate('Fssst. A green cloud, a smell of rotten eggs, and a dish of grey sludge.');
+		await g.narrate('lab.fssstGreenCloudSmell'); //Fssst. A green cloud, a smell of rotten eggs, and a dish of grey sludge.
 		await g.say(g.flag('heardCell') ?
-			'Not the order Professor Jarošová gave. From the beginning.' :
-			'Wrong order. I should have listened in chemistry.');
+			'lab.notOrderProfessorJarosovaGave' : //Not the order Professor Jarošová gave. From the beginning.
+			'lab.wrongOrderIShouldHave'); //Wrong order. I should have listened in chemistry.
 		return;
 	}
 
@@ -165,7 +165,7 @@ async function addToDish(g, item) {
 		g.setFlag('madeBattery');
 		g.sound('click');
 		g.give('battery');
-		await g.say('A battery. Thirty years out of date, and brand new.');
+		await g.say('lab.batteryThirtyYearsOut'); //A battery. Thirty years out of date, and brand new.
 		return;
 	}
 
@@ -177,7 +177,7 @@ async function addToDish(g, item) {
 function lookAtDish(g) {
 	const step = g.flag('batteryStep') || 0;
 	return g.say(step ? dishContents[step - 1] :
-		'A burner on a tripod, with a metal dish on an asbestos gauze. Something is still boiling in a flask beside it.');
+		'lab.burnerOnTripodWithMetal'); //A burner on a tripod, with a metal dish on an asbestos gauze. Something is still boiling in a flask beside it.
 }
 
 //a chemical for the battery; Marinel takes it only once Fuk has asked for the battery, and as often as the dish is ruined
@@ -198,29 +198,29 @@ function chemical(item, name, x, look, draw) {
 
 async function takeChemical(g, item) {
 	if (!g.flag('fukRebuilt')) {
-		await g.say('I don\'t need any of that. Not yet, anyway.');
+		await g.say('lab.iDontNeedAny'); //I don't need any of that. Not yet, anyway.
 		return;
 	}
 
 	if (g.flag('madeBattery')) {
-		await g.say('The battery is made. Enough chemistry for one life.');
+		await g.say('lab.batteryIsMadeEnoughChemistry'); //The battery is made. Enough chemistry for one life.
 		return;
 	}
 
 	if (g.has(item)) {
-		await g.say('I have some already.');
+		await g.say('lab.iHaveSomeAlready'); //I have some already.
 		return;
 	}
 
 	g.sound('glass');
 	g.give(item);
 	if (g.flag('heardCell') || g.flag('wonderedOrder')) {
-		await g.say('I take a little.');
+		await g.say('lab.iTakeLittle'); //I take a little.
 		return;
 	}
 
 	g.setFlag('wonderedOrder');
-	await g.say('Zinc, acid, salts, carbon. In which order, though? That\'s school chemistry. Which I slept through.');
+	await g.say('lab.zincAcidSaltsCarbon'); //Zinc, acid, salts, carbon. In which order, though? That's school chemistry. Which I slept through.
 }
 
 //a jar Marinel can take; he carries only one salt and puts the previous one back
@@ -240,7 +240,7 @@ function salt(item, name, x, look, draw) {
 			[item]: async g => {
 				g.take(item);
 				g.sound('glass');
-				await g.say('Back on the shelf.');
+				await g.say('lab.backOnShelf'); //Back on the shelf.
 			}
 		}
 	};
@@ -248,12 +248,12 @@ function salt(item, name, x, look, draw) {
 
 async function takeSalt(g, item) {
 	if (g.flag('dundyFree')) {
-		await g.say('Dundy is home. No more fires to colour.');
+		await g.say('lab.dundyIsHomeNoMore'); //Dundy is home. No more fires to colour.
 		return;
 	}
 
 	if (g.has(item)) {
-		await g.say('I have some already.');
+		await g.say('lab.iHaveSomeAlready'); //I have some already.
 		return;
 	}
 
@@ -262,10 +262,10 @@ async function takeSalt(g, item) {
 	g.give(item);
 	if (carried) {
 		g.take(carried);
-		await g.say('I put the other one back. One jar is suspicious enough at customs.');
+		await g.say('lab.iPutOtherOneBack'); //I put the other one back. One jar is suspicious enough at customs.
 	}
 	else
-		await g.say('I take a little. One jar is suspicious enough at customs.');
+		await g.say('lab.iTakeLittleOneJar'); //I take a little. One jar is suspicious enough at customs.
 }
 
 //a paper card with the symbol in front of a jar

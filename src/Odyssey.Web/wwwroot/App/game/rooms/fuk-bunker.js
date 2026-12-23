@@ -9,7 +9,7 @@ const flats = [[4, 108, 22], [30, 112, 16], [246, 110, 20], [270, 104, 26], [300
 
 //Fuk's bunker by Českomoravská, a concrete hump in the grass with an aerial on top
 export default {
-	name: 'Fuk\'s bunker',
+	name: 'rooms.fukBunker',
 	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
@@ -23,25 +23,25 @@ export default {
 			baseline: 2,
 			draw: paintLife
 		},
-		sideExit('map', 'Prague', 'left', 'pragueMap'),
+		sideExit('map', 'fukBunker.prague', 'left', 'pragueMap'),
 		{
 			id: 'bunker',
-			name: 'Bunker',
+			name: 'fukBunker.bunker',
 			x: 80,
 			y: 60,
 			width: 160,
 			height: 40,
-			look: g => g.say('A concrete bunker with an aerial. Built for the end of the world, used for films.')
+			look: g => g.say('fukBunker.concreteBunkerWithAerialBuilt') //A concrete bunker with an aerial. Built for the end of the world, used for films.
 		},
 		{
 			id: 'door',
-			name: 'Steel door',
+			name: 'fukBunker.door',
 			x: 146,
 			y: 104,
 			width: 28,
 			height: 52,
 			walkTo: { x: 160, y: 172, dir: 'N' },
-			look: g => g.say('A steel door, ajar. A cable runs through the gap. And a film soundtrack.'),
+			look: g => g.say('fukBunker.steelDoorAjarCableRuns'), //A steel door, ajar. A cable runs through the gap. And a film soundtrack.
 			exit: { room: 'fukInside', entry: 'door' }
 		}
 	]

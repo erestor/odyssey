@@ -43,7 +43,7 @@ let scared = -Infinity; //when the pigeons last flew up
 
 //the pizza window by I. P. Pavlova, with the mailbox next to it
 export default {
-	name: 'Pizza window',
+	name: 'rooms.pizzaWindow',
 	music: 'prague',
 	background: paintBackground,
 	//the pavement between the house and the kerb, round the counter and the bin, and the roadway down to the rails
@@ -54,7 +54,7 @@ export default {
 	},
 	objects: [
 		{
-			...sideExit('map', 'Prague', 'left', 'pragueMap'),
+			...sideExit('map', 'pizzaWindow.prague', 'left', 'pragueMap'),
 			polygon: [0, 112, 16, 112, 16, 199, 0, 199],
 			walkTo: { x: 8, y: 160, dir: 'W' }
 		},
@@ -80,21 +80,21 @@ export default {
 		},
 		{
 			id: 'kiosk',
-			name: 'Pizza window',
+			name: 'pizzaWindow.kiosk',
 			...area(onCounter, counter.left, counter.right, 0, counter.high + 6),
 			walkTo: at(-134, 214, 'N'),
-			look: g => g.say('A pizza window. Margherita, salami, and a "special" nobody asks about.'),
-			interact: g => g.say('Better ask the seller.')
+			look: g => g.say('pizzaWindow.pizzaWindowMargheritaSalami'), //A pizza window. Margherita, salami, and a "special" nobody asks about.
+			interact: g => g.say('pizzaWindow.betterAskSeller') //Better ask the seller.
 		},
 		{
 			id: 'mailbox',
-			name: 'Mailbox',
+			name: 'pizzaWindow.mailbox',
 			...area(onMailbox, mailbox.left, mailbox.right + 4, mailbox.low, mailbox.high),
 			walkTo: at(-232, 226, 'E'),
-			look: g => g.say('A mailbox. Collection every morning, it says.'),
-			interact: g => g.say('I have nothing to post.'),
+			look: g => g.say('pizzaWindow.mailboxCollectionEveryMorning'), //A mailbox. Collection every morning, it says.
+			interact: g => g.say('pizzaWindow.iHaveNothingToPost'), //I have nothing to post.
 			useItem: {
-				registrationCard: g => g.say('Without the password it\'s just a card with a plane on it.'),
+				registrationCard: g => g.say('pizzaWindow.withoutPasswordItsJustCard'), //Without the password it's just a card with a plane on it.
 				filledCard: postCard
 			}
 		},
@@ -124,24 +124,24 @@ export default {
 //the pizza for Cpt. Vlada, paid from the wallet; the special is a margherita with an olive
 export async function orderPizza(g) {
 	if (g.has('pizza')) {
-		await g.say('pizzaSeller', 'You\'ve got one already. Eat it while it\'s hot.');
-		await g.say('It\'s not for me.');
+		await g.say('pizzaSeller', 'pizzaWindow.youveGotOneAlreadyEat'); //You've got one already. Eat it while it's hot.
+		await g.say('pizzaWindow.itsNotForMe'); //It's not for me.
 		return;
 	}
 
-	const answers = ['Margherita.', 'Salami.', 'The special.', 'Not now, thanks.'];
-	await g.say('pizzaSeller', 'Pizza? Margherita, salami, or the special.');
+	const answers = ['pizzaWindow.margherita', 'pizzaWindow.salami', 'pizzaWindow.special', 'pizzaWindow.notNowThanks']; //Margherita. | Salami. | The special. | Not now, thanks.
+	await g.say('pizzaSeller', 'pizzaWindow.pizzaMargheritaSalamiOrSpecial'); //Pizza? Margherita, salami, or the special.
 	const choice = await g.choose(answers);
 	await g.say(answers[choice]);
 	if (choice === 3)
 		return;
 
 	if (choice === 2)
-		await g.say('pizzaSeller', 'Nobody orders the special. It\'s a margherita with an olive.');
+		await g.say('pizzaSeller', 'pizzaWindow.nobodyOrdersSpecialItsMargherita'); //Nobody orders the special. It's a margherita with an olive.
 
 	g.sound('coins');
-	await g.narrate('Marinel pays from the wallet.');
-	await g.say('pizzaSeller', 'In a box. Don\'t tilt it.');
+	await g.narrate('pizzaWindow.marinelPaysFromWallet'); //Marinel pays from the wallet.
+	await g.say('pizzaSeller', 'pizzaWindow.inBoxDontTiltIt'); //In a box. Don't tilt it.
 	g.give('pizza');
 }
 
@@ -149,8 +149,8 @@ async function postCard(g) {
 	g.sound('letterbox');
 	g.take('filledCard');
 	g.setFlag('cardPosted');
-	await g.narrate('Marinel posts the card to Spectral Software.');
-	await g.say('Collection every morning. I\'ll sleep on it.');
+	await g.narrate('pizzaWindow.marinelPostsCardToSpectral'); //Marinel posts the card to Spectral Software.
+	await g.say('pizzaWindow.collectionEveryMorningIllSleep'); //Collection every morning. I'll sleep on it.
 }
 
 //paints only what falls into a shape, given as a flat coordinate list

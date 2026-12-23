@@ -79,7 +79,7 @@ describe('IdleAction', () => {
 
 describe('idle actions of the game', () => {
 	Object.entries(definition.idle).forEach(([id, script]) => {
-		it(`${id} plays, holds only poses there are and has a translation of every line`, async () => {
+		it(`${id} plays, holds only poses there are and has a text of every line`, async () => {
 			const w = await Walkthrough.at('napoleon'),
 				random = spyOn(Math, 'random'),
 				poses = [];

@@ -13,9 +13,9 @@ const gameOver = new Error('game over');
 //plays the story through the real scripts of the game content without a screen, for the walkthrough tests.
 //texts, walks and waits finish at once, choices are answered from the list the test gives with answer, and every action checks
 //that the player could really do it: the target can be clicked in the current room and the item is in the inventory.
-//said holds the source texts spoken during the last action; a default reply shows as '[look]', '[interact]', '[useItem]' or '[combine]'.
-//choices holds the options of every choice and dialog offered during the last action.
-//over holds the text of the game over screen when the last action killed the player; it cuts the script short, as in the game.
+//every text must be a key with an English text. said holds the keys of the lines spoken during the last action; a default reply shows as '[look]', '[interact]', '[useItem]' or '[combine]'.
+//choices holds the keys of the options of every choice and dialog offered during the last action.
+//over holds the key of the text of the game over screen when the last action killed the player; it cuts the script short, as in the game.
 export class Walkthrough {
 	constructor() {
 		this.definition = definition;
@@ -65,7 +65,7 @@ export class Walkthrough {
 
 	//player actions
 
-	//answers for the next choices, dialog options or typing, in order: the text of an option, null to let a timed choice run out,
+	//answers for the next choices, dialog options or typing, in order: the key of an option, null to let a timed choice run out,
 	//or for the terminal the text typed and entered
 	answer(...answers) {
 		this.answers.push(...answers);
@@ -125,7 +125,7 @@ export class Walkthrough {
 	//services of the game used by the script api
 
 	say(actorId, text) {
-		(Array.isArray(text) ? text : [text]).forEach(line => this.said.push(String(line)));
+		(Array.isArray(text) ? text : [text]).forEach(line => this.said.push(this._checkText(line)));
 		return Promise.resolve();
 	}
 
@@ -164,6 +164,7 @@ export class Walkthrough {
 	}
 
 	choose(texts, { timeout } = {}) {
+		texts.forEach(text => this._checkText(text));
 		this.choices.push(texts);
 		const answer = this._nextAnswer(texts.join(' / '));
 		if (answer === null) {
@@ -195,7 +196,7 @@ export class Walkthrough {
 	}
 
 	gameOver(text) {
-		this.over = text;
+		this.over = this._checkText(text);
 		throw gameOver;
 	}
 
@@ -268,6 +269,13 @@ export class Walkthrough {
 			return { definition: object.definition };
 
 		return null;
+	}
+
+	_checkText(key) {
+		if (definition.languages.en.strings[key] === undefined)
+			throw new Error(`no text for '${key}'`);
+
+		return key;
 	}
 
 	//a sound that does not exist would only be a warning in the console of the game

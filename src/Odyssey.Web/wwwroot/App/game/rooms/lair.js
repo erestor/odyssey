@@ -22,7 +22,7 @@ const smoke = {
 
 //prologue cutaway: the Pirate's lair in the dark, where only his hands are seen labelling the disks in the light of the desk
 export default {
-	name: 'A lair in Brno',
+	name: 'rooms.lair',
 	music: 'lair',
 	map: true, //a cutscene screen without Marinel
 	background: paintBackground,
@@ -38,7 +38,7 @@ export default {
 		smoke
 	],
 	onEnter: async g => {
-		await g.cutscene(() => g.narrate('Meanwhile, somewhere in Brno...'));
+		await g.cutscene(() => g.narrate('lair.meanwhileSomewhereInBrno')); //Meanwhile, somewhere in Brno...
 		await g.goTo('boardroom', 'table');
 	}
 };

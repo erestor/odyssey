@@ -27,7 +27,7 @@ const deck = x => 144 - (x - 150) * 26 / 170;
 
 //prologue: the skyline of Manhattan before 2001, seen from Brooklyn late in the afternoon, then on to Macrospore
 export default {
-	name: 'Manhattan',
+	name: 'rooms.manhattan',
 	music: 'newYork',
 	map: true, //a cutscene screen without Marinel
 	background: paintBackground,
@@ -43,7 +43,7 @@ export default {
 	],
 	onEnter: async g => {
 		//the shot takes its time, also when a click puts the caption away
-		await g.cutscene(() => Promise.all([g.narrate('New York, October 1994.', 4500), g.wait(6900)]));
+		await g.cutscene(() => Promise.all([g.narrate('manhattan.newYorkOctober1994', 4500), g.wait(6900)])); //New York, October 1994.
 		await g.goTo('headquarters');
 	}
 };

@@ -17,7 +17,7 @@ const trapSet = g => g.flag('electricianCalled') || g.flag('andrewDone');
 
 //Andrew's tenement in Malá Strana: dog mess on the pavement, dogs and cats about, and the front door always open
 export default {
-	name: 'Andrew\'s tenement',
+	name: 'rooms.andrewStreet',
 	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
@@ -41,7 +41,7 @@ export default {
 			await goOut(g);
 	},
 	objects: [
-		sideExit('map', 'Prague', 'left', 'pragueMap'),
+		sideExit('map', 'andrewStreet.prague', 'left', 'pragueMap'),
 		{
 			id: 'life',
 			baseline: 2,
@@ -49,47 +49,47 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Open door',
+			name: 'andrewStreet.door',
 			...area(front, 0.431, 0.512, 0, 0.42),
 			walkTo: { x: 150, y: 164, dir: 'N' },
-			look: g => g.say('The front door, wide open. Anybody can walk in, and the dogs do.'),
+			look: g => g.say('andrewStreet.frontDoorWideOpenAnybody'), //The front door, wide open. Anybody can walk in, and the dogs do.
 			exit: { room: 'andrewDoor' }
 		},
 		{
 			id: 'bells',
-			name: 'Bells',
+			name: 'andrewStreet.bells',
 			...area(front, 0.525, 0.55, 0.15, 0.28),
 			walkTo: { x: 172, y: 164, dir: 'N' },
-			look: g => g.say('Bells. "Andrew" on the third floor, in a font from a game.'),
+			look: g => g.say('andrewStreet.bellsAndrewOnThirdFloor'), //Bells. "Andrew" on the third floor, in a font from a game.
 			interact: async g => {
 				g.sound('buzzer');
-				await g.say(andrewOut(g) ? 'Nobody home. He\'s out buying a game.' : 'Nobody answers. From a window upstairs: explosions.');
+				await g.say(andrewOut(g) ? 'andrewStreet.nobodyHomeHesOutBuying' : 'andrewStreet.nobodyAnswersFromWindowUpstairs'); //Nobody home. He's out buying a game. | Nobody answers. From a window upstairs: explosions.
 			}
 		},
 		{
 			id: 'dogs',
-			name: 'Dogs',
+			name: 'andrewStreet.dogs',
 			x: 222,
 			y: 160,
 			width: 40,
 			height: 16,
 			draw: paintDogs,
-			look: g => g.say('Two dogs, looking pleased with what they have done to the pavement.'),
-			interact: g => g.say('They\'d only want to sniff the briefcase. Everyone wants to sniff the briefcase.')
+			look: g => g.say('andrewStreet.twoDogsLookingPleased'), //Two dogs, looking pleased with what they have done to the pavement.
+			interact: g => g.say('andrewStreet.theydOnlyWantToSniff') //They'd only want to sniff the briefcase. Everyone wants to sniff the briefcase.
 		},
 		{
 			id: 'cat',
-			name: 'Cat',
+			name: 'andrewStreet.cat',
 			x: 64,
 			y: 120,
 			width: 14,
 			height: 10,
 			draw: paintCat,
-			look: g => g.say('A cat on a window sill, judging the dogs. And me.')
+			look: g => g.say('andrewStreet.catOnWindowSillJudging') //A cat on a window sill, judging the dogs. And me.
 		},
 		{
 			id: 'mess',
-			name: 'Dog mess',
+			name: 'andrewStreet.mess',
 			x: 100,
 			y: 178,
 			width: 12,
@@ -98,8 +98,8 @@ export default {
 				ellipse(context, 106, 181, 5, 2, '#5a3a1a');
 				ellipse(context, 196, 189, 4, 2, '#5a3a1a');
 			},
-			look: g => g.say('Malá Strana. The castle above, and this below.'),
-			interact: g => g.say('No. Not even for Macrospore.')
+			look: g => g.say('andrewStreet.malaStranaCastleAbove'), //Malá Strana. The castle above, and this below.
+			interact: g => g.say('andrewStreet.noNotEvenForMacrospore') //No. Not even for Macrospore.
 		}
 	]
 };
@@ -114,10 +114,10 @@ async function goOut(g) {
 	const andrew = g.actor('andrew');
 	await g.cutscene(async () => {
 		Object.assign(andrew, { room: 'andrewStreet', x: 150, y: 160, visible: true });
-		await g.say('andrew', 'Release day! Release day! If they\'ve sold out, I\'ll die.');
+		await g.say('andrew', 'andrewStreet.releaseDayReleaseDay'); //Release day! Release day! If they've sold out, I'll die.
 		await g.walk(300, 176, 'andrew');
 		andrew.visible = false;
-		await g.say('Pale, in a hurry, with a wallet. That must be Andrew, out for a new game.');
+		await g.say('andrewStreet.paleInHurryWithWallet'); //Pale, in a hurry, with a wallet. That must be Andrew, out for a new game.
 	});
 }
 
@@ -129,28 +129,28 @@ async function comeHome(g) {
 		Object.assign(andrew, { room: 'andrewStreet', x: 300, y: 176, visible: true });
 		await g.walk(150, 162, 'andrew');
 		if (g.flag('flatOpen')) {
-			await g.say('andrew', 'My door! It\'s open! Somebody\'s been in! Police!');
+			await g.say('andrew', 'andrewStreet.myDoorItsOpenSomebodys'); //My door! It's open! Somebody's been in! Police!
 			andrew.visible = false;
 			g.setFlag('fusesOut', false);
 			g.setFlag('flatOpen', false);
 			g.sound('siren');
-			await g.narrate('Marinel strolls away, whistling. By the time the police leave, Andrew has the fuses back in and the door locked.');
-			await g.say('He\'ll want another game tomorrow, I suppose.');
+			await g.narrate('andrewStreet.marinelStrollsAwayWhistling'); //Marinel strolls away, whistling. By the time the police leave, Andrew has the fuses back in and the door locked.
+			await g.say('andrewStreet.hellWantAnotherGameTomorrow'); //He'll want another game tomorrow, I suppose.
 			return;
 		}
 
 		andrew.visible = false;
 		if (!g.flag('fusesOut')) {
 			g.sound('muffledGame');
-			await g.narrate('A moment later, explosions from a window upstairs.');
-			await g.say('Back at the computer. He won\'t come out again today.');
+			await g.narrate('andrewStreet.momentLaterExplosionsFromWindow'); //A moment later, explosions from a window upstairs.
+			await g.say('andrewStreet.backAtComputerHeWont'); //Back at the computer. He won't come out again today.
 			return;
 		}
 
 		await g.wait(1500);
-		await g.say('andrew', 'They cut the power? How could they cut the power, man?');
+		await g.say('andrew', 'andrewStreet.theyCutPowerHowCould'); //They cut the power? How could they cut the power, man?
 		g.sound('car');
-		await g.narrate('Andrew phones an electrician. Twenty minutes later a van pulls up, and a man with a toolbox goes upstairs.');
+		await g.narrate('andrewStreet.andrewPhonesElectricianTwentyMinutes'); //Andrew phones an electrician. Twenty minutes later a van pulls up, and a man with a toolbox goes upstairs.
 		g.setFlag('electricianCalled');
 	});
 }

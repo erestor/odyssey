@@ -7,17 +7,17 @@ import { lettering, paintShaded } from '../view.js';
 //it has no effect on the game, and stays open in Act 2
 const width = 736,
 	cases = [
-		['intel', 'Intel 4004, 1971', 'A whole computer on one chip. The chip is smaller than the label.'],
-		['pong', 'Pong, 1972', 'A playable Pong cabinet.', playPong],
-		['altair', 'Altair 8800, 1975', 'Switches and lights, no screen. And they called that fun.'],
-		['apple', 'Apple II and IBM PC', 'The Apple II, 1977, and the IBM PC, 1981. The competition. They\'ll never last.'],
-		['spectrum', 'ZX Spectrum, 1982', 'A ZX Spectrum loading a program from a cassette.', g => g.say(['(screeeech, brrr, screeeech)', 'Music to somebody\'s ears.'])],
-		['tetris', 'Tetris, 1984', 'A Tetris machine, with a queue.', g => g.say('The queue for Tetris is longer than the queue for virtual reality.')],
-		['macintosh', 'Macintosh, 1984', 'A Macintosh. It says hello. Nobody answers.'],
-		['amiga', 'Amiga, 1985', 'An Amiga running a demo. Bouncing balls, forever.'],
-		['web', 'World Wide Web, 1991', 'The World Wide Web, CERN, 1991.', g => g.say('guide', 'Nobody knows what it is for. Next.')],
-		['doom', 'Doom, 1993', '"Doom, 1993. Every player knows the cheat codes: IDDQD, IDKFA..." Every player but me.'],
-		['future', 'The Future', 'The Future. The curators\' predictions.', readFuture]
+		['intel', 'invexHistory.intel40041971', 'invexHistory.wholeComputerOnOneChip'], //Intel 4004, 1971 | A whole computer on one chip. The chip is smaller than the label.
+		['pong', 'invexHistory.pong1972', 'invexHistory.playablePongCabinet', playPong], //Pong, 1972 | A playable Pong cabinet.
+		['altair', 'invexHistory.altair88001975', 'invexHistory.switchesAndLightsNoScreen'], //Altair 8800, 1975 | Switches and lights, no screen. And they called that fun.
+		['apple', 'invexHistory.appleIiAndIbmPc', 'invexHistory.appleIi1977AndIbm'], //Apple II and IBM PC | The Apple II, 1977, and the IBM PC, 1981. The competition. They'll never last.
+		['spectrum', 'invexHistory.zxSpectrum1982', 'invexHistory.zxSpectrumLoadingProgram', g => g.say(['invexHistory.screeeechBrrrScreeeech', 'invexHistory.musicToSomebodysEars'])], //ZX Spectrum, 1982 | A ZX Spectrum loading a program from a cassette. | (screeeech, brrr, screeeech) | Music to somebody's ears.
+		['tetris', 'invexHistory.tetris1984', 'invexHistory.tetrisMachineWithQueue', g => g.say('invexHistory.queueForTetrisIsLonger')], //Tetris, 1984 | A Tetris machine, with a queue. | The queue for Tetris is longer than the queue for virtual reality.
+		['macintosh', 'invexHistory.macintosh1984', 'invexHistory.macintoshItSaysHelloNobody'], //Macintosh, 1984 | A Macintosh. It says hello. Nobody answers.
+		['amiga', 'invexHistory.amiga1985', 'invexHistory.amigaRunningDemoBouncingBalls'], //Amiga, 1985 | An Amiga running a demo. Bouncing balls, forever.
+		['web', 'invexHistory.worldWideWeb1991', 'invexHistory.worldWideWebCern1991', g => g.say('guide', 'invexHistory.nobodyKnowsWhat')], //World Wide Web, 1991 | The World Wide Web, CERN, 1991. | Nobody knows what it is for. Next.
+		['doom', 'invexHistory.doom1993', 'invexHistory.doom1993EveryPlayerKnows'], //Doom, 1993 | "Doom, 1993. Every player knows the cheat codes: IDDQD, IDKFA..." Every player but me.
+		['future', 'invexHistory.future', 'invexHistory.futureCuratorsPredictions', readFuture] //The Future | The Future. The curators' predictions.
 	],
 	//where each exhibit stands and how wide it is, its years on the wall, and the colour of its part of the line
 	places = {
@@ -35,22 +35,22 @@ const width = 736,
 	},
 	//what the plaques say
 	plaques = {
-		intel: '"Intel 4004, 1971. The first microprocessor you could buy. 2,300 transistors."',
-		pong: '"Pong, 1972. The first video game to become a hit."',
-		altair: '"Altair 8800, 1975. Sold as a kit. 256 bytes of memory."',
-		apple: ['"Apple II, 1977. A computer for the home, in colour."', '"IBM PC, 1981. A computer for the office, in beige."'],
-		spectrum: '"ZX Spectrum, 1982. Programs are loaded from a cassette. Please be patient."',
-		tetris: '"Tetris, 1984. Written in Moscow by Alexey Pajitnov. Please let the others play too."',
-		macintosh: '"Macintosh, 1984. A mouse, windows and a friendly greeting."',
-		amiga: '"Amiga, 1985. 4,096 colours and stereo sound."',
-		web: '"World Wide Web, CERN, 1991. Pages that link to other pages."',
-		doom: '"Doom, 1993. Every player knows the cheat codes: IDDQD, IDKFA..." Every player but me.'
+		intel: 'invexHistory.intel40041971FirstMicroprocessor', //"Intel 4004, 1971. The first microprocessor you could buy. 2,300 transistors."
+		pong: 'invexHistory.pong1972FirstVideoGame', //"Pong, 1972. The first video game to become a hit."
+		altair: 'invexHistory.altair88001975Sold', //"Altair 8800, 1975. Sold as a kit. 256 bytes of memory."
+		apple: ['invexHistory.appleIi1977Computer', 'invexHistory.ibmPc1981Computer'], //"Apple II, 1977. A computer for the home, in colour." | "IBM PC, 1981. A computer for the office, in beige."
+		spectrum: 'invexHistory.zxSpectrum1982Programs', //"ZX Spectrum, 1982. Programs are loaded from a cassette. Please be patient."
+		tetris: 'invexHistory.tetris1984WrittenInMoscow', //"Tetris, 1984. Written in Moscow by Alexey Pajitnov. Please let the others play too."
+		macintosh: 'invexHistory.macintosh1984MouseWindows', //"Macintosh, 1984. A mouse, windows and a friendly greeting."
+		amiga: 'invexHistory.amiga19854096Colours', //"Amiga, 1985. 4,096 colours and stereo sound."
+		web: 'invexHistory.worldWideWebCern1991Pages', //"World Wide Web, CERN, 1991. Pages that link to other pages."
+		doom: 'invexHistory.doom1993EveryPlayerKnows' //"Doom, 1993. Every player knows the cheat codes: IDDQD, IDKFA..." Every player but me.
 	},
 	foot = 128, //the exhibits stand at this height in their cases
 	cabinets = ['pong', 'tetris']; //these are to be played, so no glass
 
 export default {
-	name: 'History of computers',
+	name: 'rooms.invexHistory',
 	music: 'invex',
 	width,
 	background: paintBackground,
@@ -62,7 +62,7 @@ export default {
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (firstVisit)
-			await g.say('guide', 'Welcome to the history of computers. Nineteen seventy-one. Nineteen seventy-two. Please do not touch the glass.');
+			await g.say('guide', 'invexHistory.welcomeToHistoryOfComputers'); //Welcome to the history of computers. Nineteen seventy-one. Nineteen seventy-two. Please do not touch the glass.
 	},
 	objects: [
 		{
@@ -70,7 +70,7 @@ export default {
 			baseline: 2,
 			draw: paintLife
 		},
-		sideExit('score', 'Score stand', 'left', 'invexScore', 'exhibition'),
+		sideExit('score', 'invexHistory.scoreStand', 'left', 'invexScore', 'exhibition'),
 		...cases.map(([id, name, look, interact]) => ({
 			id,
 			name,
@@ -81,7 +81,7 @@ export default {
 			height: 62,
 			walkTo: { x: places[id][0] + places[id][1] / 2, y: 160, dir: 'N' },
 			look: g => g.say(look),
-			interact: interact ?? (g => g.say('guide', 'Please do not touch the glass.'))
+			interact: interact ?? (g => g.say('guide', 'invexHistory.pleaseDoNotTouchGlass')) //Please do not touch the glass.
 		})),
 		//they lie over the exhibits, so they come after them
 		...cases.map(([id]) => {
@@ -90,7 +90,7 @@ export default {
 
 			return {
 				id: id + 'Plaque',
-				name: id === 'future' ? 'Plaques' : 'Plaque',
+				name: id === 'future' ? 'invexHistory.plaques' : 'invexHistory.plaque',
 				x: x - 2,
 				y: y - 2,
 				width: wide + 4,
@@ -113,23 +113,22 @@ function plaqueOf(id) {
 }
 
 async function playPong(g) {
-	await g.say('I put in a coin. How hard can it be?');
+	await g.say('invexHistory.iPutInCoinHow'); //I put in a coin. How hard can it be?
 	await g.wait(1200);
-	await g.say(['15:0. To the machine.', 'It was a warm-up.']);
+	await g.say(['invexHistory.150ToMachine', 'invexHistory.itWasWarmUp']); //15:0. To the machine. | It was a warm-up.
 }
 
 async function readFuture(g) {
 	await g.say([
-		'"Windows 95, next year. A Sony PlayStation. The DVD."',
-		'"A pocket telephone that takes photographs." Who would want that?',
-		'"By 2010, everyone will shop, read the news and buy their games over a worldwide network." And who would read magazines then?',
-		'"Chess will fall to computers within a few years. But a computer that beats a master of Go, the hardest board game of all? ' +
-			'Not in our lifetime." Go? Never heard of it.',
-		'"One day computers will talk, write and answer questions like people. They may even write game reviews."'
+		'invexHistory.windows95NextYearSony', //"Windows 95, next year. A Sony PlayStation. The DVD."
+		'invexHistory.pocketTelephoneThatTakesPhotographs', //"A pocket telephone that takes photographs." Who would want that?
+		'invexHistory.by2010EveryoneWillShop', //"By 2010, everyone will shop, read the news and buy their games over a worldwide network." And who would read magazines then?
+		'invexHistory.chessWillFallToComputers', //"Chess will fall to computers within a few years. But a computer that beats a master of Go, the hardest board game of all? Not in our lifetime." Go? Never heard of it.
+		'invexHistory.oneDayComputersWillTalk' //"One day computers will talk, write and answer questions like people. They may even write game reviews."
 	]);
 	//Marinel eyes the guide, who does not react
 	g.face('W');
-	await g.say('Some people can\'t do that either.');
+	await g.say('invexHistory.somePeopleCantDo'); //Some people can't do that either.
 }
 
 //the light: the hall is kept dark, so that a warm spotlight over every case picks out its exhibit, lights the wall behind it and

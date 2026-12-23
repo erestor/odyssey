@@ -14,10 +14,10 @@ Problems are logged as warnings in the browser console when the game starts, and
 ```js
 export default {
 	id: 'odyssey',              //also the name of the IndexedDB database with save games
-	name: 'Odyssey',            //drawn on the title screen
+	name: 'game.name',          //drawn on the title screen; texts are given by their keys, see Texts
 	player: 'hero',             //actor id of the player
-	language: 'en',             //the language the content is written in
-	languages: { en: { name: 'English' }, cs: { name: 'Čeština', strings: cs } },   //see Translations
+	language: 'en',             //the language that has every text
+	languages: { en: { name: 'English', strings: en }, cs: { name: 'Čeština', strings: cs } },   //see Texts
 	start: { room: 'beach', entry: 'start' },
 	narratorColor: '#ffe070',   //color of g.narrate() text
 	titleScreen: painter,       //title backdrop, a painter function or an image path
@@ -38,7 +38,7 @@ export default {
 
 ```js
 export default {
-	name: 'Beach',                         //shown in save slots
+	name: 'rooms.beach',                   //shown in save slots
 	music: 'sea',                          //the track played here, see Music; null for silence
 	width: 480,                            //default 320; wider rooms scroll with the player
 	background: 'rooms/beach/bg.png',      //image path under wwwroot/Assets, or a painter (context, width, height) => {}
@@ -65,7 +65,7 @@ Objects are everything in a room that can be seen or used. An object with a `nam
 ```js
 {
 	id: 'campfire',                        //needed by objects with an item and by useOn of items
-	name: 'Campfire',                      //hover label; omit for scenery such as walk-behind layers
+	name: 'beach.campfire',                //hover label; omit for scenery such as walk-behind layers
 	x: 186, y: 148, width: 28, height: 22, //hit rectangle and picture position
 	polygon: [...],                        //hit area instead of the rectangle
 	picture: 'rooms/beach/fire.png',       //static picture drawn at x, y (painter or image path)
@@ -87,11 +87,11 @@ for example only after a condition is met.
 ```js
 {
 	id: 'driftwood',
-	name: 'Driftwood',
+	name: 'beach.driftwood',
 	x: 116, y: 182, width: 26, height: 8,
 	picture: paintDriftwood,
 	item: 'driftwood',
-	pickUpText: 'Might come in handy.'      //optional; text or an array of lines
+	pickUpText: 'beach.mightComeInHandy'    //optional; a line or an array of them
 }
 ```
 
@@ -106,12 +106,12 @@ A map is one screen (320x200) and needs no walk area, scaling or entries.
 
 ```js
 export default {
-	name: 'Sea chart',
+	name: 'rooms.seaChart',
 	map: true,
 	background: paintChart,
 	objects: [
-		{ id: 'island', name: 'Hermit\'s island', polygon: [...], exit: { room: 'beach', entry: 'start' } },
-		{ id: 'lighthouse', name: 'Lighthouse rock', polygon: [...], visible: g => g.flag('heardOfLighthouse'), exit: { ... } }
+		{ id: 'island', name: 'seaChart.island', polygon: [...], exit: { room: 'beach', entry: 'start' } },
+		{ id: 'lighthouse', name: 'seaChart.lighthouse', polygon: [...], visible: g => g.flag('heardOfLighthouse'), exit: { ... } }
 	]
 };
 ```
@@ -124,7 +124,7 @@ Several maps are just several map rooms.
 
 ```js
 hermit: {
-	name: 'Old hermit',          //makes the actor interactive; the player has no name
+	name: 'actors.hermit',       //makes the actor interactive; the player has no name
 	talkColor: '#a0e8ff',
 	room: 'beach', x: 238, y: 172, dir: 'W',
 	sitting: true,               //sits instead of standing, until he walks
@@ -196,7 +196,7 @@ West uses east mirrored unless `-W` animations exist. Frames are numbered left t
 
 ```js
 rag: {
-	name: 'Oily rag',
+	name: 'items.rag',
 	icon: 'items/rag.png',              //24x16 picture or painter
 	look: async g => {},                //right click in the inventory
 	combine: { driftwood: async g => {} },   //either item of the pair may define it
@@ -215,10 +215,10 @@ export default {
 			options: [
 				{
 					id: 'who',
-					text: 'Who are you?',               //the player says it unless say: false
+					text: 'hermit.whoAreYou',            //Who are you? (the player says it unless say: false)
 					once: true,                          //disappears after being chosen
 					when: g => g.flag('metHermit'),      //shown only when true
-					run: async g => g.say('hermit', 'Nobody.'),
+					run: async g => g.say('hermit', 'hermit.nobody'),   //Nobody.
 					goto: 'other',                       //switch to another node
 					end: true                            //leave the dialog
 				}
@@ -255,7 +255,7 @@ Idle actions do not start on maps, where the player's character is not shown, an
 any other room and at any point of the story, so their texts must fit everywhere.
 
 Marinel thinks aloud about supernovae, Moore's law and the like, or does something, from holding his breath to looking at his mobile phone.
-New lines need their translation in the catalog;
+New lines need their text in every catalog;
 `Tests/idle.tests.js` plays every action and fails on a line without one. The story takes place in October 1994, so Marinel must not know anything newer.
 The phone is the one deliberate anachronism.
 
@@ -274,8 +274,8 @@ A script ends the game with `g.gameOver`, usually as the last line of a cutscene
 
 ```js
 g.sound('shelfFalls');
-await g.narrate('The box comes out. So does the nail.');
-await g.gameOver('Killed by forty-one Sierra games. In a LucasArts game this would never have happened.');
+await g.narrate('silverFlat.boxComesOutSoDoes'); //The box comes out. So does the nail.
+await g.gameOver('silverFlat.killedByFortyOneSierra'); //Killed by forty-one Sierra games. In a LucasArts game this would never have happened.
 ```
 
 The screen fades to black and shows the text under "Game over", with three choices: try again, load a game, or quit to the title.
@@ -337,53 +337,69 @@ and every action checks that the player could really do it.
 ```js
 const w = await Walkthrough.at('topEditors');      //a new game jumped to the checkpoint
 await w.goTo('vladaHouse', 'map');                 //travel that is not the point of the test
-await w.answer('A free tasting! Pizza with cola!').interact('intercom');
+await w.answer('vladaHouse.freeTastingPizzaWithCola').interact('intercom');
 await w.use('pepsi', 'vlada');                     //the target must be clickable in the current room, the item in the inventory
-expect(w.said).toContain('A Pepsi can. Pepsi is for civilians. Out!');
+expect(w.said).toContain('vladaHall.pepsiCanPepsi');
 expect(w.reached('iceAndrew')).toBeTrue();
 ```
 
 `answer` gives the next choices, dialog options and typing in order (`null` lets a timed choice run out); an answer left unused fails the action.
-`said` holds the source texts spoken during the last action, and a default reply shows as `'[look]'`, `'[interact]'`, `'[useItem]'` or `'[combine]'`.
+`answer`, `said`, `choices` and `over` work with the keys of the texts, and a key without an English text fails the action.
+`said` holds the lines spoken during the last action, and a default reply shows as `'[look]'`, `'[interact]'`, `'[useItem]'` or `'[combine]'`.
 `over` holds the text of the game over screen when the last action ended the game, see Losing the game.
 `choices` holds the options offered during the last action, `canClick(id)` tells whether something can be clicked in the current room,
 and `Walkthrough.start(...answers)` starts a new game with the answers for its opening scenes.
 A new story slice adds its checkpoint and its walkthrough.
 
-## Translations (`translations/*.js`)
+## Texts (`translations/*.js`)
 
-Content is written in one language (`language`, English by default) and every other language has a catalog that maps
-the source text to its translation. The engine translates when it shows a text: speech and narration, dialog options,
-hover labels, item names, room names in save slots and the game name. Scripts keep passing the source text, so `g.say('Nope.')`
-shows the Czech line when Czech is chosen. A text without a translation is shown in the source language.
+Content never contains the text itself, only its key; every language has a catalog that maps the keys to its texts (`en.js`, `cs.js`).
+The engine looks the text up when it shows it: speech and narration, dialog options, hover labels, item names, room names in save slots
+and the game name. A text missing in the chosen language is shown in the source language (`language`, English by default).
 
 ```js
-export default {
-	'Campfire': 'Táborák',
-	'A small, cheerful campfire.': 'Malý, veselý táborák.',
-	'Sign': { text: 'Cedule', acc: 'Ceduli' }      //other grammatical forms of a name
-};
+//rooms/beach.js
+look: g => g.say('beach.smallCheerfulCampfire') //A small, cheerful campfire.
+
+//translations/en.js
+'beach.campfire': 'Campfire',
+'beach.smallCheerfulCampfire': 'A small, cheerful campfire.',
+'beach.sign': 'Sign'
+
+//translations/cs.js
+'beach.campfire': 'Táborák',
+'beach.smallCheerfulCampfire': 'Malý, veselý táborák.',
+'beach.sign': { text: 'Cedule', acc: 'Ceduli' }      //other grammatical forms of a name
 ```
 
-The player picks the language in Settings opened from the main menu; the Settings of the pause menu do not offer it. The first time the game starts,
-it uses the browser's language when the game has it. The engine's own texts (menus, default replies) are translated in
-`engine/translations`. A new language of the engine gets a catalog there, registered in `engine/i18n.js`.
+- A key is the file or the character the text belongs to and, after a dot, the id of the object or the first few words of the line in camelCase.
+  Names of rooms, actors and items are `rooms.<id>`, `actors.<id>` and `items.<id>`.
+- To reword a line, change it in the catalogs; its key stays. To add one, add the key to the script and to every catalog.
+- After spoken and narrated lines, looks and dialog options, the English text follows as a comment at the end of the line, several texts of
+  one line separated by ` | `. It may exceed the line length limit. The comment is only for the reader, so update it when the English text changes.
+- The same line in two places usually has two keys, so each can be reworded alone. Use one key in both places to keep them the same.
+- Lettering painted into the pictures, the lines of the terminal and the names of checkpoints are not looked up, they are written as they are.
 
-Templates such as `'Use {item} with {target}'` fill in names; a placeholder may ask for a form, so the Czech catalog translates it
+The player picks the language in Settings opened from the main menu; the Settings of the pause menu do not offer it. The first time the game starts,
+it uses the browser's language when the game has it. The engine's own texts (menus, default replies) are in
+`engine/translations`, under keys that start with `engine.`. A new language of the engine gets a catalog there, registered in `engine/i18n.js`.
+
+Templates such as `'Use {item} with {target}'` fill in names; a placeholder may ask for a form, so the Czech catalog has it
 as `'Použij {item.acc} na {target.acc}'` and a name with an `acc` form uses it there. Give names that form when their accusative
 differs from the name (most feminine and animate masculine nouns, adjectives).
 
-The content check reports names, pick up texts, dialog options and messages that have no translation. Lines said inside scripts
-cannot be checked that way; a missing one is reported in the browser console as `missing cs translation: '...'` when it is shown.
-Change the source text and its catalog key together, otherwise the translation is lost.
+The content check reports names, pick up texts, dialog options and messages that have no text, and keys that are not in all the catalogs.
+A wrong key inside a script cannot be found that way; the tests fail on it, as they do on a text no longer used, so write keys out
+as whole literals in single quotes. The browser console reports a wrong key as
+`missing en text: '...'` when it is shown.
 
 ## Script api (`g`)
 
 | Call | Meaning |
 | --- | --- |
-| `await g.say(text)` / `await g.say('hermit', text)` | speech above the actor's head; text may be an array of lines |
+| `await g.say(text)` / `await g.say('hermit', text)` | speech above the actor's head; text is the key of a line (see Texts) or an array of them |
 | `await g.narrate(text, ms)` | narration at the top of the screen; with `ms` it stays at least so long, for a caption over a longer shot |
-| `g.translate(text)` | the text in the current language, for what a room paints itself, such as a sign |
+| `g.translate(key)` | the text of the key in the current language, for what a room paints itself, such as a sign |
 | `await g.walk(x, y, actorId)` | walk along the walk area; actor defaults to the player |
 | `g.face('N' \| 'E' \| 'S' \| 'W' \| actor, actorId)` | turn an actor |
 | `g.pose(name, actorId)` | hold a pose of the actor's costume until the actor walks; `null` ends it, see Actors |
@@ -457,7 +473,7 @@ so it usually stands right before the line that tells what happens:
 
 ```js
 g.sound('rustle');
-await g.narrate('Marinel throws the bullets into the bush. It rustles.');
+await g.narrate('camp.bulletsIntoBush'); //Marinel throws the bullets into the bush. It rustles.
 ```
 
 A door sounds for whoever arrives by an entry with a `sound`, on both sides: `entries: { door: { x: 40, y: 182, dir: 'E', sound: 'door' } }`.

@@ -54,7 +54,7 @@ const password = 'PLUMAGE',
 	stage = g => g.flag('format');
 
 export default {
-	name: 'Shadow\'s hall',
+	name: 'rooms.shadowHall',
 	music: 'lair',
 	background: paintBackground,
 	walkArea: floor([-62, 181], [2, 181], [12, 164], [27, 164], [27, 127], [-62, 127]),
@@ -87,61 +87,61 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'shadowHall.door',
 			...area(leftWall, door[0], door[1], 0, door[2]),
 			walkTo: at(-60, 131, 'W'),
-			look: g => g.say('The way out.'),
+			look: g => g.say('shadowHall.wayOut'), //The way out.
 			exit: { room: 'houses', entry: 'shadow' }
 		},
 		{
 			id: 'calendar',
-			name: 'Calendar',
+			name: 'shadowHall.calendar',
 			...area(rightWall, calendar[0], calendar[1], calendar[2], calendar[3]),
 			walkTo: at(24, 129, 'E'),
-			look: g => g.say('"16:00. Appointment. Dolphine minds the house." Dolphine is doing a lovely job.')
+			look: g => g.say('shadowHall.1600AppointmentDolphineMinds') //"16:00. Appointment. Dolphine minds the house." Dolphine is doing a lovely job.
 		},
 		{
 			id: 'umbrella',
-			name: 'Umbrella',
+			name: 'shadowHall.umbrella',
 			...area((right, up) => view.spot(right, up, stand.near), stand.left - 1, stand.right + 1, 0, 42),
 			baseline: 2,
 			visible: g => !back(g),
 			draw: paintUmbrella,
 			walkTo: at(22, 147, 'E'),
-			look: g => g.say('An umbrella. Shadow forgot it. And it is raining.'),
-			interact: g => g.say('I\'ll leave it. Something tells me he\'ll be back for it.')
+			look: g => g.say('shadowHall.umbrellaShadowForgot'), //An umbrella. Shadow forgot it. And it is raining.
+			interact: g => g.say('shadowHall.illLeaveItSomethingTells') //I'll leave it. Something tells me he'll be back for it.
 		},
 		{
 			id: 'notepad',
-			name: 'Notepad',
+			name: 'shadowHall.notepad',
 			...area((right, up) => view.spot(right, up, pad.near), pad.left - 1, pad.right + 6, desk.high - 1, desk.high + 6),
 			baseline: 2,
 			draw: paintNotepad,
 			walkTo: at(-62, 181, 'E'),
-			look: g => g.say(g.flag('rubbedNotepad') ? 'The notepad, shaded with pencil. "PLUMAGE" stands out in white.' : 'A notepad. The top sheet is blank, but something was pressed into it.'),
-			interact: g => g.say('Blank. But the pen left a dent in it.'),
+			look: g => g.say(g.flag('rubbedNotepad') ? 'shadowHall.notepadShadedWithPencilPlumage' : 'shadowHall.notepadTopSheetIsBlank'), //The notepad, shaded with pencil. "PLUMAGE" stands out in white. | A notepad. The top sheet is blank, but something was pressed into it.
+			interact: g => g.say('shadowHall.blankButPenLeftDent'), //Blank. But the pen left a dent in it.
 			useItem: {
 				pencils: async g => {
 					g.sound('pencil');
-					await g.say('An old trick. A pencil over the dents...');
-					await g.say('"PLUMAGE". Of course.');
+					await g.say('shadowHall.oldTrickPencilOverDents'); //An old trick. A pencil over the dents...
+					await g.say('shadowHall.plumageOfCourse'); //"PLUMAGE". Of course.
 					g.setFlag('rubbedNotepad');
 				}
 			}
 		},
 		{
 			id: 'computer',
-			name: 'Computer',
+			name: 'shadowHall.computer',
 			...area(tube, tower.left, tower.right, desk.high, monitor.high),
 			baseline: 2,
 			draw: paintScreen,
 			walkTo: at(2, 181, 'W'),
-			look: g => g.say(stage(g) === 'done' ? 'An empty disk in a grieving computer.' : 'Shadow\'s computer.'),
+			look: g => g.say(stage(g) === 'done' ? 'shadowHall.emptyDiskInGrievingComputer' : 'shadowHall.shadowsComputer'), //An empty disk in a grieving computer. | Shadow's computer.
 			interact: useComputer
 		},
 		{
 			id: 'feathers',
-			name: 'Feathers',
+			name: 'shadowHall.feathers',
 			x: 152,
 			y: 137,
 			width: 72,
@@ -154,7 +154,7 @@ export default {
 					paintFeather(context, 156 + Math.round(random() * 62), 140 + Math.round(random() * 18), feather % 3 - 1, feather % 4 ? '#c8e4f0' : '#88b8c8');
 			},
 			walkTo: at(-1, 135, 'E'),
-			look: g => g.say('Shadow\'s feathers, all over the floor.'),
+			look: g => g.say('shadowHall.shadowsFeathersAllOverFloor'), //Shadow's feathers, all over the floor.
 			interact: readFeather
 		},
 		{
@@ -173,21 +173,21 @@ export default {
 //every feather carries the Pirate's address; Marinel reads one and lets it float away
 async function readFeather(g) {
 	if (g.flag('knowsPirate')) {
-		await g.say('They all say the same. "In case I forget."');
+		await g.say('shadowHall.theyAllSaySame'); //They all say the same. "In case I forget."
 		return;
 	}
 
-	await g.say('There is writing inside the feather. An address, "in case I forget"...');
-	await g.say('It\'s the house next door! The Pirate lives next door to Shadow. I\'ve been standing in front of it all the time.');
-	await g.narrate('The feather floats out of Marinel\'s fingers.');
-	await g.say('Never mind. I have the address anyway.');
+	await g.say('shadowHall.thereIsWritingInsideFeather'); //There is writing inside the feather. An address, "in case I forget"...
+	await g.say('shadowHall.itsHouseNextDoorPirate'); //It's the house next door! The Pirate lives next door to Shadow. I've been standing in front of it all the time.
+	await g.narrate('shadowHall.featherFloatsOutOfMarinels'); //The feather floats out of Marinel's fingers.
+	await g.say('shadowHall.neverMindIHaveAddress'); //Never mind. I have the address anyway.
 	g.setFlag('knowsPirate');
 	g.setFlag('raining', false);
 }
 
 async function useComputer(g) {
 	if (stage(g) === 'done') {
-		await g.say('There\'s nothing left on it. Not even a feather.');
+		await g.say('shadowHall.theresNothingLeft'); //There's nothing left on it. Not even a feather.
 		return;
 	}
 
@@ -263,7 +263,7 @@ async function confirmFormat(g, lines, typed) {
 	}
 
 	if (!g.flag('threatFormat')) {
-		await g.say('Not yet. A threat is no fun if you carry it out first.');
+		await g.say('shadowHall.notYetThreatIsNo'); //Not yet. A threat is no fun if you carry it out first.
 		return;
 	}
 
@@ -275,7 +275,7 @@ async function confirmFormat(g, lines, typed) {
 
 		if (!answer.entered) {
 			g.setFlag('format', 'confirmed');
-			await g.say('One more key.');
+			await g.say('shadowHall.oneMoreKey'); //One more key.
 			return;
 		}
 
@@ -302,12 +302,12 @@ async function finishFormat(g) {
 	}
 
 	if (!g.flag('shadowLied')) {
-		await g.say('First I give him one more chance to talk.');
+		await g.say('shadowHall.firstIGiveHimOne'); //First I give him one more chance to talk.
 		return;
 	}
 
 	if (!g.flag('visitedCharvatska')) {
-		await g.say('Not yet. First I check his address. I\'ll leave it waiting.');
+		await g.say('shadowHall.notYetFirstICheck'); //Not yet. First I check his address. I'll leave it waiting.
 		return;
 	}
 
@@ -315,9 +315,9 @@ async function finishFormat(g) {
 	await g.type({ lines: [...lines, confirm + 'Y', '', 'Formatting 503M', '100 percent completed.', '', 'Format complete.'], prompt });
 	g.setFlag('format', 'done');
 	await g.cutscene(async () => {
-		await g.say('shadow', 'My disk! My beautiful disk!');
+		await g.say('shadow', 'shadowHall.myDiskMyBeautifulDisk'); //My disk! My beautiful disk!
 		g.pose('plucked', 'shadow');
-		await g.narrate('Shadow moults with grief. His feathers float to the floor.');
+		await g.narrate('shadowHall.shadowMoultsWithGrief'); //Shadow moults with grief. His feathers float to the floor.
 	});
 }
 
@@ -330,11 +330,11 @@ async function shadowReturns(g) {
 	shadow.visible = true;
 	await g.cutscene(async () => {
 		g.sound('doorBang');
-		await g.narrate('The door bangs. Shadow is back, dripping, for his umbrella.');
+		await g.narrate('shadowHall.doorBangsShadowIsBack'); //The door bangs. Shadow is back, dripping, for his umbrella.
 		await g.walk(shadowPlace.x, shadowPlace.y, 'shadow');
 		g.pose('wringing', 'shadow');
-		await g.say('shadow', 'Dolphine? That is not Dolphine. Get away from my computer!');
-		await g.say('One more key and your disk is history.');
+		await g.say('shadow', 'shadowHall.dolphineThatIsNotDolphine'); //Dolphine? That is not Dolphine. Get away from my computer!
+		await g.say('shadowHall.oneMoreKeyAndYourDisk'); //One more key and your disk is history.
 	});
 	g.setFlag('shadowBack');
 }

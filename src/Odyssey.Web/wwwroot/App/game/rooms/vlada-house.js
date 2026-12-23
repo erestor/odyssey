@@ -40,7 +40,7 @@ const view = camera([160, 68], 90, 300, 0.5),
 
 //Cpt. Vlada's house by Roztyly: a small family house with a garden, and an intercom that gives five seconds
 export default {
-	name: 'Cpt. Vlada\'s house',
+	name: 'rooms.vladaHouse',
 	music: 'prague',
 	background: paintBackground,
 	walkArea: [60, 199, 60, 193, ...place(cornerX + 4, frontZ - 4), ...place(endX + 6, frontZ - 4), 319, 150, 319, 199],
@@ -50,7 +50,7 @@ export default {
 		hall: { ...at(187, frontZ - 7, 'S'), sound: 'door' }
 	},
 	objects: [
-		sideExit('map', 'Prague', 'right', 'pragueMap'),
+		sideExit('map', 'vladaHouse.prague', 'right', 'pragueMap'),
 		{
 			id: 'life',
 			baseline: 2,
@@ -58,31 +58,31 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'vladaHouse.door',
 			...area(front, door[0], door[1], 0, door[2]),
 			walkTo: at(187, frontZ - 7, 'N'),
-			look: g => g.say('A door with three locks and no handle on the outside.'),
+			look: g => g.say('vladaHouse.doorWithThreeLocks'), //A door with three locks and no handle on the outside.
 			interact: async g => {
 				g.sound('locked');
-				await g.say('Locked. Three times.');
+				await g.say('vladaHouse.lockedThreeTimes'); //Locked. Three times.
 			}
 		},
 		{
 			id: 'intercom',
-			name: 'Intercom',
+			name: 'vladaHouse.intercom',
 			x: intercom[0],
 			y: intercom[1],
 			width: 10,
 			height: 14,
 			walkTo: at(218, frontZ - 7, 'N'),
-			look: g => g.say('An intercom with a bell and a camera. The camera is looking at me.'),
+			look: g => g.say('vladaHouse.intercomWithBellAndCamera'), //An intercom with a bell and a camera. The camera is looking at me.
 			interact: ring
 		},
 		{
 			id: 'garden',
-			name: 'Garden',
+			name: 'vladaHouse.garden',
 			polygon: [0, 142, 112, 131, 150, 150, 153, 172, 60, 189, 0, 199],
-			look: g => g.say('A garden, the lawn cut to regulation length. The gnomes stand at attention.')
+			look: g => g.say('vladaHouse.gardenLawnCutToRegulation') //A garden, the lawn cut to regulation length. The gnomes stand at attention.
 		}
 	]
 };
@@ -90,20 +90,20 @@ export default {
 //Vlada gives five seconds; only the word "free" gets past his own rules, and only with a pizza in sight of the camera
 async function ring(g) {
 	g.sound('buzzer');
-	await g.narrate('Marinel rings.');
+	await g.narrate('vladaHouse.marinelRings'); //Marinel rings.
 	if (g.flag('vladaFed')) {
-		await g.say('vlada', 'At ease, soldier. The door is open.');
+		await g.say('vlada', 'vladaHouse.atEaseSoldierDoor'); //At ease, soldier. The door is open.
 		await g.goTo('vladaHall', 'door');
 		return;
 	}
 
-	await g.say('vlada', 'State your business. You have five seconds.');
-	const answers = ['I\'m from Macrospore.', 'A free tasting! Pizza with cola!', 'Is Mr. Olda here?', 'Encyclopaedias?'],
-		replies = ['Macrospore. Negative. Dismissed.', '', 'Classified. Dismissed.', 'I am an encyclopaedia. Dismissed.'],
+	await g.say('vlada', 'vladaHouse.stateYourBusinessYouHave'); //State your business. You have five seconds.
+	const answers = ['vladaHouse.imFromMacrospore', 'vladaHouse.freeTastingPizzaWithCola', 'vladaHouse.isMrOldaHere', 'vladaHouse.encyclopaedias'], //I'm from Macrospore. | A free tasting! Pizza with cola! | Is Mr. Olda here? | Encyclopaedias?
+		replies = ['vladaHouse.macrosporeNegativeDismissed', '', 'vladaHouse.classifiedDismissed', 'vladaHouse.iAmEncyclopaediaDismissed'], //Macrospore. Negative. Dismissed. | Classified. Dismissed. | I am an encyclopaedia. Dismissed.
 		choice = await g.choose(answers, { timeout: 5000, shuffle: true });
 
 	if (choice < 0) {
-		await g.say('vlada', 'Five seconds. Dismissed.');
+		await g.say('vlada', 'vladaHouse.fiveSecondsDismissed'); //Five seconds. Dismissed.
 		return;
 	}
 
@@ -114,13 +114,13 @@ async function ring(g) {
 	}
 
 	if (!g.has('pizza')) {
-		await g.say('vlada', 'I see no pizza on the camera, civilian. Dismissed.');
+		await g.say('vlada', 'vladaHouse.iSeeNoPizza'); //I see no pizza on the camera, civilian. Dismissed.
 		return;
 	}
 
-	await g.say('vlada', ['Free?', '...Free is within regulations. Enter. Wipe your feet.']);
+	await g.say('vlada', ['vladaHouse.free', 'vladaHouse.freeIsWithinRegulationsEnter']); //Free? | ...Free is within regulations. Enter. Wipe your feet.
 	g.sound('threeLocks');
-	await g.narrate('Three locks click.');
+	await g.narrate('vladaHouse.threeLocksClick'); //Three locks click.
 	await g.goTo('vladaHall', 'door');
 }
 

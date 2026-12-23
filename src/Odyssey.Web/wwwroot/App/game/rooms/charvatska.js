@@ -38,7 +38,7 @@ const shadow = '#2a2440', //what the shadows of the low sun lean to
 
 //the house on Charvatská that Shadow names: the wrong house, with an old lady, tea and a grandson who "plays at games"
 export default {
-	name: 'Charvatská',
+	name: 'rooms.charvatska',
 	music: 'brno',
 	walkArea: [0, 173, 76, 173, 104, 165, 134, 156, 160, 149, 240, 149, 191, 199, 0, 199],
 	scaling: { top: 149, topScale: 0.82, bottom: 199, bottomScale: 1.06 },
@@ -63,49 +63,49 @@ export default {
 		},
 		{
 			id: 'trolleybus',
-			name: 'Trolleybus',
+			name: 'charvatska.trolleybus',
 			polygon: [272, 84, 320, 84, 320, 199, 196, 199, 240, 152, 240, 116],
 			baseline: 199,
 			visible: g => distanceOf(g.time) !== null,
 			draw: drawTrolleybus,
-			look: g => g.say('The 132 again. It runs from here straight through the park on Slovanské náměstí.')
+			look: g => g.say('charvatska.132AgainItRuns') //The 132 again. It runs from here straight through the park on Slovanské náměstí.
 		},
 		{
 			id: 'stop',
-			name: 'Trolleybus stop',
+			name: 'charvatska.stop',
 			polygon: [199, 92, 224, 92, 227, 127, 227, 142, 223, 142, 223, 166, 219, 166, 219, 142, 215, 142, 215, 116, 199, 116],
 			baseline: 166,
 			walkTo: { x: 206, y: 170, dir: 'N' },
 			draw: paintStop,
-			look: g => g.say('A trolleybus stop. The 132 pulls up, waits for nobody in particular and drives on.'),
-			interact: g => g.say('No, thanks. The map gets me there faster.')
+			look: g => g.say('charvatska.trolleybusStop132PullsUp'), //A trolleybus stop. The 132 pulls up, waits for nobody in particular and drives on.
+			interact: g => g.say('charvatska.noThanksMapGetsMe') //No, thanks. The map gets me there faster.
 		},
 		{
 			id: 'map',
-			name: 'Brno',
+			name: 'charvatska.map',
 			polygon: [0, 174, 14, 174, 14, 199, 0, 199],
 			walkTo: { x: 10, y: 190, dir: 'W' },
 			exit: { room: 'brnoMap' }
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'charvatska.door',
 			...area(row, 0.1, 0.27, 0, 0.42),
 			baseline: 1,
 			draw: (context, time, g) => atHome(g) ? paintHall(context) : paintDoor(context),
 			walkTo: { x: 112, y: 167, dir: 'N' },
-			look: g => g.say('The house Shadow named. Lace curtains and geraniums. Very piratical.'),
+			look: g => g.say('charvatska.houseShadowNamedLaceCurtains'), //The house Shadow named. Lace curtains and geraniums. Very piratical.
 			interact: async g => {
 				g.sound('locked');
-				await g.say('Locked. There\'s a bell.');
+				await g.say('charvatska.lockedTheresBell'); //Locked. There's a bell.
 			}
 		},
 		{
 			id: 'bell',
-			name: 'Bell',
+			name: 'charvatska.bell',
 			...area(row, 0.31, 0.37, 0.22, 0.34),
 			walkTo: { x: 138, y: 160, dir: 'N' },
-			look: g => g.say('A bell with a crocheted cover.'),
+			look: g => g.say('charvatska.bellWithCrochetedCover'), //A bell with a crocheted cover.
 			interact: ring
 		},
 		rain
@@ -117,16 +117,16 @@ async function ring(g) {
 	const lady = g.actor('oldLady');
 	lady.visible = true;
 	g.pose('pouring', 'oldLady');
-	await g.say('oldLady', 'Good afternoon, young man! Computers? No, I don\'t have one of those. Will you have some tea?');
+	await g.say('oldLady', 'charvatska.goodAfternoonYoungManComputers'); //Good afternoon, young man! Computers? No, I don't have one of those. Will you have some tea?
 	if (!g.flag('visitedCharvatska')) {
-		await g.say('oldLady', 'My grandson has one. He plays at games all day. Pirates, I think, or dragons. He doesn\'t say much.');
-		await g.say('oldLady', 'He used to be such a talker. Then he got the computer. Then the other computer. Sugar?');
-		await g.say('Thank you, no. I have... the wrong house, I think.');
-		await g.say('Shadow lied. Of course he lied. That disk is still waiting for one key.');
+		await g.say('oldLady', 'charvatska.myGrandsonHasOneHe'); //My grandson has one. He plays at games all day. Pirates, I think, or dragons. He doesn't say much.
+		await g.say('oldLady', 'charvatska.heUsedToBeSuch'); //He used to be such a talker. Then he got the computer. Then the other computer. Sugar?
+		await g.say('charvatska.thankYouNoIHave'); //Thank you, no. I have... the wrong house, I think.
+		await g.say('charvatska.shadowLiedOfCourseHe'); //Shadow lied. Of course he lied. That disk is still waiting for one key.
 		g.setFlag('visitedCharvatska');
 	}
 	else
-		await g.say('Thank you, the tea was lovely. Goodbye.');
+		await g.say('charvatska.thankYouTeaWasLovely'); //Thank you, the tea was lovely. Goodbye.
 
 	lady.visible = false;
 }

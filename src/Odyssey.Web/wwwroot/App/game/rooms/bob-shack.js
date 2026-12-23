@@ -9,7 +9,7 @@ const front = plane(108, streetFloor, 72, 232, 150, 60),
 
 //Bob's wooden shack by Radlická, with smoke from the chimney: the fireplace heats, the power is saved for the computer
 export default {
-	name: 'Bob\'s shack',
+	name: 'rooms.bobShack',
 	music: 'prague',
 	...streetRoom,
 	background: paintBackground,
@@ -18,7 +18,7 @@ export default {
 		door: { x: 160, y: 172, dir: 'S', sound: 'door' }
 	},
 	objects: [
-		sideExit('map', 'Prague', 'left', 'pragueMap'),
+		sideExit('map', 'bobShack.prague', 'left', 'pragueMap'),
 		{
 			id: 'train',
 			draw: paintTrain
@@ -38,21 +38,21 @@ export default {
 		},
 		{
 			id: 'window',
-			name: 'Window',
+			name: 'bobShack.window',
 			...area(front, 0.71, 0.935, 0.42, 0.69),
 			walkTo: { x: 210, y: 166, dir: 'N' },
-			look: g => g.say('A monitor glows inside, and a fire burns. The computer gets the power, the fireplace does the heating.'),
-			interact: g => g.say('I knock on doors, not windows.')
+			look: g => g.say('bobShack.monitorGlowsInsideAndFire'), //A monitor glows inside, and a fire burns. The computer gets the power, the fireplace does the heating.
+			interact: g => g.say('bobShack.iKnockOnDoorsNot') //I knock on doors, not windows.
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'bobShack.door',
 			...area(front, 0.323, 0.516, 0, 0.76),
 			walkTo: { x: 160, y: 170, dir: 'N' },
-			look: g => g.say('A plank door. No bell. Bell would use power.'),
+			look: g => g.say('bobShack.plankDoorNoBellBell'), //A plank door. No bell. Bell would use power.
 			interact: knock,
 			useItem: {
-				recommendation: g => g.say('The name is still blank. Bob will want a name on it.'),
+				recommendation: g => g.say('bobShack.nameIsStillBlankBob'), //The name is still blank. Bob will want a name on it.
 				filledRecommendation: showRecommendation
 			}
 		}
@@ -61,28 +61,28 @@ export default {
 
 async function knock(g) {
 	g.sound('knock');
-	await g.say('(knock knock)');
+	await g.say('bobShack.knockKnock'); //(knock knock)
 	await g.wait(600);
 	if (!g.flag('bobLetIn')) {
-		await g.say('bob', 'Nobody\'s home. Especially not for Macrospore.');
+		await g.say('bob', 'bobShack.nobodysHomeEspeciallyNot'); //Nobody's home. Especially not for Macrospore.
 		return;
 	}
 
-	await g.say('bob', 'It\'s open, pilot.');
+	await g.say('bob', 'bobShack.itsOpenPilot'); //It's open, pilot.
 	await g.goTo('bobInside', 'door');
 }
 
 //Penguin's recommendation gets Marinel in, but not yet trusted
 async function showRecommendation(g) {
-	await g.say('bob', 'Who\'s there?');
-	await g.say('A friend of Penguin. With a recommendation.');
-	await g.say('bob', 'Slide it under the door.');
+	await g.say('bob', 'bobShack.whosThere'); //Who's there?
+	await g.say('bobShack.friendOfPenguinWithRecommendation'); //A friend of Penguin. With a recommendation.
+	await g.say('bob', 'bobShack.slideItUnderDoor'); //Slide it under the door.
 	g.take('filledRecommendation');
 	g.sound('paper');
-	await g.narrate('Marinel slides the recommendation under the door.');
+	await g.narrate('bobShack.marinelSlidesRecommendationUnderDoor'); //Marinel slides the recommendation under the door.
 	await g.say('bob', [
-		'Penguin\'s stamp. Hm.',
-		'Come in. But don\'t touch the joystick.'
+		'bobShack.penguinsStampHm', //Penguin's stamp. Hm.
+		'bobShack.comeInButDontTouch' //Come in. But don't touch the joystick.
 	]);
 	g.setFlag('bobLetIn');
 	await g.goTo('bobInside', 'door');

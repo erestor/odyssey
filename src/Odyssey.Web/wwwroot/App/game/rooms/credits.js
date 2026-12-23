@@ -13,60 +13,60 @@ import shadowHall from './shadow-hall.js';
 const gags = [
 	['creditsIrena', async g => {
 		place(g, 'irena', 'creditsIrena', 158, 132, 'S');
-		await g.narrate('Score, November 1994. Irena writes the walkthrough of a certain agent\'s adventure.');
+		await g.narrate('credits.scoreNovember1994IrenaWrites'); //Score, November 1994. Irena writes the walkthrough of a certain agent's adventure.
 		await g.say('irena', [
-			'Step one: get mugged on Cejl. Trust me.',
-			'Step two: fly to Brazil to colour a fire.',
-			'Last step: hand the publisher a price list. Puzzles: ten out of ten. Common sense: none.'
+			'credits.stepOneGetMugged', //Step one: get mugged on Cejl. Trust me.
+			'credits.stepTwoFlyToBrazil', //Step two: fly to Brazil to colour a fire.
+			'credits.lastStepHandPublisherPrice' //Last step: hand the publisher a price list. Puzzles: ten out of ten. Common sense: none.
 		]);
 	}],
 	['creditsFuneral', async g => {
 		place(g, 'ludwig', 'creditsFuneral', 210, 176, 'W');
-		await g.narrate('Brno. The funeral of Jan Kleinert.');
-		await g.say('ludwig', 'Jan, a new game came in this morning. Nobody has reviewed it yet.');
+		await g.narrate('credits.brnoFuneralOfJanKleinert'); //Brno. The funeral of Jan Kleinert.
+		await g.say('ludwig', 'credits.janNewGameCame'); //Jan, a new game came in this morning. Nobody has reviewed it yet.
 		g.sound('creak');
-		await g.narrate('The lid of the coffin creaks.');
+		await g.narrate('credits.lidOfCoffinCreaks'); //The lid of the coffin creaks.
 		place(g, 'kleinert', 'creditsFuneral', 150, 172, 'E');
-		await g.say('kleinert', 'Give it here.');
+		await g.say('kleinert', 'credits.giveItHere'); //Give it here.
 	}],
 	['creditsDundy', async g => {
 		place(g, 'dundy', 'creditsDundy', 228, 156, 'S');
-		await g.narrate('Brazil. Dundy, travel writer, on the steps of the plane.');
-		await g.say('dundy', 'Chapter one: Brazil. Come for the jungle. Stay, because the terrorists won\'t let you leave.');
+		await g.narrate('credits.brazilDundyTravelWriter'); //Brazil. Dundy, travel writer, on the steps of the plane.
+		await g.say('dundy', 'credits.chapterOneBrazilCome'); //Chapter one: Brazil. Come for the jungle. Stay, because the terrorists won't let you leave.
 	}],
 	['creditsDolphine', async g => {
-		await g.narrate('Dolphine\'s door has a new name plate: "Dolphine. Author."');
-		await g.say('dolphine', 'My name in the credits at last. Wait. These credits?');
+		await g.narrate('credits.dolphinesDoorHasNewName'); //Dolphine's door has a new name plate: "Dolphine. Author."
+		await g.say('dolphine', 'credits.myNameInCredits'); //My name in the credits at last. Wait. These credits?
 	}],
 	['creditsShadow', async g => {
 		place(g, 'shadow', 'creditsShadow', 200, 176, 'S');
-		await g.narrate('Shadow of the Beast has gone into feathers.');
-		await g.say('shadow', 'Pillows, quills and boas, straight from the Beast. Moulted fresh daily.');
+		await g.narrate('credits.shadowOfBeastHasGone'); //Shadow of the Beast has gone into feathers.
+		await g.say('shadow', 'credits.pillowsQuillsAndBoasStraight'); //Pillows, quills and boas, straight from the Beast. Moulted fresh daily.
 	}],
 	['creditsCell', async g => {
 		place(g, 'pirate', 'creditsCell', 186, 162, 'S');
-		await g.narrate('The Pirate, in his cell, reads the new prices in the paper.');
+		await g.narrate('credits.pirateInHisCellReads'); //The Pirate, in his cell, reads the new prices in the paper.
 		await g.say('pirate', [
-			'Dark Force, 299 Kč?!',
-			'I went to prison so people could have it for the price of a blank disk. And now they can just buy it?',
-			'That is deeply offensive.'
+			'credits.darkForce299Kc', //Dark Force, 299 Kč?!
+			'credits.iWentToPrison', //I went to prison so people could have it for the price of a blank disk. And now they can just buy it?
+			'credits.thatIsDeeplyOffensive' //That is deeply offensive.
 		]);
 	}],
 	['creditsBoardroom', async g => {
 		place(g, 'boss', 'creditsBoardroom', 160, 104, 'S', true);
 		place(g, 'executive', 'creditsBoardroom', 198, 125, 'W', true);
 		place(g, 'pirate', 'creditsBoardroom', 105, 176, 'E', true);
-		await g.narrate('New York, some time later. Macrospore\'s boardroom.');
-		await g.say('boss', 'Gentlemen, our new cracker-in-chief.');
-		await g.say('pirate', 'Do I get the games for free?');
-		await g.say('boss', 'At these prices? You pay like everyone else.');
+		await g.narrate('credits.newYorkSomeTimeLater'); //New York, some time later. Macrospore's boardroom.
+		await g.say('boss', 'credits.gentlemenOurNewCracker'); //Gentlemen, our new cracker-in-chief.
+		await g.say('pirate', 'credits.doIGetGames'); //Do I get the games for free?
+		await g.say('boss', 'credits.atThesePricesYouPay'); //At these prices? You pay like everyone else.
 	}]
 ];
 
 export default {
 	creditsIrena: scene(irenaRoom),
 	creditsFuneral: {
-		name: 'Cemetery',
+		name: 'rooms.credits',
 		music: 'credits',
 		map: true,
 		background: paintFuneral,
@@ -77,7 +77,7 @@ export default {
 	creditsShadow: scene(shadowHall),
 	creditsCell: scene(prisonCell),
 	creditsBoardroom: { ...scene(boardroom), objects: boardroom.objects }, //its table is in front of those who sit at it
-	theEnd: { name: 'The end', music: 'credits', map: true, background: paintEnd }
+	theEnd: { name: 'rooms.end', music: 'credits', map: true, background: paintEnd }
 };
 
 export async function rollCredits(g) {
@@ -89,9 +89,9 @@ export async function rollCredits(g) {
 
 		await g.goTo('theEnd');
 		await g.wait(1000);
-		await g.narrate('THE END');
+		await g.narrate('credits.end'); //THE END
 		await g.wait(1000);
-		await g.narrate('Dedicated to all the readers of Score and Excalibur.');
+		await g.narrate('credits.dedicatedToAllReaders'); //Dedicated to all the readers of Score and Excalibur.
 		await g.wait(1000);
 	});
 	g.quitToTitle();

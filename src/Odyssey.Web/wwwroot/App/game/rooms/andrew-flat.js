@@ -47,7 +47,7 @@ const view = camera([96, 74], 64, 310, -0.42),
 
 //Andrew's flat: curtains drawn, a gamer's corner, a Sega, and the fuses behind the shoes in the shoe cabinet
 export default {
-	name: 'Andrew\'s flat',
+	name: 'rooms.andrewFlat',
 	music: 'indoors',
 	background: paintBackground,
 	walkArea: [...floor([-186, 284], [-150, 284], [-150, 271], [-40, 271], [-40, 268], [-12, 268], [-12, 258], [6, 258], [6, 233], [32, 233],
@@ -68,9 +68,9 @@ export default {
 
 		andrew.face(g.player);
 		await g.cutscene(async () => {
-			await g.say('andrew', 'The fuses are somewhere in here. Find them, that\'s your job... wait. You\'ve got no toolbox. You\'ve got a briefcase.');
-			await g.say('An interview, for the readers. Since we\'re both sitting in the dark anyway.');
-			await g.say('andrew', ['An interview. In the dark.', '...Well. No power, no games. There\'s nothing else to do. Go on.']);
+			await g.say('andrew', 'andrewFlat.fusesAreSomewhereInHere'); //The fuses are somewhere in here. Find them, that's your job... wait. You've got no toolbox. You've got a briefcase.
+			await g.say('andrewFlat.interviewForReadersSinceWere'); //An interview, for the readers. Since we're both sitting in the dark anyway.
+			await g.say('andrew', ['andrewFlat.interviewInDark', 'andrewFlat.wellNoPowerNoGames']); //An interview. In the dark. | ...Well. No power, no games. There's nothing else to do. Go on.
 		});
 		await g.dialog('andrew');
 	},
@@ -82,61 +82,61 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'andrewFlat.door',
 			...area(back, door[0], door[1], 0, door[2]),
 			walkTo: at(-172, 280, 'N'),
-			look: g => g.say('The door out to the landing.'),
+			look: g => g.say('andrewFlat.doorOutToLanding'), //The door out to the landing.
 			exit: { room: 'andrewDoor', sound: 'door' }
 		},
 		{
 			id: 'curtains',
-			name: 'Curtains',
+			name: 'andrewFlat.curtains',
 			...area(back, ...pane),
-			look: g => g.say('Curtains, drawn. Daylight gives a glare on the monitor, and Andrew can\'t have that.'),
-			interact: g => g.say('Better not. He\'d know. They haven\'t been opened since the Velvet Revolution.')
+			look: g => g.say('andrewFlat.curtainsDrawnDaylightGivesGlare'), //Curtains, drawn. Daylight gives a glare on the monitor, and Andrew can't have that.
+			interact: g => g.say('andrewFlat.betterNotHedKnowThey') //Better not. He'd know. They haven't been opened since the Velvet Revolution.
 		},
 		{
 			id: 'corner',
-			name: 'Gamer\'s corner',
+			name: 'andrewFlat.corner',
 			...area(back, tower.left, desk.right, 0, 82),
-			look: g => g.say('The gamer\'s corner: a chair moulded to one man, game boxes to the ceiling, and pizza crusts in strata.')
+			look: g => g.say('andrewFlat.gamersCornerChairMoulded') //The gamer's corner: a chair moulded to one man, game boxes to the ceiling, and pizza crusts in strata.
 		},
 		{
 			id: 'computer',
-			name: 'Computer',
+			name: 'andrewFlat.computer',
 			...area(onDesk, pc.left, pc.right, pc.low, monitor.high),
 			draw: (context, time, g) => {
 				if (!dark(g))
 					face(context, ...glass, monitor.near, (time / 300 | 0) % 2 ? '#40a0e0' : '#3090d0');
 			},
-			look: g => g.say(dark(g) ? 'The computer, dead. Somewhere a game is not being finished.' : 'Andrew\'s computer, mid-game and paused. A paused game, to Andrew, is a held breath.'),
-			interact: g => g.say(g.flag('andrewDone') ? 'Andrew\'s. I\'d sooner touch a sleeping bear.' : 'I don\'t want to lose his save. He\'d hunt me down.')
+			look: g => g.say(dark(g) ? 'andrewFlat.computerDeadSomewhereGame' : 'andrewFlat.andrewsComputerMidGame'), //The computer, dead. Somewhere a game is not being finished. | Andrew's computer, mid-game and paused. A paused game, to Andrew, is a held breath.
+			interact: g => g.say(g.flag('andrewDone') ? 'andrewFlat.andrewsIdSoonerTouchSleeping' : 'andrewFlat.iDontWantToLose') //Andrew's. I'd sooner touch a sleeping bear. | I don't want to lose his save. He'd hunt me down.
 		},
 		{
 			id: 'sega',
-			name: 'Sega',
+			name: 'andrewFlat.sega',
 			...area(onDesk, sega.left, sega.right, sega.low, sega.high + 2),
-			look: g => g.say('A Sega, for when the computer is busy. Two joypads, both chewed.')
+			look: g => g.say('andrewFlat.segaForWhenComputer') //A Sega, for when the computer is busy. Two joypads, both chewed.
 		},
 		{
 			id: 'cabinet',
-			name: 'Shoe cabinet',
+			name: 'andrewFlat.cabinet',
 			...area((right, up) => view.spot(right, up, cabinet.near), cabinet.left, cabinet.right, 0, cabinet.high + 4),
 			walkTo: at(-124, 268, 'N'),
-			look: g => g.say('A shoe cabinet. For a man who never goes out, a lot of shoes.'),
+			look: g => g.say('andrewFlat.shoeCabinetForManWho'), //A shoe cabinet. For a man who never goes out, a lot of shoes.
 			interact: async g => {
 				if (g.flag('foundFuses')) {
-					await g.say('Shoes, pushed aside. Behind them, the fuses.');
+					await g.say('andrewFlat.shoesPushedAsideBehindThem'); //Shoes, pushed aside. Behind them, the fuses.
 					return;
 				}
 
 				g.setFlag('foundFuses');
-				await g.say('Shoes, never worn. And behind the shoes... the fuses.');
+				await g.say('andrewFlat.shoesNeverWornAndBehind'); //Shoes, never worn. And behind the shoes... the fuses.
 			}
 		},
 		{
 			id: 'fuses',
-			name: 'Fuses',
+			name: 'andrewFlat.fuses',
 			...area((right, up) => view.spot(right, up, cabinet.near), -136, -116, 10, 21),
 			visible: g => g.flag('foundFuses'),
 			draw: (context, time, g) => {
@@ -145,7 +145,7 @@ export default {
 					face(context, right, right + 3, g.flag('fusesOut') ? 15.5 : 13, 18.5, cabinet.near, '#c8a848');
 			},
 			walkTo: at(-124, 268, 'N'),
-			look: g => g.say(g.flag('fusesOut') ? 'The fuses, unscrewed a turn. Enough.' : 'Three screw-in fuses. The whole flat runs through these.'),
+			look: g => g.say(g.flag('fusesOut') ? 'andrewFlat.fusesUnscrewedTurnEnough' : 'andrewFlat.threeScrewInFusesWhole'), //The fuses, unscrewed a turn. Enough. | Three screw-in fuses. The whole flat runs through these.
 			interact: blowFuses
 		},
 		//what stands between the figures and the camera: the chair under Andrew, and the piles on the floor
@@ -179,43 +179,43 @@ export default {
 
 async function blowFuses(g) {
 	if (g.flag('andrewDone') || !g.flag('flatOpen')) {
-		await g.say('Not with Andrew here.');
+		await g.say('andrewFlat.notWithAndrewHere'); //Not with Andrew here.
 		return;
 	}
 
 	if (g.flag('fusesOut')) {
-		await g.say('They\'re out. Any more and I\'d be the one needing an electrician.');
+		await g.say('andrewFlat.theyreOutAnyMore'); //They're out. Any more and I'd be the one needing an electrician.
 		return;
 	}
 
 	g.setFlag('fusesOut');
 	g.sound('powerDown');
-	await g.narrate('Marinel unscrews the fuses a turn. The monitor dies, and the flat goes dark.');
-	await g.say('Game over, Andrew. Now out, lock up, and wait.');
+	await g.narrate('andrewFlat.marinelUnscrewsFusesTurnMonitor'); //Marinel unscrews the fuses a turn. The monitor dies, and the flat goes dark.
+	await g.say('andrewFlat.gameOverAndrewNowOut'); //Game over, Andrew. Now out, lock up, and wait.
 }
 
 //Andrew has nothing to hide: Olda did not give even him the new address. Halfway through, the lights come back on.
 export async function andrewReports(g) {
 	await g.say('andrew', [
-		'Olda? No idea. He moved last week, and he didn\'t give even me the new address.',
-		'I\'m still sending the proofs to the old place. But he never misses the...'
+		'andrewFlat.oldaNoIdeaHeMoved', //Olda? No idea. He moved last week, and he didn't give even me the new address.
+		'andrewFlat.imStillSendingProofs' //I'm still sending the proofs to the old place. But he never misses the...
 	]);
 	g.setFlag('fusesOut', false);
 	g.sound('powerUp');
-	await g.narrate('The lights come back on. The electrician has come round, stepped in behind Marinel, and screwed the fuses back in.');
-	await g.say('andrew', 'Power! Where was I? Level nine.');
+	await g.narrate('andrewFlat.lightsComeBackOnElectrician'); //The lights come back on. The electrician has come round, stepped in behind Marinel, and screwed the fuses back in.
+	await g.say('andrew', 'andrewFlat.powerWhereWasILevel'); //Power! Where was I? Level nine.
 	await g.walk(...place(1, 250), 'andrew');
 	Object.assign(g.actor('andrew'), gaming);
-	await g.say('He never misses the what?');
+	await g.say('andrewFlat.heNeverMissesWhat'); //He never misses the what?
 	g.sound('thud');
-	await g.narrate('Andrew does not hear another word. Then, to be left alone, he tosses something over his shoulder.');
+	await g.narrate('andrewFlat.andrewDoesNotHearAnother'); //Andrew does not hear another word. Then, to be left alone, he tosses something over his shoulder.
 	await g.say('andrew', [
-		'Here. My receiver. The blackout killed it, just before tonight\'s broadcast.',
-		'Radio\'s show. Olda never misses it.'
+		'andrewFlat.hereMyReceiverBlackoutKilled', //Here. My receiver. The blackout killed it, just before tonight's broadcast.
+		'andrewFlat.radiosShowOldaNeverMisses' //Radio's show. Olda never misses it.
 	]);
 	g.give('deadReceiver');
 	g.setFlag('andrewDone');
-	await g.say('A dead radio and a riddle. For Macrospore, that counts as progress.');
+	await g.say('andrewFlat.deadRadioAndRiddle'); //A dead radio and a riddle. For Macrospore, that counts as progress.
 }
 
 //the lid of the open pizza box, leaning back, as the corners of a polygon

@@ -12,7 +12,7 @@ const back = plane(34, 146, 80, 262, 136, 60),
 
 //pavilion Sigma: the Score magazine stand, open in both acts
 export default {
-	name: 'Score stand',
+	name: 'rooms.invexScore',
 	music: 'invex',
 	...hallRoom,
 	//the counter stands in the right corner of the stand
@@ -28,39 +28,39 @@ export default {
 			baseline: 2,
 			draw: paintLife
 		},
-		sideExit('map', 'Invex', 'left', 'invexMap'),
-		sideExit('exhibition', 'History of computers', 'right', 'invexHistory', 'score'),
+		sideExit('map', 'invexScore.invex', 'left', 'invexMap'),
+		sideExit('exhibition', 'invexScore.historyOfComputers', 'right', 'invexHistory', 'score'),
 		{
 			id: 'consoles',
-			name: 'Sega consoles',
+			name: 'invexScore.consoles',
 			...area(back, 0.1, 0.34, 0.12, 0.5),
 			walkTo: { x: 84, y: 158, dir: 'N' },
-			look: g => g.say('Sega consoles, with a fight for every controller.'),
-			interact: g => g.say('A boy of ten beats me before I sit down.')
+			look: g => g.say('invexScore.segaConsolesWithFight'), //Sega consoles, with a fight for every controller.
+			interact: g => g.say('invexScore.boyOfTenBeatsMe') //A boy of ten beats me before I sit down.
 		},
 		{
 			id: 'cdPc',
-			name: 'PC with a CD drive',
+			name: 'invexScore.cdPc',
 			...area(back, 0.42, 0.57, 0.14, 0.58),
 			walkTo: { x: 146, y: 158, dir: 'N' },
-			look: g => g.say('A PC with a CD drive. Six hundred megabytes on one disc. Who could ever fill that?')
+			look: g => g.say('invexScore.pcWithCdDriveSix') //A PC with a CD drive. Six hundred megabytes on one disc. Who could ever fill that?
 		},
 		{
 			id: 'issues',
-			name: 'Pile of Score',
+			name: 'invexScore.issues',
 			...area(back, 0.66, 0.8, 0, 0.3),
 			walkTo: { x: 196, y: 158, dir: 'N' },
-			look: g => g.say('The new issue of Score. "Excalibur" is not mentioned once. Professional courtesy, I suppose.'),
-			interact: g => g.say('They are for subscribers. I am a competitor.')
+			look: g => g.say('invexScore.newIssueOfScoreExcalibur'), //The new issue of Score. "Excalibur" is not mentioned once. Professional courtesy, I suppose.
+			interact: g => g.say('invexScore.theyAreForSubscribers') //They are for subscribers. I am a competitor.
 		},
 		{
 			id: 'crowd',
-			name: 'Crowd',
+			name: 'invexScore.crowd',
 			x: 264,
 			y: 84,
 			width: 56,
 			height: 46,
-			look: g => g.say('Half of Brno came to look at a magazine stand.')
+			look: g => g.say('invexScore.halfOfBrnoCame') //Half of Brno came to look at a magazine stand.
 		}
 	]
 };

@@ -1,5 +1,6 @@
 import { ellipse, fade, glow, polygon, rect, seeded, track } from '../engine/paint.js';
 import { measureText } from '../engine/text.js';
+import en from './translations/en.js';
 import { lettering } from './view.js';
 
 //What the maps of the cities share: a picture map of the city in a display case, with the lines of its transport drawn on the glass.
@@ -50,9 +51,9 @@ const ink = '#20180c', //the colour of those shadows
 	};
 
 //A destination: its picture (26x20) stands with its middle at x and its top at y, over a plate with its label.
-//The look is a line to say; the object takes up the picture and the plate.
+//The look is a line to say, the place is as wide as its English label; the object takes up the picture and the plate.
 export function destination({ x, label, picture, look, ...rest }) {
-	const width = Math.max(iconWide, measureText(label) + 6);
+	const width = Math.max(iconWide, measureText(en[label]) + 6);
 	return {
 		...rest,
 		label,

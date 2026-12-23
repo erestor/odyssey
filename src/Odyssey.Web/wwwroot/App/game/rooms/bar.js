@@ -5,28 +5,28 @@ import { area, boxFaces, camera, paintBox, paintInFront, paintShaded, paintShado
 //the barman's shelf, in the order he pours it; Peter Lee gets looser with every glass
 export const drinks = [
 	{
-		barman: 'A beer.',
-		peterLee: 'A master accepts. Only because refusing would be rude.'
+		barman: 'bar.beer', //A beer.
+		peterLee: 'bar.masterAcceptsOnlyBecauseRefusing' //A master accepts. Only because refusing would be rude.
 	},
 	{
-		barman: 'Slivovice. Plum, homemade.',
-		peterLee: 'The crane stance. Very... stable. Very stable crane.'
+		barman: 'bar.slivovicePlumHomemade', //Slivovice. Plum, homemade.
+		peterLee: 'bar.craneStanceVeryStableVery' //The crane stance. Very... stable. Very stable crane.
 	},
 	{
-		barman: 'Becherovka. Herbs, for the health.',
-		peterLee: 'Hai-yah! That was the tiger. Or the herbs.'
+		barman: 'bar.becherovkaHerbsForHealth', //Becherovka. Herbs, for the health.
+		peterLee: 'bar.haiYahThatWasTiger' //Hai-yah! That was the tiger. Or the herbs.
 	},
 	{
-		barman: 'Fernet. For the stomach.',
-		peterLee: 'You are a good student. A good, good student. Want to see the drunken fist? Not drunken. The FIST.'
+		barman: 'bar.fernetForStomach', //Fernet. For the stomach.
+		peterLee: 'bar.youAreGoodStudentGood' //You are a good student. A good, good student. Want to see the drunken fist? Not drunken. The FIST.
 	},
 	{
-		barman: 'Absinthe. Green, like the student.',
-		peterLee: 'The room is doing kung fu. Very good kung fu. Better than mine.'
+		barman: 'bar.absintheGreenLikeStudent', //Absinthe. Green, like the student.
+		peterLee: 'bar.roomIsDoingKungFu' //The room is doing kung fu. Very good kung fu. Better than mine.
 	},
 	{
-		barman: 'From the back. No label. My grandfather never said what it was.',
-		peterLee: 'Friend! My dearest friend! Ask me anything. Anything at all.'
+		barman: 'bar.fromBackNoLabel', //From the back. No label. My grandfather never said what it was.
+		peterLee: 'bar.friendMyDearestFriendAsk' //Friend! My dearest friend! Ask me anything. Anything at all.
 	}
 ];
 
@@ -82,7 +82,7 @@ const view = camera([355, 44], 72, 340, 0.2),
 
 //Peter Lee's bar on Anděl: a barman behind the bar, Peter Lee on a stool in front of it, and three guests who came with the furniture
 export default {
-	name: 'Bar',
+	name: 'rooms.bar',
 	music: 'bar',
 	width: wide,
 	background: paintBackground,
@@ -97,7 +97,7 @@ export default {
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (firstVisit)
-			await g.say('A bar with three guests, a barman, and one kung fu master. That must be him.');
+			await g.say('bar.barWithThreeGuestsBarman'); //A bar with three guests, a barman, and one kung fu master. That must be him.
 	},
 	objects: [
 		{
@@ -107,25 +107,25 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'bar.door',
 			...area(back, door[0], door[1], 0, door[2]),
 			walkTo: at(211, 318, 'N'),
-			look: g => g.say('The way out to Anděl.'),
+			look: g => g.say('bar.wayOutToAndel'), //The way out to Anděl.
 			interact: leave
 		},
 		{
 			id: 'counter',
-			name: 'Bar',
+			name: 'bar.counter',
 			...area((right, up) => view.spot(right, up, counter.near), counter.left, counter.right, 0, counter.high + 3),
 			walkTo: at(-118, 246, 'N'),
-			look: g => g.say('The bar. The barman polishes it all day long, for lack of orders.'),
-			interact: g => g.say('Better ask the barman.')
+			look: g => g.say('bar.barBarmanPolishesItAll'), //The bar. The barman polishes it all day long, for lack of orders.
+			interact: g => g.say('bar.betterAskBarman') //Better ask the barman.
 		},
 		{
 			id: 'shelf',
-			name: 'Shelf of drinks',
+			name: 'bar.shelf',
 			...area(back, ...shelf),
-			look: g => g.say('Beer, slivovice, Becherovka, Fernet, absinthe, and a dusty bottle with no label at the very end.')
+			look: g => g.say('bar.beerSlivoviceBecherovkaFernetAbsinthe') //Beer, slivovice, Becherovka, Fernet, absinthe, and a dusty bottle with no label at the very end.
 		},
 		//the counter stands in front of the barman, with the glass he polishes over it and the bill on it
 		layer('counterFront', counterFoot, () => [...faces(counter), ...faces({ left: -117, right: -102, low: 24, high: 39, far: 277, near: 270 })]),
@@ -136,23 +136,23 @@ export default {
 		},
 		{
 			id: 'bill',
-			name: 'Bill',
+			name: 'bar.bill',
 			...area((right, away) => view.spot(right, counter.high, away), -152, -143, 268, 275),
 			baseline: counterFoot + 1,
 			visible: g => g.flag('billDue'),
 			draw: context => lay(context, -152, -143, counter.high + 0.2, 275, 268, '#f0f0e0'),
 			walkTo: at(-146, 246, 'N'),
-			look: g => g.say('Six drinks on my tab. One of them is older than the barman.'),
-			interact: g => g.say('My wallet is for other things. This needs somebody else\'s money.'),
+			look: g => g.say('bar.sixDrinksOnMyTab'), //Six drinks on my tab. One of them is older than the barman.
+			interact: g => g.say('bar.myWalletIsForOther'), //My wallet is for other things. This needs somebody else's money.
 			useItem: {
 				cheque: g => payBill(g)
 			}
 		},
 		{
 			id: 'tables',
-			name: 'Tables',
+			name: 'bar.tables',
 			...area(back, -18, 158, 0, 34),
-			look: g => g.say('Tables. One beer each, and all the time in the world. It\'s early. Or late. In this bar it\'s hard to say.')
+			look: g => g.say('bar.tablesOneBeerEach') //Tables. One beer each, and all the time in the world. It's early. Or late. In this bar it's hard to say.
 		},
 		//the table by the wall stands in front of the guest behind it, the one out in the room in front of whoever walks behind it,
 		//and the nearest one in front of everybody
@@ -172,13 +172,13 @@ export async function serveDrink(g) {
 
 	await g.cutscene(async () => {
 		if (!count) {
-			await g.say('barman', 'And for you?');
-			await g.say('Nothing. One of us has to stay sober. Put it on my tab.');
+			await g.say('barman', 'bar.andForYou'); //And for you?
+			await g.say('bar.nothingOneOfUsHas'); //Nothing. One of us has to stay sober. Put it on my tab.
 		}
 		g.sound('pour');
 		await g.say('barman', drink.barman);
 		g.sound('gulp');
-		await g.narrate('Peter Lee empties the glass.');
+		await g.narrate('bar.peterLeeEmptiesGlass'); //Peter Lee empties the glass.
 		await g.say('peterLee', drink.peterLee);
 	});
 	g.setFlag('drinks', count + 1);
@@ -190,13 +190,13 @@ export async function payBill(g) {
 	g.take('cheque');
 	g.setFlag('billDue', false);
 	g.setFlag('billPaid');
-	await g.say('barman', 'A cheque. Signed with... a kick? He\'s good for it. Mostly.');
+	await g.say('barman', 'bar.chequeSignedWithKickHes'); //A cheque. Signed with... a kick? He's good for it. Mostly.
 }
 
 //the barman does not let Marinel out with the bill unpaid
 async function leave(g) {
 	if (g.flag('billDue')) {
-		await g.say('barman', 'Not so fast. The bill.');
+		await g.say('barman', 'bar.notSoFastBill'); //Not so fast. The bill.
 		return;
 	}
 

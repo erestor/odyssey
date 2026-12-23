@@ -38,7 +38,7 @@ const horizon = 100,
 
 //Kennedy's villa: columns, lawn, bushes and a trash can with the empty cola can Cpt. Vlada will need
 export default {
-	name: 'Kennedy\'s villa',
+	name: 'rooms.kennedyVilla',
 	music: 'newYork',
 	background: paintBackground,
 	//the drive between the kerb and the hedge of the gate, the path up to the steps, and no way through where the limousine parks
@@ -51,7 +51,7 @@ export default {
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (firstVisit)
-			await g.say('Columns. Lawn. Bushes trimmed into joysticks. Writing about games pays better in New York.');
+			await g.say('kennedyVilla.columnsLawnBushesTrimmedInto'); //Columns. Lawn. Bushes trimmed into joysticks. Writing about games pays better in New York.
 	},
 	objects: [
 		{
@@ -61,15 +61,15 @@ export default {
 		},
 		{
 			id: 'door',
-			name: 'Door',
+			name: 'kennedyVilla.door',
 			...area(front, door[0], door[1], door[2], door[3] + 0.1),
 			walkTo: { x: 129, y: 156, dir: 'N' },
-			look: g => g.say('A double door with brass handles. The bell plays a tune from a game. A good one.'),
+			look: g => g.say('kennedyVilla.doubleDoorWithBrassHandles'), //A double door with brass handles. The bell plays a tune from a game. A good one.
 			exit: { room: 'kennedyHall', entry: 'door' }
 		},
 		{
 			id: 'trash',
-			name: 'Trash can',
+			name: 'kennedyVilla.trash',
 			x: 83,
 			y: 125,
 			width: 18,
@@ -88,31 +88,31 @@ export default {
 				rect(context, 90, 126, 4, 2, '#8a8a8a');
 			},
 			walkTo: { x: 110, y: 158, dir: 'W' },
-			look: g => g.say('A trash can, polished. Even the trash is rich here.'),
+			look: g => g.say('kennedyVilla.trashCanPolishedEvenTrash'), //A trash can, polished. Even the trash is rich here.
 			interact: async g => {
 				if (g.flag('tookCan')) {
-					await g.say('Only rich people\'s rubbish left. Caviar tins, mostly.');
+					await g.say('kennedyVilla.onlyRichPeoplesRubbishLeft'); //Only rich people's rubbish left. Caviar tins, mostly.
 					return;
 				}
 
 				g.sound('can');
 				g.give('colaCan');
 				g.setFlag('tookCan');
-				await g.say('An empty Coca-Cola can. Even millionaires drink it.');
+				await g.say('kennedyVilla.emptyCocaColaCanEven'); //An empty Coca-Cola can. Even millionaires drink it.
 			}
 		},
 		{
 			id: 'bushes',
-			name: 'Bushes',
+			name: 'kennedyVilla.bushes',
 			x: 28,
 			y: 106,
 			width: 50,
 			height: 44,
-			look: g => g.say('Bushes, trimmed into joysticks. Even the buttons.')
+			look: g => g.say('kennedyVilla.bushesTrimmedIntoJoysticksEven') //Bushes, trimmed into joysticks. Even the buttons.
 		},
 		{
 			id: 'limousine',
-			name: 'Limousine',
+			name: 'kennedyVilla.limousine',
 			x: 126,
 			y: 122,
 			width: 148,
@@ -121,7 +121,7 @@ export default {
 			visible: g => g.flag('kennedyDone'),
 			draw: paintLimousine,
 			walkTo: { x: 120, y: 172, dir: 'E' },
-			look: g => g.say('Kennedy\'s limousine, to take me to the airport. First class, on him.'),
+			look: g => g.say('kennedyVilla.kennedysLimousineToTakeMe'), //Kennedy's limousine, to take me to the airport. First class, on him.
 			interact: flyHome
 		},
 		{
@@ -146,14 +146,14 @@ function gateShapes() {
 //the flight home is on Kennedy, but Marinel will not leave without the can
 async function flyHome(g) {
 	if (!g.has('colaCan')) {
-		await g.say('Something tells me I shouldn\'t walk past a perfectly good empty can.');
+		await g.say('kennedyVilla.somethingTellsMeIShouldnt'); //Something tells me I shouldn't walk past a perfectly good empty can.
 		return;
 	}
 
 	await g.cutscene(async () => {
 		g.sound('car');
-		await g.narrate('Kennedy\'s limousine takes Marinel to the airport, and Kennedy\'s money takes him home. First class.');
-		await g.say('First class. Even the smoke is better here.');
+		await g.narrate('kennedyVilla.kennedysLimousineTakesMarinel'); //Kennedy's limousine takes Marinel to the airport, and Kennedy's money takes him home. First class.
+		await g.say('kennedyVilla.firstClassEvenSmoke'); //First class. Even the smoke is better here.
 	});
 	await g.goTo('airport', 'plane');
 }

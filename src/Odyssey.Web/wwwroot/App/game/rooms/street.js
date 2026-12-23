@@ -57,7 +57,7 @@ const walkers = [
 //the shopping street in Brno: the shop, the pawnshop window, the newsstand, a phone booth and the phone directory.
 //Shadow's and the Pirate's houses are round the corner, once Marinel has Shadow's address.
 export default {
-	name: 'Street',
+	name: 'rooms.street',
 	music: 'brno',
 	background: paintBackground,
 	walkArea: {
@@ -101,52 +101,52 @@ export default {
 		},
 		{
 			id: 'passersBy',
-			name: 'Passers-by',
+			name: 'street.passersBy',
 			...passers(walkers, lane),
-			look: g => g.say('Brno, going about its business.'),
-			interact: g => g.say('They\'re in a hurry. Everybody in Brno is, except Ted.')
+			look: g => g.say('street.brnoGoingAboutItsBusiness'), //Brno, going about its business.
+			interact: g => g.say('street.theyreInHurryEverybody') //They're in a hurry. Everybody in Brno is, except Ted.
 		},
 		{
-			...sideExit('map', 'Brno', 'left'),
+			...sideExit('map', 'street.brno', 'left'),
 			polygon: [0, 172, 12, 171, 12, 199, 0, 199],
 			walkTo: { x: 7, y: 190, dir: 'W' }
 		},
 		{
-			...sideExit('houses', 'Shadow\'s house', 'right', 'houses', 'street'),
+			...sideExit('houses', 'street.shadowsHouse', 'right', 'houses', 'street'),
 			polygon: [308, 150, 320, 149, 320, 186, 308, 187],
 			walkTo: { x: 313, y: 169, dir: 'E' },
 			visible: g => g.flag('knowsShadow')
 		},
 		{
 			id: 'shop',
-			name: 'Shop',
+			name: 'street.shop',
 			...area(front, 0.12, 0.265, 0, 0.5),
 			walkTo: stand(40, 19, 'N'),
-			look: g => g.say('A shop. Groceries, batteries and whatever came in this week.'),
+			look: g => g.say('street.shopGroceriesBatteriesAndWhatever'), //A shop. Groceries, batteries and whatever came in this week.
 			exit: { room: 'shop', entry: 'street' }
 		},
 		{
 			id: 'pawnshop',
-			name: 'Pawnshop window',
+			name: 'street.pawnshop',
 			...area(front, 0.32, 0.47, 0.16, 0.47),
 			walkTo: stand(122, 19, 'N'),
-			look: g => g.say('A pawnshop window. A pawnbroker behind it, and tear gas and a police badge on the shelf. Charming town.'),
+			look: g => g.say('street.pawnshopWindowPawnbrokerBehind'), //A pawnshop window. A pawnbroker behind it, and tear gas and a police badge on the shelf. Charming town.
 			interact: pawnshop
 		},
 		{
 			id: 'newsstand',
-			name: 'Newsstand',
+			name: 'street.newsstand',
 			...area((across, up) => view.spot(kiosk.left + across, up, kiosk.near), -12, kiosk.right - kiosk.left, 0, 78),
 			walkTo: stand(174, 46, 'N'),
-			look: g => g.say('A newsstand. Score, Excalibur and the daily papers.'),
+			look: g => g.say('street.newsstandScoreExcaliburAndDaily'), //A newsstand. Score, Excalibur and the daily papers.
 			interact: buyPaper
 		},
 		{
 			id: 'directory',
-			name: 'Phone directory',
+			name: 'street.directory',
 			...area((across, up) => view.spot(desk.left + across, up, desk.near), -2, desk.right - desk.left + 2, 16, 40),
 			walkTo: stand(242, 46, 'N'),
-			look: g => g.say('The Brno phone directory, chained to a stand. Somebody has torn out the pizzerias.'),
+			look: g => g.say('street.brnoPhoneDirectoryChained'), //The Brno phone directory, chained to a stand. Somebody has torn out the pizzerias.
 			interact: lookUp
 		},
 		{
@@ -166,17 +166,17 @@ async function lookUp(g) {
 	}
 
 	if (!g.flag('kleinertDead')) {
-		await g.say('Thousands of names. I don\'t know whom to look for.');
+		await g.say('street.thousandsOfNamesIDont'); //Thousands of names. I don't know whom to look for.
 		return;
 	}
 
 	if (g.flag('knowsHaquel')) {
-		await g.say('Haquel P. Tickwa. I have his address already.');
+		await g.say('street.haquelPTickwaIHave'); //Haquel P. Tickwa. I have his address already.
 		return;
 	}
 
-	await g.say('"Tick... Tick..." Ticket? Tickle? Tickwa!');
-	await g.say('Tickwa, Haquel P. Just one. A villa, by the look of the street.');
+	await g.say('street.tickTickTicketTickleTickwa'); //"Tick... Tick..." Ticket? Tickle? Tickwa!
+	await g.say('street.tickwaHaquelPJustOne'); //Tickwa, Haquel P. Just one. A villa, by the look of the street.
 	g.setFlag('knowsHaquel');
 }
 

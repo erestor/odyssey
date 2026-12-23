@@ -15,7 +15,7 @@ const front = plane(82, 118, 60, 200, 126, 82),
 
 //Cejl, on the way to Ludwig: the gang mugs Marinel the first time, then only eyes him
 export default {
-	name: 'Cejl',
+	name: 'rooms.cejl',
 	music: 'brno',
 	...streetRoom,
 	background: paintBackground,
@@ -38,18 +38,18 @@ export default {
 			baseline: 3,
 			draw: paintFront
 		},
-		sideExit('map', 'Brno', 'left'),
-		sideExit('ludwig', 'Ludwig\'s house', 'right', 'ludwigHouse', 'cejl'),
+		sideExit('map', 'cejl.brno', 'left'),
+		sideExit('ludwig', 'cejl.ludwigsHouse', 'right', 'ludwigHouse', 'cejl'),
 		{
 			id: 'radost',
-			name: 'Radost theatre',
+			name: 'cejl.radost',
 			polygon: [82, 58, 122, 40, 142, 22, 162, 34, 200, 42, 232, 52, 314, 78, 314, 117, 232, 123, 200, 126, 82, 118],
-			look: g => g.say('The Radost theatre. Puppets for children by day. Tonight the show is me.')
+			look: g => g.say('cejl.radostTheatrePuppetsForChildren') //The Radost theatre. Puppets for children by day. Tonight the show is me.
 		},
 		//the rest of the gang, who leave the talking to their boss
 		{
 			id: 'friends',
-			name: 'Street gang',
+			name: 'cejl.friends',
 			x: 192,
 			y: 122,
 			width: 28,
@@ -65,7 +65,7 @@ export default {
 		},
 		{
 			id: 'pistol',
-			name: 'Water pistol',
+			name: 'cejl.pistol',
 			x: 148,
 			y: 174,
 			width: 14,
@@ -73,7 +73,7 @@ export default {
 			item: 'waterPistol',
 			visible: g => g.flag('mugged'),
 			draw: paintPistol,
-			look: g => g.say('A water pistol. The youngest of the gang forgot it in the scuffle.')
+			look: g => g.say('cejl.waterPistolYoungestOfGang') //A water pistol. The youngest of the gang forgot it in the scuffle.
 		}
 	]
 };
@@ -81,42 +81,42 @@ export default {
 //the tear gas from the pawnshop: the gang cries, and Marinel searches them for his wallet and briefcase
 export async function gasGang(g) {
 	await g.cutscene(async () => {
-		await g.say('Smile, boys.');
+		await g.say('cejl.smileBoys'); //Smile, boys.
 		g.sound('spray');
-		await g.narrate('Marinel sprays the tear gas. The gang weeps like a matinee audience at the Radost.');
+		await g.narrate('cejl.marinelSpraysTearGasGang'); //Marinel sprays the tear gas. The gang weeps like a matinee audience at the Radost.
 		g.take('tearGas');
-		await g.say('Excuse me. Just looking for my things.');
+		await g.say('cejl.excuseMeJustLooking'); //Excuse me. Just looking for my things.
 		g.give('wallet');
 		g.give('briefcase');
 		g.setFlag('gassedGang');
-		await g.say('My wallet. And the briefcase, still sealed. The Black Sheriffs are off duty, I hope.');
+		await g.say('cejl.myWalletAndBriefcaseStill'); //My wallet. And the briefcase, still sealed. The Black Sheriffs are off duty, I hope.
 	});
 }
 
 async function mugging(g) {
 	const sheriff = g.actor('sheriff');
 	await g.walk(120, 180);
-	await g.say('gang', 'Nice briefcase.');
-	const answers = ['It\'s sealed.', 'It\'s from Macrospore.', 'I\'m just passing through.'],
-		replies = ['We like sealed.', 'We like Macrospore.', 'So is your briefcase.'],
+	await g.say('gang', 'cejl.niceBriefcase'); //Nice briefcase.
+	const answers = ['cejl.itsSealed', 'cejl.itsFromMacrospore', 'cejl.imJustPassingThrough'], //It's sealed. | It's from Macrospore. | I'm just passing through.
+		replies = ['cejl.weLikeSealed', 'cejl.weLikeMacrospore', 'cejl.soIsYourBriefcase'], //We like sealed. | We like Macrospore. | So is your briefcase.
 		answer = await g.choose(answers, { shuffle: true });
 
 	await g.say(answers[answer]);
 	await g.say('gang', replies[answer]);
 	sheriff.visible = true;
 	await g.walk(250, 176, 'sheriff');
-	await g.say('The law! Officers, these men...');
-	await g.say('sheriff', 'Black Sheriffs. We keep the peace around here.');
-	await g.say('gang', 'Evening, boys.');
-	await g.say('sheriff', 'Evening.');
-	await g.say('...oh.');
+	await g.say('cejl.lawOfficersTheseMen'); //The law! Officers, these men...
+	await g.say('sheriff', 'cejl.blackSheriffsWeKeepPeace'); //Black Sheriffs. We keep the peace around here.
+	await g.say('gang', 'cejl.eveningBoys'); //Evening, boys.
+	await g.say('sheriff', 'cejl.evening'); //Evening.
+	await g.say('cejl.oh'); //...oh.
 	g.sound('punches');
-	await g.narrate('Some time later...');
+	await g.narrate('cejl.someTimeLater'); //Some time later...
 	sheriff.visible = false;
 	g.take('wallet');
 	g.take('briefcase');
 	g.setFlag('mugged');
-	await g.say(['My wallet. And the briefcase, with the price list and the review copy.', 'They left me everything else. Generous.']);
+	await g.say(['cejl.myWalletAndBriefcase', 'cejl.theyLeftMeEverythingElse']); //My wallet. And the briefcase, with the price list and the review copy. | They left me everything else. Generous.
 }
 
 //The light: an autumn dusk, a little later than at Napoleon's. The sun is low on the left behind the camera, about to set: it warms

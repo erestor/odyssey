@@ -6,7 +6,7 @@ const hole = { x: 126, y: 46, width: 66, height: 26 };
 
 //Dolphine's door, a close-up: only his eye shows in the peephole. Bribes go under the door.
 export default {
-	name: 'Dolphine\'s house',
+	name: 'rooms.dolphineDoor',
 	music: 'brno',
 	map: true,
 	background: paintBackground,
@@ -17,31 +17,31 @@ export default {
 		},
 		{
 			id: 'back',
-			name: 'Step back',
+			name: 'dolphineDoor.back',
 			polygon: [0, 176, 320, 176, 320, 200, 0, 200],
 			exit: { room: 'dolphineHouse', entry: 'door' }
 		},
 		{
 			id: 'peephole',
-			name: 'Dolphine',
+			name: 'dolphineDoor.peephole',
 			...hole,
 			draw: paintPeephole,
-			look: g => g.say('An eye in the peephole. Behind it, a wall of pin-ups. Charming.'),
+			look: g => g.say('dolphineDoor.eyeInPeepholeBehind'), //An eye in the peephole. Behind it, a wall of pin-ups. Charming.
 			interact: g => g.dialog('dolphine')
 		},
 		{
 			id: 'gap',
-			name: 'Gap under the door',
+			name: 'dolphineDoor.gap',
 			x: 120,
 			y: 160,
 			width: 80,
 			height: 6,
-			look: g => g.say('A gap under the door. Just wide enough for something flat.'),
-			interact: g => g.say('I could slip something under it. Something worth it to him.'),
+			look: g => g.say('dolphineDoor.gapUnderDoorJustWide'), //A gap under the door. Just wide enough for something flat.
+			interact: g => g.say('dolphineDoor.iCouldSlipSomethingUnder'), //I could slip something under it. Something worth it to him.
 			useItem: {
 				renderDisk: giveDisk,
 				deed: giveDeed,
-				default: g => g.say('dolphine', 'What is that supposed to be? Keep it.')
+				default: g => g.say('dolphine', 'dolphineDoor.whatIsThatSupposed') //What is that supposed to be? Keep it.
 			}
 		}
 	]
@@ -49,19 +49,19 @@ export default {
 
 async function giveDisk(g) {
 	g.take('renderDisk');
-	await g.say('dolphine', 'The woman from the Silicon Graphics stand? Let me see...');
+	await g.say('dolphine', 'dolphineDoor.womanFromSiliconGraphicsStand'); //The woman from the Silicon Graphics stand? Let me see...
 	await g.wait(1000);
-	await g.say('dolphine', 'This is not a woman. This is... an SVGA dungeon game?');
-	await g.say('dolphine', '"Written by Dolphine." "Graphics by Dolphine." "Music by Dolphine." My name is everywhere!');
-	await g.say('dolphine', 'Women come and go. This is forever.');
+	await g.say('dolphine', 'dolphineDoor.thisIsNotWomanThis'); //This is not a woman. This is... an SVGA dungeon game?
+	await g.say('dolphine', 'dolphineDoor.writtenByDolphineGraphics'); //"Written by Dolphine." "Graphics by Dolphine." "Music by Dolphine." My name is everywhere!
+	await g.say('dolphine', 'dolphineDoor.womenComeAndGoThis'); //Women come and go. This is forever.
 	g.setFlag('dolphineHasGame');
 	await talkIfBribed(g);
 }
 
 async function giveDeed(g) {
 	g.take('deed');
-	await g.say('dolphine', 'A deed of gift. For a computer. For me?');
-	await g.say('Consider it a gift. Macrospore would call it a bribe.');
+	await g.say('dolphine', 'dolphineDoor.deedOfGiftForComputer'); //A deed of gift. For a computer. For me?
+	await g.say('dolphineDoor.considerItGiftMacrosporeWould'); //Consider it a gift. Macrospore would call it a bribe.
 	g.setFlag('dolphineHasComputer');
 	await talkIfBribed(g);
 }
@@ -69,13 +69,13 @@ async function giveDeed(g) {
 //with both the game and the computer, Dolphine names his two superiors
 async function talkIfBribed(g) {
 	if (!g.flag('dolphineHasGame') || !g.flag('dolphineHasComputer')) {
-		await g.say('dolphine', 'Nice. But not quite enough.');
+		await g.say('dolphine', 'dolphineDoor.niceButNotQuiteEnough'); //Nice. But not quite enough.
 		return;
 	}
 
-	await g.say('dolphine', 'All right, all right. I am only the big shot. Above me there are two more.');
-	await g.say('dolphine', 'Martin Ludwig. He lives past Cejl. And Jan Kleinert. He sits in the computer classroom at the grammar school, talking with Professor Urbánek.');
-	await g.say('dolphine', 'And you did not hear it from me.');
+	await g.say('dolphine', 'dolphineDoor.allRightAllRight'); //All right, all right. I am only the big shot. Above me there are two more.
+	await g.say('dolphine', 'dolphineDoor.martinLudwigHeLivesPast'); //Martin Ludwig. He lives past Cejl. And Jan Kleinert. He sits in the computer classroom at the grammar school, talking with Professor Urbánek.
+	await g.say('dolphine', 'dolphineDoor.andYouDidNotHear'); //And you did not hear it from me.
 	g.setFlag('knowsLudwig');
 	g.setFlag('knowsKleinert');
 }

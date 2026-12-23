@@ -4,7 +4,7 @@ import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, speckle, tra
 
 //the dream of Elba: the terrace where Colonel Campbell watches the door of the study, and now and then the sea
 export default {
-	name: 'Elba',
+	name: 'rooms.elbaTerrace',
 	music: 'elba',
 	background: paintBackground,
 	walkArea: [46, 152, 320, 152, 320, 199, 0, 199, 0, 190],
@@ -25,14 +25,14 @@ export default {
 		},
 		{
 			id: 'study',
-			name: 'Study',
+			name: 'elbaTerrace.study',
 			polygon: [2, 84, 30, 96, 30, 163, 2, 184],
 			walkTo: { x: 22, y: 178, dir: 'W' },
 			exit: { room: 'elbaStudy', entry: 'terrace' }
 		},
 		{
 			id: 'ship',
-			name: 'Ship',
+			name: 'elbaTerrace.ship',
 			x: 226,
 			y: 54,
 			width: 52,
@@ -40,7 +40,7 @@ export default {
 			baseline: 1,
 			visible: g => !g.flag('campbellGone'),
 			draw: paintShip,
-			look: g => g.say('A ship at anchor, waiting for a reason to sail.')
+			look: g => g.say('elbaTerrace.shipAtAnchorWaiting') //A ship at anchor, waiting for a reason to sail.
 		},
 		{
 			id: 'spyglass',
@@ -64,7 +64,7 @@ export default {
 		},
 		{
 			id: 'diary',
-			name: 'Diary',
+			name: 'elbaTerrace.diary',
 			x: 140,
 			y: 134,
 			width: 20,
@@ -103,19 +103,19 @@ const post = [272, 200, 272, 152, 268, 152, 268, 144, 320, 144, 320, 200],
 
 async function readDiary(g) {
 	if (g.flag('campbellGone')) {
-		await g.say('He took the lady\'s letter with him. Naturally.');
+		await g.say('elbaTerrace.heTookLadysLetter'); //He took the lady's letter with him. Naturally.
 		return;
 	}
 
 	if (!watchingSea(g)) {
-		await g.say('campbell', 'My diary, sir. Private, I\'m afraid.');
+		await g.say('campbell', 'elbaTerrace.myDiarySirPrivateIm'); //My diary, sir. Private, I'm afraid.
 		return;
 	}
 
 	g.setFlag('readDiary');
 	await g.say([
-		'A letter from a lady in Italy, pressed between the pages. Lovely handwriting.',
-		'The kind of hand a man would know anywhere.'
+		'elbaTerrace.letterFromLadyInItaly', //A letter from a lady in Italy, pressed between the pages. Lovely handwriting.
+		'elbaTerrace.kindOfHandManWould' //The kind of hand a man would know anywhere.
 	]);
 }
 
