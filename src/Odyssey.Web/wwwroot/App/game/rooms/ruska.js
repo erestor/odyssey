@@ -149,6 +149,9 @@ async function stepOnRoad(g) {
 		//straight over the kerb, where the walk area would not let him go
 		g.player.walk([{ x, y }]);
 		await g.wait(1000);
+		while (g.player.walking)
+			await g.wait(100);
+
 		g.sound('busHorn');
 		g.setFlag('ruskaBus', { since: g.time, stops: true, x, y });
 		await g.wait(500);

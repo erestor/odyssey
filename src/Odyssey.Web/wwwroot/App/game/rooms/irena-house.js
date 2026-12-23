@@ -699,7 +699,7 @@ function paintTyping(context, time) {
 		top = stands ? Math.round(sill - 19 - rising * 6) : sill - 19;
 
 	//she sits so much lower than she stands; the room behind the glass is dim
-	paintPerson(context, pane.x + 10, top + (stands ? 55 : 41), 54, irenaCostume, { dir: stands && rising === 1 ? 'S' : 'E', sitting: !stands,
+	paintPerson(context, pane.x + 10, top + (stands ? 55 : 45), 54, irenaCostume, { dir: stands && rising === 1 ? 'S' : 'E', sitting: !stands,
 		pose: stands ? null : 'typing', time, low: sill + 1, tint: '#2418203c' });
 
 	paintSill(context);

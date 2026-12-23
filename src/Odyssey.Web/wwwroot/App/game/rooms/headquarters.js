@@ -8,6 +8,18 @@ const middle = 160,
 	//the cab's way: where it comes from, where it stops with its back door at the entrance and where it goes, and how long each part takes
 	cab = { from: -165, stop: 115, to: 325, arriving: 3000, standing: 2400, leaving: 2400 };
 
+//the letters of the company's name on the flag, by their rows
+const logo = {
+	M: ['##..##', '######', '######', '##..##', '##..##', '##..##', '##..##'],
+	A: ['.###.', '##.##', '##.##', '#####', '##.##', '##.##', '##.##'],
+	C: ['.####', '##...', '##...', '##...', '##...', '##...', '.####'],
+	R: ['####.', '##.##', '##.##', '####.', '##.##', '##.##', '##.##'],
+	O: ['.###.', '##.##', '##.##', '##.##', '##.##', '##.##', '.###.'],
+	S: ['.####', '##...', '##...', '.###.', '...##', '...##', '####.'],
+	P: ['####.', '##.##', '##.##', '####.', '##...', '##...', '##...'],
+	E: ['#####', '##...', '##...', '####.', '##...', '##...', '#####']
+};
+
 //when the cab came; it only places what is painted, so it is not kept in the saved game
 let arrival = -Infinity;
 
@@ -29,10 +41,8 @@ export default {
 	],
 	onEnter: async g => {
 		arrival = g.time;
-		await g.cutscene(async () => {
-			await g.narrate('Macrospore headquarters.');
-			await g.wait(7000);
-		});
+		//the shot takes its time, also when a click puts the caption away
+		await g.cutscene(() => Promise.all([g.narrate('Macrospore headquarters.', 4500), g.wait(8900)]));
 		await g.goTo('boardroom');
 	}
 };
@@ -147,12 +157,7 @@ function paintLife(context, time) {
 	if (Math.floor(time / 700) % 2)
 		rect(context, 149, 0, 3, 2, '#f04030');
 
-	for (let i = 0; i < 3; i++) {
-		const y = 120 + Math.round(Math.sin(time / 300 - i) * 1.5);
-		rect(context, 234 + i * 5, y, 5, 9, '#f05040');
-		rect(context, 234 + i * 5, y + 3, 5, 3, '#f0f0f0');
-	}
-
+	paintFlag(context, 234, 118, time);
 	const phase = Math.floor(time / 2500) % 3;
 	[['#f04030', '#4a1a16'], ['#f0c030', '#4a3c12'], ['#40d060', '#143a1e']].forEach(([on, off], light) =>
 		rect(context, 260, 150 + light * 6, 4, 4, light === phase ? on : off));
@@ -161,6 +166,37 @@ function paintLife(context, time) {
 	const sky = [[0, 0, 133, 20], [141, 0, 7, 20], [153, 0, 19, 20], [173, 0, 147, 20], [133, 0, 8, 8], [148, 2, 2, 8], [151, 2, 2, 8]];
 	clipped(context, sky, () => paintPlane(context, Math.floor(time / 70) % 480 - 60, 9, time));
 	paintCabRide(context, time - arrival);
+}
+
+//the company's flag with its top left corner at the pole: its name in slanted red letters, the first half of them cut by the lines
+//that run into them from the pole. It waves the more the farther it is from the pole, with its folds in the shade
+function paintFlag(context, x, y, time) {
+	const wide = 73,
+		cloth = ['#ece8e4', '#dcd8da', '#ccc8d0'],
+		wave = column => Math.sin(time / 260 - column / 13),
+		lift = column => y + Math.round(wave(column) * Math.min(1.6, column / 10)),
+		dot = (column, row, color) => rect(context, x + column, lift(column) + 4 + row, 1, 1, color);
+
+	for (let column = 0; column < wide; column++)
+		rect(context, x + column, lift(column), 1, 15, cloth[Math.floor(Math.max(0, wave(column + 8)) * 2.9)]);
+
+	for (const [row, length] of [[1, 6], [3, 6], [5, 5]]) {
+		for (let column = 1; column <= length; column++)
+			dot(column, row, '#e03038');
+	}
+
+	let left = 8;
+	for (const [index, letter] of [...'MACROSPORE'].entries()) {
+		for (const [row, dots] of logo[letter].entries()) {
+			const cut = index < 5 && (row === 2 || row === 4);
+			for (let column = 0; column < dots.length; column++) {
+				if (dots[column] === '#')
+					dot(left + column + Math.floor((6 - row) / 3), row, cut ? '#f0948e' : '#e03038');
+			}
+		}
+
+		left += logo[letter][0].length + 1;
+	}
 }
 
 //the cab slows down to the entrance and stands there while its fare gets out on the far side, then drives on with an empty back seat

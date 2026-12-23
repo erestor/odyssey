@@ -1,4 +1,4 @@
-import { distance, rectContains } from './geometry.js';
+import { rectContains } from './geometry.js';
 
 const directions = ['N', 'E', 'S', 'W'],
 	workReach = 16; //how far an actor leans or reaches out sideways at work
@@ -14,6 +14,7 @@ export class Actor {
 		this.work = definition.work ?? null; //the pose of what the actor is busy with while nobody talks to him
 		this.costume = null;
 		this.scale = 1;
+		this.depth = 1; //how many pixels across the floor one pixel up or down the screen is, see depthAt in room.js
 		this.talking = false;
 		this._path = [];
 		this._arrived = null;
@@ -114,13 +115,17 @@ export class Actor {
 
 	update(dt) {
 		this._time += dt;
-		this._walkTime += dt;
-		let step = this.speed * this.scale * dt / 1000;
+		let step = this.speed * this.scale * dt / 1000,
+			across = 1; //the part of the step that goes sideways on the screen
+
 		while (step > 0 && this._path.length) {
 			const target = this._path[0],
-				remaining = distance(this, target);
+				remaining = Math.hypot(target.x - this.x, (target.y - this.y) * this.depth);
 
 			this.face(target);
+			if (remaining && (this.dir === 'E' || this.dir === 'W'))
+				across = Math.abs(target.x - this.x) / remaining;
+
 			if (remaining <= step) {
 				this.x = target.x;
 				this.y = target.y;
@@ -134,6 +139,8 @@ export class Actor {
 			}
 		}
 
+		//seen from the side the feet stay where they step, also on the way into the depth of the room, but never slower than at half the pace
+		this._walkTime += dt * Math.max(0.5, across);
 		if (!this._path.length && this._arrived)
 			this._settle(true);
 	}

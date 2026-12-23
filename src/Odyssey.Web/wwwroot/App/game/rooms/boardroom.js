@@ -26,6 +26,10 @@ const view = camera([160, 6], 112, 270),
 const falling = [1, 0.8, 0.65, 0.4, 0.2],
 	sliding = [0.85, 0.95, 0.7, 0.78, 0.5, 0.58, 0.3, 0.12];
 
+//the digital clock: the seven segments of a digit, from the top round to the left and then the middle, and which of them each digit lights
+const segments = [[1, 0, 2, 1], [3, 1, 1, 2], [3, 4, 1, 2], [1, 6, 2, 1], [0, 4, 1, 2], [0, 1, 1, 2], [1, 3, 2, 1]],
+	digits = ['012345', '12', '01346', '01236', '1256', '02356', '023456', '012', '0123456', '012356'];
+
 const excuses = ['I\'m in the middle of something else, sir.', 'I\'ve just started on another case. A big one.', 'I\'m as busy as she is, sir. Busier.'];
 
 //prologue: the briefing, with one choice that changes nothing. It is cut by a look at the Pirate's lair.
@@ -47,7 +51,10 @@ export default {
 			y: 0,
 			width: 320,
 			height: 200,
-			draw: (context, time) => paintDashboards(context, time)
+			draw: (context, time) => {
+				paintDashboards(context, time);
+				paintClock(context, time);
+			}
 		},
 		{
 			//the table, the arms of the chairs somebody sits in and the nearest chair are in front of those who sit
@@ -106,7 +113,7 @@ async function briefingEnd(g) {
 	g.face('W', 'executive');
 	await g.say('executive', 'Very new.');
 	await g.say('boss', 'You will stay in our safe house in Prague. The last agent took early retirement.');
-	await g.say('boss', 'Expenses. Bring receipts.');
+	await g.say('boss', 'As for expenses, bring receipts.');
 	g.give('wallet');
 	g.setFlag('briefed');
 }
@@ -164,10 +171,9 @@ function paintBackground(context, width, height) {
 	rect(context, glassLeft, Math.round(view.spot(0, 62, far)[1]), glassWide, 1, '#2a2a30');
 	blend(context, glassLeft, 0, glassWide, headY, ['#2a2228', '#4a3c3a'], 6);
 	rect(context, glassLeft, headY, glassWide, 1, '#8a7468');
-	ellipse(context, 214, 8, 6, 6, '#2a2a30');
-	ellipse(context, 214, 8, 5, 5, '#f0f0e8');
-	rect(context, 214, 4, 1, 5, '#2a2a30');
-	rect(context, 214, 8, 4, 1, '#2a2a30');
+	rect(context, 200, 2, 29, 13, '#14141a');
+	rect(context, 200, 2, 29, 1, '#6a6670');
+	paintClock(context, 0);
 	rect(context, glassLeft, sillY, glassWide, floorY - sillY, '#3a3030');
 	rect(context, glassLeft, sillY, glassWide, 1, '#a88468');
 
@@ -261,6 +267,22 @@ function paintBackground(context, width, height) {
 		paintBox(context, view, arm, { top: '#4a4650', side: '#2e2e36', front: '#18181c' });
 
 	finish(context, width, height, { light: sun, shade: '#1c1424', tone: 0.18, vignette: 0.45, colors: 192 });
+}
+
+//the digital clock on the head of the glass wall, which shows the real time of the player
+function paintClock(context, time) {
+	const now = new Date(),
+		shown = [now.getHours(), now.getMinutes()].map(part => String(part).padStart(2, '0')).join('');
+
+	rect(context, 202, 4, 25, 9, '#1c0c10');
+	for (const [index, digit] of [...shown].entries()) {
+		const x = 204 + index * 5 + (index > 1 ? 2 : 0);
+		for (const [segment, [left, top, wide, tall]] of segments.entries())
+			rect(context, x + left, 5 + top, wide, tall, digits[digit].includes(segment) ? '#ff4838' : '#34141a');
+	}
+
+	for (const y of [7, 9])
+		rect(context, 214, y, 1, 1, time % 1000 < 500 ? '#ff4838' : '#34141a');
 }
 
 //what of the picture is in front of those who sit in the room

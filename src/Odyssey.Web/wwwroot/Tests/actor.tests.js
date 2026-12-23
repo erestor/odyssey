@@ -129,6 +129,24 @@ describe('Actor', () => {
 		expect(actor.dir).toBe('S');
 	});
 
+	it('update into the depth of the room is slower on the screen', () => {
+		const actor = create();
+		actor.depth = 3;
+		actor.walk([{ x: 0, y: 160 }]);
+		actor.update(1000);
+		expect(actor.y).toBe(120);
+	});
+
+	it('update at an angle steps as slowly as the actor moves sideways', () => {
+		const actor = create();
+		actor.depth = 3;
+		actor.walk([{ x: 400, y: 200 }]);
+		actor.update(1000);
+		expect(actor.x).toBeCloseTo(48);
+		expect(actor.y).toBeCloseTo(112);
+		expect(actor._walkTime).toBeCloseTo(800);
+	});
+
 	it('face turns towards the larger difference of a point', () => {
 		const actor = create();
 		actor.face({ x: -10, y: 105 });

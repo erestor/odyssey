@@ -53,6 +53,11 @@ export default {
 };
 ```
 
+Actors walk at one speed across the floor, so on the screen they are slower towards the camera and away from it than sideways, and the slower the
+farther away they are. `scaling` may have a `depth`: how many pixels across the floor one pixel down the screen is for an actor at scale 1. It is
+the distance of the camera from the screen divided by its height above the floor; `view.scaling` of `camera` fills it in. Without it the depth is 3.5,
+which suits a camera at the height of a man's eyes. Give a smaller one to a room seen from high up or with a wide angle, such as `jumbo.js`.
+
 ### Objects
 
 Objects are everything in a room that can be seen or used. An object with a `name` is interactive.
@@ -123,7 +128,7 @@ hermit: {
 	talkColor: '#a0e8ff',
 	room: 'beach', x: 238, y: 172, dir: 'W',
 	sitting: true,               //sits instead of standing, until he walks
-	speed: 64,                   //pixels per second at scale 1
+	speed: 64,                   //pixels per second across the screen at scale 1; the engine slows walks into the depth, see Rooms
 	costume: { colors: { hair: '#e0e0e0', shirt: '#6a7a3a', beard: '#c0c0c0' } },   //placeholder figure; beard is optional
 	look, interact, useItem      //same as objects
 }
@@ -377,7 +382,7 @@ Change the source text and its catalog key together, otherwise the translation i
 | Call | Meaning |
 | --- | --- |
 | `await g.say(text)` / `await g.say('hermit', text)` | speech above the actor's head; text may be an array of lines |
-| `await g.narrate(text)` | narration at the top of the screen |
+| `await g.narrate(text, ms)` | narration at the top of the screen; with `ms` it stays at least so long, for a caption over a longer shot |
 | `g.translate(text)` | the text in the current language, for what a room paints itself, such as a sign |
 | `await g.walk(x, y, actorId)` | walk along the walk area; actor defaults to the player |
 | `g.face('N' \| 'E' \| 'S' \| 'W' \| actor, actorId)` | turn an actor |

@@ -2,6 +2,8 @@ import { logicalHeight, logicalWidth } from './config.js';
 import { pointInPolygon, rectContains, toPoints } from './geometry.js';
 import { WalkArea } from './pathfinding.js';
 
+const usualDepth = 3.5; //the depth of a room whose scaling gives none, that of a camera at the height of a man's eyes or a little above
+
 //a loaded room: its definition plus the pictures and walk area built from it.
 //rooms hold no game state; everything that changes lives in the game state (flags, inventory, actors).
 export class Room {
@@ -34,6 +36,13 @@ export class Room {
 
 		const t = Math.min(1, Math.max(0, (y - scaling.top) / (scaling.bottom - scaling.top)));
 		return scaling.topScale + (scaling.bottomScale - scaling.topScale) * t;
+	}
+
+	//how many pixels across the floor one pixel up or down the screen is for actors at y: the floor is seen from a low camera, so a few
+	//pixels are several steps into the depth of the room, and the more of them the farther away they are. The depth of the scaling is
+	//how many it is where actors have scale 1
+	depthAt(y) {
+		return (this.definition.scaling?.depth ?? usualDepth) / this.scaleAt(y);
 	}
 
 	entry(name) {

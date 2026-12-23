@@ -56,9 +56,9 @@ export default {
 	background: paintBackground,
 	//the left aisle and Marinel's seat beside it
 	walkArea: [across(-3, farY), farY, across(-2, farY), farY, across(-2, 182), 182, 128, 182, 128, 199, across(-3, 199), 199],
-	scaling: { top: farY, topScale: figure(farY), bottom: 199, bottomScale: figure(199) },
+	scaling: { top: farY, topScale: figure(farY), bottom: 182, bottomScale: figure(182), depth: 1.4 },
 	entries: {
-		start: { x: 111, y: 188, dir: 'N', sitting: true }
+		start: { x: 111, y: 190, dir: 'N', sitting: true }
 	},
 	objects: [
 		{

@@ -42,10 +42,8 @@ export default {
 		}
 	],
 	onEnter: async g => {
-		await g.cutscene(async () => {
-			await g.narrate('New York, October 1994.');
-			await g.wait(5000);
-		});
+		//the shot takes its time, also when a click puts the caption away
+		await g.cutscene(() => Promise.all([g.narrate('New York, October 1994.', 4500), g.wait(6900)]));
 		await g.goTo('headquarters');
 	}
 };

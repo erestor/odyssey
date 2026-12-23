@@ -40,7 +40,7 @@ export default {
 			rect(context, 5, 4, 14, 2, '#6a4028');
 			rect(context, 15, 8, 4, 3, '#2a1a10');
 		},
-		look: g => g.say('Expenses. Bring receipts, he said.')
+		look: g => g.say('As for expenses, bring receipts, he said.')
 	},
 	paper: {
 		name: 'Sheet of paper',

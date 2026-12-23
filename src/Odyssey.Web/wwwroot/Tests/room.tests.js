@@ -32,6 +32,17 @@ describe('Room', () => {
 		expect(new Room('empty', {}).scaleAt(50)).toBe(1);
 	});
 
+	it('depthAt grows as actors get smaller', () => {
+		const deep = new Room('hall', { scaling: { top: 100, topScale: 0.5, bottom: 200, bottomScale: 1, depth: 2 } });
+		expect(deep.depthAt(200)).toBe(2);
+		expect(deep.depthAt(100)).toBe(4);
+	});
+
+	it('depthAt without a depth is the usual one', () => {
+		expect(room.depthAt(200)).toBe(3.5);
+		expect(new Room('empty', {}).depthAt(50)).toBe(3.5);
+	});
+
 	it('constructor marks a map room', () => {
 		expect(new Room('chart', { map: true }).isMap).toBeTrue();
 		expect(room.isMap).toBeFalse();

@@ -131,6 +131,7 @@ export class Walkthrough {
 
 	wait(ms) {
 		this.time += ms;
+		this.actors.forEach(actor => actor.update(ms));
 		return Promise.resolve();
 	}
 

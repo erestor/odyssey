@@ -37,7 +37,7 @@ export default {
 	'His address is on the back. Brno. Wherever that is.': 'Adresa je na rubu. Brno. Ať je to kdekoli.',
 	'The Macrospore briefcase. The new price list, for Mr. Olda\'s eyes only, and a review copy. Both sealed.':
 		'Aktovka Macrospore. Nový ceník, jen pro oči pana Oldy, a recenzní kopie. Obojí zapečetěné.',
-	'Expenses. Bring receipts, he said.': 'Na výdaje. Nos účtenky, říkal.',
+	'As for expenses, bring receipts, he said.': 'Co se výdajů týče, noste účtenky, říkal.',
 	'A sheet of the Emperor\'s writing paper. There is plenty more.': 'Arch císařova dopisního papíru. Je ho tam ještě spousta.',
 	'A blob of red sealing wax from the Emperor\'s candles.': 'Kapka červeného vosku z císařových svíček.',
 	'I seal the letter and stamp the wax with a button of my coat. Very aristocratic.':
@@ -57,7 +57,7 @@ export default {
 	'How much for?': 'Za kolik?',
 	'About the price of a blank disk.': 'Zhruba za cenu prázdné diskety.',
 	'And then there is this. A letter from Brno, signed "Napoleon, formerly of Excalibur".':
-		'A pak je tu tohle. Dopis z Brna, podepsaný "Napoleon, dříve Excalibur".',
+		'A pak je tu tohle. Dopis z Brna, podepsaný "Napoleon, dříve z Excaliburu".',
 	'Is he... all right?': 'Je... v pořádku?',
 	'He says he escaped. He didn\'t say from where.': 'Píše, že utekl. Nepíše odkud.',
 	'Somebody will have to go and ask him.': 'Někdo se ho bude muset jet zeptat.',
@@ -79,10 +79,10 @@ export default {
 	'Very new.': 'Velmi nové.',
 	'You will stay in our safe house in Prague. The last agent took early retirement.':
 		'Bydlet budete v našem konspiračním domě v Praze. Předchozí agent odešel do předčasného důchodu.',
-	'Expenses. Bring receipts.': 'Na výdaje. Noste účtenky.',
+	'As for expenses, bring receipts.': 'Co se výdajů týče, noste účtenky.',
 	'Prague. He sends me to Prague. In October.': 'Praha. Pošle mě do Prahy. V říjnu.',
 	'Chechnya, he told accounting. Chechnya! I only noticed because of the travel insurance.':
-		'Čečensko, řekl účtárně. Čečensko! Všiml jsem si toho jen kvůli cestovnímu pojištění.',
+		'Čečensko, řekl účtárně. Čečensko! Všiml jsem si toho jen díky cestovnímu pojištění.',
 	'Twelve years with the company, and what do I get? A briefcase and a letter from a madman.':
 		'Dvanáct let u firmy a co dostanu? Aktovku a dopis od blázna.',
 	'And the food there. I hear they eat dumplings with everything. With dumplings, even...':

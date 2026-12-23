@@ -237,7 +237,7 @@ export class Game {
 
 	//scripting services used by the api
 
-	say(actorId, text) {
+	say(actorId, text, atLeast = 0) {
 		if (Array.isArray(text))
 			return this._sayLines(actorId, text);
 
@@ -251,9 +251,10 @@ export class Game {
 		this.texts.filter(line => line.actor === actor).forEach(line => this._finishText(line));
 		return new Promise(resolve => {
 			const duration = Math.max(textTiming.minMs, String(text).length * textTiming.charMs) /
-				(textTiming.speeds[this.settings.textSpeed] ?? textTiming.speeds.normal);
+					(textTiming.speeds[this.settings.textSpeed] ?? textTiming.speeds.normal),
+				remaining = Math.max(atLeast, duration);
 
-			this.texts.push({ actor, text, color: actor?.talkColor ?? this.definition.narratorColor ?? '#ffff80', remaining: duration, resolve });
+			this.texts.push({ actor, text, color: actor?.talkColor ?? this.definition.narratorColor ?? '#ffff80', remaining, resolve });
 			if (actor)
 				actor.talking = true;
 		});
@@ -452,6 +453,7 @@ export class Game {
 		this._updateIdle(dt);
 		for (const actor of this._actorsInRoom()) {
 			actor.scale = this.room.scaleAt(actor.y);
+			actor.depth = this.room.depthAt(actor.y);
 			actor.update(dt);
 		}
 		this._updateCamera(dt);

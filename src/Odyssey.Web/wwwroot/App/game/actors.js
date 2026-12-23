@@ -105,6 +105,7 @@ export default {
 		x: 142,
 		y: 114,
 		dir: 'S',
+		speed: 32, //she takes her time
 		costume: {
 			colors: { shirt: '#2a4a8a', shirtShade: '#1a3470', pants: '#2a4a8a', hair: '#3a2010', inner: '#f0f0f0', tie: '#c03040' },
 			style: { build: 'woman', hair: 'bun', top: 'jacket', skirt: true }

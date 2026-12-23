@@ -76,7 +76,7 @@ export default {
 	creditsDolphine: scene(dolphineDoor),
 	creditsShadow: scene(shadowHall),
 	creditsCell: scene(prisonCell),
-	creditsBoardroom: scene(boardroom),
+	creditsBoardroom: { ...scene(boardroom), objects: boardroom.objects }, //its table is in front of those who sit at it
 	theEnd: { name: 'The end', music: 'credits', map: true, background: paintEnd }
 };
 

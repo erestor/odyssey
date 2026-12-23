@@ -16,7 +16,7 @@ const neckRow = 12,
 	upperArm = 7.2,
 	forearm = 6.3,
 	depth = 0.15, //how far down the screen a unit towards the camera goes
-	seat = 14; //how much lower the body of a sitting figure is
+	seat = 10; //how much lower the body of a sitting figure is
 
 //how wide a figure is, as half widths of its parts; arm and leg are factors
 const builds = {
@@ -157,22 +157,23 @@ class Figure {
 		return { which, hip, knee, ankle, pitch: foot.pitch };
 	}
 
+	//the thighs and shins of somebody who sits are as long as when he stands; from the front the thighs point at the camera
 	_sittingLegs() {
 		return [-1, 1].map(which => {
 			const spread = this.style.skirt ? 1.9 : 2.9;
 			if (this.side && this.state.pose?.feetUp)
-				return { which, hip: { f: -1, s: 0, y: 44.8 }, knee: { f: 7.4, s: 0, y: 39 }, ankle: { f: 17 + which, s: 0, y: 34.6 }, pitch: 64 };
+				return { which, hip: { f: -1, s: 0, y: 40.8 }, knee: { f: 7.6, s: 0, y: 35.4 }, ankle: { f: 17.2 + which, s: 0, y: 34.6 }, pitch: 64 };
 
 			return this.side ? {
 				which,
-				hip: { f: -1, s: 0, y: 44.8 },
-				knee: { f: 5.8 + which * 0.5, s: 0, y: 44.4 },
-				ankle: { f: 5.2 + which * 0.9, s: 0, y: ankleRow },
+				hip: { f: -1, s: 0, y: 40.8 },
+				knee: { f: 9 + which * 0.5, s: 0, y: 40.8 },
+				ankle: { f: 8.4 + which * 0.9, s: 0, y: ankleRow },
 				pitch: 0
 			} : {
 				which,
-				hip: { f: 0, s: which * 2.8, y: 43.6 },
-				knee: { f: 0, s: which * (spread + 0.3), y: 45.4 },
+				hip: { f: 0, s: which * 2.8, y: 39.6 },
+				knee: { f: 0, s: which * (spread + 0.3), y: 42 },
 				ankle: { f: 0, s: which * spread, y: ankleRow },
 				pitch: 0
 			};

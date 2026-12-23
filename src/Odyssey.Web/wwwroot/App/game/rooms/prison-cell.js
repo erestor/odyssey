@@ -45,7 +45,7 @@ export default {
 	music: 'tension',
 	background: paintBackground,
 	walkArea: [...place(6, 106), ...place(12, 106), ...place(12, 98), ...place(42, 98), ...place(42, 64), ...place(6, 72)],
-	scaling: { top: 131, topScale: 1.19, bottom: 176, bottomScale: 1.56 },
+	scaling: { top: 131, topScale: 1.19, bottom: 176, bottomScale: 1.56, depth: 1.9 },
 	entries: {
 		arrest: stand(36, 78, 'W')
 	},

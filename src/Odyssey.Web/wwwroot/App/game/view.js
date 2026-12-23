@@ -124,7 +124,7 @@ export function camera(eye, tall, focal, turn = 0) {
 		along: (right, low, high, far, near) =>
 			[...spot(right, high, far), ...spot(right, high, near), ...spot(right, low, near), ...spot(right, low, far)],
 		//the scaling of a room for figures whose feet are between two heights of the screen
-		scaling: (top, bottom) => ({ top, topScale: (top - eye[1]) / tall, bottom, bottomScale: (bottom - eye[1]) / tall })
+		scaling: (top, bottom) => ({ top, topScale: (top - eye[1]) / tall, bottom, bottomScale: (bottom - eye[1]) / tall, depth: focal / tall })
 	};
 }
 

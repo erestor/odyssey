@@ -661,7 +661,7 @@ function paintBush(context, time) {
 
 //over Dundy and the back of his chair; they leave him his fingers
 function paintRopes(context) {
-	for (const y of [134, 137]) {
+	for (const y of [131, 134]) {
 		rect(context, 241, y + 1, 18, 1, '#6c4c28');
 		rect(context, 241, y, 18, 1, '#e8d09c');
 	}

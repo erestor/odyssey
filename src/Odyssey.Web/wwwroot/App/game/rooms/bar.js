@@ -418,10 +418,10 @@ function paintCounter(context) {
 	paintBox(context, view, { left: -182, right: -175, low: high, high: high + 1.4, far: 275, near: 270 }, { top: '#d8c8b0', front: '#8a8a90' });
 	for (const right of stools) {
 		lay(context, right - 5, right + 5, 0.3, stoolZ + 5, stoolZ - 5, '#5a5460');
-		face(context, right - 1, right + 1, 0, 15, stoolZ, '#5a5460');
-		face(context, right, right + 1, 0, 15, stoolZ, '#9a8a98');
+		face(context, right - 1, right + 1, 0, 9.5, stoolZ, '#5a5460');
+		face(context, right, right + 1, 0, 9.5, stoolZ, '#9a8a98');
 		face(context, right - 4, right + 4, 5, 6, stoolZ, '#9a8a98');
-		paintBox(context, view, { left: right - 5.5, right: right + 5.5, low: 15, high: 18, far: stoolZ + 5.5, near: stoolZ - 5.5 },
+		paintBox(context, view, { left: right - 5.5, right: right + 5.5, low: 9.5, high: 12, far: stoolZ + 5.5, near: stoolZ - 5.5 },
 			{ top: '#c84860', side: '#4a1018', front: '#6a1826' });
 	}
 }
