@@ -1,3 +1,4 @@
+import { createCanvas } from '../../engine/canvas.js';
 import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded } from '../../engine/paint.js';
 import { paintPerson } from '../people.js';
 import { paintInFront, paintShaded } from '../view.js';
@@ -48,6 +49,8 @@ const middle = 160,
 //and the passengers who smoke, by the row and the place of their seats
 const shades = { '-1': [0, 0.35, 1, 0.2], 1: [0.6, 0, 1, 0.3] },
 	smokers = [[136, -5], [154, 1], [122, 4], [154, -4]];
+
+let smokeBanks = null; //painted with the background, so that the smoke does not stop the game when it comes
 
 //prologue: the flight to Prague. Marinel rants at the gate, the safety demonstration cuts him off, and the smokers take over the cabin.
 export default {
@@ -137,7 +140,7 @@ export default {
 			draw: (context, time, g) => {
 				const smoke = g.flag('smoke') ?? 0;
 				if (smoke > 0)
-					rect(context, 0, 0, 320, 200, fade('#a8a8a8', 0.75 * smoke));
+					paintSmoke(context, time, smoke);
 			}
 		}
 	],
@@ -163,9 +166,9 @@ async function flight(g) {
 	g.sound('takeOff');
 	g.setFlag('takenOff');
 	g.actor('stewardess').visible = false;
-	for (let step = 1; step <= 4; step++) {
-		g.setFlag('smoke', step / 4);
-		await g.wait(500);
+	for (let step = 1; step <= 240; step++) {
+		g.setFlag('smoke', step / 240);
+		await g.wait(16);
 	}
 	await g.say('(cough) Let\'s see what this Napoleon has to say...');
 	await g.say('I can\'t read a thing through this smoke.');
@@ -175,6 +178,8 @@ async function flight(g) {
 //while the walls under the lockers, their undersides and the floor stay in shadow. The windows glow with the sunset outside,
 //the screen of the film throws a faint cold light on the bulkhead, and the far rows fade into the haze of the cabin.
 function paintBackground(context, width, height) {
+	smokeBanks = smokeBanks ?? [paintBank(7, 80, '#5c5864'), paintBank(19, 107, '#8c868c'), paintBank(43, 64, '#aea69e')];
+
 	paintShaded(context, [0, 0, width, 0, width, 42, 200, ceiling, 120, ceiling, 0, 42], ['#b2a48e', '#d2c4ac', '#c2b49e'], 16);
 	paintShaded(context, [0, 42, 120, ceiling, 120, farY, 0, 170], ['#806e5c', '#b4a690'], 16, true);
 	paintShaded(context, [width, 42, 200, ceiling, 200, farY, width, 170], ['#b0a28c', '#7c6a58'], 16, true);
@@ -429,6 +434,68 @@ function smokes(y, place) {
 	}
 
 	return false;
+}
+
+//The smoke comes down from the ceiling in banks, one after another, each drifting at a pace of its own: how thick it is goes from 0 to 1.
+//The banks are soft, so they are moved by parts of a pixel to glide.
+function paintSmoke(context, time, thick) {
+	rect(context, 0, 0, 320, 200, fade('#7c7880', 0.4 * thick));
+	context.save();
+	context.imageSmoothingEnabled = true;
+	for (const [index, bank] of smokeBanks.entries()) {
+		const come = Math.min(1, Math.max(0, thick * 1.5 - index * 0.25)),
+			down = come * come * (3 - 2 * come),
+			drift = time * [0.006, -0.01, 0.016][index],
+			from = (drift % 320 + 320) % 320;
+
+		context.globalAlpha = down;
+		context.drawImage(bank, from, 0, 320, bank.height, 0, (down - 1) * 200 - 8 + Math.sin(time / 2300 + index * 2) * 6, 320, bank.height);
+	}
+	context.restore();
+}
+
+//a bank of smoke as a picture that repeats after 320 pixels, painted twice side by side so that any part of it can be shown;
+//its billows are as wide as given, with smaller ones in them, and it thins out at its lower edge
+function paintBank(seed, size, color) {
+	const wide = 320,
+		tall = 290,
+		random = seeded(seed),
+		canvas = createCanvas(wide * 2, tall),
+		context = canvas.getContext('2d'),
+		image = context.createImageData(wide * 2, tall),
+		[red, green, blue] = [1, 3, 5].map(at => parseInt(color.slice(at, at + 2), 16)),
+		[large, middling, small] = [1, 2, 4].map(part => {
+			const cells = Math.round(wide / size) * part;
+			return billows(random, cells, wide / cells);
+		});
+
+	for (let y = 0; y < tall; y++) {
+		const edge = Math.min(1, (tall - y) / 80);
+		for (let x = 0; x < wide * 2; x++) {
+			const height = large(x, y * 2) * 0.6 + middling(x, y * 2) * 0.27 + small(x, y * 2) * 0.13,
+				billow = Math.min(1, Math.max(0, (height - 0.22) / 0.56));
+
+			image.data.set([red, green, blue, 255 * 0.75 * edge * billow * billow * (3 - 2 * billow)], (y * wide * 2 + x) * 4);
+		}
+	}
+	context.putImageData(image, 0, 0);
+	return canvas;
+}
+
+//smooth noise from 0 to 1 which repeats after so many cells of the given size
+function billows(random, cells, size) {
+	const values = Array.from({ length: cells * 64 }, random),
+		value = (column, row) => values[row % 64 * cells + column % cells],
+		smooth = part => part * part * (3 - 2 * part);
+
+	return (x, y) => {
+		const [column, row] = [Math.floor(x / size), Math.floor(y / size)],
+			[across, down] = [smooth(x / size - column), smooth(y / size - row)],
+			upper = value(column, row) * (1 - across) + value(column + 1, row) * across,
+			lower = value(column, row + 1) * (1 - across) + value(column + 1, row + 1) * across;
+
+		return upper * (1 - down) + lower * down;
+	};
 }
 
 //The head of a passenger over the top of a seat back, from behind: x is the left of the head, which is so many pixels wide.
