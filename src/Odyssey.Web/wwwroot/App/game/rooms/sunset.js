@@ -3,15 +3,17 @@ import { lettering } from '../view.js';
 
 const horizon = 120,
 	sun = 160,
-	flight = 7000;
+	flight = 14000,
+	title = 5000; //when the title begins to appear
 
 //the rows of the sea of clouds under the plane, from the horizon to the camera: the y of a row, how big its clouds are
 //and their colours in the shade and in the light of the sun
 const sea = [[124, 9, '#c06450', '#f0a060'], [129, 12, '#aa5450', '#e08a58'], [136, 16, '#904850', '#c87058'], [146, 22, '#763c50', '#aa5c58'],
 	[159, 30, '#5c3050', '#8a4a58'], [176, 40, '#44244a', '#6a3a54'], [197, 52, '#2e1840', '#4c2a4c']];
 
-//when the plane set out; it only places what is painted, so it is not kept in the saved game
-let departure = 0;
+//when the plane set out and when the scene was last painted; they only place what is painted, so they are not kept in the saved game
+let departure = 0,
+	painted = -Infinity;
 
 //prologue: the plane flies into the sunset over the clouds and the title appears, then Marinel arrives at the safe house
 export default {
@@ -27,16 +29,21 @@ export default {
 			width: 320,
 			height: 200,
 			draw: (context, time, g) => {
+				//the plane sets out as soon as the scene is seen, while it still fades in
+				if (time - painted > 500)
+					departure = time;
+
+				painted = time;
 				paintLights(context, time);
-				paintPlane(context, time, Math.min(1, Math.max(0, time - departure) / flight));
-				paintTitle(context, g.translate('Odyssey').toUpperCase(), Math.min(1, Math.max(0, time - departure - 1500) / 1200));
+				//it gathers speed, or it would be small before anybody has seen it
+				paintPlane(context, time, Math.min(1, (time - departure) / flight) ** 1.7);
+				paintTitle(context, g.translate('Odyssey').toUpperCase(), Math.min(1, Math.max(0, time - departure - title) / 1800));
 			}
 		}
 	],
 	onEnter: async g => {
-		departure = g.time;
 		await g.cutscene(async () => {
-			await g.wait(5200);
+			await g.wait(10500);
 		});
 		await g.goTo('house', 'arrival');
 	}
