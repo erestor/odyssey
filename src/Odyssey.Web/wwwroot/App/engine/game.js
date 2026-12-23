@@ -81,6 +81,7 @@ export class Game {
 		this._rooms = new Map();
 		this._timers = [];
 		this._textEnded = -Infinity;
+		this._roomShown = -Infinity;
 		this._lastSave = null;
 		this._idle = null;
 		this._idleWait = timing.idleMax;
@@ -222,6 +223,7 @@ export class Game {
 			this.state.visited[id] = true;
 			this._showRoom(room);
 			await this._fadeTo(0);
+			this._roomShown = this.time;
 			this.cutscenes -= scene;
 			scene = 0;
 			await room.definition.onEnter?.(this.api, { firstVisit, entry: entryName, from });
@@ -238,6 +240,11 @@ export class Game {
 	say(actorId, text) {
 		if (Array.isArray(text))
 			return this._sayLines(actorId, text);
+
+		//a script that enters a room lets the player look at it before anybody speaks; narration is a caption and shows at once
+		const pause = textTiming.pauseMs - (this.time - this._roomShown);
+		if (actorId && this.busy && pause > 0)
+			return this.wait(pause).then(() => this.say(actorId, text));
 
 		text = this.t(String(text));
 		const actor = actorId ? this.actors.get(actorId) : null;
@@ -283,6 +290,8 @@ export class Game {
 
 	//runs a script as a blocking interaction; errors are logged so a broken script does not freeze the game
 	async run(script, ...args) {
+		//what the player does is answered at once, also right after entering a room
+		this._roomShown = -Infinity;
 		this.busy++;
 		try {
 			await script(this.api, ...args);

@@ -147,7 +147,7 @@ The notes in `screens.txt` give some screens an animation. Each repainted screen
 | Screen | Animation in the notes | Today | In the new viewpoint |
 | --- | --- | --- | --- |
 | Manhattan | Plane, helicopter, birds | Done | The plane crosses, the helicopter hovers, birds fly past. |
-| Macrospore headquarters | The sign blinks | Dropped | The sign is lit steadily, as decided later. A cloud passes over the glass, the flag moves, cabs go by. |
+| Macrospore headquarters | The sign blinks | Dropped | The sign is lit steadily, as decided later. A cloud passes over the glass, the flag moves, a cab drops off its fare at the entrance. |
 | Boardroom | Computers, anything | Done | The dashboards on the side walls twitch and a warning light blinks. |
 | Slovanské náměstí | (added later) A trolleybus | Done | It crosses the park along its road every twenty seconds or so, one way and then the other. |
 | Ruská | (not in the notes) | Done | Cars passing down the one-way street, smoke over the roofs, somebody walking down the street, a smoking neighbour, a cat, pigeons, leaves on the wind. |

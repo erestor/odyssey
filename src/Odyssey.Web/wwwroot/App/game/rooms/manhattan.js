@@ -1,5 +1,5 @@
 import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded } from '../../engine/paint.js';
-import { dusk, paintDuskCloud } from '../view.js';
+import { dusk, paintChimneySmoke, paintDuskCloud } from '../view.js';
 
 const water = 150,
 	sunX = 44,
@@ -44,7 +44,7 @@ export default {
 	onEnter: async g => {
 		await g.cutscene(async () => {
 			await g.narrate('New York, October 1994.');
-			await g.wait(1200);
+			await g.wait(5000);
 		});
 		await g.goTo('headquarters');
 	}
@@ -199,20 +199,8 @@ function paintAir(context, time) {
 	const ferry = Math.floor(time / 120) % 420 - 60,
 		tug = 360 - Math.floor(time / 170) % 460;
 
-	rect(context, ferry - 8, 178, 8, 1, '#8a9ab8');
-	rect(context, ferry, 174, 30, 4, '#e8e0d0');
-	rect(context, ferry, 177, 30, 1, '#c8642a');
-	rect(context, ferry + 4, 170, 22, 4, '#d0c8b8');
-	for (let x = ferry + 6; x < ferry + 25; x += 4)
-		rect(context, x, 171, 2, 2, '#3a4a6a');
-
-	rect(context, ferry + 14, 166, 3, 4, '#3a3a40');
-	rect(context, tug, 186, 10, 4, '#a03028');
-	rect(context, tug + 5, 182, 4, 4, '#e8e0d0');
-	rect(context, tug + 3, 180, 2, 6, '#2a2a30');
-	rect(context, tug + 10, 188, 6, 1, '#2a2a30');
-	rect(context, tug + 16, 187, 26, 3, '#3a3a40');
-	rect(context, tug + 18, 184, 22, 3, '#6a5a4a');
+	paintFerry(context, ferry, 178, time);
+	paintTug(context, tug, 190, time);
 
 	//the plane high above the city, passing behind the mast, and the helicopter by the towers
 	const beside = [[0, 0, 125, 22], [126, 0, 194, 22], [125, 0, 1, 10]];
@@ -229,6 +217,158 @@ function paintAir(context, time) {
 		rect(context, x + 2, y, 1, 1, '#f0f0f0');
 		rect(context, x + 3, y - wings, 2, 1, '#f0f0f0');
 	}
+}
+
+//a ferry seen from the side, the same at both ends, going to the right with its stern at x and the water at y: the car deck in the orange
+//hull, two decks of windows, a wheelhouse at each end and the funnel between them. The sun is behind it, so only its edges are bright
+function paintFerry(context, x, y, time) {
+	const cream = '#d0c4b4',
+		shade = '#94897f',
+		glass = '#34405c',
+		sun = '#fce8c0';
+
+	paintWake(context, x + 1, y, -1, 26, time);
+	paintReflection(context, x + 3, y, 48, ['#a85a30', '#8c8078', '#8c8078'], time);
+	paintChimneySmoke(context, time, x + 27, y - 24, '#8c8494', { alpha: 0.6, drift: [-16, -7] });
+
+	//the hull, with the bow wave, the rubbing strake and the dark line at the water
+	polygon(context, [x, y - 5, x + 54, y - 5, x + 51, y, x + 3, y], '#c05c28');
+	rect(context, x, y - 5, 54, 1, '#f0a058');
+	rect(context, x + 2, y - 3, 50, 1, '#8c4020');
+	rect(context, x + 3, y - 1, 48, 1, '#4a2824');
+	rect(context, x + 50, y - 1, 4, 1, '#c8d4e4');
+	rect(context, x + 52, y - 2, 2, 1, '#c8d4e4');
+
+	//the lower deck, open at both ends, where the cars drive on
+	rect(context, x + 2, y - 10, 50, 5, cream);
+	rect(context, x + 2, y - 9, 5, 4, '#2a2c3a');
+	rect(context, x + 47, y - 9, 5, 4, '#2a2c3a');
+	rect(context, x + 4, y - 7, 3, 2, '#7a3038');
+	for (let pane = 0; pane < 12; pane++)
+		rect(context, x + 9 + pane * 3, y - 8, 2, 2, pane % 5 === 1 ? lit : glass);
+
+	//the upper deck under its roof, with the railings and a few passengers at both ends
+	rect(context, x + 1, y - 11, 52, 1, shade);
+	rect(context, x + 7, y - 15, 40, 4, cream);
+	for (let pane = 0; pane < 12; pane++)
+		rect(context, x + 9 + pane * 3, y - 14, 2, 2, pane % 4 === 2 ? lit : glass);
+
+	rect(context, x + 1, y - 13, 6, 1, shade);
+	rect(context, x + 47, y - 13, 6, 1, shade);
+	for (const [passenger, coat] of [[2, '#3a4a70'], [5, '#7a3038'], [48, '#40382e'], [50, '#4a6450']]) {
+		rect(context, x + passenger, y - 13, 1, 2, coat);
+		rect(context, x + passenger, y - 14, 1, 1, '#d8a888');
+	}
+
+	rect(context, x + 5, y - 16, 44, 1, sun);
+
+	//on the roof: the wheelhouses, the lifeboats, the funnel, and a mast with a flag
+	for (const house of [9, 39]) {
+		rect(context, x + house, y - 20, 6, 4, cream);
+		rect(context, x + house, y - 19, 6, 2, '#6c82a4');
+		rect(context, x + house + 2, y - 19, 1, 2, cream);
+		rect(context, x + house - 1, y - 21, 8, 1, sun);
+	}
+
+	for (const boat of [17, 32]) {
+		rect(context, x + boat, y - 18, 5, 1, '#e8dccc');
+		rect(context, x + boat + 1, y - 17, 3, 1, '#c05c28');
+	}
+
+	rect(context, x + 24, y - 23, 5, 7, '#34323c');
+	rect(context, x + 24, y - 21, 5, 2, '#c05c28');
+	rect(context, x + 24, y - 23, 1, 7, rim);
+	rect(context, x + 42, y - 26, 1, 5, '#34323c');
+	rect(context, x + 39, y - 26 + Math.floor(time / 300) % 2, 3, 2, '#a83038');
+}
+
+//a tug going to the left with its bow at x and the water at y, and the barge full of gravel it tows
+function paintTug(context, x, y, time) {
+	const barge = x + 36,
+		cream = '#d0c4b4',
+		glass = '#34405c',
+		dark = '#262832';
+
+	paintWake(context, x + 25, y, 1, 9, time);
+	paintWake(context, barge + 44, y, 1, 14, time);
+	paintReflection(context, x + 3, y, 21, ['#7a3434', '#6a6468'], time);
+	paintReflection(context, barge + 2, y, 41, ['#30323e', '#5a4c46'], time);
+	paintChimneySmoke(context, time, x + 17, y - 17, '#8c8494', { alpha: 0.6, drift: [14, -8] });
+
+	//the hull rising to the bow, with a fender on it, tires along the side and the bow wave
+	polygon(context, [x, y - 8, x + 7, y - 6, x + 25, y - 6, x + 24, y, x + 3, y], '#98302c');
+	polygon(context, [x, y - 8, x + 7, y - 6, x + 7, y - 5, x, y - 7], '#e89070');
+	rect(context, x + 7, y - 6, 18, 1, '#e89070');
+	rect(context, x + 3, y - 1, 21, 1, '#4a2028');
+	rect(context, x, y - 7, 2, 3, dark);
+	for (const tire of [7, 12, 17, 22])
+		rect(context, x + tire, y - 4, 2, 2, dark);
+
+	rect(context, x, y - 1, 4, 1, '#c8d4e4');
+	rect(context, x + 1, y - 2, 2, 1, '#c8d4e4');
+
+	//the deckhouse with its portholes, the wheelhouse on top of it, the mast with its light and the funnel
+	rect(context, x + 7, y - 10, 13, 4, cream);
+	for (const pane of [9, 12, 17])
+		rect(context, x + pane, y - 9, 1, 1, glass);
+
+	rect(context, x + 14, y - 9, 2, 3, '#6a4034');
+	rect(context, x + 6, y - 11, 15, 1, '#fce8c0');
+	rect(context, x + 7, y - 15, 7, 4, cream);
+	rect(context, x + 7, y - 14, 3, 2, '#6c82a4');
+	rect(context, x + 11, y - 14, 2, 2, lit);
+	rect(context, x + 6, y - 16, 9, 1, '#fce8c0');
+	rect(context, x + 10, y - 21, 1, 5, dark);
+	rect(context, x + 9, y - 19, 3, 1, dark);
+	rect(context, x + 10, y - 22, 1, 1, '#fff4d0');
+	rect(context, x + 16, y - 16, 4, 5, dark);
+	rect(context, x + 16, y - 14, 4, 1, '#c8483c');
+	rect(context, x + 16, y - 16, 1, 5, rim);
+
+	//the towline, hanging down between the two
+	rect(context, x + 23, y - 8, 1, 2, dark);
+	for (let step = 0; step < 12; step++)
+		rect(context, x + 24 + step, y - 7 + Math.round(Math.sin(step / 11 * Math.PI) * 3), 1, 1, '#9a8a78');
+
+	//the barge: three heaps of gravel with the light along their tops, behind the plates of the side with their rust
+	for (const [left, wide, tall] of [[3, 16, 5], [15, 15, 7], [27, 15, 5]]) {
+		const top = barge + left + Math.floor(wide / 2);
+		polygon(context, [barge + left, y - 5, top, y - 5 - tall, barge + left + wide, y - 5], '#6e5c4c');
+		polygon(context, [top, y - 5 - tall, barge + left + wide, y - 5, top + 2, y - 5], '#4e4440');
+		rect(context, top - 1, y - 5 - tall, 2, 1, '#d8b080');
+		rect(context, top - 3, y - 3 - tall, 2, 1, '#a88868');
+	}
+
+	polygon(context, [barge, y - 6, barge + 44, y - 6, barge + 43, y, barge + 2, y], '#3c3e4a');
+	rect(context, barge, y - 6, 44, 1, '#8c8078');
+	rect(context, barge + 2, y - 1, 41, 1, '#22242e');
+	for (let plate = 6; plate < 38; plate += 7) {
+		rect(context, barge + plate, y - 5, 1, 4, '#2a2c36');
+		rect(context, barge + plate + 3, y - 4, 1, 1 + plate % 3, '#7a4a34');
+	}
+
+	for (const post of [1, 41])
+		rect(context, barge + post, y - 8, 2, 2, dark);
+}
+
+//the foam a ship leaves behind it on the water, away from x in the direction dir, thinner the older it is
+function paintWake(context, x, y, dir, length, time) {
+	for (let i = 0; i * 4 < length; i++) {
+		const wide = 3 + (i + Math.floor(time / 250)) % 3,
+			left = dir > 0 ? x + i * 4 : x - i * 4 - wide;
+
+		rect(context, left, y - 1 + i % 3, wide, 1, fade('#b8c8dc', 0.75 - i * 4 / length * 0.6));
+	}
+}
+
+//a ship's colors broken up on the waves under it, one color a line from the water at y down
+function paintReflection(context, x, y, wide, colors, time) {
+	colors.forEach((color, line) => {
+		for (let part = 0; part < wide; part += 8) {
+			const shift = (part * 3 + line * 5 + Math.floor(time / 350)) % 4;
+			rect(context, x + part + shift, y + line * 2, Math.min(5, wide - part - shift), 1, fade(color, 0.6 - line * 0.15));
+		}
+	});
 }
 
 //an airliner seen from the side, flying to the right with its tail at x: the low sun warms its belly

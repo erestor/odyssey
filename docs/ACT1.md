@@ -18,18 +18,20 @@ A short scene in the boardroom, with one choice that changes nothing.
 1. It opens in the middle of the meeting. The boss is talking about lowering prices worldwide to curb piracy, and needs someone to take the new price
    list to "Czechoslovakia". "It's the Czech Republic now, sir." "Since when?"
 2. The executive says why it is urgent: the unfinished *Dark Force* is already sold there. "How much for?" "About the price of a blank disk."
+3. The boss brings up a crumpled letter from Brno, signed "Napoleon, formerly of *Excalibur*". The woman at the table asks: "Is he... all right?"
+   "He says he escaped. He didn't say from where." Somebody will have to go and ask him.
    A cutaway shows the lair: blinking drives, boxes of *Dark Force* disks and the Pirate's hands putting on a label. **His face is not seen**,
    so that nobody recognises Shadow's neighbour.
-3. The boss asks a woman at the table to go. She is busy with something else, and that is accepted at once.
-4. The boss asks Marinel what he thinks about it. Marinel does not want to go. The player has three excuses, such as:
+4. The boss asks the woman to go. She is busy with something else, and that is accepted at once.
+5. The boss asks Marinel what he thinks about it. Marinel does not want to go. The player has three excuses, such as:
    - "I'm in the middle of something else, sir."
    - "I've just started on another case. A big one."
    - "I'm as busy as she is, sir. Busier."
-5. The boss ignores the answer: Marinel has been picked to go. He starts to protest, but the boss will not hear of such false modesty. He is the
+6. The boss ignores the answer: Marinel has been picked to go. He starts to protest, but the boss will not hear of such false modesty. He is the
    best man for the job, and his plane leaves tomorrow.
-6. The boss gives him the crumpled letter from "Napoleon, formerly of *Excalibur*". "Is he... all right?" "He says he escaped. He didn't say from where."
-7. The executive gives him the briefcase. "The new price list, for Mr. Olda's eyes only. And a review copy of the finished game." "And what are the prices?" They look at each other. "Very new."
-8. The boss mentions the safe house in Prague, whose agent "took early retirement", and gives him the wallet: "Expenses. Bring receipts."
+7. The boss gives him the letter: "Give Napoleon our regards."
+8. The executive gives him the briefcase. "The new price list, for Mr. Olda's eyes only. And a review copy of the finished game." "And what are the prices?" They look at each other. "Very new."
+9. The boss mentions the safe house in Prague, whose agent "took early retirement", and gives him the wallet: "Expenses. Bring receipts."
 
 ## Prologue: the flight
 

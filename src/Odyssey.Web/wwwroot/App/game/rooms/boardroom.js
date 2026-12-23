@@ -81,6 +81,10 @@ async function briefingStart(g) {
 	await g.say('executive', 'And it is urgent. Our unfinished Dark Force is already on sale there.');
 	await g.say('boss', 'How much for?');
 	await g.say('executive', 'About the price of a blank disk.');
+	await g.say('boss', 'And then there is this. A letter from Brno, signed "Napoleon, formerly of Excalibur".');
+	await g.say('colleague', 'Is he... all right?');
+	await g.say('boss', 'He says he escaped. He didn\'t say from where.');
+	await g.say('boss', 'Somebody will have to go and ask him.');
 }
 
 async function briefingEnd(g) {
@@ -91,10 +95,8 @@ async function briefingEnd(g) {
 	await g.say('boss', 'Splendid. You have been picked to go.');
 	await g.say('But, sir...');
 	await g.say('boss', 'None of that false modesty. You are the best man for the job, and your plane leaves tomorrow.');
-	await g.say('boss', 'This came from Brno. A letter from "Napoleon, formerly of Excalibur".');
+	await g.say('boss', 'Here is the letter. Give Napoleon our regards.');
 	g.give('letter');
-	await g.say('Is he... all right?');
-	await g.say('boss', 'He says he escaped. He didn\'t say from where.');
 	await g.say('executive', 'The new price list, for Mr. Olda\'s eyes only. And a review copy of the finished game.');
 	g.give('briefcase');
 	await g.say('And what are the prices?');

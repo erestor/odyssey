@@ -4,7 +4,12 @@ import { dusk, lettering, paintDuskCloud } from '../view.js';
 //the towers are seen from the street and lean together towards a point high above the screen
 const middle = 160,
 	rise = 200,
-	lean = y => (y + rise) / (200 + rise);
+	lean = y => (y + rise) / (200 + rise),
+	//the cab's way: where it comes from, where it stops with its back door at the entrance and where it goes, and how long each part takes
+	cab = { from: -165, stop: 115, to: 325, arriving: 3000, standing: 2400, leaving: 2400 };
+
+//when the cab came; it only places what is painted, so it is not kept in the saved game
+let arrival = -Infinity;
 
 //prologue: the tallest of three skyscrapers, with the Macrospore sign
 export default {
@@ -23,9 +28,10 @@ export default {
 		}
 	],
 	onEnter: async g => {
+		arrival = g.time;
 		await g.cutscene(async () => {
 			await g.narrate('Macrospore headquarters.');
-			await g.wait(800);
+			await g.wait(7000);
 		});
 		await g.goTo('boardroom');
 	}
@@ -123,7 +129,7 @@ function shadeUp(context, height, left, right, top, colors) {
 	context.restore();
 }
 
-//a cloud passing over the glass, the warning light, the flag, the traffic light, a plane high above and a cab going by
+//a cloud passing over the glass, the warning light, the flag, the traffic light, a plane high above and the cab
 function paintLife(context, time) {
 	const cloud = Math.floor(time / 160) % 220 - 60,
 		top = 16;
@@ -154,7 +160,19 @@ function paintLife(context, time) {
 	//the plane passes behind the antennas, the dish and the warning light
 	const sky = [[0, 0, 133, 20], [141, 0, 7, 20], [153, 0, 19, 20], [173, 0, 147, 20], [133, 0, 8, 8], [148, 2, 2, 8], [151, 2, 2, 8]];
 	clipped(context, sky, () => paintPlane(context, Math.floor(time / 70) % 480 - 60, 9, time));
-	paintCab(context, Math.floor(time / 9) % 900 - 150);
+	paintCabRide(context, time - arrival);
+}
+
+//the cab slows down to the entrance and stands there while its fare gets out on the far side, then drives on with an empty back seat
+function paintCabRide(context, age) {
+	const { from, stop, to, arriving, standing, leaving } = cab,
+		left = age - arriving - standing,
+		coming = 1 - Math.min(1, age / arriving),
+		going = Math.max(0, left / leaving),
+		out = age - arriving - 900; //the fare first pays, then leans to the door
+
+	if (going < 1)
+		paintCab(context, Math.round(stop + (from - stop) * coming * coming + (to - stop) * going * going), out < 0 ? 0 : out < 300 ? 2 : null);
 }
 
 //an airliner high above, seen from below and flying to the right, with its tail at x
@@ -177,8 +195,9 @@ function paintPlane(context, x, y, time) {
 		rect(context, x + 12, y, 1, 1, '#f04030');
 }
 
-//a yellow cab going by close to the camera, so that the bottom of the screen cuts it off at the door handles; its back is at x
-function paintCab(context, x) {
+//a yellow cab going by close to the camera, so that the bottom of the screen cuts it off at the door handles; its back is at x.
+//The fare on the back seat leans to the door by so many pixels, or is null once he is out
+function paintCab(context, x, fare) {
 	const yellow = '#e8c020',
 		shade = '#b08c14',
 		glass = '#26324a';
@@ -195,8 +214,11 @@ function paintCab(context, x) {
 	polygon(context, [x + 33, 188, x + 44, 176, x + 60, 176, x + 60, 188], glass);
 	polygon(context, [x + 63, 176, x + 85, 176, x + 96, 188, x + 63, 188], glass);
 	polygon(context, [x + 86, 176, x + 85, 176, x + 96, 188, x + 97, 188], '#4a5c80');
-	ellipse(context, x + 51, 183, 3, 4, '#10141c');
-	rect(context, x + 47, 186, 9, 2, '#10141c');
+	if (fare !== null) {
+		ellipse(context, x + 51 - fare, 183 + fare, 3, 4 - fare, '#10141c');
+		rect(context, x + 47 - fare, 186, 9, 2, '#10141c');
+	}
+
 	ellipse(context, x + 76, 182, 3, 4, '#10141c');
 	rect(context, x + 72, 186, 9, 2, '#10141c');
 	rect(context, x + 84, 184, 5, 1, '#10141c');

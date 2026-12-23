@@ -38,10 +38,7 @@ export default {
 		smoke
 	],
 	onEnter: async g => {
-		await g.cutscene(async () => {
-			await g.narrate('Meanwhile, somewhere in Brno...');
-			await g.wait(1800);
-		});
+		await g.cutscene(() => g.narrate('Meanwhile, somewhere in Brno...'));
 		await g.goTo('boardroom', 'table');
 	}
 };

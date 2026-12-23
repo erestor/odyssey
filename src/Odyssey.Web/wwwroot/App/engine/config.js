@@ -35,8 +35,8 @@ export const timing = {
 export const textTiming = {
 	charMs: 65,
 	minMs: 1500,
-	//how long after the last line a script waits before it fades to another room
-	pauseMs: 2000,
+	//how long after the last line a script waits before it fades to another room, and after a room shows before anybody speaks in a script
+	pauseMs: 1800,
 	//how fast texts go by for each text speed setting
 	speeds: { slow: 0.6, normal: 0.8, fast: 1 }
 };

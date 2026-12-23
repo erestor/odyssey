@@ -56,6 +56,11 @@ export default {
 	'And it is urgent. Our unfinished Dark Force is already on sale there.': 'A spěchá to. Náš nedokončený Dark Force se tam už prodává.',
 	'How much for?': 'Za kolik?',
 	'About the price of a blank disk.': 'Zhruba za cenu prázdné diskety.',
+	'And then there is this. A letter from Brno, signed "Napoleon, formerly of Excalibur".':
+		'A pak je tu tohle. Dopis z Brna, podepsaný "Napoleon, dříve Excalibur".',
+	'Is he... all right?': 'Je... v pořádku?',
+	'He says he escaped. He didn\'t say from where.': 'Píše, že utekl. Nepíše odkud.',
+	'Somebody will have to go and ask him.': 'Někdo se ho bude muset jet zeptat.',
 	'Meanwhile, somewhere in Brno...': 'Mezitím kdesi v Brně...',
 	'You. Will you go?': 'Vy. Pojedete?',
 	'I\'m terribly busy with the spring catalogue, sir.': 'Mám strašně moc práce s jarním katalogem, pane.',
@@ -67,9 +72,7 @@ export default {
 	'But, sir...': 'Ale pane...',
 	'None of that false modesty. You are the best man for the job, and your plane leaves tomorrow.':
 		'Žádnou falešnou skromnost. Jste na to nejlepší a letadlo vám letí zítra.',
-	'This came from Brno. A letter from "Napoleon, formerly of Excalibur".': 'Tohle přišlo z Brna. Dopis od "Napoleona, dříve Excalibur".',
-	'Is he... all right?': 'Je... v pořádku?',
-	'He says he escaped. He didn\'t say from where.': 'Píše, že utekl. Nepíše odkud.',
+	'Here is the letter. Give Napoleon our regards.': 'Tady je ten dopis. Pozdravujte od nás Napoleona.',
 	'The new price list, for Mr. Olda\'s eyes only. And a review copy of the finished game.':
 		'Nový ceník, jen pro oči pana Oldy. A recenzní kopie hotové hry.',
 	'And what are the prices?': 'A jaké jsou ceny?',
