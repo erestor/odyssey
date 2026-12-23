@@ -1,18 +1,52 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, speckle, track } from '../../engine/paint.js';
-import { sideExit, streetFloor, streetRoom } from '../brno.js';
-import { paintShaded, paintShadows, smallLettering } from '../view.js';
+import { paintInFront, paintShaded, paintShadows, smallLettering } from '../view.js';
 
 //Uvula comes out of the dark only the day after the gold is left in front of the cave
 const isOut = g => g.flag('goldLeft') && (g.flag('days') || 0) > g.flag('goldDay');
+
+//The cave is seen from the path that climbs to it between two boulders: the rock runs away to the left, where the evening sky is open
+//over Vyšehrad, and leans over the camera at the top right. The shapes of the rock are flat coordinate lists.
+const candle = [104, 110], //the flame on the skulls
+	stone = [198, 135], //the middle of the near edge of the flat stone; the gold, Uvula and his treasury are placed by it
+	eyes = [204, 97],
+	sign = [251, 82], //the corner of its board
+	rockTop = [0, 72, 60, 54, 120, 34, 165, 14, 190, 0],
+	rockFoot = [320, 142, 290, 136, 253, 130, 150, 130, 100, 124, 60, 120, 0, 118],
+	mouth = [150, 130, 151, 108, 156, 86, 166, 66, 182, 52, 202, 46, 222, 50, 238, 62, 248, 82, 252, 106, 253, 130],
+	overhang = [186, 0, 196, 12, 214, 20, 236, 18, 256, 26, 276, 24, 294, 34, 306, 54, 304, 82, 309, 110, 315, 134, 320, 140, 320, 0],
+	//the boulders nearest to the camera: the outline, then the face that looks up at the sky and the one turned to the candle
+	boulders = [
+		{
+			outline: [0, 146, 14, 138, 34, 136, 52, 144, 64, 160, 70, 182, 66, 199, 0, 199],
+			top: [0, 146, 14, 138, 34, 136, 52, 144, 40, 153, 16, 152, 0, 157],
+			lit: [52, 144, 64, 160, 70, 182, 66, 199, 32, 199, 45, 176, 40, 153],
+			cracks: [[[16, 152], [22, 170], [18, 186]], [[45, 176], [54, 180]], [[30, 137], [34, 146], [40, 153]]]
+		},
+		{
+			outline: [320, 150, 300, 146, 274, 150, 252, 162, 240, 180, 236, 199, 320, 199],
+			top: [320, 150, 300, 146, 274, 150, 252, 162, 268, 167, 296, 161, 320, 162],
+			lit: [252, 162, 240, 180, 236, 199, 262, 199, 271, 181, 268, 167],
+			cracks: [[[296, 161], [290, 178], [298, 199]], [[271, 181], [282, 186]], [[284, 148], [288, 156], [296, 161]]]
+		}
+	],
+	//what stands by the flat stone is painted where it stood in front of the old cave, and moved
+	moved = (context, right, down, paint) => {
+		context.save();
+		context.translate(right, down);
+		paint();
+		context.restore();
+	};
 
 //Uvula's cave under Vyšehrad: skulls, a sign asking for gold, and Uvula, a human head on a spider's body
 export default {
 	name: 'Uvula\'s cave',
 	music: 'cave',
-	...streetRoom,
 	background: paintBackground,
+	walkArea: [74, 198, 76, 180, 96, 163, 126, 150, 148, 141, 152, 134, 163, 134, 163, 141, 268, 141, 270, 146, 250, 154, 228, 168,
+		224, 198],
+	scaling: { top: 134, topScale: 1, bottom: 198, bottomScale: 1.45 },
 	entries: {
-		map: { x: 30, y: 182, dir: 'E' }
+		map: { x: 140, y: 188, dir: 'N' }
 	},
 	onEnter: async g => {
 		if (!g.flag('uvulaWantsGold')) {
@@ -41,7 +75,13 @@ export default {
 		g.setFlag('uvulaWantsGem');
 	},
 	objects: [
-		sideExit('map', 'Prague', 'left', 'pragueMap'),
+		{
+			id: 'map',
+			name: 'Prague',
+			polygon: [72, 190, 226, 190, 226, 199, 72, 199],
+			walkTo: { x: 140, y: 195, dir: 'S' },
+			exit: { room: 'pragueMap' }
+		},
 		{
 			id: 'life',
 			baseline: 2,
@@ -50,11 +90,11 @@ export default {
 		{
 			id: 'cave',
 			name: 'Cave',
-			x: 120,
-			y: 70,
-			width: 80,
+			x: 152,
+			y: 48,
+			width: 100,
 			height: 80,
-			walkTo: { x: 160, y: 176, dir: 'N' },
+			walkTo: { x: stone[0], y: 144, dir: 'N' },
 			look: g => g.say('A cave under Vyšehrad. Something in there breathes. Slowly, like a miser.'),
 			interact: g => isOut(g) ? g.dialog('uvula') : fromTheDark(g),
 			useItem: {
@@ -64,11 +104,11 @@ export default {
 		{
 			id: 'stone',
 			name: 'Flat stone',
-			x: 130,
-			y: 150,
-			width: 60,
-			height: 10,
-			walkTo: { x: 160, y: 176, dir: 'N' },
+			x: stone[0] - 35,
+			y: stone[1] - 9,
+			width: 70,
+			height: 13,
+			walkTo: { x: stone[0], y: 144, dir: 'N' },
 			look: g => g.say(g.flag('goldLeft') ? 'My pile of gold. Well, his now.' : 'A flat stone in front of the cave, worn smooth. Things get left here.'),
 			interact: g => g.say(g.flag('goldLeft') ? 'It\'s his now. I\'d rather keep my fingers.' : 'Nothing on it. Yet.'),
 			useItem: {
@@ -77,26 +117,26 @@ export default {
 		},
 		{
 			id: 'pile',
-			baseline: 158,
+			baseline: stone[1] + 2,
 			visible: g => g.flag('goldLeft'),
-			draw: context => {
+			draw: context => moved(context, stone[0] - 160, stone[1] - 160, () => {
 				polygon(context, [126, 160, 146, 140, 174, 140, 194, 160], '#a8782a');
 				polygon(context, [134, 152, 148, 141, 172, 141, 186, 152], '#d0a038');
 				rect(context, 150, 144, 14, 3, '#f8e070');
 				rect(context, 168, 150, 10, 2, '#f8e070');
-			}
+			})
 		},
 		{
 			id: 'uvula',
 			name: 'Uvula',
-			x: 138,
-			y: 104,
+			x: stone[0] - 22,
+			y: stone[1] - 56,
 			width: 44,
 			height: 40,
-			baseline: 159,
+			baseline: stone[1] + 3,
 			visible: isOut,
-			draw: paintUvula,
-			walkTo: { x: 160, y: 176, dir: 'N' },
+			draw: (context, time) => moved(context, stone[0] - 160, stone[1] - 160, () => paintUvula(context, time)),
+			walkTo: { x: stone[0], y: 144, dir: 'N' },
 			look: g => g.say('Uvula. A human head on a spider\'s body, on a pile of gold. He takes it for granted, so I try to as well.'),
 			interact: g => g.dialog('uvula'),
 			useItem: {
@@ -106,57 +146,68 @@ export default {
 		{
 			id: 'tray',
 			name: 'Ice cube tray of jewels',
-			x: 206,
-			y: 150,
+			x: stone[0] + 40,
+			y: stone[1] - 4,
 			width: 20,
 			height: 8,
-			baseline: 159,
+			baseline: stone[1] + 3,
 			visible: g => isOut(g) && !g.flag('gaveDiamond'),
-			draw: context => {
+			draw: context => moved(context, stone[0] - 166, stone[1] - 154, () => {
 				rect(context, 206, 152, 20, 6, '#80c0e0');
+				rect(context, 206, 152, 20, 1, '#c0e4f4');
 				for (const [x, color] of [[208, '#e02040'], [212, '#20c040'], [216, '#4060e0'], [220, '#e0e040']])
 					rect(context, x, 153, 3, 3, color);
-			},
-			walkTo: { x: 210, y: 176, dir: 'N' },
+			}),
+			walkTo: { x: stone[0] + 50, y: 144, dir: 'N' },
 			look: g => g.say('An ice cube tray, one jewel in each compartment. Uvula\'s treasury, sorted.'),
 			interact: g => g.say('uvula', 'My treasury! Hands off!')
 		},
 		{
 			id: 'chest',
 			name: 'Treasure chest',
-			x: 204,
-			y: 140,
+			x: stone[0] + 38,
+			y: stone[1] - 15,
 			width: 24,
 			height: 18,
-			baseline: 159,
+			baseline: stone[1] + 3,
 			visible: g => g.flag('gaveDiamond'),
-			draw: context => {
+			draw: context => moved(context, stone[0] - 166, stone[1] - 155, () => {
 				rect(context, 204, 144, 24, 14, '#6a3a1a');
 				rect(context, 204, 140, 24, 5, '#8a4a2a');
 				rect(context, 204, 140, 24, 1, '#b08a78');
 				rect(context, 224, 140, 4, 18, '#3a2018');
 				rect(context, 214, 146, 4, 4, '#e0c040');
-			},
-			walkTo: { x: 210, y: 176, dir: 'N' },
+			}),
+			walkTo: { x: stone[0] + 50, y: 144, dir: 'N' },
 			look: g => g.say('A proper treasure chest, with velvet and a lock. The diamond is on top.')
 		},
 		{
 			id: 'sign',
 			name: 'Sign',
-			x: 226,
-			y: 96,
-			width: 40,
-			height: 20,
+			x: sign[0],
+			y: sign[1],
+			width: 42,
+			height: 21,
 			look: g => g.say('A sign: "GIVE GOLD." Below it, in smaller letters: "Or go."')
 		},
 		{
 			id: 'skulls',
 			name: 'Skulls',
-			x: 40,
-			y: 136,
-			width: 56,
-			height: 18,
+			x: 96,
+			y: 108,
+			width: 54,
+			height: 22,
 			look: g => g.say('Skulls. Visitors who came without gold, I suppose. Or plastic. I hope plastic.')
+		},
+		{
+			//the boulders nearest to the camera stand in front of everybody
+			id: 'boulders',
+			x: 0,
+			y: 0,
+			width: 320,
+			height: 200,
+			baseline: 1000,
+			picture: (context, width, height) => paintInFront(context, width, height, boulders.map(boulder => boulder.outline), paintBackground)
 		}
 	]
 };
@@ -245,199 +296,319 @@ function paintUvula(context, time) {
 	rect(context, 157, 121, 6, 1, '#7a3a2a');
 }
 
-//The evening under Vyšehrad: the sun has just set behind the rock on the right, so the face of the rock is in its own shadow,
-//cool and lit from above by the sky, warmer towards the afterglow on the right; the candle on the skulls is the only warm light
-//on the left, and the mouth is black.
+//The evening under Vyšehrad: the sun has set behind the rock, and the sky open on the left lights the tops of the stones coldly. The
+//one warm light is the candle on the skulls beside the mouth: it lights the rim of the mouth, the wall inside it, the trodden earth in
+//front and every edge of rock that is turned to it, up to the boulders by the camera and the rock that hangs over it.
 function paintBackground(context, width, height) {
-	blend(context, 0, 0, width, 32, ['#1c2050', '#383a6c', '#76587a', '#c87c70', '#eeac7c'], 32);
-	glow(context, 300, 28, 110, 30, '#f8b880', 0.5, 12);
-	for (const [x, y] of [[24, 4], [96, 9], [140, 3], [188, 7], [226, 2]])
+	blend(context, 0, 0, width, 84, ['#1c2050', '#383a6c', '#76587a', '#c87c70', '#eeac7c'], 32);
+	glow(context, 0, 74, 120, 40, '#f8b880', 0.5, 12);
+	for (const [x, y] of [[24, 4], [96, 9], [140, 3], [58, 22], [8, 30]])
 		rect(context, x, y, 1, 1, '#e8e4f0');
 
 	paintFortress(context);
-	paintRock(context, width);
+	paintRock(context);
 	paintMouth(context);
 	paintGround(context, width, height);
 	paintCastShadows(context, width, height);
-	paintSign(context);
 	paintSkulls(context);
+	paintSign(context);
+	paintStone(context);
+	paintOverhang(context);
+	boulders.forEach(boulder => paintBoulder(context, boulder));
 	finish(context, width, height, { light: '#f8c8a0', shade: '#161428', tone: 0.2, vignette: 0.45, colors: 192 });
 }
 
-//Vyšehrad on top of its rock: the walls, the trees and the two spires of the basilica against the evening, dark, with the afterglow
-//along their edges
+//paints only what falls into a shape
+function within(context, flat, paint) {
+	context.save();
+	context.beginPath();
+	for (let i = 0; i < flat.length; i += 2)
+		context.lineTo(flat[i], flat[i + 1]);
+
+	context.clip();
+	paint();
+	context.restore();
+}
+
+//a crack in the rock: dark, with the edge beside it catching the light
+function paintCrack(context, points, light) {
+	track(context, points, '#16131c', 1);
+	track(context, points.map(([x, y]) => [x + 1, y]), light, 1);
+}
+
+//Vyšehrad far away on top of its rock: the walls, the trees and the two spires of the basilica against the evening, dark, with the
+//afterglow along their edges
 function paintFortress(context) {
-	rect(context, 0, 24, 320, 8, '#2c2838');
-	for (let x = 0; x < 320; x += 8) {
-		rect(context, x, 22, 4, 2, '#2c2838');
-		rect(context, x, 22, 4, 1, fade('#d88a70', 0.3 + x / 640));
+	polygon(context, [0, 66, 60, 48, 120, 28, 120, 36, 60, 56, 0, 74], '#2c2838');
+	track(context, [[0, 66], [60, 48], [120, 28]], fade('#e89a78', 0.6), 1);
+	for (let x = 4; x < 118; x += 7)
+		rect(context, x, Math.round(64 - x * 0.31), 3, 2, '#2c2838');
+
+	for (const x of [30, 41]) {
+		rect(context, x, 34, 5, 26, '#24202e');
+		rect(context, x, 34, 1, 26, '#a86a60');
+		polygon(context, [x - 1, 35, x + 2.5, 20, x + 6, 35], '#1c1a26');
+		track(context, [[x + 2, 21], [x - 1, 34]], '#9a6260', 1);
 	}
 
-	for (const x of [58, 72]) {
-		rect(context, x, 6, 6, 20, '#24202e');
-		rect(context, x + 5, 6, 1, 20, '#8a5a60');
-		polygon(context, [x - 1, 7, x + 3, -6, x + 7, 7], '#1c1a26');
-		track(context, [[x + 4, -5], [x + 7, 6]], '#7a5260', 1);
-	}
-
-	rect(context, 54, 16, 28, 10, '#24202e');
-	rect(context, 54, 16, 28, 1, '#6a4a58');
-	for (const [x, wide] of [[120, 16], [150, 22], [200, 14], [250, 20], [290, 16]]) {
-		ellipse(context, x, 22, wide, 7, '#1c2228');
-		ellipse(context, x + 2, 21, wide - 2, 6, '#242a2e');
-		track(context, [[x + wide / 3, 16], [x + wide - 3, 19]], fade('#d89078', 0.25 + x / 640), 1);
+	rect(context, 27, 46, 22, 12, '#24202e');
+	rect(context, 27, 46, 22, 1, '#7a5260');
+	for (const [x, y, wide] of [[70, 43, 10], [92, 35, 12], [110, 29, 8]]) {
+		ellipse(context, x, y, wide, 6, '#1c2228');
+		ellipse(context, x - 1, y - 1, wide - 2, 5, '#242a2e');
+		track(context, [[x - wide + 2, y - 3], [x - 2, y - 6]], fade('#d89078', 0.5), 1);
 	}
 }
 
-//the rock: lit from the sky above and warmer towards the afterglow, layers whose ledges catch the light, cracks, moss and ivy
-function paintRock(context, width) {
-	blend(context, 0, 30, width, 126, ['#6c6478', '#545064', '#423e50', '#302c3a'], 24);
+//the rock: its layers run away to the left with it and their ledges catch the sky, slabs of it are turned to the light or away from
+//it, it pales into the evening far away and darkens towards the camera, and the candle warms it beside the mouth
+function paintRock(context) {
+	const rock = [...rockTop, 320, 0, ...rockFoot],
+		layer = (right, x) => 100 + (right - 100) * (x + 260) / 580 + Math.sin(x / 23 + right) * 2;
 
-	//it darkens towards the left, away from the afterglow, and warms towards the right
-	for (let x = 0; x < 90; x++)
-		rect(context, x, 30, 1, 126, fade('#14121c', 0.4 * (1 - x / 90)));
+	paintShaded(context, rock, ['#7a7088', '#625a72', '#4c465c', '#363244'], 24);
+	within(context, rock, () => {
+		for (const [flat, color] of [
+			[[104, 60, 150, 42, 160, 70, 150, 130, 100, 124, 96, 92], fade('#c0b0c8', 0.12)],
+			[[60, 54, 104, 60, 96, 92, 100, 124, 60, 120], fade('#14121c', 0.12)],
+			[[150, 28, 262, 22, 268, 40, 160, 44], fade('#14121c', 0.22)],
+			[[168, 6, 250, 0, 262, 22, 176, 28], fade('#c0b0c8', 0.08)],
+			[[254, 58, 296, 48, 304, 136, 256, 130], fade('#14121c', 0.2)],
+			[[0, 80, 58, 66, 62, 120, 0, 118], fade('#c0b0c8', 0.08)]
+		])
+			polygon(context, flat, color);
 
-	for (let x = 200; x < width; x++)
-		rect(context, x, 30, 1, 126, fade('#e8a080', 0.18 * (x - 200) / 120));
-
-	//each layer is lit on its top by the sky and dark under the one above it
-	for (const [y, bend] of [[44, 4], [62, -3], [84, 5], [106, -4], [128, 3]]) {
-		for (const [offset, color, alpha] of [[-2, '#16141e', 0.12], [-1, '#16141e', 0.25], [0, '#16141e', 0.5], [1, '#b0a6bc', 0.3],
-			[2, '#b0a6bc', 0.16], [3, '#b0a6bc', 0.07]]) {
-			track(context, [[0, y + offset], [80, y + bend + offset], [200, y - bend + offset], [width, y + bend + offset]],
-				fade(color, alpha), 1);
+		//each layer is lit on its top by the sky and dark under the one above it
+		for (const right of [-34, -4, 28, 62, 96, 124]) {
+			for (const [offset, color, alpha] of [[-2, '#16141e', 0.12], [-1, '#16141e', 0.25], [0, '#16141e', 0.5], [1, '#b8aec4', 0.34],
+				[2, '#b8aec4', 0.18], [3, '#b8aec4', 0.08]]) {
+				track(context, Array.from({ length: 17 }, (_, step) => [step * 20, layer(right, step * 20) + offset]), fade(color, alpha), 1);
+			}
 		}
-	}
 
-	for (const points of [[[30, 34], [40, 60], [34, 90]], [[280, 40], [270, 70], [284, 110], [276, 140]], [[96, 60], [104, 84]], [[226, 50], [218, 76]]]) {
-		track(context, points, '#1e1a26', 1);
-		track(context, points.map(([x, y]) => [x + 1, y]), fade('#c8a0a0', 0.25), 1);
-	}
+		for (let x = 0; x < 130; x++)
+			rect(context, x, 0, 1, 140, fade('#a07890', 0.3 * (1 - x / 130)));
 
-	speckle(context, 0, 32, width, 124, fade('#9a92a8', 0.5), 200, 101);
-	speckle(context, 0, 32, width, 124, fade('#1a1822', 0.5), 200, 102);
-	speckle(context, 0, 130, width, 26, '#34482e', 80, 103);
-	speckle(context, 0, 130, width, 26, fade('#6a8248', 0.6), 30, 109);
-	glow(context, 46, 132, 76, 46, '#f8b060', 0.5, 16);
+		for (let x = 226; x < 320; x++)
+			rect(context, x, 0, 1, 150, fade('#14121c', 0.4 * (x - 226) / 94));
+
+		speckle(context, 0, 0, 320, 142, fade('#a89eb4', 0.5), 220, 101);
+		speckle(context, 0, 0, 320, 142, fade('#1a1822', 0.5), 220, 102);
+		speckle(context, 0, 112, 320, 30, '#34482e', 90, 103);
+		speckle(context, 0, 112, 320, 30, fade('#6a8248', 0.6), 30, 109);
+		glow(context, candle[0] + 10, candle[1], 120, 84, '#f8a850', 0.45, 16);
+		glow(context, candle[0], candle[1] + 2, 44, 34, '#f8b860', 0.5, 14);
+	});
+	for (const points of [[[72, 52], [80, 78], [74, 104]], [[286, 30], [280, 64], [290, 100], [284, 130]], [[124, 40], [132, 66], [128, 84]],
+		[[262, 44], [256, 70]], [[96, 92], [104, 60]]])
+		paintCrack(context, points, fade('#d0a8a8', 0.3));
+
+	track(context, [[120, 34], [165, 14], [190, 0]], fade('#c8a0b0', 0.5), 1);
 }
 
-//the mouth: a rim worn pale where the sky falls on it, teeth of stone, a cobweb in the corner, and nothing at all inside
+//the mouth: a rim worn pale, warm where the candle shines on it, teeth of stone, roots, a cobweb in the corner; inside, the floor
+//winds away to the left behind the rock, and the candle reaches a little way along the wall on the right before the dark
 function paintMouth(context) {
-	ellipse(context, 160, 110, 54, 48, '#7a7288');
-	ellipse(context, 160, 112, 54, 48, '#4a4658');
-	rect(context, 106, 110, 108, 46, '#4a4658');
-	rect(context, 106, 110, 3, 46, '#5e586c');
-	rect(context, 211, 110, 3, 46, '#6a5c68');
-	ellipse(context, 160, 110, 50, 44, '#08070c');
-	rect(context, 110, 110, 100, 46, '#08070c');
-	ellipse(context, 160, 150, 44, 10, '#16141c');
-	ellipse(context, 160, 152, 40, 6, '#1e1a24');
-	for (let x = 120; x <= 200; x += 10) {
-		const y = Math.round(110 - 44 * Math.sqrt(1 - ((x - 160) / 50) ** 2)),
-			tip = x + (x % 20 ? 1 : -1);
+	const rim = mouth.map((value, i) => i % 2 ? 130 + (value - 130) * 1.07 : 201 + (value - 201) * 1.09),
+		wall = [253, 130, 252, 106, 248, 82, 238, 62, 222, 50, 213, 59, 223, 74, 230, 94, 232, 112, 231, 123],
+		inside = [150, 130, 253, 130, 231, 123, 212, 119, 190, 118, 170, 122];
 
-		polygon(context, [x - 4, y - 1, x + 4, y - 1, tip, y + 8 + x % 7], '#3e3a4a');
-		polygon(context, [x - 4, y - 1, x, y - 1, tip, y + 8 + x % 7], '#5e5870');
+	paintShaded(context, rim, ['#d09860', '#a8805c', '#787088', '#5c566c', '#4a4658'], 12, true);
+	polygon(context, mouth, '#08070c');
+	paintShaded(context, wall, ['#0c0a10', '#241a16', '#5a3e28', '#94683c'], 10, true);
+	within(context, wall, () => {
+		for (const y of [66, 84, 102, 118])
+			track(context, [[214, y + 3], [236, y], [254, y - 4]], fade('#0c0a10', 0.4), 1);
+
+		speckle(context, 212, 50, 42, 80, fade('#d8a060', 0.4), 40, 111);
+	});
+	paintShaded(context, inside, ['#0c0a10', '#2e2220', '#6a5240'], 8);
+	polygon(context, [182, 130, 236, 130, 222, 124, 204, 120, 186, 119, 174, 121, 188, 123, 196, 126], fade('#c8a888', 0.25));
+	polygon(context, [150, 130, 166, 130, 172, 122, 160, 124], fade('#f8b060', 0.25));
+	track(context, [[151, 108], [156, 86], [166, 66]], fade('#f8c080', 0.7), 1);
+	for (const [x, y, long, lean] of [[170, 63, 9, 1], [181, 54, 13, -1], [193, 49, 8, 1], [206, 47, 15, 1], [219, 50, 9, -1], [231, 57, 12, 1]]) {
+		polygon(context, [x - 4, y - 1, x + 4, y - 1, x + lean, y + long], '#3a3444');
+		polygon(context, [x - 4, y - 1, x, y - 1, x + lean, y + long], '#7a6258');
 		rect(context, x - 4, y - 1, 8, 1, '#8a8298');
 	}
 
-	for (const [x, long] of [[136, 14], [152, 22], [171, 16], [186, 10]]) {
-		track(context, [[x, 64 + Math.abs(x - 160) / 4], [x + 2, 70 + long], [x - 1, 76 + long]], '#2e2420', 1);
-		track(context, [[x - 1, 64 + Math.abs(x - 160) / 4], [x + 1, 70 + long]], fade('#a88870', 0.4), 1);
+	for (const [x, long] of [[178, 14], [196, 22], [213, 16], [228, 10]]) {
+		track(context, [[x, 40 + Math.abs(x - 202) / 4], [x + 2, 46 + long], [x - 1, 52 + long]], '#2e2420', 1);
+		track(context, [[x - 1, 40 + Math.abs(x - 202) / 4], [x + 1, 46 + long]], fade('#c89868', 0.5), 1);
 	}
 
-	speckle(context, 110, 58, 100, 14, '#2e4a2a', 90, 104);
-	speckle(context, 110, 58, 100, 10, fade('#6a8a4a', 0.7), 40, 110);
-	speckle(context, 104, 66, 20, 30, '#2e4a2a', 30, 105);
-	for (const [x, y] of [[112, 124], [124, 136], [134, 118]])
-		track(context, [[112, 100], [x, y + 4]], fade('#e0d0d8', 0.3), 1);
+	speckle(context, 152, 34, 100, 14, '#2e4a2a', 90, 104);
+	speckle(context, 152, 34, 100, 10, fade('#6a8a4a', 0.7), 40, 110);
+	speckle(context, 144, 44, 20, 30, '#2e4a2a', 30, 105);
+	for (const [x, y] of [[156, 104], [166, 114], [176, 96]])
+		track(context, [[154, 80], [x, y + 4]], fade('#e0d0d8', 0.3), 1);
 
-	track(context, [[112, 112], [120, 116], [124, 108]], fade('#e0d0d8', 0.3), 1);
-	track(context, [[112, 124], [124, 126], [130, 114]], fade('#e0d0d8', 0.3), 1);
-	paintShaded(context, [128, 152, 192, 152, 198, 158, 122, 158], ['#9a92a8', '#7a748a', '#625c70'], 6);
-	rect(context, 128, 152, 64, 1, '#b4aabc');
-	rect(context, 122, 158, 76, 2, '#3a3646');
-	track(context, [[140, 154], [156, 155], [170, 153]], '#4e485c', 1);
-	speckle(context, 124, 152, 20, 6, '#3e5a34', 14, 106);
-	ellipse(context, 176, 155, 6, 2, fade('#e0b030', 0.3));
+	track(context, [[154, 92], [162, 96], [166, 88]], fade('#e0d0d8', 0.3), 1);
+	track(context, [[155, 104], [166, 106], [172, 94]], fade('#e0d0d8', 0.3), 1);
 }
 
-//the shadows of the sign, the skulls and the flat stone, soft in the light of the evening, laid away from the afterglow and the candle
-function paintCastShadows(context, width, height) {
-	paintShadows(context, width, height, [
-		[222, 102, 260, 102, 260, 122, 222, 122],
-		[238, 160, 244, 156, 247, 156, 242, 161],
-		[118, 160, 198, 160, 202, 164, 112, 164],
-		[50, 155, 100, 155, 108, 159, 58, 159],
-		[0, 153, 106, 153, 106, 157, 0, 157],
-		[214, 153, width, 153, width, 157, 214, 157]
-	], '#100e18', 0.3);
-}
-
-//the sign on its crooked post, lit by the afterglow from the right
-function paintSign(context) {
-	track(context, [[246, 156], [244, 116]], '#3a2a1e', 3);
-	track(context, [[247, 156], [245, 116]], '#8a6048', 1);
-	paintShaded(context, [226, 96, 266, 96, 266, 116, 226, 116], ['#9a8a78', '#c0a888', '#e0c49a'], 10, true);
-	rect(context, 226, 96, 40, 1, '#f0d8b0');
-	rect(context, 265, 96, 1, 20, '#f8dcb0');
-	rect(context, 226, 114, 40, 2, '#6a5a50');
-	rect(context, 226, 102, 40, 1, fade('#5a4a40', 0.5));
-	rect(context, 226, 109, 40, 1, fade('#5a4a40', 0.5));
-	smallLettering(context, 'GIVE GOLD', 229, 99, '#7a2418');
-	smallLettering(context, 'OR GO', 237, 108, '#7a2418');
-	rect(context, 228, 98, 1, 1, '#2a2a2a');
-	rect(context, 263, 98, 1, 1, '#2a2a2a');
-}
-
-//the visitors who came without gold: skulls with their jaws, bones, a soldier's helmet and a candle end, lit by the candle from the left
-function paintSkulls(context) {
-	track(context, [[38, 152], [58, 147]], '#d8c4a0', 2);
-	track(context, [[40, 147], [56, 153]], '#c0aa88', 2);
-	track(context, [[78, 154], [98, 151]], '#a8947c', 2);
-	for (let x = 44; x < 96; x += 12) {
-		const near = 1 - (x - 44) / 60;
-		ellipse(context, x, 146, 5, 5, '#a89480');
-		ellipse(context, x - 1, 145, 4, 4, '#e0c8a0');
-		ellipse(context, x - 2, 144, 2, 2, fade('#fff0c8', near));
-		rect(context, x - 3, 150, 6, 3, '#c8b494');
-		rect(context, x + 1, 150, 2, 3, '#8a7868');
-		rect(context, x - 3, 145, 2, 2, '#2a2220');
-		rect(context, x + 1, 145, 2, 2, '#2a2220');
-		rect(context, x - 1, 148, 1, 2, '#2a2220');
-		for (let tooth = -2; tooth < 3; tooth += 2)
-			rect(context, x + tooth, 152, 1, 1, '#2a2220');
-	}
-
-	ellipse(context, 68, 143, 7, 4, '#3e4a32');
-	ellipse(context, 66, 142, 4, 2, '#6a7448');
-	rect(context, 61, 143, 14, 2, '#2e3826');
-	track(context, [[90, 141], [93, 144]], '#2a2220', 1);
-	rect(context, 43, 137, 3, 5, '#f8f0d8');
-	rect(context, 45, 137, 1, 5, '#c8b8a0');
-}
-
-//bare earth trodden to the stone, cool in the evening, warm by the candle, with weeds, pebbles and a coin somebody dropped
+//bare earth, cool in the evening and warm by the candle: the path trodden pale climbs between the boulders to the mouth, with weeds
+//and pebbles beside it and a coin somebody dropped
 function paintGround(context, width, height) {
-	blend(context, 0, streetFloor, width, height - streetFloor, ['#5a4a50', '#463a40', '#30282e'], 16);
-	speckle(context, 0, streetFloor, width, height - streetFloor, fade('#9a8a90', 0.3), 260, 107);
-	speckle(context, 0, streetFloor, width, height - streetFloor, fade('#1a1418', 0.3), 260, 108);
-	polygon(context, [124, 160, 196, 160, 230, height, 90, height], fade('#a89aa8', 0.15));
-	glow(context, 50, 162, 80, 22, '#f8b060', 0.4, 16);
-	glow(context, 320, 170, 80, 30, '#e8a080', 0.15, 16);
-	for (const [x, y] of [[20, 164], [70, 180], [104, 160], [236, 166], [280, 186], [300, 162], [44, 194]]) {
+	const path = [152, 131, 268, 131, 274, 141, 252, 153, 230, 169, 226, height, 70, height, 74, 179, 94, 162, 124, 149, 148, 140];
+
+	paintShaded(context, [...rockFoot, 0, height, width, height], ['#5e4c50', '#4a3c42', '#362c32', '#2a2228'], 16);
+	polygon(context, [0, 118, 60, 120, 100, 124, 150, 130, 124, 149, 94, 162, 74, 179, 70, height, 0, height], fade('#22301e', 0.45));
+	polygon(context, [268, 131, 290, 136, 320, 142, 320, height, 226, height, 230, 169, 252, 153, 274, 141], fade('#1a1620', 0.4));
+	polygon(context, path, fade('#b8a8b0', 0.2));
+	polygon(context, [170, 139, 232, 139, 214, 160, 196, height, 110, height, 116, 176, 140, 158], fade('#c8b8b8', 0.12));
+	speckle(context, 0, 118, width, height - 118, fade('#9a8a90', 0.3), 300, 107);
+	speckle(context, 0, 118, width, height - 118, fade('#1a1418', 0.3), 300, 108);
+	glow(context, 136, 136, 110, 26, '#f8a850', 0.5, 16);
+	for (const [x, y] of [[20, 132], [50, 128], [88, 136], [62, 150], [286, 144], [306, 150], [244, 160], [84, 170], [300, 168]]) {
 		track(context, [[x, y], [x - 3, y - 6]], '#2e4228', 1);
-		track(context, [[x, y], [x + 1, y - 8]], '#4a6038', 1);
+		track(context, [[x, y], [x + 1, y - 8]], '#56703e', 1);
 		track(context, [[x, y], [x + 4, y - 5]], '#2e4228', 1);
 	}
 
-	for (const [x, y] of [[60, 170], [130, 190], [220, 182], [260, 172]]) {
-		ellipse(context, x, y, 3, 1, '#6a6070');
-		rect(context, x - 1, y - 1, 3, 1, '#a49aac');
+	for (const [x, y, wide] of [[118, 154, 4], [100, 166, 5], [236, 172, 5], [258, 154, 4], [82, 184, 6], [150, 172, 3], [204, 186, 4],
+		[36, 128, 7], [296, 140, 6]]) {
+		ellipse(context, x, y, wide, Math.ceil(wide / 2), '#3a3444');
+		ellipse(context, x - 1, y - 1, wide - 1, Math.ceil(wide / 2) - 1, '#6e6680');
+		rect(context, x - wide + 2, y - Math.ceil(wide / 2), wide, 1, x < 200 ? '#b0a6bc' : '#d09a70');
 	}
 
-	ellipse(context, 204, 172, 2, 1, '#e0b030');
-	rect(context, 203, 171, 1, 1, '#fff0a0');
+	ellipse(context, 222, 152, 2, 1, '#e0b030');
+	rect(context, 221, 151, 1, 1, '#fff0a0');
+}
+
+//the shadows the candle throws away from itself: of the skulls, the flat stone, the sign and the boulders
+function paintCastShadows(context, width, height) {
+	paintShadows(context, width, height, [
+		[150, 124, 158, 130, 150, 132, 142, 128],
+		[stone[0] - 30, stone[1] + 1, stone[0] + 36, stone[1] + 1, stone[0] + 46, stone[1] + 6, stone[0] - 26, stone[1] + 6],
+		[sign[0] + 19, 135, sign[0] + 22, 133, sign[0] + 44, 138, sign[0] + 42, 141],
+		[52, 144, 64, 160, 70, 182, 66, 199, 78, 199, 80, 180, 72, 160],
+		[252, 162, 240, 180, 236, 199, 226, 199, 230, 178, 244, 162]
+	], '#100e18', 0.35);
+}
+
+//the visitors who came without gold: skulls with their jaws, bones, a soldier's helmet, and the candle on the first of them
+function paintSkulls(context) {
+	const [x0, y0] = [candle[0], candle[1] + 12];
+	track(context, [[x0 - 6, y0 + 6], [x0 + 12, y0 + 2]], '#d8c4a0', 2);
+	track(context, [[x0 - 4, y0 + 1], [x0 + 10, y0 + 7]], '#c0aa88', 2);
+	track(context, [[x0 + 30, y0 + 9], [x0 + 48, y0 + 7]], '#a8947c', 2);
+	for (let skull = 0; skull < 4; skull++) {
+		const x = x0 + skull * 12,
+			y = y0 + skull * 1.5,
+			near = 1 - skull / 5;
+
+		ellipse(context, x, y, 5, 5, '#8a6e58');
+		ellipse(context, x - 1, y - 1, 4, 4, '#e8c898');
+		ellipse(context, x - 2, y - 2, 2, 2, fade('#fff0c8', near));
+		rect(context, x - 3, y + 4, 6, 3, '#c8a884');
+		rect(context, x + 1, y + 4, 2, 3, '#7a6050');
+		rect(context, x - 3, y - 1, 2, 2, '#2a2220');
+		rect(context, x + 1, y - 1, 2, 2, '#2a2220');
+		rect(context, x - 1, y + 2, 1, 2, '#2a2220');
+		for (let tooth = -2; tooth < 3; tooth += 2)
+			rect(context, x + tooth, y + 6, 1, 1, '#2a2220');
+	}
+
+	ellipse(context, x0 + 24, y0, 7, 4, '#3e4a32');
+	ellipse(context, x0 + 22, y0 - 1, 4, 2, '#7a8450');
+	rect(context, x0 + 17, y0, 14, 2, '#2e3826');
+	rect(context, candle[0] - 1, candle[1] + 2, 3, 6, '#f8f0d8');
+	rect(context, candle[0] + 1, candle[1] + 2, 1, 6, '#c8b8a0');
+	rect(context, candle[0] - 2, candle[1] + 7, 5, 1, '#f8f0d8');
+}
+
+//the sign on its crooked post, lit by the candle from the left
+function paintSign(context) {
+	const x = sign[0];
+	track(context, [[x + 22, 137], [x + 20, 100]], '#2a1e18', 3);
+	track(context, [[x + 21, 137], [x + 19, 100]], '#b0784c', 1);
+	rect(context, x, 82, 2, 21, '#e8b880');
+	paintShaded(context, [x + 2, 82, x + 42, 82, x + 42, 102, x + 2, 102], ['#d8b488', '#b09878', '#8a7c70'], 10, true);
+	rect(context, x + 2, 82, 40, 1, '#f0d8b0');
+	rect(context, x + 2, 100, 40, 2, '#5a4a48');
+	rect(context, x + 2, 88, 40, 1, fade('#5a4a40', 0.5));
+	rect(context, x + 2, 95, 40, 1, fade('#5a4a40', 0.5));
+	smallLettering(context, 'GIVE GOLD', x + 5, 85, '#7a2418');
+	smallLettering(context, 'OR GO', x + 13, 94, '#7a2418');
+	rect(context, x + 4, 84, 1, 1, '#2a2a2a');
+	rect(context, x + 39, 84, 1, 1, '#2a2a2a');
+}
+
+//the flat stone in front of the mouth, worn smooth: its top catches the sky, the end towards the candle is warm
+function paintStone(context) {
+	const [x, y] = stone;
+	paintShaded(context, [x - 28, y - 8, x + 28, y - 8, x + 35, y, x - 35, y], ['#8c84a0', '#a69eb4', '#948ca4'], 6);
+	paintShaded(context, [x - 35, y, x + 35, y, x + 34, y + 4, x - 34, y + 4], ['#b88860', '#6a6078', '#4a4458', '#3a3646'], 8, true);
+	track(context, [[x - 28, y - 8], [x + 28, y - 8]], '#c8c0d0', 1);
+	track(context, [[x - 28, y - 8], [x - 35, y]], '#e0a870', 1);
+	track(context, [[x - 18, y - 5], [x - 2, y - 4], [x + 12, y - 6]], '#5c566c', 1);
+	speckle(context, x - 32, y - 6, 16, 6, '#3e5a34', 12, 106);
+	ellipse(context, x + 14, y - 3, 6, 2, fade('#e0b030', 0.3));
+}
+
+//the rock that hangs over the camera, with its teeth and the roots that hang out of it: dark, its faces that look down a little warm
+//from the candle, and its edge lit
+function paintOverhang(context) {
+	const edge = [];
+	for (let i = 0; i < overhang.length - 2; i += 2)
+		edge.push([overhang[i], overhang[i + 1]]);
+
+	paintShaded(context, overhang, ['#2c2838', '#221e2c', '#1a1722'], 10);
+	within(context, overhang, () => {
+		//the faces that look down at the candle are warmer towards their lower edges
+		for (const flat of [[186, 0, 196, 12, 214, 20, 236, 18, 244, 6, 230, 0], [236, 18, 256, 26, 276, 24, 284, 10, 262, 2, 244, 6],
+			[276, 24, 294, 34, 306, 54, 313, 38, 302, 16, 284, 10], [306, 54, 304, 82, 309, 110, 315, 134, 320, 140, 320, 70, 313, 38]])
+			paintShaded(context, flat, ['#241f2c', '#32283a', '#4c3a3c', '#6a4c40'], 10);
+
+		for (const y of [8, 30, 56, 86, 114])
+			track(context, [[180, y - 6], [250, y], [320, y + 8]], fade('#0e0c14', 0.35), 1);
+
+		speckle(context, 186, 0, 134, 140, fade('#8a7468', 0.5), 120, 112);
+		speckle(context, 186, 0, 134, 140, fade('#0e0c14', 0.6), 120, 113);
+	});
+	for (const points of [[[244, 6], [236, 18]], [[284, 10], [276, 24]], [[313, 38], [306, 54]], [[230, 0], [244, 6], [262, 2]],
+		[[302, 16], [313, 38], [320, 70]]])
+		paintCrack(context, points, fade('#b08868', 0.35));
+
+	for (const [x, y, long, lean] of [[226, 19, 13, -2], [266, 25, 15, 2], [246, 22, 7, 1]]) {
+		polygon(context, [x - 5, y, x + 5, y, x + lean, y + long], '#2a2634');
+		polygon(context, [x - 5, y, x - 1, y, x + lean, y + long], '#8a6650');
+	}
+
+	track(context, edge, fade('#e8a870', 0.75), 1);
+	for (const points of [[[206, 17], [204, 32], [207, 44], [205, 52]], [[240, 19], [242, 34]], [[256, 26], [254, 44], [258, 58], [256, 66]],
+		[[284, 30], [285, 48], [282, 56]], [[214, 20], [216, 28]]]) {
+		track(context, points, '#2a1e18', 1);
+		track(context, points.map(([x, y]) => [x - 1, y]), fade('#c08858', 0.6), 1);
+	}
+}
+
+//a boulder by the camera: the face that looks up is lit coldly by the sky, the one turned to the candle warmly, the rest is in shade,
+//with cracks, moss, and its edges lit
+function paintBoulder(context, { outline, top, lit, cracks }) {
+	const left = outline[0] < 160,
+		points = flat => Array.from({ length: flat.length / 2 }, (_, i) => [flat[i * 2], flat[i * 2 + 1]]),
+		xs = outline.filter((_, i) => i % 2 === 0),
+		from = Math.min(...xs);
+
+	paintShaded(context, outline, ['#5a546c', '#474258', '#343042', '#262230'], 12);
+	paintShaded(context, lit, left ? ['#4a4050', '#62505a', '#86685a'] : ['#86685a', '#62505a', '#4a4050'], 10, true);
+	paintShaded(context, top, ['#a69eb8', '#8e86a4', '#7a7290'], 8);
+	within(context, outline, () => {
+		speckle(context, from, 136, 90, 64, fade('#c0b8cc', 0.2), 60, left ? 114 : 115);
+		speckle(context, from, 136, 90, 64, fade('#14121c', 0.3), 60, left ? 116 : 117);
+		for (let y = 186; y < 200; y += 3)
+			rect(context, from, y, 90, 200 - y, fade('#14121c', 0.12));
+	});
+	within(context, top, () => {
+		speckle(context, from, 136, 90, 30, '#3e5a34', 50, left ? 118 : 119);
+		speckle(context, from, 136, 90, 30, fade('#7a9a52', 0.8), 24, left ? 120 : 121);
+	});
+	cracks.forEach(crack => paintCrack(context, crack, fade('#c8b8c8', 0.4)));
+	track(context, points(top).slice(0, 4), '#d0c8dc', 1);
+	track(context, points(lit).slice(0, left ? 4 : 3), fade('#f0b078', 0.8), 1);
 }
 
 //a bat crosses the evening, a crow nods on the sign, water drips in the mouth, the candle burns,
@@ -449,31 +620,31 @@ function paintLife(context, time, g) {
 		flame = Math.floor(time / 140) % 2;
 
 	if (flight < 5000) {
-		const x = Math.round(340 - flight / 14),
-			y = Math.round(16 + Math.sin(flight / 300) * 6),
+		const x = Math.round(180 - flight / 26),
+			y = Math.round(8 + flight / 160 + Math.sin(flight / 300) * 5),
 			flap = Math.floor(flight / 110) % 2 ? -2 : 1;
 
 		rect(context, x, y, 2, 2, '#1a1a20');
 		track(context, [[x - 4, y + flap], [x, y], [x + 5, y + flap]], '#1a1a20', 1);
 	}
 
-	rect(context, 250, 90 + nod, 7, 4, '#1a1a1a');
-	rect(context, 255, 88 + nod * 2, 3, 3, '#1a1a1a');
-	rect(context, 258, 89 + nod * 2, 2, 1, '#6a6a6a');
-	rect(context, 247, 92, 4, 2, '#1a1a1a');
-	rect(context, 253, 94, 1, 2, '#3a3a3a');
+	rect(context, sign[0] + 26, 76 + nod, 7, 4, '#1a1a1a');
+	rect(context, sign[0] + 31, 74 + nod * 2, 3, 3, '#1a1a1a');
+	rect(context, sign[0] + 34, 75 + nod * 2, 2, 1, '#6a6a6a');
+	rect(context, sign[0] + 23, 78, 4, 2, '#1a1a1a');
+	rect(context, sign[0] + 29, 80, 1, 2, '#3a3a3a');
 	if (drop < 800)
-		rect(context, 150, Math.round(76 + (drop / 800) ** 2 * 74), 1, 2, '#8aa8c0');
+		rect(context, 190, Math.round(56 + (drop / 800) ** 2 * 66), 1, 2, '#8aa8c0');
 
-	rect(context, 44, 134 - flame, 1, 3 + flame, '#f8c040');
-	glow(context, 44, 135, 8, 7, '#f8c040', 0.35, 12);
+	rect(context, candle[0], candle[1] - 1 - flame, 1, 3 + flame, '#f8c040');
+	glow(context, candle[0], candle[1], 9, 8, '#f8c040', 0.35, 12);
 	if (g.flag('goldLeft'))
-		rect(context, 140 + Math.floor(time / 500) * 17 % 40, 144 + Math.floor(time / 500) * 5 % 12, 1, 1, '#fff8c0');
+		rect(context, stone[0] - 20 + Math.floor(time / 500) * 17 % 40, stone[1] - 16 + Math.floor(time / 500) * 5 % 12, 1, 1, '#fff8c0');
 
 	if (!isOut(g) && time % 4100 > 200) {
-		rect(context, 152, 118, 3, 2, '#e8d040');
-		rect(context, 165, 118, 3, 2, '#e8d040');
-		rect(context, 153, 118, 1, 2, '#1a1a1a');
-		rect(context, 166, 118, 1, 2, '#1a1a1a');
+		rect(context, eyes[0], eyes[1], 3, 2, '#e8d040');
+		rect(context, eyes[0] + 13, eyes[1], 3, 2, '#e8d040');
+		rect(context, eyes[0] + 1, eyes[1], 1, 2, '#1a1a1a');
+		rect(context, eyes[0] + 14, eyes[1], 1, 2, '#1a1a1a');
 	}
 }

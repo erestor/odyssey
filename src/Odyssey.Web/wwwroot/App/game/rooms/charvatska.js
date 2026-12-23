@@ -3,16 +3,24 @@ import { paintLineNumber, paintPuddles, paintTrolleybus, rain, trolleybusComing,
 import { area, outline, paintChimneySmoke, paintDuskCloud, paintOn, paintShaded, paintShadows, shadeOn } from '../view.js';
 
 //Charvatská runs up to Slovanské náměstí, where it vanishes between the trees of the park. The houses on the left run along the street:
-//along counts in lengths of the old lady's house, up in heights of it. The wing of the grammar school closes their row.
+//along counts in lengths of the old lady's house, up in heights of it and back in depths of it, from its front to the wall at its back.
+//The wing of the grammar school closes their row.
 const far = { x: 288, y: 104 },
-	row = (along, up = 0) => {
-		const near = 244 / (1 + 1.1 * along);
-		return [far.x - near, far.y + near * (0.27 - 0.635 * up)];
+	row = (along, up = 0, back = 0) => {
+		const near = 212 / (1 + 1.1 * along);
+		return [far.x - near * (1 + 0.63 * back), far.y + near * (0.27 - 0.67 * up)];
 	},
-	otherRow = (along, up = 0) => {
+	otherRow = (along, up = 0, back = 0) => {
 		const near = 212 / (1 + along);
-		return [far.x + near * 0.58, far.y + near * (0.31 - 0.73 * up)];
+		return [far.x + near * (0.58 + 0.4 * back), far.y + near * (0.31 - 0.73 * up)];
 	},
+	pitch = 0.47, //how much higher than its eaves the ridge of a roof is, which runs over the middle of a house
+	//the slope of a roof that is turned to the street, over the walls so tall of a house in a row, as a flat list
+	slopeOf = (surface, from, to, tall) =>
+		[...surface(from, tall + pitch, 0.5), ...surface(to, tall + pitch, 0.5), ...surface(to, tall, -0.03), ...surface(from, tall, -0.03)],
+	//the end wall of such a house with its gable, which faces the camera
+	gableOf = (surface, at, tall) =>
+		[...surface(at, 0, 1), ...surface(at, tall, 1), ...surface(at, tall + pitch, 0.5), ...surface(at, tall), ...surface(at)],
 	//a place on the ground so many pixels under the horizon, across from the middle of the road (the kerbs are at -1 and 0.95)
 	ground = (across, down) => [far.x + across * down, far.y + down],
 	autumn = ['#8a4a20', '#b0642a', '#c88830', '#d8a840'],
@@ -31,7 +39,7 @@ const shadow = '#2a2440', //what the shadows of the low sun lean to
 export default {
 	name: 'Charvatská',
 	music: 'brno',
-	walkArea: [0, 178, 44, 178, 72, 174, 104, 165, 134, 156, 160, 149, 240, 149, 191, 199, 0, 199],
+	walkArea: [0, 173, 76, 173, 104, 165, 134, 156, 160, 149, 240, 149, 191, 199, 0, 199],
 	scaling: { top: 149, topScale: 0.82, bottom: 199, bottomScale: 1.06 },
 	background: paintBackground,
 	entries: {
@@ -84,7 +92,7 @@ export default {
 			...area(row, 0.1, 0.27, 0, 0.42),
 			baseline: 1,
 			draw: (context, time, g) => atHome(g) ? paintHall(context) : paintDoor(context),
-			walkTo: { x: 90, y: 173, dir: 'N' },
+			walkTo: { x: 112, y: 167, dir: 'N' },
 			look: g => g.say('The house Shadow named. Lace curtains and geraniums. Very piratical.'),
 			interact: async g => {
 				g.sound('locked');
@@ -95,7 +103,7 @@ export default {
 			id: 'bell',
 			name: 'Bell',
 			...area(row, 0.31, 0.37, 0.22, 0.34),
-			walkTo: { x: 116, y: 167, dir: 'N' },
+			walkTo: { x: 138, y: 160, dir: 'N' },
 			look: g => g.say('A bell with a crocheted cover.'),
 			interact: ring
 		},
@@ -146,7 +154,6 @@ function paintBackground(context, width, height) {
 
 	paintShadows(context, width, height, castShadows(), shadow, 0.45);
 	paintFarHouses(context, width, height);
-	paintGarden(context);
 	paintHouse(context);
 	paintBench(context);
 	paintPoles(context);
@@ -251,9 +258,14 @@ function paintFarHouses(context, width, height) {
 		[otherRow, 3.3, 4.4, 1.25, '#d8b4a0', '#ccaa98', '#a85040', 3, 3],
 		[otherRow, 2.1, 3.3, 1.12, '#ecd09c', '#e0c294', '#bc6040', 2, 4]
 	]) {
-		const lit = surface === otherRow;
+		const lit = surface === otherRow,
+			slope = slopeOf(surface, from, to, tall);
+
+		polygon(context, gableOf(surface, from, tall), lit ? shade : wall);
 		shadeOn(context, surface, from, to, 0, tall, lit ? [shade, wall] : [wall, shade], 8, true);
-		paintOn(context, surface, from, to, tall, tall + 0.24, roof);
+		polygon(context, slope, roof);
+		track(context, [surface(from, tall + pitch, 0.5), surface(to, tall + pitch, 0.5)], lit ? '#f0b088' : '#c08870', 1);
+		track(context, [surface(from, tall + pitch, 0.5), surface(from, tall, -0.03)], lit ? '#f0b088' : '#c08870', 1);
 		paintOn(context, surface, from, to, tall - 0.04, tall, lit ? '#f8ecd0' : '#d4ccb8');
 		paintOn(context, surface, from, to, tall - 0.08, tall - 0.04, fade(shadow, 0.2));
 		paintOn(context, surface, from, to, 0, 0.1, '#7c7670');
@@ -271,7 +283,7 @@ function paintFarHouses(context, width, height) {
 		}
 
 		if (!lit)
-			inShade.push(outline(surface, from, to, 0, tall + 0.24));
+			inShade.push(outline(surface, from, to, 0, tall), slope);
 	}
 
 	paintShadows(context, width, height, inShade, '#2a2a58', 0.32);
@@ -306,73 +318,74 @@ function paintCar(context, down, color) {
 	rect(context, middle - 2, foot - 4, 4, 1, '#d0d0d8');
 }
 
-//beside the house: a wall with a green gate, and the pear tree behind it, both facing the sun
-function paintGarden(context) {
-	const random = seeded(3);
-	rect(context, 7, 96, 3, 50, '#4a3a2a');
-	rect(context, 7, 96, 1, 50, '#8a6a48');
-	for (const [x, y, wide, tall] of [[5, 84, 18, 22], [0, 100, 12, 16], [13, 104, 10, 12]]) {
-		ellipse(context, x, y, wide, tall, '#7a8034');
-		ellipse(context, x - Math.round(wide / 4), y - Math.round(tall / 4), Math.round(wide * 0.6), Math.round(tall * 0.6), '#9c9c40');
-	}
-
-	for (let leaf = 0; leaf < 60; leaf++)
-		rect(context, Math.floor(random() * 20), Math.floor(64 + random() * 50), 2, 1, leaf % 3 ? '#e0c050' : '#586824');
-
-	blend(context, 0, 136, 20, 36, ['#d8c4a0', '#c4b08c', '#a8987c'], 8);
-	rect(context, 0, 134, 20, 3, '#a45a44');
-	rect(context, 0, 134, 20, 1, '#d08868');
-	rect(context, 0, 137, 20, 2, fade(shadow, 0.3));
-	rect(context, 1, 136, 14, 36, '#3c5c44');
-	for (let x = 2; x < 14; x += 3) {
-		rect(context, x, 137, 2, 34, '#5c8460');
-		rect(context, x, 137, 1, 34, '#7ca478');
-	}
-
-	rect(context, 1, 136, 14, 3, fade(shadow, 0.3));
-	rect(context, 1, 144, 14, 2, '#2c4434');
-	rect(context, 1, 162, 14, 2, '#2c4434');
-	rect(context, 12, 152, 2, 3, '#e8c858');
-}
-
 //the old lady's house: the gable to us and the front along the street, clean, kept and as ordinary as they come.
-//The gable faces the sun; the front, with its door, windows and bell, is in shade
+//The gable faces the sun; the front, with its door, windows and bell, and the slope of the roof over it are in shade
 function paintHouse(context) {
-	const [cornerX, foot] = row(0),
-		eaves = Math.round(row(0, 1)[1]);
+	const [cornerX, foot] = row(0).map(Math.round),
+		level = up => Math.round(row(0, up)[1]),
+		random = seeded(3);
 
-	//the gable with its attic window
-	paintShaded(context, [18, foot, 18, eaves, 31, -6, cornerX, eaves, cornerX, foot], ['#f8e0b0', '#eed4a4', '#dcc094'], 12);
-	glow(context, 24, 60, 30, 50, '#f8dcac', 0.3, 12);
-	rect(context, 18, foot - 14, 26, 14, '#a89a84');
+	//the gable, which runs out of the picture on the left: plaster in the sun over a stone base, a patch where it fell off,
+	//two windows and a creeper that has turned red
+	paintShaded(context, gableOf(row, 0, 1), ['#f8e0b0', '#eed4a4', '#dcc094'], 12);
+	glow(context, 34, 74, 46, 60, '#f8dcac', 0.3, 12);
+	rect(context, 0, foot - 14, cornerX, 14, '#a89a84');
 	for (let y = foot - 13; y < foot - 2; y += 5) {
-		for (let x = 19 + y % 2 * 3; x < 42; x += 6) {
+		for (let x = 1 + y % 2 * 3; x < cornerX - 2; x += 6) {
 			rect(context, x, y, 5, 4, '#c0b29a');
 			rect(context, x, y, 5, 1, '#d8cab0');
 		}
 	}
-	rect(context, 26, 18, 11, 17, '#fcf0d8');
-	rect(context, 28, 20, 7, 13, '#48546c');
-	rect(context, 28, 20, 3, 6, '#8a9cb8');
-	rect(context, 31, 20, 1, 13, '#fcf0d8');
-	rect(context, 28, 26, 7, 1, '#fcf0d8');
-	rect(context, 37, 19, 1, 17, fade(shadow, 0.25));
-	track(context, [[15, eaves + 4], [31, -7], [46, eaves]], '#9a4a30', 3);
-	track(context, [[14, eaves + 3], [30, -8]], '#d08060', 1);
-	track(context, [[17, eaves + 6], [31, -4], [44, eaves + 2]], fade(shadow, 0.3), 1);
-	polygon(context, [27, 70, 33, 72, 32, 84, 25, 80], '#b87458');
-	for (const y of [73, 77, 81])
-		rect(context, 26, y, 6, 1, fade('#5a2814', 0.3));
+	rect(context, 0, foot - 16, cornerX, 2, '#fcecc8');
+	rect(context, 0, level(0.5), cornerX, 3, '#fcecc8');
+	rect(context, 0, level(0.5) + 3, cornerX, 1, fade(shadow, 0.25));
+	paintGableWindow(context, 38, level(0.85), level(0.62));
+	paintGableWindow(context, 38, level(0.43), level(0.2));
+	polygon(context, [14, 86, 24, 84, 28, 92, 25, 101, 15, 99, 11, 92], '#b87458');
+	for (const y of [88, 92, 96])
+		rect(context, 13, y, 13, 1, fade('#5a2814', 0.3));
 
-	//the roof with its tiles and the chimney, whose near side catches the sun
-	paintOn(context, row, 0.74, 0.86, 1.1, 1.34, '#7c4a40');
-	paintOn(context, row, 0.74, 0.765, 1.1, 1.34, '#c47858');
-	paintOn(context, row, 0.72, 0.88, 1.33, 1.37, '#5c3c38');
-	paintOn(context, row, 0.72, 0.88, 1.36, 1.37, '#b07058');
-	shadeOn(context, row, 0, 1, 1, 1.22, ['#844842', '#96564a'], 8, true);
-	for (let up = 1.05; up < 1.22; up += 0.045)
-		paintOn(context, row, 0, 1, up, up + 0.012, fade('#3a1418', 0.35));
-	paintOn(context, row, 0, 1, 1.205, 1.22, '#c87858');
+	track(context, [[3, foot - 2], [8, foot - 40], [4, foot - 80], [9, foot - 126]], '#4a3028', 1);
+	track(context, [[8, foot - 40], [17, foot - 62]], '#4a3028', 1);
+	for (let leaf = 0; leaf < 420; leaf++) {
+		const up = random() ** 1.4,
+			x = Math.round(random() ** 1.3 * (24 - up * 12)) - 1,
+			y = Math.round(foot - 4 - up * 128);
+
+		rect(context, x, y, 2, 2, ['#7c2c24', '#a83424', '#c8502c', '#a83424', '#d88838', '#5c6c2c', '#c8502c'][leaf % 7]);
+	}
+
+	//the edge of the roof over the gable, and the shadow it throws on the plaster
+	const eavesEnd = row(-0.03, 1, -0.03),
+		ridgeEnd = row(-0.03, 1 + pitch, 0.5);
+
+	track(context, [[eavesEnd[0] - 2, eavesEnd[1] + 5], [ridgeEnd[0] - 2, ridgeEnd[1] + 5]], fade(shadow, 0.3), 3);
+
+	//the roof: the slope over the street, whose rows of tiles run with the ridge towards the end of the street
+	const slope = slopeOf(row, -0.03, 1, 1);
+	paintShaded(context, slope, ['#a05c4c', '#8c4c44', '#7a3e3c'], 8);
+	for (let tile = 1; tile < 9; tile++)
+		track(context, [row(-0.03, 1 + pitch * tile / 9, tile / 18), row(1, 1 + pitch * tile / 9, tile / 18)], fade('#3a1418', 0.3), 1);
+
+	for (let along = 0.04; along < 1; along += 0.06)
+		track(context, [row(along, 1, -0.03), row(along, 1 + pitch, 0.5)], fade('#3a1418', 0.12), 1);
+
+	track(context, [row(-0.03, 1 + pitch, 0.5), row(1, 1 + pitch, 0.5)], '#c87858', 1);
+	track(context, [eavesEnd, ridgeEnd], '#9a4a30', 3);
+	track(context, [[eavesEnd[0] - 1, eavesEnd[1] - 1], [ridgeEnd[0] - 1, ridgeEnd[1] - 1]], '#d08060', 1);
+
+	//the chimney stands on the slope, a box whose side towards us catches the sun, under a cap; its sides are given as those of the house,
+	//the one that faces us where it stands along the row, the other how far back from the front
+	const top = 1 + pitch + 0.1,
+		onSlope = back => 1 + pitch * back * 2,
+		facing = (along, from, to, low, high) =>
+			[...row(along, high, to), ...row(along, high, from), ...row(along, low ?? onSlope(from), from), ...row(along, low ?? onSlope(to), to)],
+		toStreet = (back, from, to, low, high) => [...row(from, high, back), ...row(to, high, back), ...row(to, low, back), ...row(from, low, back)];
+
+	polygon(context, facing(0.72, 0.2, 0.36, null, top), '#c47858');
+	polygon(context, toStreet(0.2, 0.72, 0.83, onSlope(0.2), top), '#7c4a40');
+	polygon(context, facing(0.71, 0.18, 0.38, top - 0.05, top), '#b07058');
+	polygon(context, toStreet(0.18, 0.71, 0.84, top - 0.05, top), '#5c3c38');
 
 	//plaster, the stone base, a band between the floors and the gutter, with the sun on the corner
 	shadeOn(context, row, 0, 1, 0, 1, ['#a89aa2', '#b4a6a6', '#c0b2aa'], 16, true);
@@ -411,6 +424,29 @@ function paintHouse(context) {
 
 	ellipse(context, bellX, bellY, 2, 3, '#e0d0e0');
 	rect(context, bellX - 1, bellY - 1, 2, 2, '#b08830');
+}
+
+//a window of the gable between two heights, with its lace and its geraniums in the sun
+function paintGableWindow(context, x, top, bottom) {
+	const tall = bottom - top,
+		random = seeded(top);
+
+	rect(context, x - 2, top - 2, 24, tall + 4, '#fcf0d8');
+	blend(context, x, top, 20, tall, ['#8a9cb8', '#56627c', '#3c4660'], 8);
+	rect(context, x, top, 20, 7, '#ece8e8');
+	for (let point = 0; point < 20; point += 4)
+		rect(context, x + point, top + 7, 2, 2, '#ece8e8');
+
+	rect(context, x, top + 7, 5, tall - 7, '#dcd8dc');
+	rect(context, x + 15, top + 7, 5, tall - 7, '#dcd8dc');
+	rect(context, x + 9, top, 2, tall, '#fcf0d8');
+	rect(context, x, top, 20, 2, fade(shadow, 0.25));
+	rect(context, x + 22, top - 1, 1, tall + 9, fade(shadow, 0.25));
+	rect(context, x - 3, bottom + 2, 26, 6, '#8a5a40');
+	rect(context, x - 3, bottom + 2, 26, 1, '#b07c58');
+	rect(context, x - 2, bottom + 8, 26, 2, fade(shadow, 0.25));
+	for (let flower = 0; flower < 30; flower++)
+		rect(context, x - 3 + Math.floor(random() * 25), bottom - 3 + Math.floor(random() * 6), 2, 2, ['#4c7c3c', '#d83c48', '#f06070'][flower % 3]);
 }
 
 //a window with lace and a box of geraniums, all in the shade. Behind the drawn curtains of one of them somebody is playing at games
@@ -590,7 +626,7 @@ function drawTrolleybus(context, time) {
 
 //smoke, a game behind drawn curtains, a cat asleep among the geraniums, a neighbourly look from behind the lace, and sparrows on the gutter
 function paintLife(context, time, g) {
-	const [chimneyX, chimneyY] = row(0.8, 1.37);
+	const [chimneyX, chimneyY] = row(0.77, 1 + pitch + 0.1, 0.28);
 	paintChimneySmoke(context, time, chimneyX, chimneyY - 1, '#e8e8e4');
 
 	//he has just been shot again

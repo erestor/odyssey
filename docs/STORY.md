@@ -87,7 +87,7 @@ Its last level cannot be won, because the game is not finished.
   flat, which suits the lab in the cellar and the kiln.
 - **Travel** between Prague and Brno is possible by train at any time, as an alternative to the booths, with a station on both maps.
 - In **Prague**, Marinel gets around the map by underground, and the map hints at lines A, B and C.
-- **The house** is reached through a Macrospore hotline phone booth: booths in any unlocked town connect to the house, and the house's booth leads back out. The hotline is domestic only, so Brazil and New York are reached by plane. It keeps the fridge, lab and kiln one call away in both acts.
+- **The house** is reached through the Macrospore hotline: phone booths in any unlocked town connect to the house, and the red telephone in the house leads back out. The hotline is domestic only, so Brazil and New York are reached by plane. It keeps the fridge, lab and kiln one call away in both acts.
 - **Real names:** Score, Excalibur, Invex and Escom stay. Origin is fictionalised as **Orion Systems** (working name); it has no Czechoslovak connotations and still exists.
 - **Names of real people** are changed slightly: *Excalibur*'s Martin Ludvík and Jan Kleisner of the notes become **Martin Ludwig** and
   **Jan Kleinert**, and the radio host is **Richard John**. All other names in the docs are final.

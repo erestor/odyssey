@@ -1,13 +1,34 @@
-import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
 import { dimmed, paintIrena } from '../irena.js';
-import { area, paintChimneySmoke, paintShaded, paintShadows, plane, shadeOn } from '../view.js';
+import { area, camera, outline, paintBox, paintChimneySmoke, paintOn, paintShaded, paintShadows, shadeOn } from '../view.js';
 
-//the house is seen square on from its gate, beyond the fence and the front garden
-const front = plane(92, 140, 106, 250, 140, 106),
-	fence = 158, //the foot of the fence
-	gate = [158, 194],
-	stretches = [[0, gate[0] - 6], [gate[1] + 6, 320]], //of the fence on both sides of the gate
+//The house is seen at an angle from the street by its gate: its front runs away to the left, towards a point far beyond the left edge,
+//while the path from the gate to the porch, like everything square to the front, runs towards a point at the right edge. The camera
+//stands higher than a man, so it looks over the fence into the garden.
+const view = camera([125, 64], 100, 345, -0.5),
+	wall = 381, //how far away the front of the house stands
+	house = { left: -262, right: 40, high: 146 },
+	door = -110, //the middle of the porch with the door, and of the path to it
+	porch = { left: door - 36, right: door + 36, high: 78, far: wall, near: wall - 26 },
+	fence = { away: 262, high: 20 },
+	gate = [door - 16, door + 16], //the gap in the fence
+	room = { left: -132, right: -80, low: 98, high: 136 }, //Irena's window
+	balcony = { left: -240, right: -160, low: 86, high: 90, far: wall, near: wall - 24 },
+	hedge = { left: -302, right: -290, high: 24, far: 520, near: fence.away },
+	neighbour = { left: -640, right: -430, high: 80, ridge: 135, far: 570, near: 410 },
+	bins = [[-52, 246], [-24, 240]],
+	front = (right, up = 0) => view.spot(right, up, wall),
+	glazed = (right, up = 0) => view.spot(right, up, porch.near), //the front of the porch
+	floor = (...places) => places.flatMap(([right, away]) => view.spot(right, 0, away).map(Math.round)),
+	//a round thing lying on the ground, so wide and so deep
+	pool = (right, away, wide, deep) => Array.from({ length: 16 }, (_, step) =>
+		view.spot(right + Math.cos(step * Math.PI / 8) * wide, 0, away + Math.sin(step * Math.PI / 8) * deep)).flat(),
+	pane = area(front, room.left, room.right, room.low, room.high), //her window on the screen, the bar between its wings and its sill
+	bar = Math.round(front((room.left + room.right) / 2)[0]),
+	sill = pane.y + pane.height,
+	gnome = floor([-186, 338]),
+	post = floor([gate[0], fence.away]), //the foot of the gate post that the cat sits on
 	leaves = ['#8a5a28', '#b0742c', '#c8983c'],
 	frame = '#f4f0e4', //the white of the window frames in the sun
 	shadow = '#263050', //what the shadows of the low morning sun lean to
@@ -17,13 +38,14 @@ const front = plane(92, 140, 106, 250, 140, 106),
 export default {
 	name: 'Irena\'s house',
 	music: 'prague',
-	//the pavement, and through the gate the path up to the porch
-	walkArea: [0, 163, 162, 163, 162, 150, 156, 143, 208, 143, 206, 149, 190, 150, 190, 163, 320, 163, 320, 192, 0, 192],
-	scaling: { top: 143, topScale: 0.85, bottom: 192, bottomScale: 1.02 },
+	//the pavement along the fence, and through the gate the path up to the slabs before the porch
+	walkArea: [...floor([-289, 256], [door - 14, 256], [door - 14, 322], [door - 40, 322], [door - 40, 341], [door + 52, 341], [door + 52, 322],
+		[door + 14, 322], [door + 14, 256], [-66, 256]), 0, 199],
+	scaling: view.scaling(155, 199),
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		door: { x: 176, y: 147, dir: 'S', sound: 'door' }
+		door: { x: floor([door, 340])[0], y: floor([door, 340])[1], dir: 'S', sound: 'door' }
 	},
 	objects: [
 		{
@@ -33,24 +55,38 @@ export default {
 		},
 		{
 			id: 'fence',
-			baseline: fence + 2,
-			draw: paintFence
+			baseline: 3,
+			draw: context => paintFence(context, -420, gate[0] - 8)
+		},
+		{
+			//the posts of the gate with its open wing
+			id: 'gate',
+			baseline: post[1],
+			draw: paintGate
+		},
+		{
+			//the fence on the near side of the gate with the letter box and the dustbins before it, which stand in front of everybody
+			id: 'bins',
+			baseline: 1000,
+			draw: context => {
+				paintFence(context, gate[1] + 8, 80);
+				paintLetterBox(context);
+				for (const [right, away] of bins)
+					paintBin(context, right, away);
+			}
 		},
 		sideExit('map', 'Prague', 'left', 'pragueMap'),
 		{
 			id: 'house',
 			name: 'Family house',
-			x: 88,
-			y: 4,
-			width: 166,
-			height: 80,
+			polygon: [...front(house.left, 0), ...front(house.left, 170), 320, 0, 320, 168].map(Math.round),
 			look: g => g.say('An ordinary family house. A garden gnome, a satellite dish, and adventure posters in the upstairs window.')
 		},
 		{
 			id: 'door',
 			name: 'Door',
-			...area(front, 0.45, 0.59, 0.03, 0.43),
-			walkTo: { x: 176, y: 146, dir: 'N' },
+			...area(glazed, door - 15, door + 15, 0, 66),
+			walkTo: { x: floor([door, 340])[0], y: floor([door, 340])[1], dir: 'N' },
 			look: g => g.say('The front door.'),
 			interact: async g => {
 				if (!g.flag('irenaOpen')) {
@@ -65,8 +101,8 @@ export default {
 		{
 			id: 'bell',
 			name: 'Bell',
-			...area(front, 0.655, 0.715, 0.16, 0.31),
-			walkTo: { x: 200, y: 146, dir: 'N' },
+			...area(front, -65, -52, 36, 57),
+			walkTo: { x: floor([-70, 338])[0], y: floor([-70, 338])[1], dir: 'N' },
 			look: g => g.say('A bell. No name on it.'),
 			interact: ring
 		}
@@ -84,27 +120,26 @@ async function ring(g) {
 	await g.goTo('irenaRoom', 'door');
 }
 
-//The light: the clear autumn afternoon going to evening of the other streets, with the sun low on the left behind the camera. It warms
-//the front of the house, more on its left, and throws the shadows of the porch, the balcony, the chimney, the dish, the roses, the fence
-//and the dustbins to the right. The blocks of Skalka stand in the haze; the kitchen, the television and Irena's lamp are lit inside.
-//A clear autumn morning, the morning after the arrest: the sun is still low on the right, over the roofs of Skalka, its light pale and
-//cool except where it falls straight; a mist lies over the neighbourhood and the lawn, and the long blue shadows fall to the left
+//The light: a clear autumn morning, the morning after the arrest. The sun is still low, on the right behind the camera, its light pale
+//and cool except where it falls straight on the front of the house; a mist lies over the neighbourhood and the lawn, and the long blue
+//shadows fall to the left and away from the camera, those of the porch, the balcony and the dish up the wall.
 function paintBackground(context, width, height) {
-	blend(context, 0, 0, width, 112, ['#6c8cc0', '#94b0d4', '#bccce0', '#e0e0dc', '#f4e8cc'], 40);
-	glow(context, width, 100, 160, 56, '#fff4d8', 0.75, 14);
-	for (const [x, y, length] of [[14, 14, 56], [262, 24, 50], [64, 40, 32], [286, 44, 30]])
+	blend(context, 0, 0, width, 76, ['#6c8cc0', '#94b0d4', '#bccce0', '#e0e0dc', '#f4e8cc'], 30);
+	glow(context, 30, 66, 130, 44, '#fff4d8', 0.6, 14);
+	for (const [x, y, length] of [[4, 8, 44], [58, 22, 30], [100, 5, 26]])
 		paintWisp(context, x, y, length);
 
 	paintSkalka(context, width);
-	paintGarden(context, width);
-	paintMist(context, width, 128, 158, 0.25);
+	paintGarden(context, width, height);
 	paintHouse(context, width, height);
 	paintPorch(context);
+	paintGnome(context);
+	paintTree(context);
 	paintStreet(context, width, height);
 	finish(context, width, height, { light: '#f8f0dc', shade: '#22304c', tone: 0.18, vignette: 0.3, colors: 192 });
 }
 
-//a thin morning cloud, grey-blue, with its belly lit by the sun low on the right
+//a thin morning cloud, grey-blue, with its belly lit by the low sun
 function paintWisp(context, x, y, length) {
 	const half = Math.round(length / 2);
 	ellipse(context, x + half, y + 1, half, 3, '#fff0dc');
@@ -118,489 +153,540 @@ function paintMist(context, width, top, bottom, strength) {
 		rect(context, 0, y, width, 1, fade('#e8ecf0', strength * Math.sin((y - top) / (bottom - top) * Math.PI)));
 }
 
-//the neighbourhood: blocks of flats in the mist, and nearer family houses with a garage, their fronts in the sun
+//the neighbourhood beyond the far end of the house: blocks of flats in the mist, the trees of the gardens, and the house next door,
+//which shows its gable, with a smoking chimney
 function paintSkalka(context, width) {
-	for (const [x, y, wide, side] of [[0, 56, 40, 3], [46, 64, 26, 2], [262, 50, 30, -3], [298, 60, 22, -2]]) {
-		blend(context, x, y, wide, 110 - y, ['#d0d4dc', '#bcc4d0', '#b0b8c8'], 10);
+	const random = seeded(50),
+		{ left, right, high, ridge, far, near } = neighbour,
+		middle = (far + near) / 2,
+		side = (away, up = 0) => view.spot(right, up, away);
+
+	for (const [x, y, wide, lit] of [[0, 18, 24, 3], [28, 30, 18, 2], [54, 12, 22, 3], [82, 26, 14, 2]]) {
+		blend(context, x, y, wide, 70 - y, ['#d0d4dc', '#bcc4d0', '#b0b8c8'], 10);
 		rect(context, x, y, wide, 1, fade('#fff0d8', 0.5));
-		for (let row = y + 3; row < 106; row += 5) {
+		for (let row = y + 3; row < 66; row += 5) {
 			for (let column = x + 2; column < x + wide - 2; column += 4)
 				rect(context, column, row, 2, 2, fade('#4a5878', 0.3));
 		}
 
-		//the side the camera sees: in the sun on the blocks left of it, in shadow on the others
-		if (side > 0)
-			rect(context, x + wide, y + 1, side, 109 - y, '#e0dcd4');
-		else
-			rect(context, x + side, y + 1, -side, 109 - y, '#a0a8bc');
+		//the side the sun is on
+		rect(context, x + wide, y + 1, lit, 69 - y, '#e4e0d8');
 	}
 
-	const random = seeded(50);
-	blend(context, 0, 110, 320, 20, ['#8c9078', '#747c5c', '#5c6c48'], 10);
-	for (let x = -4; x < 324; x += 9) {
-		const y = Math.round(108 + random() * 4),
-			tall = Math.round(7 + random() * 5);
+	blend(context, 0, 64, width, 136, ['#8c9478', '#7c9068', '#6c8a5c', '#587a48'], 14);
+	for (let x = -4; x < 110; x += 8) {
+		const y = Math.round(62 + random() * 4),
+			tall = Math.round(6 + random() * 5);
 
-		ellipse(context, x, y, 8, tall, ['#8c8458', '#a08048', '#7c7c58'][(x + 4) / 9 % 3]);
-		ellipse(context, x + 2, y - Math.round(tall / 3), 5, Math.round(tall / 2), fade('#f8e8c0', 0.22));
+		ellipse(context, x, y, 7, tall, ['#8c8458', '#a08048', '#7c7c58'][(x + 4) / 8 % 3]);
+		ellipse(context, x + 2, y - Math.round(tall / 3), 4, Math.round(tall / 2), fade('#f8e8c0', 0.22));
 	}
 
-	paintMist(context, width, 84, 130, 0.55);
+	paintMist(context, width, 44, 84, 0.55);
 
-	//the neighbours on both sides, with the shadow of the eaves on their fronts
-	for (const [x, wall, roof] of [[8, ['#ecdcbc', '#d4c4a4'], ['#a8604c', '#80483c']],
-		[272, ['#e0e0d0', '#c4c8b8'], ['#9c6454', '#6c4a44']]]) {
-		paintShaded(context, [x - 4, 84, x + 10, 64, x + 46, 64, x + 60, 84], roof, 8);
-		for (let y = 68; y < 84; y += 4)
-			rect(context, x - 4 + Math.round((84 - y) * 0.7), y, 64 - Math.round((84 - y) * 1.4), 1, fade('#3a1410', 0.3));
+	//the house next door: its front and the slope of its roof run away like ours, its gable faces the sun
+	shadeOn(context, (across, up) => view.spot(across, up, near), left, right, 0, high, ['#e0d0b0', '#c8b898'], 8);
+	shadeOn(context, side, far, near, 0, high, ['#f0e0c0', '#dccca8'], 8);
+	polygon(context, [...side(far, high), ...side(middle, ridge), ...side(near, high)], '#ecdcbc');
+	paintOn(context, side, far, near, 0, 7, '#a09888');
+	paintShaded(context, [...view.spot(left, high, near - 6), ...view.spot(right + 4, high, near - 6), ...view.spot(right + 4, ridge + 2, middle),
+		...view.spot(left, ridge + 2, middle)], ['#80483c', '#a8604c'], 8);
 
-		track(context, [[x + 60, 84], [x + 46, 64]], fade('#f8d8b0', 0.5), 1);
-		rect(context, x + 38, 56, 5, 10, '#a86c54');
-		rect(context, x + 38, 56, 2, 10, '#6c4038');
-		rect(context, x + 35, 62, 3, 4, fade(shadow, 0.3));
-		blend(context, x, 84, 56, 46, wall, 8);
-		rect(context, x, 84, 56, 3, fade(shadow, 0.3));
-		rect(context, x, 124, 56, 6, '#a09888');
-		rect(context, x, 124, 56, 1, '#c8bca4');
-		for (const [left, top] of [[6, 92], [24, 92], [42, 92], [6, 110], [24, 110]]) {
-			rect(context, x + left - 1, top - 1, 11, 11, frame);
-			blend(context, x + left, top, 9, 9, ['#4c5c80', '#8494b4'], 6);
-			rect(context, x + left, top, 2, 9, fade('#f8f4ec', 0.7));
-			rect(context, x + left + 7, top, 2, 9, fade('#f8f4ec', 0.7));
-			rect(context, x + left - 2, top, 1, 11, fade(shadow, 0.2));
-		}
+	track(context, [view.spot(right + 4, high, near - 6), view.spot(right + 4, ridge + 2, middle)], '#f0a47c', 1);
+	track(context, [view.spot(right + 4, ridge + 2, middle), view.spot(right + 4, high, far + 6)], '#7c3a2e', 1);
+	for (const [from, to, low, top] of [[452, 478, 34, 62], [512, 536, 34, 62], [476, 504, 86, 110]]) {
+		paintOn(context, side, to + 2, from - 2, low - 2, top + 2, frame);
+		shadeOn(context, side, to, from, low, top, ['#4c5c80', '#8494b4'], 6);
 	}
 
-	blend(context, 62, 104, 26, 26, ['#d0c4ac', '#b8ae9a'], 6);
-	rect(context, 60, 102, 30, 3, '#7c766c');
-	rect(context, 60, 102, 30, 1, '#c8bca4');
-	rect(context, 62, 105, 26, 2, fade(shadow, 0.3));
-	blend(context, 65, 109, 20, 21, ['#4c6c5c', '#6c8c74'], 6);
-	for (let x = 68; x < 85; x += 4)
-		rect(context, x, 109, 1, 21, fade('#1c2c24', 0.35));
+	paintBox(context, view, { left: right - 22, right: right - 12, low: ridge - 6, high: ridge + 16, far: middle + 5, near: middle - 5 },
+		{ side: '#e0a080', front: '#b47058' });
+
+	paintMist(context, width, 96, 136, 0.3);
 }
 
-//the lawn with the last leaves, a bare apple tree, the roses in sacks for the winter, a pond with the gnome, and the path of slabs
-function paintGarden(context, width) {
-	const random = seeded(7);
-	blend(context, 0, 128, width, fence - 126, ['#80987c', '#6c8a5c', '#587a48'], 10);
-	for (let tuft = 0; tuft < 120; tuft++)
-		rect(context, Math.floor(random() * width), Math.floor(130 + random() * 27), 1, 2, fade(tuft % 2 ? '#c8d8c4' : '#3c5c3c', 0.6));
+//the lawn with the last leaves, the hedge towards the neighbour, the pond, the path of slabs from the gate and the slabs before the porch
+function paintGarden(context, width, height) {
+	const random = seeded(7),
+		path = [gate[0], gate[1]],
+		slabs = { left: door - 46, right: door + 58, far: porch.near, near: 318 },
+		joint = fade('#4a4038', 0.4);
 
+	for (let tuft = 0; tuft < 260; tuft++) {
+		const [tuftX, tuftY] = view.spot(-290 + random() * 330, 0, 264 + random() * 114);
+		rect(context, Math.floor(tuftX), Math.floor(tuftY), 1, 2, fade(tuft % 2 ? '#c8d8c4' : '#3c5c3c', 0.6));
+	}
+
+	for (let leaf = 0; leaf < 90; leaf++) {
+		const [leafX, leafY] = view.spot(leaf % 3 ? -285 + random() * 90 : -285 + random() * 320, 0, 266 + random() * 110);
+		rect(context, Math.floor(leafX), Math.floor(leafY), 2, 1, leaves[leaf % 3]);
+	}
+
+	//the hedge, the sun on its top and on the side turned to us
+	paintBox(context, view, hedge, { top: '#8c9c58', side: '#5c7040' });
 	for (let leaf = 0; leaf < 70; leaf++) {
-		const x = leaf % 3 ? 256 + random() * 62 : random() * width;
-		rect(context, Math.floor(x), Math.floor(134 + random() * 22), 2, 1, leaves[leaf % 3]);
+		const [leafX, leafY] = view.spot(hedge.right, random() * hedge.high, hedge.near + random() * 160);
+		rect(context, Math.floor(leafX), Math.floor(leafY), 1, 1, fade(leaf % 2 ? '#e0e4b8' : '#2c4028', 0.5));
 	}
 
-	//the hedges towards the neighbours, the sun on their tops
-	for (const x of [0, 254]) {
-		blend(context, x, 126, 66, 7, ['#6c7c48', '#4c6038', '#3c5030'], 6);
-		for (let leaf = 0; leaf < 30; leaf++)
-			rect(context, x + Math.floor(random() * 66), 126 + Math.floor(random() * 3), 1, 1, fade('#e0e4b8', 0.5));
+	//the pond with the sky in it and the stones round it
+	polygon(context, pool(-224, 340, 25, 15), '#b8b0a4');
+	polygon(context, pool(-224, 340, 21, 11), '#7c98b8');
+	polygon(context, pool(-227, 342, 15, 7), '#b0c4d8');
+	for (let stone = 0; stone < 16; stone += 3) {
+		const [stoneX, stoneY] = pool(-224, 340, 24, 14).slice(stone * 2, stone * 2 + 2).map(Math.round);
+		rect(context, stoneX - 2, stoneY - 1, 4, 2, '#c8bca8');
+		rect(context, stoneX - 2, stoneY - 1, 4, 1, '#ece0c8');
 	}
 
-	//the apple tree, lit along its right
-	const branch = (points, size) => {
-		track(context, points, '#54402c', size);
-		if (size > 1)
-			track(context, points.map(([x, y]) => [x + Math.floor(size / 2), y]), fade('#f0d0a0', 0.55), 1);
-	};
-
-	branch([[286, 150], [287, 130], [284, 112]], 4);
-	branch([[287, 130], [298, 114], [306, 96]], 2);
-	branch([[285, 122], [272, 108], [264, 92]], 2);
-	branch([[284, 112], [288, 96], [285, 80]], 2);
-	for (const twig of [[[298, 114], [310, 110]], [[302, 106], [298, 92]], [[272, 108], [262, 108]], [[268, 100], [274, 86]],
-		[[287, 98], [296, 86]], [[286, 92], [278, 80]], [[306, 96], [314, 88]], [[264, 92], [258, 84]]])
-		branch(twig, 1);
-
-	for (const [x, y, color] of [[309, 111, '#c03828'], [262, 109, '#c03828'], [297, 92, '#c8983c'], [275, 87, '#c8983c'],
-		[313, 89, '#b0742c']]) {
-		rect(context, x, y, color === '#c03828' ? 3 : 2, color === '#c03828' ? 3 : 1, color);
-		rect(context, x + (color === '#c03828' ? 2 : 1), y, 1, 1, fade('#fff0d0', 0.5));
+	//the slabs, their joints running with the front and square to it
+	paintShaded(context, view.flat(path[0], path[1], 0, slabs.near, fence.away), ['#c8c0b0', '#b4ac9c'], 8);
+	paintShaded(context, view.flat(slabs.left, slabs.right, 0, slabs.far, slabs.near), ['#c8c0b0', '#bcb4a4'], 6);
+	polygon(context, view.flat(porch.right, slabs.right, 0, wall, slabs.far), '#c4bcac');
+	for (let away = fence.away + 14; away < slabs.near; away += 14) {
+		polygon(context, view.flat(path[0], path[1], 0, away + 0.8, away), joint);
+		polygon(context, view.flat(door + (away % 28 ? -5 : 6), door + (away % 28 ? -4 : 7), 0, away + 14, away), joint);
 	}
 
-	//the pond with the sky in it, and the gnome who fishes in it by lantern light, with his shadow to the left
-	ellipse(context, 34, 149, 18, 5, '#b8b0a4');
-	ellipse(context, 34, 149, 15, 3, '#7c98b8');
-	ellipse(context, 32, 148, 11, 2, '#b0c4d8');
-	for (const [x, y, wide] of [[24, 148, 7], [36, 150, 4]])
-		rect(context, x, y, wide, 1, fade('#e8ecf0', 0.5));
+	for (let away = slabs.near; away < wall; away += 12)
+		polygon(context, view.flat(away < slabs.far ? slabs.left : porch.right, slabs.right, 0, away + 0.8, away), joint);
 
-	for (const [x, y] of [[18, 148], [27, 153], [42, 152], [50, 148], [30, 144]]) {
-		rect(context, x, y, 4, 2, '#c8bca8');
-		rect(context, x, y, 4, 1, '#ece0c8');
-	}
+	for (let right = slabs.left + 13; right < slabs.right; right += 13)
+		polygon(context, view.flat(right, right + 0.8, 0, right > porch.right ? wall : slabs.far, slabs.near), joint);
 
-	ellipse(context, 56, 152, 9, 2, fade(shadow, 0.3));
-	glow(context, 73, 147, 8, 6, '#f8e080', 0.3, 10);
-	track(context, [[59, 144], [48, 133], [40, 136]], '#6c4828', 1);
-	rect(context, 40, 136, 1, 12, '#d8d8d8');
-	rect(context, 39, 147, 3, 2, '#e03030');
-	polygon(context, [59, 136, 64, 122, 69, 136], '#d02c24');
-	track(context, [[68, 135], [64, 123]], fade('#f8b090', 0.6), 1);
-	rect(context, 60, 136, 8, 5, '#ecc098');
-	rect(context, 61, 137, 1, 1, '#202020');
-	rect(context, 60, 139, 8, 4, '#f4f4f0');
-	rect(context, 59, 142, 10, 7, '#3460b8');
-	rect(context, 59, 146, 10, 1, '#2c2418');
-	rect(context, 58, 143, 2, 3, '#ecc098');
-	rect(context, 60, 149, 8, 4, '#5c4028');
-	rect(context, 59, 136, 3, 17, fade(shadow, 0.25));
-	rect(context, 71, 143, 4, 1, '#2c2c30');
-	rect(context, 70, 144, 6, 7, '#2c2c30');
-	rect(context, 71, 145, 4, 5, '#f8d868');
-	rect(context, 72, 146, 2, 2, '#fff8d0');
-
-	//the path from the gate and the slabs in front of the porch
-	paintShaded(context, [154, 142, 210, 142, 208, 149, 192, 150, 194, fence + 2, 158, fence + 2, 160, 150, 156, 149],
-		['#c8c0b0', '#b4ac9c'], 8);
-
-	for (const y of [145, 149, 154]) {
-		rect(context, y < 149 ? 155 : 159, y, y < 149 ? 54 : 34, 1, fade('#4a4038', 0.4));
-		rect(context, y < 149 ? 155 : 159, y + 1, y < 149 ? 54 : 34, 1, fade('#f8e8c8', 0.25));
-	}
-
-	for (const [x, y, tall] of [[166, 142, 3], [180, 142, 3], [196, 142, 3], [172, 146, 3], [188, 146, 3],
-		[167, 150, 4], [184, 150, 4], [176, 155, 5]])
-		rect(context, x, y, 1, tall, fade('#4a4038', 0.4));
+	paintMist(context, width, 140, 172, 0.16);
+	paintShadows(context, width, height, [
+		//of the porch on the slabs, of the hedge on the lawn next door, and of the gate posts on the lawn
+		floor([porch.left, porch.near], [porch.left - 43, wall], [porch.left, wall]),
+		floor([hedge.left, hedge.near], [hedge.left, hedge.far], [hedge.left - 24, hedge.far], [hedge.left - 24, hedge.near + 14]),
+		...[gate[0] - 8, gate[1]].map(right => floor([right, fence.away + 8], [right + 8, fence.away + 8], [right - 22, fence.away + 26],
+			[right - 30, fence.away + 26]))
+	], shadow, 0.26);
 }
 
-//rough plaster over a stone base, a tiled roof with a chimney and the dish, and the windows of everybody who lives here
+//the gnome who fishes in the pond by lantern light, with his rod, his float and his shadow to the left
+function paintGnome(context) {
+	const [x, y] = gnome;
+	ellipse(context, x - 8, y - 1, 9, 2, fade(shadow, 0.3));
+	glow(context, x + 9, y - 6, 8, 6, '#f8e080', 0.3, 10);
+	track(context, [[x - 5, y - 9], [x - 16, y - 20], [x - 24, y - 17]], '#6c4828', 1);
+	rect(context, x - 24, y - 17, 1, 12, '#d8d8d8');
+	rect(context, x - 25, y - 6, 3, 2, '#e03030');
+	polygon(context, [x - 5, y - 17, x, y - 31, x + 5, y - 17], '#d02c24');
+	track(context, [[x + 4, y - 18], [x, y - 30]], fade('#f8b090', 0.6), 1);
+	rect(context, x - 4, y - 17, 8, 5, '#ecc098');
+	rect(context, x - 3, y - 16, 1, 1, '#202020');
+	rect(context, x - 4, y - 14, 8, 4, '#f4f4f0');
+	rect(context, x - 5, y - 11, 10, 7, '#3460b8');
+	rect(context, x - 5, y - 7, 10, 1, '#2c2418');
+	rect(context, x - 6, y - 10, 2, 3, '#ecc098');
+	rect(context, x - 4, y - 4, 8, 4, '#5c4028');
+	rect(context, x - 5, y - 17, 3, 17, fade(shadow, 0.25));
+	rect(context, x + 7, y - 10, 4, 1, '#2c2c30');
+	rect(context, x + 6, y - 9, 6, 7, '#2c2c30');
+	rect(context, x + 7, y - 8, 4, 5, '#f8d868');
+	rect(context, x + 8, y - 7, 2, 2, '#fff8d0');
+}
+
+//rough plaster over a stone base under a tiled roof, of which the camera sees the slope above the gutter, and the windows of everybody
+//who lives here: the kitchen and the parlour downstairs, the balcony, the bathroom and Irena's room upstairs
 function paintHouse(context, width, height) {
-	const random = seeded(19);
+	const random = seeded(19),
+		{ left, right, high } = house,
+		eaves = wall - 12,
+		slope = part => [high + 66 * part, eaves + 122 * part]; //how high and how far away the roof is that far up its slope
 
-	//the roof, lit along its right verge, the chimney on its near slope and the dish on its mast with a cable down to the gutter,
-	//and the shadows they throw to the left
-	paintShaded(context, [84, 37, 108, 10, 234, 10, 258, 37], ['#9c4c40', '#b45a44', '#cc6c50'], 12, true);
-	for (let y = 13; y < 36; y += 4) {
-		const part = (y - 10) / 27;
-		rect(context, Math.round(108 - 24 * part), y, Math.round(126 + 48 * part), 1, fade('#3a1410', 0.45));
-		rect(context, Math.round(108 - 24 * part), y + 1, Math.round(126 + 48 * part), 1, fade('#f8b080', 0.18));
-		for (let x = 108 - 24 * part + y % 8; x < 234 + 24 * part; x += 8)
-			rect(context, Math.round(x), y + 1, 1, 3, fade('#3a1410', 0.25));
+	//the roof with its rows of tiles, the verge at its far end, the boards under the eaves and the gutter
+	paintShaded(context, [...view.spot(left - 8, high, eaves), ...view.spot(right, high, eaves), ...view.spot(right, high + 66, eaves + 122),
+		...view.spot(left - 8, high + 66, eaves + 122)], ['#cc6c50', '#b45a44', '#9c4c40'], 12);
+
+	for (let row = 1; row < 16; row++) {
+		const [up, away] = slope(row / 16),
+			[above, beyond] = slope((row + 1) / 16);
+
+		track(context, [view.spot(left - 8, up, away), view.spot(right, up, away)], fade('#3a1410', 0.45), 1);
+		for (let tile = left - 8 + row % 2 * 5; tile < right; tile += 10)
+			track(context, [view.spot(tile, up, away), view.spot(tile, above, beyond)], fade('#3a1410', 0.22), 1);
 	}
 
-	rect(context, 107, 8, 128, 3, '#b85c44');
-	rect(context, 107, 8, 128, 1, '#f0a070');
-	track(context, [[108, 10], [84, 37]], '#7c3a2e', 2);
-	track(context, [[234, 10], [258, 37]], '#f0a47c', 2);
-	paintShadows(context, width, height, [[124, 10, 114, 10, 110, 22, 123, 22], [214, 28, 212, 28, 204, 18, 206, 18],
-		[206, 8, 198, 10, 194, 20, 202, 24]], shadow, 0.3);
+	track(context, [view.spot(left - 8, high, eaves), view.spot(left - 8, high + 66, eaves + 122)], '#7c3a2e', 2);
+	polygon(context, view.flat(left - 8, right, high - 3, wall, eaves), '#8a7a68');
+	paintOn(context, (across, up) => view.spot(across, up, eaves), left - 8, right, high - 3, high + 1, '#8c9c9c');
+	paintOn(context, (across, up) => view.spot(across, up, eaves), left - 8, right, high, high + 1, '#e0e4d8');
 
-	rect(context, 124, 6, 12, 16, '#b47058');
-	rect(context, 134, 6, 2, 16, '#e0a080');
-	rect(context, 124, 6, 3, 16, '#6c3c30');
-	for (let y = 10; y < 20; y += 4)
-		rect(context, 124, y, 12, 1, fade('#3a1410', 0.3));
-
-	rect(context, 122, 5, 16, 2, '#d0c4b0');
-	rect(context, 122, 5, 16, 1, '#f0e4cc');
-	rect(context, 123, 7, 13, 1, fade(shadow, 0.4));
-	rect(context, 123, 21, 14, 2, '#787c80');
-
-	rect(context, 214, 10, 2, 18, '#7c8088');
-	rect(context, 214, 10, 1, 18, '#c8ccd0');
-	rect(context, 210, 26, 10, 2, '#4c5058');
-	track(context, [[215, 24], [219, 31], [219, 37]], '#24242c', 1);
-	ellipse(context, 215, 13, 8, 8, '#8c9098');
-	ellipse(context, 217, 13, 7, 8, '#f0f0ec');
-	ellipse(context, 218, 13, 5, 6, '#c4c8cc');
-	ellipse(context, 219, 14, 3, 4, '#acb0b8');
-	track(context, [[218, 20], [226, 14]], '#4c5058', 1);
-	track(context, [[219, 6], [226, 13]], '#6c7078', 1);
-	rect(context, 224, 11, 4, 4, '#303438');
-	rect(context, 224, 11, 4, 1, '#8c9098');
-
-	//the plaster in the sun, cooler on the left and warmer towards the sun on the right, with its grains, the base, the gutter with
-	//the shadow of the eaves under it, and the downpipe
-	shadeOn(context, front, 0, 1, 0, 1, ['#dcd4c0', '#e8dcc0', '#f4e0b8'], 16, true);
-	clipped(context, [[92, 34, 158, 106]], () => glow(context, 232, 60, 90, 60, '#fff0d0', 0.2, 12));
-	for (let grain = 0; grain < 260; grain++)
-		rect(context, Math.floor(93 + random() * 156), Math.floor(38 + random() * 92), 1, 1, grain % 2 ? '#fff4dc80' : '#6a544040');
-
-	shadeOn(context, front, 0, 1, 0, 0.09, ['#aca08a', '#948a7a'], 6);
-	rect(context, 92, 130, 158, 1, '#d8c8a8');
-	for (let x = 95; x < 248; x += 11) {
-		rect(context, x, 131 + x % 2 * 4, 8, 1, fade('#f0e0c0', 0.3));
-		rect(context, x, 132 + x % 2 * 4, 8, 1, fade('#3a3028', 0.25));
+	//the plaster in the sun, cooler towards the far end, with its grains, the base, and the shadows of the eaves, the porch,
+	//the balcony with its railing and the dish
+	shadeOn(context, front, left, right, 0, high - 3, ['#d8d0c0', '#e4d8c0', '#f0dcb8', '#f8e4bc'], 16, true);
+	for (let grain = 0; grain < 420; grain++) {
+		const [x, y] = front(left + random() * (right - left), 10 + random() * 128);
+		rect(context, Math.floor(x), Math.floor(y), 1, 1, grain % 2 ? '#fff4dc80' : '#6a544040');
 	}
 
-	rect(context, 92, 37, 158, 3, '#b0a088');
-	rect(context, 84, 35, 174, 3, '#8c9c9c');
-	rect(context, 84, 35, 174, 1, '#e0e4d8');
-	rect(context, 92, 40, 158, 6, fade(shadow, 0.16));
-	rect(context, 92, 40, 158, 2, fade(shadow, 0.16));
-	rect(context, 243, 39, 2, 100, fade(shadow, 0.25));
-	rect(context, 245, 38, 2, 101, '#7c8c90');
-	rect(context, 246, 38, 1, 101, '#c8d4d0');
-
-	//a window with a white frame and its sill, which throw their shadow to the left and down, and between the curtains
-	//the colour of the room
-	const paintWindow = (x, y, wide, tall, glass, curtain) => {
-		rect(context, x - 4, y, 2, tall + 3, fade(shadow, 0.2));
-		rect(context, x - 2, y - 2, wide + 4, tall + 4, frame);
-		blend(context, x, y, wide, tall, glass, 8);
-		if (curtain) {
-			rect(context, x, y, wide, 3, curtain);
-			rect(context, x, y, Math.round(wide / 5), tall, curtain);
-			rect(context, x + wide - Math.round(wide / 5), y, Math.round(wide / 5), tall, curtain);
-		}
-		rect(context, x, y, wide, 1, fade(shadow, 0.3));
-		rect(context, x + wide - 1, y, 1, tall, fade(shadow, 0.2));
-		rect(context, x - 3, y + tall + 1, wide + 6, 2, '#b4ac9c');
-		rect(context, x - 3, y + tall + 1, wide + 6, 1, '#f0e8d4');
-		rect(context, x - 4, y + tall + 3, wide + 6, 2, fade(shadow, 0.2));
-	};
-
-	//the balcony with its door, a deck chair folded for the winter and a clothes horse, and their shadows on the wall
-	rect(context, 112, 48, 22, 42, frame);
-	blend(context, 114, 50, 18, 40, ['#5c7094', '#90a4c4'], 8);
-	rect(context, 114, 50, 4, 40, fade('#f8f8f0', 0.7));
-	rect(context, 128, 50, 4, 40, fade('#f8f8f0', 0.7));
-	rect(context, 122, 50, 2, 40, frame);
-	rect(context, 114, 50, 18, 1, fade(shadow, 0.3));
-	track(context, [[138, 89], [142, 66]], '#a8743c', 2);
-	rect(context, 141, 68, 4, 18, '#e08040');
-	rect(context, 144, 68, 1, 18, '#f8b070');
-	rect(context, 142, 68, 1, 18, '#f0e8d0');
-	const railing = [[96, 76, 149, 76, 149, 78, 96, 78], [110, 50, 112, 50, 112, 89, 110, 89], [137, 69, 139, 69, 139, 89, 137, 89],
-		[148, 94, 100, 94, 100, 89, 96, 91, 96, 98, 144, 98]];
-
-	for (let x = 101; x < 152; x += 4)
-		railing.push([x - 3, 78, x - 2, 78, x - 2, 89, x - 3, 89]);
-
-	paintShadows(context, width, height, railing, shadow, 0.25);
-	rect(context, 100, 89, 52, 4, '#b8ac98');
-	rect(context, 100, 89, 52, 1, '#e8dcc4');
-	rect(context, 100, 93, 52, 1, '#6c6458');
-	for (let x = 101; x < 152; x += 4)
-		rect(context, x, 74, 1, 15, '#4c5c54');
-
-	rect(context, 100, 73, 52, 2, '#4c5c54');
-	rect(context, 100, 73, 52, 1, '#a0b098');
-
-	//the bathroom between them, the kitchen with its plants and pans, and the parlour with its blue light of a television
-	paintWindow(168, 54, 13, 14, ['#e0e8e4', '#b8c4cc']);
-	paintWindow(104, 100, 34, 22, ['#f0c880', '#d8a464']);
-	rect(context, 104, 100, 34, 4, fade('#fff8e8', 0.8));
-	for (let x = 104; x < 138; x += 4)
-		rect(context, x, 104, 2, 1, fade('#fff8e8', 0.8));
-
-	for (const [x, color] of [[111, '#8c9098'], [117, '#b06c38'], [124, '#8c9098']]) {
-		rect(context, x, 106, 1, 3, '#4c4034');
-		rect(context, x - 1, 109, 4, 3, color);
+	shadeOn(context, front, left, right, 0, 9, ['#aca08a', '#948a7a'], 6);
+	paintOn(context, front, left, right, 9, 10, '#d8c8a8');
+	for (let stone = left + 4; stone < right; stone += 13) {
+		paintOn(context, front, stone, stone + 9, 5 - stone % 2 * 3, 6 - stone % 2 * 3, fade('#f0e0c0', 0.3));
+		paintOn(context, front, stone, stone + 9, 4 - stone % 2 * 3, 5 - stone % 2 * 3, fade('#3a3028', 0.25));
 	}
 
-	rect(context, 120, 100, 2, 22, frame);
-	for (const [x, color] of [[106, '#4c7c3c'], [114, '#588848'], [126, '#4c7c3c'], [132, '#6c9450']]) {
-		rect(context, x, 119, 4, 3, '#b86040');
-		ellipse(context, x + 2, 117, 3, 3, color);
-		rect(context, x, 115, 2, 2, fade('#f8e8a8', 0.35));
-	}
-	paintWindow(217, 100, 26, 22, ['#2c3858', '#4a5c84'], '#d0c0a0');
-	glow(context, 230, 112, 7, 6, '#a0c0f0', 0.35, 10);
-	rect(context, 229, 100, 2, 22, frame);
+	paintShadows(context, width, height, [
+		outline(front, left, right, high - 19, high - 3),
+		[...front(porch.left, porch.high + 4), ...front(porch.left - 45, porch.high - 41), ...front(porch.left - 45, 0), ...front(porch.left, 0)],
+		[...front(balcony.left, balcony.low), ...front(balcony.right, balcony.low), ...front(balcony.right - 40, balcony.low - 40),
+			...front(balcony.left - 40, balcony.low - 40)],
+		Array.from({ length: 12 }, (_, step) => front(-40 + Math.cos(step * Math.PI / 6) * 8, 114 + Math.sin(step * Math.PI / 6) * 10)).flat()
+	], shadow, 0.22);
 
-	paintRoom(context, paintWindow);
+	paintShadows(context, width, height, [[...front(balcony.left, balcony.high), ...front(balcony.left, 122), ...front(balcony.left - 40, 82),
+		...front(balcony.left - 40, 46)]], shadow, 0.1);
+
+	//the downpipe
+	paintOn(context, front, -172, -170, 0, high - 3, fade(shadow, 0.25));
+	paintOn(context, front, -170, -167, 0, high - 3, '#7c8c90');
+	paintOn(context, front, -168, -167, 0, high - 3, '#c8d4d0');
+
+	//the kitchen with its plants and pans, and the parlour with the blue light of a television between its curtains
+	paintWindow(context, [-238, -182, 34, 72], ['#f0c880', '#d8a464']);
+	paintOn(context, front, -238, -182, 68, 72, fade('#fff8e8', 0.8));
+	for (let lace = -238; lace < -182; lace += 6)
+		paintOn(context, front, lace, lace + 3, 66, 68, fade('#fff8e8', 0.8));
+
+	for (const [pan, color] of [[-226, '#8c9098'], [-216, '#b06c38'], [-204, '#8c9098']]) {
+		paintOn(context, front, pan, pan + 1.4, 60, 66, '#4c4034');
+		paintOn(context, front, pan - 2, pan + 4, 55, 60, color);
+	}
+
+	paintOn(context, front, -211.5, -208.5, 34, 72, frame);
+	for (const [pot, color] of [[-234, '#4c7c3c'], [-222, '#588848'], [-201, '#4c7c3c'], [-191, '#6c9450']]) {
+		const [x, y] = front(pot + 3, 40).map(Math.round);
+		paintOn(context, front, pot, pot + 6, 34, 39, '#b86040');
+		ellipse(context, x, y - 2, 3, 3, color);
+		rect(context, x, y - 4, 2, 2, fade('#f8e8a8', 0.35));
+	}
+
+	paintWindow(context, [-36, 12, 34, 72], ['#2c3858', '#4a5c84'], '#d0c0a0');
+	glow(context, ...front(-12, 50).map(Math.round), 9, 8, '#a0c0f0', 0.35, 10);
+	paintOn(context, front, -13.5, -10.5, 34, 72, frame);
+
+	//the bathroom, and Irena's room
+	paintWindow(context, [-154, -140, 108, 130], ['#e0e8e4', '#b8c4cc']);
+	paintRoom(context);
+	paintBalcony(context);
+	paintDish(context);
+
+	//the bell over a name plate that nobody has filled in
+	paintOn(context, front, -63.5, -62, 40, 54, fade(shadow, 0.25));
+	paintOn(context, front, -62, -55, 40, 54, '#e0d8c8');
+	paintOn(context, front, -56, -55, 40, 54, '#f8f0e0');
+	paintOn(context, front, -62, -55, 40, 41, '#9c988c');
+	paintOn(context, front, -60, -57, 48, 52, '#c02c24');
+	paintOn(context, front, -60, -59, 51, 52, '#f07060');
+	paintOn(context, front, -61, -56, 42, 46, '#fcfcf4');
 
 	//the roses along the wall, wrapped in sacking and tied round, with their shadows to the left
-	const roses = [[98, 13], [109, 11], [120, 14], [131, 12], [142, 11], [222, 13], [233, 11]];
-	paintShadows(context, width, height, roses.map(([x, tall]) => [x + 1, 142, x - 3, 141, x - 1, 144 - tall, x + 2, 142 - tall]),
-		shadow, 0.25);
+	const roses = [[-254, 13], [-240, 11], [-226, 14], [-212, 12], [-198, 11], [-184, 13], [-58, 12], [-42, 14], [-26, 11]],
+		sack = (rose, up) => view.spot(rose, up, wall - 6);
 
-	for (const [x, tall] of roses) {
-		paintShaded(context, [x, 142, x + 8, 142, x + 6, 142 - tall, x + 2, 142 - tall], ['#84683e', '#ac8c58', '#d8b478'], 6, true);
-		rect(context, x + 1, 142 - Math.round(tall / 2), 6, 1, '#5c4828');
-		track(context, [[x + 3, 142 - tall], [x + 1, 138 - tall]], '#4c5c34', 1);
-		track(context, [[x + 5, 142 - tall], [x + 7, 139 - tall]], '#4c5c34', 1);
+	paintShadows(context, width, height, roses.map(([rose, tall]) => [...sack(rose - 3, 0), ...sack(rose - 9, 0), ...front(rose - 8, tall - 2),
+		...front(rose - 3, tall - 2)]), shadow, 0.25);
+
+	for (const [rose, tall] of roses) {
+		paintShaded(context, [...sack(rose - 4, 0), ...sack(rose + 4, 0), ...sack(rose + 2.5, tall), ...sack(rose - 2.5, tall)],
+			['#84683e', '#ac8c58', '#d8b478'], 6, true);
+
+		paintOn(context, sack, rose - 3.5, rose + 3.5, tall / 2, tall / 2 + 1, '#5c4828');
+		track(context, [sack(rose - 1, tall), sack(rose - 3, tall + 5)], '#4c5c34', 1);
+		track(context, [sack(rose + 1, tall), sack(rose + 3, tall + 4)], '#4c5c34', 1);
 	}
+}
+
+//a window in the front, between two places along it and two heights: a white frame whose left side the sun is on, the colour
+//of the room, maybe curtains, and a sill, which throw their shadow to the left and down
+function paintWindow(context, [left, right, low, high], glass, curtain) {
+	const fifth = (right - left) / 5;
+	paintOn(context, front, left - 5, left - 2.5, low - 3, high, fade(shadow, 0.2));
+	paintOn(context, front, left - 2.5, right + 2.5, low - 2.5, high + 2.5, frame);
+	shadeOn(context, front, left, right, low, high, glass, 8);
+	if (curtain) {
+		paintOn(context, front, left, right, high - 4, high, curtain);
+		paintOn(context, front, left, left + fifth, low, high, curtain);
+		paintOn(context, front, right - fifth, right, low, high, curtain);
+	}
+	paintOn(context, front, left, right, high - 1.2, high, fade(shadow, 0.3));
+	paintOn(context, front, right - 1.2, right, low, high, fade(shadow, 0.2));
+	paintOn(context, front, left - 4, right + 4, low - 5, low - 2.5, '#b4ac9c');
+	paintOn(context, front, left - 4, right + 4, low - 3.6, low - 2.5, '#f0e8d4');
+	paintOn(context, front, left - 6, right + 2, low - 7.5, low - 5, fade(shadow, 0.2));
 }
 
 //Irena's room through her window, lit by her lamp: the posters of her adventures on the wall, a ship under the moon and a man with
 //a hat and a whip, and the lamp over her desk
-function paintRoom(context, paintWindow) {
-	paintWindow(198, 50, 36, 28, ['#f0d0a0', '#d8a874']);
-	glow(context, 228, 68, 10, 8, '#fff0c0', 0.5, 10);
-	rect(context, 201, 52, 11, 15, '#f4f0e0');
-	rect(context, 202, 53, 9, 13, '#1c2c64');
-	rect(context, 207, 54, 3, 3, '#f4f0b0');
-	rect(context, 202, 63, 9, 3, '#2c5c8c');
-	polygon(context, [203, 62, 210, 62, 209, 64, 204, 64], '#100c14');
-	rect(context, 206, 56, 1, 6, '#100c14');
-	rect(context, 204, 57, 2, 4, '#c8ccd8');
-	rect(context, 207, 58, 2, 3, '#c8ccd8');
+function paintRoom(context) {
+	const { x, y } = pane;
+	paintWindow(context, [room.left, room.right, room.low, room.high], ['#f0d0a0', '#d8a874']);
+	glow(context, bar + 14, sill - 10, 10, 8, '#fff0c0', 0.5, 10);
+	rect(context, x + 5, y + 5, 11, 15, '#f4f0e0');
+	rect(context, x + 6, y + 6, 9, 13, '#1c2c64');
+	rect(context, x + 11, y + 7, 3, 3, '#f4f0b0');
+	rect(context, x + 6, y + 16, 9, 3, '#2c5c8c');
+	polygon(context, [x + 7, y + 15, x + 14, y + 15, x + 13, y + 17, x + 8, y + 17], '#100c14');
+	rect(context, x + 10, y + 9, 1, 6, '#100c14');
+	rect(context, x + 8, y + 10, 2, 4, '#c8ccd8');
+	rect(context, x + 11, y + 11, 2, 3, '#c8ccd8');
 
-	rect(context, 219, 52, 11, 15, '#f4f0e0');
-	rect(context, 220, 53, 9, 13, '#d87830');
-	rect(context, 220, 53, 9, 3, '#f0c048');
-	rect(context, 223, 57, 4, 2, '#3c2414');
-	rect(context, 222, 59, 6, 1, '#3c2414');
-	rect(context, 223, 60, 3, 2, '#e0a878');
-	rect(context, 222, 62, 5, 4, '#5c3c20');
-	track(context, [[227, 62], [228, 59]], '#24140c', 1);
+	rect(context, bar + 5, y + 4, 11, 15, '#f4f0e0');
+	rect(context, bar + 6, y + 5, 9, 13, '#d87830');
+	rect(context, bar + 6, y + 5, 9, 3, '#f0c048');
+	rect(context, bar + 9, y + 9, 4, 2, '#3c2414');
+	rect(context, bar + 8, y + 11, 6, 1, '#3c2414');
+	rect(context, bar + 9, y + 12, 3, 2, '#e0a878');
+	rect(context, bar + 8, y + 14, 5, 4, '#5c3c20');
+	track(context, [[bar + 13, y + 14], [bar + 14, y + 11]], '#24140c', 1);
 
-	rect(context, 231, 60, 1, 12, '#34343c');
-	polygon(context, [225, 69, 231, 59, 233, 61, 229, 71], '#c03038');
-	rect(context, 215, 50, 2, 28, frame);
+	rect(context, bar + 19, sill - 18, 1, 12, '#34343c');
+	polygon(context, [bar + 13, sill - 9, bar + 19, sill - 19, bar + 21, sill - 17, bar + 17, sill - 7], '#c03038');
+	paintOn(context, front, (room.left + room.right) / 2 - 1.2, (room.left + room.right) / 2 + 1.2, room.low, room.high, frame);
 }
 
-//the glazed porch: a flat roof on white posts, panes on both sides of the door, a step with a mat, the shoes left outside,
-//and the bell over a name plate that nobody has filled in; the porch and its roof throw their shadow on the front to the left
+//the balcony with its door, a deck chair folded for the winter, and the railing round it
+function paintBalcony(context) {
+	const { left, right, low, high, near } = balcony,
+		rail = high + 32,
+		edge = (across, up) => view.spot(across, up, near),
+		end = (away, up) => view.spot(right, up, away);
+
+	paintOn(context, front, -217, -183, high, 142, frame);
+	shadeOn(context, front, -214, -186, high, 140, ['#5c7094', '#90a4c4'], 8);
+	paintOn(context, front, -214, -208, high, 140, fade('#f8f8f0', 0.7));
+	paintOn(context, front, -192, -186, high, 140, fade('#f8f8f0', 0.7));
+	paintOn(context, front, -201.5, -198.5, high, 140, frame);
+	paintOn(context, front, -214, -186, 138.5, 140, fade(shadow, 0.3));
+	track(context, [view.spot(-172, high, wall - 8), view.spot(-169, high + 36, wall - 1)], '#a8743c', 2);
+	polygon(context, [...view.spot(-176, high + 3, wall - 7), ...view.spot(-170, high + 3, wall - 7), ...view.spot(-168, high + 32, wall - 2),
+		...view.spot(-174, high + 32, wall - 2)], '#e08040');
+
+	track(context, [view.spot(-170.5, high + 3, wall - 7), view.spot(-168.5, high + 32, wall - 2)], '#f8b070', 1);
+
+	paintBox(context, view, { left, right, low, high, far: wall, near }, { top: '#e8dcc4', side: '#d0c4ac', front: '#b8ac98' });
+	paintOn(context, edge, left, right, low, low + 1, '#6c6458');
+	for (let bar = wall - 4; bar > near; bar -= 6)
+		track(context, [end(bar, high), end(bar, rail)], '#4c5c54', 1);
+
+	for (let bar = left + 1; bar < right; bar += 5.5)
+		track(context, [edge(bar, high), edge(bar, rail)], '#4c5c54', 1);
+
+	paintOn(context, end, wall, near, rail - 1.5, rail + 1, '#a0b098');
+	paintOn(context, edge, left, right, rail - 1.5, rail + 1, '#4c5c54');
+	paintOn(context, edge, left, right, rail, rail + 1, '#a0b098');
+}
+
+//the satellite dish on its bracket under the eaves, turned to the south
+function paintDish(context) {
+	const [x, y] = view.spot(-24, 128, wall - 12).map(Math.round);
+	track(context, [front(-28, 122), view.spot(-25, 122, wall - 10), view.spot(-25, 130, wall - 10)], '#7c8088', 2);
+	track(context, [front(-28, 132), view.spot(-25, 126, wall - 10)], '#4c5058', 1);
+	ellipse(context, x - 2, y, 10, 11, '#8c9098');
+	ellipse(context, x, y, 9, 11, '#f0f0ec');
+	ellipse(context, x + 1, y, 7, 9, '#c4c8cc');
+	ellipse(context, x + 2, y + 1, 4, 6, '#acb0b8');
+	track(context, [[x + 1, y + 9], [x + 11, y + 2]], '#4c5058', 1);
+	track(context, [[x + 2, y - 9], [x + 11, y + 1]], '#6c7078', 1);
+	rect(context, x + 9, y - 1, 4, 4, '#303438');
+	rect(context, x + 9, y - 1, 4, 1, '#8c9098');
+	track(context, [front(-28, 122), front(-30, 118), front(-30, house.high - 3)], '#24242c', 1);
+}
+
+//the glazed porch: a flat roof on white posts, panes on both sides of the door, a step with a mat and the shoes left outside
 function paintPorch(context) {
-	const glass = (x, wide) => {
-		blend(context, x, 98, wide, 36, ['#4c5c80', '#7c90a8'], 8);
-		polygon(context, [x + 1, 112, x + wide - 1, 102, x + wide - 1, 107, x + 1, 117], fade('#f0f4f8', 0.35));
-		rect(context, x, 115, wide, 1, frame);
-	};
+	const { left, right, high, far, near } = porch,
+		side = (away, up) => view.spot(right, up, away),
+		glass = (from, to) => {
+			shadeOn(context, glazed, from, to, 24, 72, ['#4c5c80', '#7c90a8'], 8);
+			polygon(context, [...glazed(from + 1, 52), ...glazed(to - 1, 64), ...glazed(to - 1, 58), ...glazed(from + 1, 46)], fade('#f0f4f8', 0.35));
+			paintOn(context, glazed, from, to, 47, 48.4, frame);
+		};
 
-	polygon(context, [150, 95, 140, 95, 140, 100, 144, 101, 144, 138, 150, 138], fade(shadow, 0.3));
-	blend(context, 150, 94, 56, 44, [frame, '#ecdcc0'], 8);
-	glass(153, 8);
-	glass(190, 6);
-	blend(context, 163, 96, 24, 42, ['#7c5030', '#6c4426', '#583820'], 8);
-	rect(context, 186, 96, 1, 42, '#b07850');
-	rect(context, 165, 98, 20, 24, '#4c2e18');
-	blend(context, 166, 99, 18, 22, ['#6c7c98', '#a8b4c4'], 8);
-	polygon(context, [167, 108, 183, 100, 183, 104, 167, 112], fade('#f0f4f8', 0.3));
-	rect(context, 174, 99, 1, 22, '#4c2e18');
-	rect(context, 166, 109, 18, 1, '#4c2e18');
-	rect(context, 166, 125, 18, 9, '#845634');
-	rect(context, 166, 125, 18, 1, fade('#1e0e04', 0.4));
-	rect(context, 166, 133, 18, 1, fade('#f8c890', 0.3));
-	rect(context, 184, 119, 2, 4, '#e0c060');
-	rect(context, 184, 119, 1, 1, '#fff0a0');
-	rect(context, 150, 95, 56, 4, fade(shadow, 0.2));
+	shadeOn(context, side, far, near, 0, high, ['#fffaf0', '#f0e4cc'], 6);
+	paintOn(context, side, far - 4, near + 4, 24, 72, '#90a4bc');
+	shadeOn(context, glazed, left, right, 0, high, [frame, '#ecdcc0'], 8);
+	glass(left + 4, door - 19);
+	glass(door + 19, right - 4);
+	shadeOn(context, glazed, door - 15, door + 15, 0, 66, ['#7c5030', '#6c4426', '#583820'], 8);
+	paintOn(context, glazed, door + 14, door + 15, 0, 66, '#b07850');
+	paintOn(context, glazed, door - 16.5, door - 15, 0, 67, fade(shadow, 0.3));
+	paintOn(context, glazed, door - 12, door + 12, 32, 62, '#4c2e18');
+	shadeOn(context, glazed, door - 10.5, door + 10.5, 33.5, 60.5, ['#6c7c98', '#a8b4c4'], 8);
+	polygon(context, [...glazed(door - 9, 48), ...glazed(door + 9, 58), ...glazed(door + 9, 54), ...glazed(door - 9, 44)], fade('#f0f4f8', 0.3));
+	paintOn(context, glazed, door - 0.7, door + 0.7, 33.5, 60.5, '#4c2e18');
+	paintOn(context, glazed, door - 10.5, door + 10.5, 46.4, 47.6, '#4c2e18');
+	paintOn(context, glazed, door - 11, door + 11, 6, 27, '#845634');
+	paintOn(context, glazed, door - 11, door + 11, 25.8, 27, fade('#1e0e04', 0.4));
+	paintOn(context, glazed, door - 11, door + 11, 6, 7.2, fade('#f8c890', 0.3));
+	paintOn(context, glazed, door + 10.5, door + 13, 30, 35, '#e0c060');
+	paintOn(context, glazed, door + 10.5, door + 11.8, 33.6, 35, '#fff0a0');
+	paintOn(context, glazed, left, right, high - 6, high, fade(shadow, 0.2));
 
-	rect(context, 146, 88, 64, 5, '#aca89c');
-	rect(context, 146, 88, 64, 1, '#e8e0cc');
-	rect(context, 146, 93, 64, 2, '#4c4850');
+	paintBox(context, view, { left: left - 3, right: right + 3, low: high, high: high + 5, far, near: near - 4 },
+		{ top: '#ece4d0', side: '#d8d0bc', front: '#aca89c' });
 
-	rect(context, 154, 138, 4, 4, fade(shadow, 0.3));
-	rect(context, 158, 137, 34, 5, '#bcb4a8');
-	rect(context, 158, 137, 34, 1, '#e8dcc4');
-	rect(context, 158, 141, 34, 1, '#7c7468');
-	rect(context, 166, 138, 18, 2, '#4c5c48');
-	for (const [x, color] of [[151, '#8c5c34'], [155, '#8c5c34'], [192, '#c03868'], [196, '#c03868']]) {
-		rect(context, x, 139, 3, 3, color);
-		rect(context, x, 141, 3, 1, '#f0f0f0');
-	}
+	paintOn(context, (across, up) => view.spot(across, up, near - 4), left - 3, right + 3, high, high + 1.2, '#4c4850');
+	paintOn(context, (across, up) => view.spot(across, up, near - 4), left - 3, right + 3, high + 4, high + 5, '#e8e0cc');
 
-	rect(context, 197, 108, 7, 13, '#e0d8c8');
-	rect(context, 203, 108, 1, 13, '#f8f0e0');
-	rect(context, 197, 120, 7, 1, '#9c988c');
-	rect(context, 196, 109, 1, 12, fade(shadow, 0.25));
-	rect(context, 199, 110, 3, 3, '#c02c24');
-	rect(context, 199, 110, 1, 1, '#f07060');
-	rect(context, 198, 115, 5, 3, '#fcfcf4');
-}
+	//the step, its shadow, the mat and the shoes
+	polygon(context, floor([door - 22, near - 12], [door - 22, near], [door - 34, near], [door - 30, near - 10]), fade(shadow, 0.3));
+	paintBox(context, view, { left: door - 22, right: door + 22, high: 5, far: near, near: near - 12 },
+		{ top: '#e8dcc4', side: '#c8bca8', front: '#9c9486' });
 
-//the pavement of concrete tiles with its kerb, and a strip of the road; then the shadows that the apple tree, the gate posts,
-//the dustbins and the fence throw on the ground behind them
-function paintStreet(context, width, height) {
-	blend(context, 0, fence + 2, width, 34, ['#c4c0b4', '#b0aca0', '#9c988c'], 12);
-	for (const [index, y] of [160, 166, 174, 183].entries()) {
-		const size = 15 + index * 3,
-			tall = [6, 8, 9, 9][index];
-
-		rect(context, 0, y, width, 1, fade('#4a4038', 0.35));
-		rect(context, 0, y + 1, width, 1, fade('#f8e8c8', 0.2));
-		for (let x = index % 2 * 8; x < width; x += size) {
-			rect(context, x, y, 1, tall, fade('#4a4038', 0.35));
-			rect(context, x + 1, y + 1, 1, tall - 1, fade('#f8e8c8', 0.2));
-		}
-	}
-
-	rect(context, 0, 192, width, 3, '#d4c8b0');
-	rect(context, 0, 192, width, 1, '#f0e4c8');
-	rect(context, 0, 195, width, 1, '#3a3644');
-	blend(context, 0, 196, width, height - 196, ['#605c68', '#4c4a5a'], 4);
-	const random = seeded(21);
-	for (let leaf = 0; leaf < 34; leaf++)
-		rect(context, Math.floor(random() * width), Math.floor(leaf % 2 ? 162 + random() * 28 : 190 + random() * 4), 2, 1, leaves[leaf % 3]);
-
-	const low = fence - 4,
-		shapes = [[284, 150, 288, 150, 256, 138, 252, 138],
-			...[gate[0] - 7, gate[1]].map(x => [x, 160, x + 7, 160, x - 5, 150, x - 12, 150]),
-			...[240, 255].map(x => [x, 166, x + 12, 166, x + 2, 158, x - 10, 158])];
-
-	for (const [from, to] of stretches) {
-		for (let x = from + 22; x < to; x += 44)
-			shapes.push([x, low, x + 2, low, x - 10, low - 8, x - 12, low - 8]);
-	}
-
-	paintShadows(context, width, height, shapes, shadow, 0.3);
-	paintShadows(context, width, height, stretches.map(([from, to]) => [from, low, to, low, to - 8, low - 4, from - 8, low - 4]),
-		shadow, 0.14);
-}
-
-//the low wire fence on its concrete base, the open gate between its posts with the letter box, and the dustbins on the pavement,
-//all lit from the right
-function paintFence(context) {
-	const low = fence - 4;
-	for (const [from, to] of stretches) {
-		for (let x = from - 16; x < to; x += 4) {
-			for (let step = 0; step < 16; step++) {
-				if (x + step >= from && x + step < to)
-					rect(context, x + step, low - 16 + step, 1, 1, '#4c705899');
-				if (x + 15 - step >= from && x + 15 - step < to)
-					rect(context, x + 15 - step, low - 16 + step, 1, 1, '#4c705899');
-			}
-		}
-
-		rect(context, from, low - 17, to - from, 1, '#5c7c64');
-		rect(context, from, low, to - from, 6, '#b8ae9c');
-		rect(context, from, low, to - from, 1, '#e8dcc4');
-		rect(context, from, low + 5, to - from, 1, '#8c8474');
-		for (let x = from + 22; x < to; x += 44) {
-			rect(context, x, low - 19, 2, 19, '#2c4434');
-			rect(context, x + 1, low - 19, 1, 19, '#7c9c7c');
-		}
-	}
-
-	//the gate stands open, its wing seen edge on
-	polygon(context, [gate[0], low - 14, gate[0] + 5, low - 19, gate[0] + 5, low - 4, gate[0], low + 4], '#3c5c48');
-	polygon(context, [gate[0] + 1, low - 11, gate[0] + 4, low - 14, gate[0] + 4, low - 6, gate[0] + 1, low], '#6c8c4c');
-	for (const x of [gate[0] - 7, gate[1]]) {
-		rect(context, x, low - 22, 7, 28, '#d4c8b0');
-		rect(context, x + 5, low - 22, 2, 28, '#ece4d4');
-		rect(context, x, low - 22, 2, 28, '#a09888');
-		rect(context, x - 1, low - 24, 9, 3, '#a89c88');
-		rect(context, x - 1, low - 24, 9, 1, '#ece0c8');
-	}
-
-	rect(context, gate[1] + 7, low - 14, 1, 11, '#26305059');
-	rect(context, gate[1] + 8, low - 15, 13, 11, '#3c68a0');
-	rect(context, gate[1] + 8, low - 15, 13, 2, '#6c98d0');
-	rect(context, gate[1] + 10, low - 11, 9, 1, '#182c48');
-	rect(context, gate[1] + 12, low - 12, 6, 2, '#f4f4ec');
-
-	for (const x of [240, 255]) {
-		rect(context, x - 1, 165, 15, 2, '#00000040');
-		rect(context, x, 146, 12, 20, '#8c9094');
-		rect(context, x + 9, 146, 3, 20, '#c4c4bc');
-		rect(context, x, 146, 3, 20, '#6c7078');
-		rect(context, x - 1, 143, 14, 3, '#74787c');
-		rect(context, x - 1, 143, 14, 1, '#c4c4bc');
-		rect(context, x + 4, 141, 4, 2, '#54585c');
-		for (const y of [151, 158])
-			rect(context, x, y, 12, 1, '#6c7074');
+	polygon(context, view.flat(door - 11, door + 11, 5.2, near - 2, near - 10), '#4c5c48');
+	polygon(context, view.flat(door - 11, door + 11, 5.2, near - 9, near - 10), '#6c7c60');
+	for (const [shoe, color] of [[door - 31, '#8c5c34'], [door - 26, '#8c5c34'], [door + 25, '#c03868'], [door + 30, '#c03868']]) {
+		paintBox(context, view, { left: shoe, right: shoe + 3.4, high: 3.4, far: near - 1, near: near - 5 }, { top: color, side: color, front: color });
+		paintOn(context, (across, up) => view.spot(across, up, near - 5), shoe, shoe + 3.4, 0, 1.2, '#f0f0f0');
 	}
 }
 
-//smoke, Irena in her window with the light of her screen on the ceiling, a cat on the gate post, and the neighbour with the rake
+//the bare apple tree in the garden, lit along its right, with its last apples and leaves; one branch reaches across the roof
+function paintTree(context) {
+	const place = ([right, up]) => view.spot(right - 18, up, 296).map(Math.round),
+		branch = (points, size) => {
+			track(context, points.map(place), '#54402c', size);
+			if (size > 1)
+				track(context, points.map(place).map(([x, y]) => [x + Math.floor(size / 2), y]), fade('#f0d0a0', 0.55), 1);
+		};
+
+	polygon(context, floor([-261, 296], [-255, 296], [-318, 336], [-324, 336]), fade(shadow, 0.26));
+	branch([[-240, 0], [-241, 34], [-238, 66]], 5);
+	branch([[-238, 66], [-222, 96], [-200, 118]], 3);
+	branch([[-200, 118], [-172, 132], [-140, 138], [-112, 150]], 2);
+	branch([[-240, 50], [-262, 84], [-276, 122]], 3);
+	branch([[-276, 122], [-284, 150], [-280, 176]], 2);
+	branch([[-238, 66], [-244, 110], [-238, 152]], 3);
+	branch([[-238, 152], [-230, 178]], 2);
+	branch([[-222, 96], [-214, 138], [-220, 170]], 2);
+	for (const twig of [[[-172, 132], [-160, 152]], [[-140, 138], [-128, 132]], [[-200, 118], [-186, 108]], [[-214, 138], [-198, 152]],
+		[[-262, 84], [-282, 88]], [[-276, 122], [-296, 132]], [[-244, 110], [-258, 132]], [[-238, 152], [-250, 168]], [[-112, 150], [-98, 148]],
+		[[-284, 150], [-300, 160]], [[-220, 170], [-208, 180]], [[-241, 34], [-226, 50]]])
+		branch(twig, 1);
+
+	for (const [right, up, color] of [[-128, 130, '#c03828'], [-186, 106, '#c03828'], [-296, 130, '#c03828'], [-258, 130, '#c03828'],
+		[-160, 152, '#c8983c'], [-198, 152, '#c8983c'], [-98, 147, '#b0742c'], [-282, 88, '#c8983c'], [-226, 50, '#b0742c']]) {
+		const [x, y] = place([right, up]),
+			apple = color === '#c03828';
+
+		rect(context, x - 1, y, apple ? 3 : 2, apple ? 3 : 1, color);
+		rect(context, x + (apple ? 1 : 0), y, 1, 1, fade('#fff0d0', 0.5));
+	}
+}
+
+//the pavement of concrete tiles along the fence, with the leaves the wind left on it
+function paintStreet(context) {
+	const random = seeded(21),
+		joint = fade('#4a4038', 0.35);
+
+	paintShaded(context, view.flat(-700, 200, 0, fence.away, 150), ['#c4c0b4', '#b0aca0', '#9c988c'], 12);
+	for (let away = fence.away - 16; away > 160; away -= 16)
+		polygon(context, view.flat(-700, 200, 0, away + 0.8, away), joint);
+
+	for (let right = -688; right < 120; right += 16) {
+		polygon(context, view.flat(right, right + 0.8, 0, fence.away, 150), joint);
+		polygon(context, view.flat(right + 0.8, right + 1.6, 0, fence.away, 150), fade('#f8e8c8', 0.2));
+	}
+
+	for (let leaf = 0; leaf < 40; leaf++) {
+		const [x, y] = view.spot(-420 + random() * 440, 0, fence.away - 4 - random() * random() * 60);
+		rect(context, Math.floor(x), Math.floor(y), 2, 1, leaves[leaf % 3]);
+	}
+}
+
+//a stretch of the low fence between two places along it: wire mesh between green posts on a concrete base, lit from the right
+function paintFence(context, from, to) {
+	const { away, high } = fence,
+		wire = (right, up) => view.spot(right, up, away + 1);
+
+	paintBox(context, view, { left: from, right: to, high: 5, far: away + 4, near: away }, { top: '#e8dcc4', front: '#b8ae9c' });
+	paintOn(context, (right, up) => view.spot(right, up, away), from, to, 0, 1, '#8c8474');
+	for (let right = from; right + 12 <= to; right += 6) {
+		track(context, [wire(right, 5), wire(right + 12, high)], '#4c705890', 1);
+		track(context, [wire(right + 12, 5), wire(right, high)], '#4c705890', 1);
+	}
+
+	track(context, [wire(from, high), wire(to, high)], '#5c7c64', 1);
+	for (let right = from + 36; right < to; right += 44) {
+		paintBox(context, view, { left: right, right: right + 2.4, high: high + 2, far: away + 3, near: away + 0.6 },
+			{ top: '#9cb89c', side: '#7c9c7c', front: '#2c4434' });
+	}
+}
+
+//the posts of the gate with their caps, its wing, which stands open into the garden, and the cat on the far post
+function paintGate(context, time) {
+	const { away, high } = fence,
+		wing = (along, up) => view.spot(gate[0] + 1, up, along);
+
+	polygon(context, outline(wing, away + 38, away + 7, 2, high + 1), '#3c5c48');
+	polygon(context, outline(wing, away + 35, away + 10, 5, high - 2), '#6c8c4c');
+	for (let bar = away + 13; bar < away + 35; bar += 4)
+		track(context, [wing(bar, 5), wing(bar, high - 2)], '#3c5c48', 1);
+
+	for (const left of [gate[0] - 8, gate[1]]) {
+		paintBox(context, view, { left, right: left + 8, high: 30, far: away + 8, near: away }, { side: '#ece4d4', front: '#c8bca4' });
+		paintBox(context, view, { left: left - 1, right: left + 9, low: 30, high: 33, far: away + 9, near: away - 1 },
+			{ top: '#f4ecd8', side: '#e0d4bc', front: '#a89c88' });
+	}
+
+	paintCat(context, time);
+}
+
+//the letter box, which hangs on the fence by the gate
+function paintLetterBox(context) {
+	const { away } = fence,
+		box = (right, up) => view.spot(right, up, away - 5);
+
+	paintBox(context, view, { left: gate[1] + 10, right: gate[1] + 26, low: 8, high: 20, far: away, near: away - 5 },
+		{ top: '#6c98d0', side: '#5080b8', front: '#3c68a0' });
+
+	paintOn(context, box, gate[1] + 10, gate[1] + 26, 18, 20, '#6c98d0');
+	paintOn(context, box, gate[1] + 12, gate[1] + 24, 14, 15.2, '#182c48');
+	paintOn(context, box, gate[1] + 14, gate[1] + 22, 9.5, 12.5, '#f4f4ec');
+}
+
+//a dustbin of zinc with its lid and handles, that far to the right and that far away
+function paintBin(context, right, away) {
+	const size = view.scale(away, right),
+		[x, foot] = view.spot(right, 0, away).map(Math.round),
+		top = Math.round(foot - 30 * size),
+		wide = Math.round(11 * size),
+		deep = Math.round(wide * 0.3);
+
+	paintShaded(context, [x - wide, top, x + wide, top, x + wide - 1, foot, x - wide + 1, foot], ['#6c7078', '#8c9094', '#b4b4ac', '#c8c8c0'],
+		8, true);
+
+	for (const rib of [0.3, 0.62])
+		rect(context, x - wide, Math.round(top + (foot - top) * rib), wide * 2, 1, '#6c7074');
+
+	rect(context, x - wide - 1, top + 6, 2, 5, '#54585c');
+	rect(context, x + wide - 1, top + 6, 2, 5, '#54585c');
+	ellipse(context, x, top + 1, wide + 1, deep + 1, '#74787c');
+	ellipse(context, x, top - 1, wide + 1, deep + 1, '#a4a8a8');
+	ellipse(context, x + 3, top - 2, wide - 4, deep - 1, '#c8c8c0');
+	rect(context, x - 3, top - deep - 2, 7, 2, '#54585c');
+	rect(context, x - 3, top - deep - 2, 7, 1, '#8c9094');
+}
+
+//smoke next door, Irena in her window with the light of her screen on the ceiling, and the neighbour with the rake
 function paintLife(context, time, g) {
-	paintChimneySmoke(context, time, 130, 4, '#e8e8e8', { period: 3800, drift: [-44, -5], size: [2, 1], growth: [5, 2] });
+	const { right, ridge, far, near } = neighbour,
+		[x, y] = view.spot(right - 17, ridge + 17, (far + near) / 2).map(Math.round),
+		screen = ['#88b0e8', '#98c0e0', '#7ca0e0'][Math.floor(time / 430) * 5 % 3],
+		middle = (room.left + room.right) / 2;
+
+	paintChimneySmoke(context, time, x, y, '#e8e8e8', { period: 3800, drift: [-36, -8], size: [2, 1], growth: [5, 2] });
 	if (calls(g))
 		paintCalling(context, time - calls(g).since);
 	else
 		paintTyping(context, time);
 
-	const screen = ['#88b0e8', '#98c0e0', '#7ca0e0'][Math.floor(time / 430) * 5 % 3];
-	for (const [x, y, wide, tall] of [[198, 50, 17, 1], [217, 50, 17, 1]])
-		rect(context, x, y, wide, tall, screen);
-
-	paintCat(context, time);
+	paintOn(context, front, room.left, middle - 1.2, room.high - 1.2, room.high, screen);
+	paintOn(context, front, middle + 1.2, room.right, room.high - 1.2, room.high, screen);
 	paintNeighbour(context, time);
 }
 
@@ -609,11 +695,11 @@ function paintTyping(context, time) {
 	const round = time % 18000,
 		stands = round > 13000,
 		rising = Math.min(1, Math.max(0, round - 13000) / 500, (18000 - round) / 500),
-		top = stands ? Math.round(59 - rising * 6) : 59;
+		top = stands ? Math.round(sill - 19 - rising * 6) : sill - 19;
 
 	context.save();
-	context.translate(197, top);
-	paintIrena(context, stands && rising === 1 ? 'S' : 'E', false, dimmed, 78 - top + 1);
+	context.translate(pane.x + 2, top);
+	paintIrena(context, stands && rising === 1 ? 'S' : 'E', false, dimmed, sill - top + 1);
 	if (!stands) {
 		const key = round % 2600 < 1900 ? Math.floor(time / 130) % 2 : 0;
 		rect(context, 8, 15, 8, 2, dimmed.P);
@@ -625,49 +711,55 @@ function paintTyping(context, time) {
 
 //the window's bar and sill in front of whoever is behind them, and the back of the monitor
 function paintSill(context) {
-	rect(context, 215, 50, 2, 28, frame);
-	rect(context, 219, 69, 8, 9, '#b8b0a0');
-	rect(context, 219, 69, 8, 1, '#d8d0c0');
-	rect(context, 217, 70, 2, 8, '#90a8c0');
-	rect(context, 196, 78, 40, 2, frame);
-	rect(context, 195, 79, 42, 2, '#b4a890');
-	rect(context, 195, 79, 42, 1, '#f0e4c8');
+	const { left, right, low, high } = room,
+		middle = (left + right) / 2;
+
+	paintOn(context, front, middle - 1.2, middle + 1.2, low, high, frame);
+	rect(context, bar + 4, sill - 9, 9, 9, '#b8b0a0');
+	rect(context, bar + 4, sill - 9, 9, 1, '#d8d0c0');
+	rect(context, bar + 2, sill - 8, 2, 8, '#90a8c0');
+	paintOn(context, front, left - 2.5, right + 2.5, low - 2.5, low, frame);
+	paintOn(context, front, left - 4, right + 4, low - 5, low - 2.5, '#b4a890');
+	paintOn(context, front, left - 4, right + 4, low - 3.6, low - 2.5, '#f0e4c8');
 }
 
 //Irena in the open window, a hand on the sill, waving and calling down
 function paintCalling(context, elapsed) {
-	const wave = Math.floor(elapsed / 220) % 2;
-	rect(context, 198, 50, 17, 28, '#c89c70');
-	polygon(context, [196, 48, 190, 45, 190, 82, 196, 79], frame);
-	polygon(context, [195, 51, 191, 49, 191, 78, 195, 76], '#7c98b0');
+	const wave = Math.floor(elapsed / 220) % 2,
+		{ left, right, low, high } = room,
+		x = pane.x + 3;
+
+	paintOn(context, front, left, (left + right) / 2 - 1.2, low, high, '#c89c70');
+	polygon(context, view.along(left, low - 2, high + 2, wall, wall - 22), frame);
+	polygon(context, view.along(left, low + 1, high - 1, wall - 3, wall - 19), '#7c98b0');
 
 	context.save();
-	context.translate(197, 55);
+	context.translate(x - 1, sill - 23);
 	paintIrena(context, 'S', Math.floor(elapsed / 160) % 2 === 1, undefined, 24);
 	context.restore();
 	paintSill(context);
 
-	rect(context, 200, 76, 9, 3, '#683088');
-	rect(context, 197, 76, 4, 2, '#f8d0ac');
-	rect(context, 209, 70, 5, 3, '#8c4cb0');
-	rect(context, 212, 63, 2, 8, '#8c4cb0');
-	rect(context, 211 + wave, 59, 3, 4, '#f8d0ac');
+	rect(context, x + 2, sill - 2, 9, 3, '#683088');
+	rect(context, x - 1, sill - 2, 4, 2, '#f8d0ac');
+	rect(context, x + 11, sill - 8, 5, 3, '#8c4cb0');
+	rect(context, x + 14, sill - 15, 2, 8, '#8c4cb0');
+	rect(context, x + 13 + wave, sill - 19, 3, 4, '#f8d0ac');
 }
 
+//the cat sits on the post of the gate, its tail hanging down, and blinks
 function paintCat(context, time) {
-	const x = gate[0] - 8,
-		y = fence - 28,
+	const [x, y] = view.spot(gate[0] - 4, 33, fence.away + 4).map(Math.round),
 		tail = Math.floor(time / 800) % 3;
 
-	rect(context, x + 1, y - 6, 6, 6, '#34302c');
-	rect(context, x + 4, y - 10, 5, 5, '#34302c');
-	rect(context, x + 4, y - 11, 1, 1, '#34302c');
-	rect(context, x + 8, y - 11, 1, 1, '#34302c');
-	rect(context, x + 5, y - 3, 2, 3, '#f0ece4');
-	rect(context, x - 1 + tail % 2, y - 1, 1, 5 + tail, '#34302c');
+	rect(context, x - 5, y - 8, 8, 8, '#34302c');
+	rect(context, x - 1, y - 13, 7, 6, '#34302c');
+	rect(context, x - 1, y - 15, 2, 2, '#34302c');
+	rect(context, x + 4, y - 15, 2, 2, '#34302c');
+	rect(context, x, y - 4, 3, 4, '#f0ece4');
+	rect(context, x - 6 + tail % 2, y - 2, 2, 7 + tail, '#34302c');
 	if (time % 4600 > 250) {
-		rect(context, x + 5, y - 8, 1, 1, '#c8d040');
-		rect(context, x + 7, y - 8, 1, 1, '#c8d040');
+		rect(context, x + 1, y - 11, 1, 2, '#c8d040');
+		rect(context, x + 3, y - 11, 1, 2, '#c8d040');
 	}
 }
 
@@ -676,29 +768,38 @@ function paintCat(context, time) {
 function paintNeighbour(context, time) {
 	const rests = time % 11000 > 8200,
 		pull = rests ? 0 : [0, 2, 5, 3][Math.floor(time / 350) % 4],
-		x = 40;
+		[x, foot] = view.spot(-338, 0, 350).map(Math.round),
+		part = (left, up, wide, tall, color) => rect(context, x + Math.round(left * 1.2), foot - Math.round(up * 1.2), Math.round(wide * 1.2),
+			Math.round(tall * 1.2), color);
 
-	clipped(context, [[0, 0, 66, 130]], () => {
-		rect(context, x - 2, 118, 7, 13, '#34485c');
-		rect(context, x - 3, 106, 9, 13, '#5c7048');
-		rect(context, x - 3, 106, 3, 13, '#2630504d');
-		rect(context, x - 1, 99, 6, 7, '#e0a880');
-		rect(context, x - 1, 100, 2, 6, '#26305040');
-		rect(context, x - 2, 97, 8, 3, '#3c4c68');
-		rect(context, x - 3, 100, 3, 1, '#3c4c68');
-		if (rests) {
-			rect(context, x - 8, 104, 1, 26, '#a87840');
-			rect(context, x - 8, 108, 8, 2, '#4c6038');
-			rect(context, x - 9, 107, 3, 3, '#e0a880');
-		}
-		else {
-			track(context, [[x + 3, 106], [x - 20 + pull, 129]], '#a87840', 1);
-			rect(context, x - 7 + Math.round(pull / 2), 111, 8, 2, '#4c6038');
-			rect(context, x - 7 + Math.round(pull / 2), 113, 3, 2, '#e0a880');
-			rect(context, x - 23 + pull, 129, 6, 1, '#6c7078');
-		}
+	context.save();
+	context.beginPath();
+	context.moveTo(0, 0);
+	context.lineTo(120, 0);
+	context.lineTo(...view.spot(hedge.left, hedge.high, hedge.far));
+	context.lineTo(...view.spot(hedge.left, hedge.high, hedge.near - 40));
+	context.lineTo(0, 200);
+	context.clip();
+	part(-2, 13, 7, 13, '#34485c');
+	part(-3, 25, 9, 13, '#5c7048');
+	part(-3, 25, 3, 13, '#2630504d');
+	part(-1, 32, 6, 7, '#e0a880');
+	part(-1, 31, 2, 6, '#26305040');
+	part(-2, 34, 8, 3, '#3c4c68');
+	part(4, 31, 3, 1, '#3c4c68');
+	if (rests) {
+		part(8, 27, 1, 27, '#a87840');
+		part(3, 23, 6, 2, '#4c6038');
+		part(7, 24, 3, 3, '#e0a880');
+	}
+	else {
+		track(context, [[x + 3, foot - 30], [x + 28 - pull, foot - 2]], '#a87840', 1);
+		part(2 - Math.round(pull / 2), 20, 8, 2, '#4c6038');
+		part(7 - Math.round(pull / 2), 18, 3, 2, '#e0a880');
+		part(20 - pull, 2, 6, 1, '#6c7078');
+	}
 
-		ellipse(context, x - 12, 131, 8, 3, '#b0742c');
-		ellipse(context, x - 13, 130, 6, 2, '#c8983c');
-	});
+	ellipse(context, x + 16, foot, 9, 3, '#b0742c');
+	ellipse(context, x + 17, foot - 1, 7, 2, '#c8983c');
+	context.restore();
 }

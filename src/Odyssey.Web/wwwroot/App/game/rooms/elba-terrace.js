@@ -1,5 +1,5 @@
 import { forgeLetter, watchingSea } from '../elba.js';
-import { paintShaded, paintShadows } from '../view.js';
+import { oval, paintInFront, paintShaded, paintShadows } from '../view.js';
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 
 //the dream of Elba: the terrace where Colonel Campbell watches the door of the study, and now and then the sea
@@ -8,7 +8,7 @@ export default {
 	music: 'elba',
 	background: paintBackground,
 	walkArea: [46, 152, 320, 152, 320, 199, 0, 199, 0, 190],
-	scaling: { top: 152, topScale: 0.95, bottom: 199, bottomScale: 1.05 },
+	scaling: { top: 152, topScale: 1.2, bottom: 199, bottomScale: 1.45 },
 	entries: {
 		study: { x: 26, y: 178, dir: 'E' }
 	},
@@ -54,7 +54,7 @@ export default {
 
 				//at his eye while he watches the sea, on the rail beside him otherwise
 				if (watchingSea(g))
-					rect(context, 210, 132, 12, 3, '#c8a848');
+					rect(context, 205, 109, 15, 3, '#c8a848');
 				else {
 					rect(context, 222, 113, 12, 3, '#c8a848');
 					rect(context, 222, 113, 3, 3, '#8a6a28');
@@ -66,7 +66,7 @@ export default {
 			id: 'diary',
 			name: 'Diary',
 			x: 140,
-			y: 146,
+			y: 134,
 			width: 20,
 			height: 6,
 			baseline: 168,
@@ -81,9 +81,25 @@ export default {
 			useItem: {
 				paper: forgeLetter
 			}
+		},
+		{
+			//the urn on the corner post nearest to the camera stands in front of everybody
+			id: 'urn',
+			x: 0,
+			y: 0,
+			width: 320,
+			height: 200,
+			baseline: 1000,
+			picture: (context, width, height) => paintInFront(context, width, height, nearShapes, paintBackground)
 		}
 	]
 };
+
+//the corner post nearest to the camera with its urn of geraniums, as shapes: the post and its cap, the urn, and the plants
+const post = [272, 200, 272, 152, 268, 152, 268, 144, 320, 144, 320, 200],
+	urn = [[300, 140, 14, 5], [300, 120, 23, 19], [300, 101, 25, 5]],
+	plants = [[288, 92, 13, 9], [308, 88, 14, 10], [298, 80, 11, 8], [316, 96, 8, 8]],
+	nearShapes = [post, ...[...urn, ...plants].map(part => oval(...part))];
 
 async function readDiary(g) {
 	if (g.flag('campbellGone')) {
@@ -113,6 +129,7 @@ function paintBackground(context, width, height) {
 	paintBalustrade(context, width);
 	paintFloor(context, width, height, random);
 	paintVilla(context);
+	paintNear(context);
 	finish(context, width, height, { light: '#f8d8a0', shade: '#1c2448', tone: 0.2, vignette: 0.35, colors: 192 });
 }
 
@@ -322,25 +339,73 @@ function paintShip(context, time) {
 
 //the garden table of iron with a carafe and a glass, and its chair; the diary lies on it
 function paintTable(context) {
-	ellipse(context, 160, 169, 16, 2, '#2a204059');
-	rect(context, 149, 153, 2, 11, '#2a4a3a');
-	polygon(context, [140, 167, 150, 163, 160, 167, 158, 167, 150, 165, 142, 167], '#2a4a3a');
-	ellipse(context, 150, 151, 17, 3, '#2a4a3a');
-	ellipse(context, 150, 150, 16, 2, '#3a5a4a');
-	rect(context, 140, 148, 20, 1, '#6a8a70');
-	rect(context, 134, 140, 4, 9, '#a8c8d8');
-	rect(context, 135, 137, 2, 3, '#a8c8d8');
-	rect(context, 134, 144, 4, 5, '#8a2a3a');
-	rect(context, 134, 140, 1, 6, '#f0f4e8');
-	rect(context, 162, 145, 3, 4, '#c8e0e8');
-	rect(context, 163, 149, 1, 2, '#c8e0e8');
-	rect(context, 185, 138, 1, 29, '#2a4a3a');
-	rect(context, 175, 138, 11, 1, '#2a4a3a');
-	rect(context, 175, 138, 1, 29, '#2a4a3a');
-	rect(context, 178, 142, 5, 1, '#2a4a3a');
-	rect(context, 178, 146, 5, 1, '#2a4a3a');
-	rect(context, 180, 139, 1, 16, '#2a4a3a');
-	ellipse(context, 180, 156, 6, 2, '#3a5a4a');
+	const iron = '#2a4a3a';
+	ellipse(context, 162, 169, 24, 3, '#2a204059');
+	rect(context, 149, 142, 3, 21, iron);
+	rect(context, 149, 142, 1, 21, '#6a8a70');
+	polygon(context, [136, 168, 150, 162, 164, 168, 161, 168, 150, 165, 139, 168], iron);
+	ellipse(context, 150, 141, 24, 4, iron);
+	ellipse(context, 150, 140, 23, 3, '#3a5a4a');
+	rect(context, 136, 138, 28, 1, '#6a8a70');
+	rect(context, 130, 125, 5, 14, '#a8c8d8');
+	rect(context, 131, 120, 3, 5, '#a8c8d8');
+	rect(context, 130, 131, 5, 8, '#8a2a3a');
+	rect(context, 130, 125, 1, 9, '#f0f4e8');
+	rect(context, 166, 132, 4, 5, '#c8e0e8');
+	rect(context, 166, 132, 1, 4, '#f0f4e8');
+	rect(context, 167, 137, 1, 3, '#c8e0e8');
+	rect(context, 166, 140, 3, 1, '#c8e0e8');
+	rect(context, 192, 129, 1, 39, iron);
+	rect(context, 178, 129, 1, 39, iron);
+	rect(context, 178, 129, 15, 1, iron);
+	rect(context, 178, 129, 15, 1, '#6a8a70');
+	rect(context, 181, 134, 9, 1, iron);
+	rect(context, 181, 139, 9, 1, iron);
+	rect(context, 185, 130, 1, 20, iron);
+	ellipse(context, 185, 151, 8, 2, '#3a5a4a');
+	rect(context, 180, 150, 8, 1, '#6a8a70');
+}
+
+//What is nearest to the camera, seen against the light with the sun on its left edges: the bougainvillea that hangs into the picture
+//from the pergola over the door, and the corner post with its urn of geraniums.
+function paintNear(context) {
+	const random = seeded(8);
+	track(context, [[0, 6], [34, 10], [70, 8], [104, 16]], '#3a3020', 2);
+	track(context, [[30, 10], [38, 30], [34, 46]], '#3a3020', 1);
+	track(context, [[70, 8], [78, 24], [74, 34]], '#3a3020', 1);
+	for (const [x, y, half] of [[6, 10, 12], [26, 6, 11], [48, 12, 10], [36, 28, 9], [70, 6, 10], [90, 14, 9], [76, 26, 7], [34, 44, 6],
+		[14, 26, 8], [106, 18, 6], [58, 2, 9]]) {
+		paintLit(context, x, y, half, half - 3, '#5a8a3c', '#1e3e26', 2);
+		paintLit(context, x + 2, y + 1, half - 3, half - 5, '#f060b4', '#a02c80');
+		for (let petal = 0; petal < 5; petal++)
+			rect(context, x - half + 2 + Math.floor(random() * (half * 2 - 4)), y - 2 + Math.floor(random() * 5), 2, 1, '#f890cc');
+	}
+
+	paintShaded(context, post, ['#b8a894', '#94846f', '#74685c'], 10);
+	rect(context, 268, 144, 52, 2, '#fff0d4');
+	rect(context, 268, 150, 52, 2, fade('#2a2030', 0.3));
+	rect(context, 272, 152, 2, 48, '#f8e8c8');
+	speckle(context, 276, 156, 44, 40, '#857767', 40, 3);
+	for (const [x, y] of [[284, 147], [302, 148], [290, 170], [310, 186]])
+		rect(context, x, y, 2, 1, '#a8a860');
+
+	for (const [index, part] of urn.entries()) {
+		polygon(context, oval(...part), '#f4dcb0');
+		polygon(context, oval(part[0] + 2, part[1] + 1, part[2] - 2, part[3] - 1), ['#9a6a4c', '#a8724e', '#b88058'][index]);
+	}
+
+	rect(context, 284, 112, 34, 1, fade('#f4dcb0', 0.5));
+	rect(context, 282, 124, 38, 1, fade('#5a3428', 0.5));
+	glow(context, 290, 116, 8, 12, '#f8c890', 0.35);
+	for (const [index, part] of plants.entries()) {
+		polygon(context, oval(...part), '#7aa848');
+		polygon(context, oval(part[0] + 2, part[1] + 2, part[2] - 2, part[3] - 2), index % 2 ? '#1e4426' : '#2a5230');
+	}
+
+	for (const [x, y] of [[282, 88], [290, 96], [296, 76], [304, 82], [312, 90], [300, 92], [316, 98], [308, 96], [292, 84]]) {
+		rect(context, x, y, 3, 3, '#b02434');
+		rect(context, x, y, 2, 2, '#f86068');
+	}
 }
 
 //what moves on the terrace: the glints on the water, the surf on the rocks, the gulls, and the curtain blowing out of the door

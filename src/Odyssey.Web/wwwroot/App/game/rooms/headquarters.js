@@ -1,4 +1,4 @@
-import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded } from '../../engine/paint.js';
+import { blend, clipped, ellipse, fade, finish, glow, polygon, ramp, rect, seeded } from '../../engine/paint.js';
 import { dusk, lettering, paintDuskCloud } from '../view.js';
 
 //the towers are seen from the street and lean together towards a point high above the screen
@@ -123,7 +123,7 @@ function shadeUp(context, height, left, right, top, colors) {
 	context.restore();
 }
 
-//a cloud passing over the glass, the warning light, the flag, the traffic light, a plane high above and cabs going by
+//a cloud passing over the glass, the warning light, the flag, the traffic light, a plane high above and a cab going by
 function paintLife(context, time) {
 	const cloud = Math.floor(time / 160) % 220 - 60,
 		top = 16;
@@ -151,15 +151,75 @@ function paintLife(context, time) {
 	[['#f04030', '#4a1a16'], ['#f0c030', '#4a3c12'], ['#40d060', '#143a1e']].forEach(([on, off], light) =>
 		rect(context, 260, 150 + light * 6, 4, 4, light === phase ? on : off));
 
-	const plane = Math.floor(time / 70) % 460 - 60,
-		cab = Math.floor(time / 12) % 760 - 80;
+	//the plane passes behind the antennas, the dish and the warning light
+	const sky = [[0, 0, 133, 20], [141, 0, 7, 20], [153, 0, 19, 20], [173, 0, 147, 20], [133, 0, 8, 8], [148, 2, 2, 8], [151, 2, 2, 8]];
+	clipped(context, sky, () => paintPlane(context, Math.floor(time / 70) % 480 - 60, 9, time));
+	paintCab(context, Math.floor(time / 9) % 900 - 150);
+}
 
-	for (let trail = 0; trail < 7; trail++)
-		rect(context, plane - 4 - trail * 4, 7, 2, 1, '#dce0ee');
+//an airliner high above, seen from below and flying to the right, with its tail at x
+function paintPlane(context, x, y, time) {
+	for (let trail = 0; trail < 9; trail++) {
+		rect(context, x - 5 - trail * 5, y - 3, 3, 1, fade('#f0e4dc', 0.7 - trail * 0.07));
+		rect(context, x - 5 - trail * 5, y + 2, 3, 1, fade('#f0e4dc', 0.7 - trail * 0.07));
+	}
 
-	rect(context, plane, 6, 8, 2, '#e8e8f0');
-	rect(context, plane + 3, 4, 2, 6, '#e8e8f0');
-	rect(context, cab, 193, 46, 7, '#e8c020');
-	rect(context, cab + 6, 196, 34, 4, '#2a3448');
-	rect(context, cab + 19, 190, 8, 3, '#f0f0e0');
+	//the wings and the tailplane swept back on both sides, the engines under the wings, and the belly in the last sun
+	for (const side of [-1, 1]) {
+		polygon(context, [x + 15, y, x + 10, y, x + 5, y + side * 8, x + 7, y + side * 8], '#b4b8cc');
+		polygon(context, [x + 3, y, x + 1, y, x - 2, y + side * 4, x, y + side * 4], '#b4b8cc');
+		rect(context, x + 10, y + side * 3 - (side < 0 ? 1 : 0), 3, 1, '#6a7088');
+	}
+
+	polygon(context, [x, y, x + 2, y - 1, x + 22, y - 1, x + 25, y, x + 22, y + 1, x + 2, y + 1], '#e8c8a8');
+	rect(context, x + 3, y, 19, 1, '#c8a088');
+	if (Math.floor(time / 600) % 2)
+		rect(context, x + 12, y, 1, 1, '#f04030');
+}
+
+//a yellow cab going by close to the camera, so that the bottom of the screen cuts it off at the door handles; its back is at x
+function paintCab(context, x) {
+	const yellow = '#e8c020',
+		shade = '#b08c14',
+		glass = '#26324a';
+
+	//the trunk, the cabin and the hood, with the last light along the roof
+	polygon(context, [x, 191, x + 6, 188, x + 30, 188, x + 42, 174, x + 86, 174, x + 100, 188, x + 132, 190, x + 138, 194, x + 138, 200,
+		x, 200], yellow);
+	rect(context, x + 43, 174, 43, 1, '#f8e480');
+	rect(context, x + 6, 188, 24, 1, '#f8e480');
+	rect(context, x + 100, 188, 32, 1, '#f8e480');
+	rect(context, x, 197, 138, 3, shade);
+
+	//the windows with the driver and a fare behind him, and the pillars between them
+	polygon(context, [x + 33, 188, x + 44, 176, x + 60, 176, x + 60, 188], glass);
+	polygon(context, [x + 63, 176, x + 85, 176, x + 96, 188, x + 63, 188], glass);
+	polygon(context, [x + 86, 176, x + 85, 176, x + 96, 188, x + 97, 188], '#4a5c80');
+	ellipse(context, x + 51, 183, 3, 4, '#10141c');
+	rect(context, x + 47, 186, 9, 2, '#10141c');
+	ellipse(context, x + 76, 182, 3, 4, '#10141c');
+	rect(context, x + 72, 186, 9, 2, '#10141c');
+	rect(context, x + 84, 184, 5, 1, '#10141c');
+	polygon(context, [x + 46, 177, x + 50, 177, x + 42, 186, x + 38, 186], fade('#a8c0e8', 0.25));
+	polygon(context, [x + 66, 177, x + 69, 177, x + 61, 187, x + 58, 187], fade('#a8c0e8', 0.25));
+
+	//the sign on the roof, the chequered band along the doors, the door gaps and the handles
+	rect(context, x + 53, 164, 25, 9, '#f8f0c8');
+	rect(context, x + 53, 164, 25, 1, '#fffce8');
+	rect(context, x + 52, 173, 27, 1, '#3a3a40');
+	lettering(context, 'TAXI', x + 55, 165, '#1a1a1e');
+	for (let square = 0; square < 46; square++)
+		rect(context, x + square * 3, 191 + square % 2 * 2, 3, 2, square * 3 < 30 || square * 3 > 100 ? shade : '#1a1a1e');
+
+	rect(context, x + 30, 190, 72, 1, shade);
+	rect(context, x + 61, 188, 1, 12, shade);
+	rect(context, x + 31, 189, 1, 11, shade);
+	rect(context, x + 98, 189, 1, 11, shade);
+	rect(context, x + 54, 196, 5, 1, '#d8dce4');
+	rect(context, x + 90, 196, 5, 1, '#d8dce4');
+
+	//the lights: red behind, and in front the headlamp throwing its light ahead
+	rect(context, x, 192, 2, 4, '#e03828');
+	rect(context, x + 136, 194, 2, 3, '#fff4c8');
+	glow(context, x + 140, 196, 18, 8, '#f8e8b0', 0.5, 8);
 }

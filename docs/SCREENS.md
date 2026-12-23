@@ -25,7 +25,7 @@ Tallest of three skyscrapers, with a blinking sign.
 - **Get:** Napoleon's letter, briefcase (sealed price list, sealed review copy), wallet.
 
 ### Pirate's lair (cutscene here, see also Act 1)
-Blinking drives and screens. Only the Pirate's hands are seen here. Boxes of disks with the *Dark Force* label of the leaked game.
+Blinking drives and screens. The Pirate is seen only from behind in his chair, a dark shape with a hand on a disk under the lamp. Boxes of disks with the *Dark Force* label of the leaked game.
 
 ### Jumbo jet (cutscene)
 Cabin of a 747 with passengers, many of them smoking, a stewardess (safety demonstration) and airport traffic in the windows.
@@ -38,12 +38,12 @@ Cabin of a 747 with passengers, many of them smoking, a stewardess (safety demon
   - *Pillow:* rip open for the money, only once Uvula has asked for gold.
   - *Computer with disk drive:* finish games for the reviews and *Zephyr 3.0*. A review is saved on the floppy disk.
   - *Fridge:* holds the empty bottle in Act 2, freezes the ice cube tray overnight.
-  - *Tap:* over a little sink right of the phone booth. Fills the bottle and the tray. The water pistol too, for a joke.
+  - *Tap:* over a little sink. Fills the bottle and the tray. The water pistol too, for a joke.
   - *Pencils:* by the computer.
   - *Wardrobe:* holds the jacket.
   - *Cassette rack:* holds the cassette labelled "Mixtape 1989".
   - *Zephyr 3.0 box:* holds the registration card, only in Act 2.
-  - *Phone booth*: the hotline. Offers the booths of the unlocked places.
+  - *Telephone*: the hotline, a red telephone on a cabinet. Offers the booths of the unlocked places.
   - *Invitation:* the invitation from the maker of *Zephyr 3.0* lies on the floor by the door after a sleep.
   - *Mouse hole:* joke only.
 - **Take:** four pencils, floppy disk, empty bottle, jacket, cassette, registration card, invitation.
@@ -333,7 +333,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 - **People:** barman, Peter Lee.
 - **Objects:** drinks (the barman's shelf, ending with a dusty bottle with no label), the bill.
 - **Get:** cheque.
-- **Scenery:** chairs, a few tables, no other guests. The barman is animated.
+- **Scenery:** chairs, a few tables, three guests who can't be talked to. The barman is animated. The room is wide and scrolls.
 
 ### Orion Systems and the stock exchange, outside
 - **Objects:** two entrances.
@@ -353,7 +353,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 - **Objects:** bell, door, model planes.
 - **Look:** the house has the shape of a penguin.
 
-### Penguin's house, cross-section
+### Penguin's house, inside
 - **People:** Penguin.
 - **Scenery:** stairs to the first floor, door, computer.
 - **Get:** gamer's recommendation.
@@ -460,7 +460,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 ### Andrew's flat
 - **People:** Andrew, after the blackout.
 - **Objects:** shoe cabinet, shoes, fuses.
-- **Scenery:** curtains drawn, the flat lit only by the monitor until the lights come back on; computer, gamer's corner, Sega.
+- **Scenery:** curtains drawn, the flat lit only by the monitor until the lights come back on; computer, gamer's corner, Sega. Once the power is back Andrew sits at his game with his back turned.
 - **Get:** wrecked receiver.
 
 ### Mr. Olda's building

@@ -726,7 +726,7 @@ function deliveryAt(time) {
 		rolling = round < 13000,
 		leaving = round > 19000,
 		part = rolling ? round / 13000 : leaving ? 1 - (round - 19000) / 9000 : 1,
-		along = 262 - 206 * part,
+		along = 262 - 226 * part,
 		[x, y] = at(along, -50).map(Math.round);
 
 	return { round, rolling, leaving, part, along, x, y };
@@ -740,7 +740,7 @@ function paintDelivery(context, time, g) {
 
 	const bent = round < 15500,
 		y = lane + stepAside('delivery', g, x, lane),
-		size = scaleAt(along, -50) * 0.96,
+		size = scaleAt(along, -50) * 1.08,
 		step = rolling || leaving ? Math.floor(time / 230) % 2 : 0,
 		//a piece of him, given for a man walking to the left
 		piece = partPainter(context, x, y, leaving ? -1 : 1, size, true);

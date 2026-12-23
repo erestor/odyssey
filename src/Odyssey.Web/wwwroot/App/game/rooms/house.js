@@ -66,7 +66,7 @@ export default {
 	music: 'indoors',
 	background: paintBackground,
 	walkArea: [104, 130, 300, 130, 316, 142, 316, 168, 84, 168],
-	scaling: { top: 130, topScale: 1.25, bottom: 168, bottomScale: 1.65 },
+	scaling: { top: 130, topScale: 1.11, bottom: 168, bottomScale: 1.47 },
 	entries: {
 		arrival: { x: 300, y: 142, dir: 'W' },
 		door: { x: 300, y: 142, dir: 'W', sound: 'door' },

@@ -1,4 +1,5 @@
 import { blend, ellipse, fade, paintDots, polygon, rect } from '../engine/paint.js';
+import { paintBox } from './view.js';
 
 //shared parts of the Brno street screens: the pavement, the exits at the sides and the hotline booth
 export const streetFloor = 156;
@@ -67,6 +68,24 @@ export function paintBooth(context, x, y = 90, light = -1) {
 	rect(context, light < 0 ? x + 22 : x, y, 6, 66, fade('#1a0818', 0.3));
 	rect(context, x, y + 62, 28, 4, '#901818');
 	rect(context, x, y + 62, 28, 4, fade('#1a0818', 0.25));
+}
+
+//The booth as a box in the view of a camera (see camera in view.js) with its door towards the camera, 26 wide and deep and 70 tall,
+//at the place of its near left corner on the ground. The side that shows is in the shade.
+export function paintBoothBox(context, view, left, near) {
+	const paint = (from, to, low, high, color) => polygon(context, view.facing(left + from, left + to, low, high, near), color);
+	paintBox(context, view, { left, right: left + 26, high: 70, far: near + 26, near }, { top: '#901818', side: '#7a1420', front: '#c02020' });
+	paint(24, 26, 0, 70, '#e05038');
+	paint(3.5, 22.5, 20, 58, '#8ab0d0');
+	paint(3.5, 22.5, 50, 58, '#c0c8d0');
+	paint(9, 18, 30, 47, '#2a2a2a');
+	paint(11, 16, 39, 44, '#c8c8c8');
+	paint(5.5, 7.5, 32, 47, '#101010');
+	paint(12.5, 13.5, 20, 58, '#c02020');
+	paint(3.5, 22.5, 39, 40.4, '#c02020');
+	paint(3.5, 22.5, 60, 67, '#f0e8d8');
+	paint(9, 17, 62, 65, '#202020');
+	paint(0, 26, 0, 4, '#901818');
 }
 
 //the rain that starts at four o'clock, drawn over everything on the open-air screens until Shadow's disk is wiped.

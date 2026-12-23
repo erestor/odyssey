@@ -11,7 +11,7 @@ describe('Act 2 walkthrough', () => {
 			for (const [x, y] of [[100, 175], [220, 166], [285, 188]]) {
 				await w.api.walk(x, y);
 				w.room.definition.onUpdate(w.api);
-				expect(Math.abs(woman.x - x)).toBe(24);
+				expect(Math.abs(woman.x - x)).toBe(28);
 			}
 		});
 

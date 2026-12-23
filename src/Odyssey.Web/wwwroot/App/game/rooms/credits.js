@@ -12,7 +12,7 @@ import shadowHall from './shadow-hall.js';
 //they are scenes without the player, where actors are placed for the gag
 const gags = [
 	['creditsIrena', async g => {
-		place(g, 'irena', 'creditsIrena', 200, 174, 'S');
+		place(g, 'irena', 'creditsIrena', 158, 132, 'S');
 		await g.narrate('Score, November 1994. Irena writes the walkthrough of a certain agent\'s adventure.');
 		await g.say('irena', [
 			'Step one: get mugged on Cejl. Trust me.',
@@ -44,7 +44,7 @@ const gags = [
 		await g.say('shadow', 'Pillows, quills and boas, straight from the Beast. Moulted fresh daily.');
 	}],
 	['creditsCell', async g => {
-		place(g, 'pirate', 'creditsCell', 120, 176, 'S');
+		place(g, 'pirate', 'creditsCell', 186, 162, 'S');
 		await g.narrate('The Pirate, in his cell, reads the new prices in the paper.');
 		await g.say('pirate', [
 			'Dark Force, 299 Kč?!',
@@ -53,9 +53,9 @@ const gags = [
 		]);
 	}],
 	['creditsBoardroom', async g => {
-		place(g, 'boss', 'creditsBoardroom', 160, 97, 'S', true);
-		place(g, 'executive', 'creditsBoardroom', 209, 136, 'W', true);
-		place(g, 'pirate', 'creditsBoardroom', 92, 172, 'E', true);
+		place(g, 'boss', 'creditsBoardroom', 160, 104, 'S', true);
+		place(g, 'executive', 'creditsBoardroom', 198, 125, 'W', true);
+		place(g, 'pirate', 'creditsBoardroom', 105, 176, 'E', true);
 		await g.narrate('New York, some time later. Macrospore\'s boardroom.');
 		await g.say('boss', 'Gentlemen, our new cracker-in-chief.');
 		await g.say('pirate', 'Do I get the games for free?');

@@ -1,4 +1,4 @@
-import { blend, ellipse, fade, finish, glow, polygon, rect, seeded } from '../../engine/paint.js';
+import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded } from '../../engine/paint.js';
 import { dusk, paintDuskCloud } from '../view.js';
 
 const water = 150,
@@ -214,24 +214,10 @@ function paintAir(context, time) {
 	rect(context, tug + 16, 187, 26, 3, '#3a3a40');
 	rect(context, tug + 18, 184, 22, 3, '#6a5a4a');
 
-	//the plane with its trail, and the helicopter with its blinking light
-	const plane = Math.floor(time / 50) % 420 - 50,
-		hover = Math.round(Math.sin(time / 700) * 2),
-		rotor = Math.floor(time / 80) % 2;
-
-	for (let trail = 0; trail < 9; trail++)
-		rect(context, plane - 5 - trail * 5, 41, 3, 1, '#dce0ee');
-
-	rect(context, plane, 40, 14, 2, '#e8e8f0');
-	rect(context, plane + 6, 37, 3, 8, '#e8e8f0');
-	rect(context, plane, 37, 2, 3, '#e8e8f0');
-	rect(context, 150, 50 + hover, 8, 4, '#3a3a40');
-	rect(context, 158, 51 + hover, 6, 1, '#3a3a40');
-	rect(context, 164, 49 + hover, 1, 3, '#3a3a40');
-	rect(context, 150, 55 + hover, 8, 1, '#3a3a40');
-	rect(context, 150 - rotor * 4, 48 + hover, 8 + rotor * 8, 1, '#3a3a40');
-	if (Math.floor(time / 500) % 2)
-		rect(context, 153, 54 + hover, 1, 1, '#f04030');
+	//the plane high above the city, passing behind the mast, and the helicopter by the towers
+	const beside = [[0, 0, 125, 22], [126, 0, 194, 22], [125, 0, 1, 10]];
+	clipped(context, beside, () => paintPlane(context, Math.floor(time / 50) % 440 - 60, 11, time));
+	paintHelicopter(context, 156, 52 + Math.round(Math.sin(time / 700) * 2), time);
 
 	//the gulls low over the water
 	for (let i = 0; i < 6; i++) {
@@ -243,4 +229,69 @@ function paintAir(context, time) {
 		rect(context, x + 2, y, 1, 1, '#f0f0f0');
 		rect(context, x + 3, y - wings, 2, 1, '#f0f0f0');
 	}
+}
+
+//an airliner seen from the side, flying to the right with its tail at x: the low sun warms its belly
+function paintPlane(context, x, y, time) {
+	for (let trail = 0; trail < 12; trail++)
+		rect(context, x - 6 - trail * 6, y + 3 + trail % 2, 4, 1, fade('#f0e4dc', 0.8 - trail * 0.06));
+
+	//the far wing and tailplane, the fin with the airline's colors, and the fuselage with its windows
+	polygon(context, [x + 15, y - 1, x + 19, y - 1, x + 13, y - 4, x + 11, y - 4], '#8a90a8');
+	polygon(context, [x + 1, y, x - 2, y - 8, x + 2, y - 8, x + 8, y - 1], '#3a5a9a');
+	rect(context, x, y - 6, 3, 2, '#e8c040');
+	polygon(context, [x - 1, y, x + 3, y - 2, x + 27, y - 2, x + 31, y - 1, x + 33, y + 1, x + 30, y + 3, x + 7, y + 3], '#dcdfe8');
+	rect(context, x + 4, y - 2, 22, 1, '#f8f8fc');
+	polygon(context, [x + 2, y + 1, x + 32, y + 1, x + 30, y + 3, x + 7, y + 3], '#e8c0a0');
+	rect(context, x + 8, y + 3, 21, 1, '#b08878');
+	rect(context, x + 4, y, 26, 1, '#3a5a9a');
+	for (let pane = x + 7; pane < x + 27; pane += 2)
+		rect(context, pane, y - 1, 1, 1, '#3a4664');
+
+	rect(context, x + 29, y - 1, 2, 1, '#2a3450');
+	rect(context, x - 3, y, 6, 1, '#b8bccc');
+
+	//the near wing, swept back, with an engine under it
+	polygon(context, [x + 13, y + 1, x + 20, y + 1, x + 11, y + 6, x + 8, y + 6], '#b4b8cc');
+	polygon(context, [x + 13, y + 2, x + 18, y + 2, x + 11, y + 6, x + 8, y + 6], '#d8b8a0');
+	rect(context, x + 13, y + 4, 5, 2, '#8a90a8');
+	rect(context, x + 17, y + 4, 1, 2, '#30364a');
+	if (Math.floor(time / 600) % 2)
+		rect(context, x + 16, y + 3, 1, 1, '#f04030');
+}
+
+//a helicopter seen from the side with its nose to the left: the cabin with its glass, the boom, the tail rotor and the skids
+function paintHelicopter(context, x, y, time) {
+	const turn = Math.floor(time / 60) % 3,
+		dark = '#30323c';
+
+	//the boom and the fin, with the tail rotor a blur at its end
+	polygon(context, [x + 4, y - 2, x + 18, y - 1, x + 18, y, x + 4, y + 2], dark);
+	polygon(context, [x + 15, y - 1, x + 19, y - 6, x + 21, y - 6, x + 19, y], dark);
+	rect(context, x + 8, y - 1, 9, 1, '#a03028');
+	ellipse(context, x + 20, y - 4, 1, 4, fade('#c8ccd8', 0.35));
+	rect(context, x + 20, y - 4 - (turn ? 3 : 0), 1, turn ? 7 : 1, '#5a5e6a');
+	rect(context, x + 20 - (turn ? 0 : 2), y - 4, turn ? 1 : 5, 1, '#5a5e6a');
+
+	//the cabin, the engine on its roof and the glass of the cockpit catching the sky
+	ellipse(context, x, y, 7, 4, dark);
+	rect(context, x - 3, y - 6, 9, 3, dark);
+	rect(context, x + 5, y - 5, 2, 1, '#5a5e6a');
+	ellipse(context, x - 3, y - 1, 3, 2, '#7a94b8');
+	rect(context, x - 5, y - 2, 2, 1, '#d8e4f0');
+	rect(context, x - 1, y - 3, 1, 4, dark);
+	rect(context, x + 1, y - 2, 3, 2, '#4a6488');
+	rect(context, x - 5, y + 2, 11, 1, '#a03028');
+	rect(context, x - 6, y + 3, 10, 1, rim);
+
+	//the skids, and the rotor: the blades go round too fast to see more than a haze and a blade here and there
+	rect(context, x - 3, y + 4, 1, 2, dark);
+	rect(context, x + 3, y + 4, 1, 2, dark);
+	rect(context, x - 7, y + 6, 14, 1, dark);
+	rect(context, x - 8, y + 5, 1, 1, dark);
+	rect(context, x + 1, y - 8, 1, 2, dark);
+	rect(context, x - 14, y - 9, 31, 1, fade('#2a2c34', 0.3));
+	rect(context, x + 1 - [14, 9, 4][turn], y - 9, [14, 9, 4][turn] * 2 + 1, 1, fade('#2a2c34', 0.7));
+	if (Math.floor(time / 500) % 2)
+		rect(context, x, y + 4, 1, 1, '#f04030');
 }

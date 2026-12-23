@@ -1,5 +1,6 @@
 import { ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
 import { doorColors, ink, lit, paintFlames, paintSmoke, skin } from './village.js';
+import { oval, paintInFront } from '../view.js';
 
 //the round hut of the village seen from its door: a wall of reed that curves round the room, a cone of thatch over it with a hole for the smoke
 //at its top, and the boards of the platform for a floor. In the middle the wall is farthest away.
@@ -18,15 +19,25 @@ const bend = x => Math.sqrt(1 - ((x - 160) / 170) ** 2),
 	boards = ramp(['#24140e', '#3c2616', '#5c3c20', '#7c522c', '#a06c38', '#c8904c'], 12),
 	//the sun, low on the left outside, comes in through the hole in the roof and falls on the jaguar on the right wall
 	patch = [288, 104],
-	beams = [[149, 171, 28, 0.08], [155, 165, 14, 0.1]];
+	beams = [[149, 171, 28, 0.08], [155, 165, 14, 0.1]],
+	//what is nearest to us and in front of everybody: gourds on cords from the rafters over our heads, each given by its x, the y of
+	//its middle and its size, and beside the door the big pot for the manioc beer and the basket of maize
+	gourds = [[46, 32, 9, '#d8a848', '#a83c2c'], [66, 19, 6, '#c08838', '#7c3c20'], [254, 19, 6, '#d8a848', '#a83c2c']],
+	netted = [276, 27, 10],
+	pot = { x: 27, foot: 206, wide: 25, tall: 58 },
+	basket = { x: 291, foot: 204, top: 158, wide: 21 },
+	clay = ramp(['#4c2414', '#7c3c20', '#a85c30', '#c87c44', '#e0a060'], 9),
+	nearShapes = [potShape(), [basket.x - basket.wide, basket.top, basket.x + basket.wide, basket.top, basket.x + basket.wide - 5, 200,
+		basket.x - basket.wide + 5, 200], oval(basket.x, basket.top - 3, basket.wide, 9), ...[...gourds, netted].flatMap(([x, y, size]) =>
+		[oval(x, y, size + 1, size + 1), oval(x, y - size * 1.55, size * 0.55 + 1, size * 0.55 + 2)])];
 
 //the chief's house: weapons, hides and a fireplace, and a chief who trusts only a man whose fire burns red
 export default {
 	name: 'Chief\'s house',
 	music: 'jungle',
 	background: paintBackground,
-	walkArea: [76, 160, 244, 160, 292, 174, 316, 199, 4, 199, 28, 174],
-	scaling: { top: 150, topScale: 0.85, bottom: 199, bottomScale: 1.1 },
+	walkArea: [76, 160, 244, 160, 286, 172, 258, 186, 250, 199, 66, 199, 58, 184, 32, 173],
+	scaling: { top: 160, topScale: 0.95, bottom: 199, bottomScale: 1.36 },
 	entries: {
 		village: { x: 160, y: 188, dir: 'N' }
 	},
@@ -45,6 +56,16 @@ export default {
 			id: 'curtain',
 			baseline: 200,
 			draw: paintCurtain
+		},
+		{
+			//the pot, the basket and the gourds are on our side of the room
+			id: 'near',
+			x: 0,
+			y: 0,
+			width: 320,
+			height: 200,
+			baseline: 1000,
+			picture: (context, width, height) => paintInFront(context, width, height, nearShapes, paintBackground)
 		},
 		{
 			id: 'door',
@@ -97,12 +118,13 @@ function paintBackground(context, width, height) {
 	paintThrone(context);
 	paintThings(context);
 	for (let column = 0; column < 110; column++) {
-		const dark = fade('#0c0608', 0.42 * (1 - column / 110));
+		const dark = fade('#0c0608', 0.36 * (1 - column / 110));
 		rect(context, column, 0, 1, height, dark);
 		rect(context, width - 1 - column, 0, 1, height, dark);
 	}
 
 	paintSunbeam(context);
+	paintNear(context);
 	finish(context, width, height, { light: '#ffc078', shade: '#100810', tone: 0.2, vignette: 0.45, colors: 192 });
 }
 
@@ -190,16 +212,31 @@ function paintFrame(context) {
 		}
 	}
 
+	//hoops of liana hold the reeds of the wall, and show how it comes round to us
+	for (const part of [0.34, 0.68]) {
+		const hoop = Array.from({ length: 81 }, (_, step) => wall(step * 4, part));
+		track(context, hoop.map(([px, py]) => [px, py + 1]), ink, 2);
+		track(context, hoop, '#9c7440', 1);
+	}
+
 	for (const x of [...poles, 160]) {
 		const top = [x, eaves(x)],
-			end = [160 + (x - 160) * 0.1, apex[1] + 5];
+			end = [160 + (x - 160) * 0.1, apex[1] + 5],
+			near = Math.abs(x - 160) / 160, //the poles and the rafters beside us are nearer than those at the back, and thicker for it
+			long = Math.hypot(end[0] - top[0], end[1] - top[1]),
+			across = [(end[1] - top[1]) / long, (top[0] - end[0]) / long],
+			rafter = half => [top[0] - across[0] * half, top[1] - across[1] * half, top[0] + across[0] * half, top[1] + across[1] * half,
+				end[0] + across[0], end[1] + across[1], end[0] - across[0], end[1] - across[1]],
+			more = Math.round(near * 4);
 
-		track(context, [top, end], ink, 4);
-		track(context, [top, end].map(([px, py]) => [px - 1, py]), '#845c30', 2);
-		track(context, [top, wall(x, 1)], ink, 5);
-		track(context, [top, wall(x, 1)].map(([px, py]) => [px - 1, py]), '#8c6434', 3);
-		rect(context, x - 3, Math.round(eaves(x)) - 1, 6, 4, '#c8a468');
-		rect(context, x - 3, Math.round(eaves(x)) + 1, 6, 1, '#6c4c28');
+		polygon(context, rafter(2.5 + near * 3), ink);
+		polygon(context, rafter(1.2 + near * 2.2), '#845c30');
+		track(context, [top, wall(x, 1)], ink, 5 + more);
+		track(context, [top, wall(x, 1)].map(([px, py]) => [px - 1, py]), '#8c6434', 3 + more);
+		//the fire draws the edge that is turned to it
+		track(context, [top, wall(x, 1)].map(([px, py]) => [px + Math.sign(160 - x) * (1 + more / 2), py]), '#c89858', 1);
+		rect(context, x - 3 - more / 2, Math.round(eaves(x)) - 1, 6 + more, 4, '#c8a468');
+		rect(context, x - 3 - more / 2, Math.round(eaves(x)) + 1, 6 + more, 1, '#6c4c28');
 	}
 
 	ellipse(context, apex[0], apex[1], 20, 8, ink);
@@ -459,6 +496,132 @@ function paintThings(context) {
 	ellipse(context, 114, 138, 7, 2, '#f0e4c8');
 	for (const x of [109, 114, 118])
 		track(context, [[x, 141], [x + 1, 149], [x - 1, 156]], '#f0e4c8', 1);
+}
+
+//the things on our side of the room. The daylight from the door behind us falls on them, and the fire draws their edges.
+function paintNear(context) {
+	for (const gourd of gourds)
+		paintGourd(context, ...gourd);
+
+	paintNetted(context, ...netted);
+	paintPot(context);
+	paintBasket(context);
+}
+
+//a bottle gourd on a cord from the rafters: a round belly, a smaller bulb over it and the stalk, with a ring painted round the belly
+function paintGourd(context, x, y, size, color, band) {
+	const bulb = Math.round(size * 0.55),
+		neck = y - size - bulb;
+
+	rect(context, x, 0, 1, neck - bulb, '#e0c890');
+	rect(context, x - 1, neck - bulb - 2, 3, 4, '#5c4020');
+	ellipse(context, x, neck, bulb + 1, bulb + 2, ink);
+	ellipse(context, x, y, size + 1, size + 1, ink);
+	for (const [middle, wide, tall] of [[neck, bulb, bulb + 1], [y, size, size]]) {
+		ellipse(context, x, middle, wide, tall, color);
+		ellipse(context, x, middle, wide, tall, fade('#3c1c10', 0.45));
+		ellipse(context, x - 1, middle - 1, wide - 1, tall - 1, color);
+	}
+
+	rect(context, x - size + 1, y + 1, size * 2 - 2, 1, band);
+	rect(context, x - Math.round(size / 2), y - Math.round(size / 2) - 1, 2, 2, '#f8e4a8');
+	rect(context, x + Math.sign(160 - x) * (size - 1), y - 2, 1, 5, '#ffa850');
+}
+
+//a round calabash in the net it is carried in
+function paintNetted(context, x, y, size) {
+	rect(context, x, 0, 1, y - size, '#e0c890');
+	track(context, [[x - 4, y - size + 2], [x, y - size - 5], [x + 4, y - size + 2]], '#e0c890', 1);
+	ellipse(context, x, y, size + 1, size + 1, ink);
+	ellipse(context, x, y, size, size, '#94a044');
+	ellipse(context, x, y, size, size, fade('#1c2410', 0.45));
+	ellipse(context, x - 1, y - 1, size - 1, size - 1, '#94a044');
+	for (let row = -size; row < size; row++) {
+		const half = Math.round(size * Math.sqrt(1 - (row + 0.5) * (row + 0.5) / (size * size)));
+		for (let column = -half; column < half; column++) {
+			if ((column + row + 40) % 6 === 0 || (column - row + 40) % 6 === 0)
+				rect(context, x + column, y + row, 1, 1, '#e8d8a0');
+		}
+	}
+
+	rect(context, x - 5, y - 6, 2, 2, '#e0e8a0');
+	rect(context, x - size + 1, y - 2, 1, 5, '#ffa850');
+}
+
+//half the width of the pot at a part of its height, from the rim (0) down to the foot (1)
+function potWidth(part) {
+	if (part < 0.05)
+		return pot.wide * 0.6;
+
+	return part < 0.16 ? pot.wide * 0.46 : pot.wide * (0.46 + 0.54 * Math.sin(Math.PI * Math.min(1, (part - 0.16) / 0.84 * 0.9 + 0.07)));
+}
+
+function potShape() {
+	const rows = Array.from({ length: 30 }, (_, step) => step / 29),
+		side = turn => rows.map(part => [pot.x + turn * (potWidth(part) + 1), pot.foot - pot.tall + part * pot.tall - (part ? 0 : 2)]);
+
+	return [...side(-1), ...side(1).reverse()].flat();
+}
+
+//the big pot of fired clay, round and painted with a zigzag
+function paintPot(context) {
+	const { x, foot, wide, tall } = pot,
+		top = foot - tall;
+
+	for (let row = 0; row < tall && top + row < 200; row++) {
+		const part = row / tall,
+			half = Math.round(potWidth(part)),
+			band = part > 0.36 && part < 0.6;
+
+		rect(context, x - half - 1, top + row, half * 2 + 2, 1, ink);
+		for (let column = -half; column < half; column++) {
+			const turn = (column + 0.5) / half,
+				zigzag = band && Math.abs((column + 800) % 10 - 5) === Math.round((part - 0.38) * tall * 0.7) % 7,
+				line = Math.abs(part - 0.34) < 0.012 || Math.abs(part - 0.63) < 0.012;
+
+			rect(context, x + column, top + row, 1, 1, zigzag || line ? '#f0e0b8' : lit(clay, 2.9 - (turn + 0.25) * (turn + 0.25) * 2.4 - part * 0.8));
+		}
+
+		rect(context, x + half - 1, top + row, 1, 1, '#ffa850');
+	}
+
+	ellipse(context, x, top, Math.round(wide * 0.6) + 1, 4, ink);
+	ellipse(context, x, top, Math.round(wide * 0.6), 3, '#d89858');
+	ellipse(context, x, top + 1, Math.round(wide * 0.6) - 2, 2, '#1c0c08');
+}
+
+//a carrying basket woven in two colours, full of maize
+function paintBasket(context) {
+	const { x, foot, top, wide } = basket;
+	for (const [cob, lean, husk] of [[-12, -3, 1], [-4, 1, 0], [5, -1, 1], [12, 3, 0], [0, -2, 1]]) {
+		const tip = [x + cob + lean, top - 15 - Math.abs(lean)];
+		track(context, [[x + cob, top + 2], tip], ink, 7);
+		track(context, [[x + cob, top + 2], tip], '#e8b830', 5);
+		track(context, [[x + cob - 1, top + 2], [tip[0] - 1, tip[1]]], '#f8dc68', 2);
+		rect(context, tip[0] - 4, tip[1] - 4, 2, 2, ink);
+		rect(context, tip[0] + 2, tip[1] - 4, 2, 2, ink);
+		for (let grain = 1; grain < 16; grain += 2)
+			rect(context, x + cob + Math.round(lean * grain / 15) - 2 + grain % 4, top - grain, 1, 1, '#b8841c');
+		if (husk)
+			track(context, [[x + cob + 3, top + 2], [x + cob + 5, top - 7], [x + cob + 8, top - 10]], '#8ca048', 2);
+	}
+
+	for (let row = top; row < 200; row++) {
+		const half = wide - Math.round((row - top) / (foot - top) * 6),
+			band = Math.floor((row - top) / 3),
+			red = band === 4 || band === 5 || band === 9;
+
+		rect(context, x - half - 1, row, half * 2 + 2, 1, ink);
+		rect(context, x - half, row, half * 2, 1, red ? '#a83c2c' : band % 2 ? '#b08848' : '#d0ac68');
+		for (let rib = -half + (band % 2 ? 1 : 4); rib < half - 1; rib += 6)
+			rect(context, x + rib, row, 2, 1, red ? '#7c2418' : '#7c5830');
+
+		rect(context, x + 4, row, half - 4, 1, fade('#1c0c08', 0.3));
+		rect(context, x - half, row, 1, 1, '#ffa850');
+	}
+
+	rect(context, x - wide - 1, top - 1, wide * 2 + 2, 3, ink);
+	rect(context, x - wide, top, wide * 2, 1, '#e8cc88');
 }
 
 //an ordinary fire that cooks an ordinary dinner, as the light of it goes over the room

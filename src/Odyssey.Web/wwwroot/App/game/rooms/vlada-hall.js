@@ -1,20 +1,48 @@
-import { blend, ellipse, fade, finish, glow, polygon, rect, track } from '../../engine/paint.js';
-import { area, outline, paintOn, paintShaded, paintShadows, plane, shadeOn } from '../view.js';
+import { ellipse, fade, finish, glow, polygon, rect, track } from '../../engine/paint.js';
+import { area, boxFaces, camera, oval, paintBox, paintInFront, paintOn, paintShaded, paintShadows, shadeOn } from '../view.js';
 
-//the hall is seen down the carpet from the door, to the photo on the far wall; the pizza boxes are stacked along the right wall
-const back = [112, 44, 208, 132],
-	right = plane(320, 199, 199, 208, 132, 88),
-	left = plane(0, 199, 199, 112, 132, 88);
+//The hall is seen from beside its door, from a little above a man's head: the right wall with the door and the pizza boxes, the carpet
+//and the left wall all run away to one point on the far wall with the photo. A place is given as for camera in view.js, and the
+//furniture as boxes: the walls are 86 high, the door 64 and the table 24, against a man of 54.
+const view = camera([118, 46], 70, 200),
+	leftX = -42,
+	rightX = 100,
+	backZ = 222,
+	nearZ = 60, //the walls are painted as far as this, behind the edges of the screen
+	ceiling = 86,
+	dado = 30,
+	back = (right, up = 0) => view.spot(right, up, backZ),
+	rightWall = (away, up = 0) => view.spot(rightX, up, away),
+	leftWall = (away, up = 0) => view.spot(leftX, up, away),
+	place = (right, away, up = 0) => view.spot(right, up, away).map(Math.round),
+	floor = (...places) => places.flatMap(([right, away]) => place(right, away)),
+	at = (right, away, dir) => ({ x: place(right, away)[0], y: place(right, away)[1], dir }),
+	face = (context, from, to, low, high, away, color) => polygon(context, view.facing(from, to, low, high, away), color),
+	lay = (context, left, right, up, far, near, color) => polygon(context, view.flat(left, right, up, far, near), color),
+	faces = box => Object.values(boxFaces(view, box)).filter(Boolean),
+	door = [100, 132, 64], //from where to where along the right wall the door is, and how tall
+	photo = [30, 74, 38, 68],
+	carpet = [14, 62, 214, 104],
+	table = { left: 28, right: 76, low: 22, high: 24, far: backZ, near: 204 },
+	lamp = [6, 168, 73], //the foot of its shade
+	//the pizza boxes along the right wall: how far away each stack starts and how many boxes it has, and the measures of a box
+	stacks = [[192, 14], [178, 14], [164, 14], [150, 11]],
+	box = { wide: 13, tall: 2 },
+	stack = ([away, count]) => ({ left: rightX - 1 - box.wide, right: rightX - 1, high: count * box.tall, far: away + box.wide, near: away }),
+	//nearest to the camera: the captain's army chest with a folded blanket and his helmet on it
+	chest = { left: leftX, right: 2, high: 18, far: 124, near: 98 },
+	blanket = { left: -37, right: -17, low: 18, high: 23, far: 120, near: 106 },
+	helmet = [...place(-5, 109, 18), 14];
 
 //Cpt. Vlada's hall: a carpet, a framed army photo and pizza boxes stacked with military precision
 export default {
 	name: 'Cpt. Vlada\'s hall',
 	music: 'indoors',
 	background: paintBackground,
-	walkArea: [116, 138, 204, 138, 300, 199, 20, 199],
-	scaling: { top: 138, topScale: 0.7, bottom: 199, bottomScale: 1.1 },
+	walkArea: floor([-34, 200], [76, 200], [76, 146], [88, 146], [88, 128], [-34, 128]),
+	scaling: view.scaling(116, 155),
 	entries: {
-		door: { x: 160, y: 190, dir: 'N', sound: 'door' }
+		door: { ...at(86, 131, 'W'), sound: 'door' }
 	},
 	onEnter: async g => {
 		g.actor('vlada').face(g.player);
@@ -30,31 +58,41 @@ export default {
 		{
 			id: 'door',
 			name: 'Door',
-			polygon: [0, 190, 320, 190, 320, 199, 0, 199],
-			walkTo: { x: 160, y: 194, dir: 'S' },
+			...area(rightWall, door[0], door[1], 0, door[2]),
+			walkTo: at(86, 131, 'E'),
 			look: g => g.say('The door out. Three locks on this side too.'),
 			exit: { room: 'vladaHouse', entry: 'hall' }
 		},
 		{
 			id: 'photo',
 			name: 'Army photo',
-			x: 138,
-			y: 62,
-			width: 44,
-			height: 32,
+			...area(back, ...photo),
 			look: g => g.say('A framed army photo: a young Vlada and his unit, everybody at attention, even the tank.')
 		},
 		{
 			id: 'boxes',
 			name: 'Pizza boxes',
-			...area(right, 0.2, 0.7, 0, 0.6),
+			x: place(stack(stacks[0]).left, 205)[0],
+			y: place(0, 192, 28)[1] - 2,
+			width: place(rightX, 150)[0] - place(stack(stacks[0]).left, 205)[0],
+			height: place(0, 150)[1] - place(0, 192, 28)[1] + 2,
 			look: g => g.say('Pizza boxes, stacked with military precision. The corners line up. Every one of them was free, I bet.')
 		},
 		{
 			id: 'carpet',
 			name: 'Carpet',
-			polygon: [140, 138, 180, 138, 228, 190, 92, 190],
+			polygon: view.flat(...carpet.slice(0, 2), 0, ...carpet.slice(2)).map(Math.round),
 			look: g => g.say('A carpet with a pattern of straight lines. Even the fringes are in step.')
+		},
+		{
+			//the chest stands in front of whoever walks behind it
+			id: 'near',
+			x: 0,
+			y: 0,
+			width: 320,
+			height: 200,
+			baseline: 1000,
+			picture: (context, width, height) => paintInFront(context, width, height, nearShapes(), paintBackground)
 		}
 	]
 };
@@ -109,217 +147,334 @@ export async function vladaOnUvula(g) {
 }
 
 function paintBackground(context, width, height) {
-	paintWalls(context, width);
-	paintFloor(context, width, height);
+	paintWalls(context, width, height);
+	paintFloor(context);
 	paintCastShadows(context, width, height);
 	paintBack(context);
 	paintLeft(context);
+	paintDoor(context);
 	paintBoxes(context);
 	paintLamp(context);
+	paintNear(context);
 	finish(context, width, height, { light: '#fff0c8', shade: '#1c1820', tone: 0.18, vignette: 0.45, colors: 192 });
 }
 
 //The hall has no window: the lamp in its shade hangs in the middle and lights the far wall and the floor under it, while the
 //ceiling and the walls by the camera fall into shadow. Striped paper over a dado on every wall, and skirting boards.
-function paintWalls(context, width) {
-	rect(context, 0, 0, width, 200, '#2c2a22');
-	paintShaded(context, [0, 0, width, 0, back[2], back[1], back[0], back[1]], ['#2e2a24', '#4a463a', '#6a6450'], 12);
-	blend(context, back[0], back[1], back[2] - back[0], 56, ['#a49e80', '#c8c098', '#bcb48e'], 16);
-	glow(context, 160, 62, 60, 34, '#f8e8b8', 0.2, 16);
-	for (let x = back[0] + 4; x < back[2]; x += 8)
-		rect(context, x, back[1], 2, 56, fade('#6a6a50', 0.25));
+function paintWalls(context, width, height) {
+	rect(context, 0, 0, width, height, '#2c2a22');
+	paintShaded(context, [...leftWall(nearZ, ceiling), ...rightWall(nearZ, ceiling), ...back(rightX, ceiling), ...back(leftX, ceiling)],
+		['#2e2a24', '#4a463a', '#6a6450'], 12);
 
-	blend(context, back[0], 100, 96, 32, ['#948c6c', '#7a7458', '#625c46'], 12);
-	rect(context, back[0], 100, 96, 1, '#c0b48a');
-	rect(context, back[0], 101, 96, 1, '#4a4434');
-	rect(context, back[0], 128, 96, 4, '#4a3a2a');
-	rect(context, back[0], 128, 96, 1, '#7a6040');
-	shadeOn(context, left, 0, 1, 0.36, 1, ['#3e3c30', '#6a6650', '#a49c7c'], 16, true);
-	shadeOn(context, left, 0, 1, 0, 0.36, ['#2c2a22', '#4e4a3a', '#7a7256'], 16, true);
-	shadeOn(context, right, 0, 1, 0.36, 1, ['#a49c7c', '#6a6650', '#3e3c30'], 16, true);
-	shadeOn(context, right, 0, 1, 0, 0.36, ['#7a7256', '#4e4a3a', '#2c2a22'], 16, true);
-	for (const side of [left, right]) {
-		for (let along = 0.04; along < 1; along += 0.06)
-			paintOn(context, side, along, along + 0.012, 0.36, 1, fade('#4a4a38', 0.25));
+	paintShaded(context, view.facing(leftX, rightX, dado, ceiling, backZ), ['#a49e80', '#c8c098', '#bcb48e'], 16);
+	glow(context, ...place(lamp[0] + 20, backZ, 60), 60, 32, '#f8e8b8', 0.2, 16);
+	for (let right = leftX + 4; right < rightX; right += 8)
+		paintOn(context, back, right, right + 2, dado, ceiling, fade('#6a6a50', 0.25));
 
-		paintOn(context, side, 0, 1, 0.35, 0.36, fade('#d0c49a', 0.5));
-		paintOn(context, side, 0, 1, 0.34, 0.35, '#3a3428');
-		paintOn(context, side, 0, 1, 0, 0.04, '#3a2c20');
-		paintOn(context, side, 0, 1, 0.035, 0.04, fade('#9a7a50', 0.5));
+	paintShaded(context, view.facing(leftX, rightX, 0, dado, backZ), ['#948c6c', '#7a7458', '#625c46'], 12);
+	paintOn(context, back, leftX, rightX, dado - 1.2, dado, '#c0b48a');
+	paintOn(context, back, leftX, rightX, dado - 2.4, dado - 1.2, '#4a4434');
+	paintOn(context, back, leftX, rightX, 0, 4, '#4a3a2a');
+	paintOn(context, back, leftX, rightX, 3, 4, '#7a6040');
+	shadeOn(context, leftWall, nearZ, backZ, dado, ceiling, ['#34322a', '#4a4838', '#7a7458', '#a49c7c'], 16, true);
+	shadeOn(context, leftWall, nearZ, backZ, 0, dado, ['#262420', '#3a382c', '#5a5642', '#7a7256'], 16, true);
+	shadeOn(context, rightWall, backZ, nearZ, dado, ceiling, ['#a49c7c', '#6a6650', '#3e3c30', '#34322a', '#34322a'], 16, true);
+	shadeOn(context, rightWall, backZ, nearZ, 0, dado, ['#7a7256', '#4e4a3a', '#2c2a22', '#262420', '#262420'], 16, true);
+	for (const wall of [leftWall, rightWall]) {
+		for (let away = backZ - 6; away > 80; away -= 8)
+			paintOn(context, wall, away, away + 2, dado, ceiling, fade('#4a4a38', 0.25));
+
+		paintOn(context, wall, nearZ, backZ, dado - 1.2, dado, fade('#d0c49a', 0.5));
+		paintOn(context, wall, nearZ, backZ, dado - 2.4, dado - 1.2, '#3a3428');
+		paintOn(context, wall, nearZ, backZ, 0, 4, '#3a2c20');
+		paintOn(context, wall, nearZ, backZ, 3, 4, fade('#9a7a50', 0.5));
 	}
 }
 
-//the floor of boards, lit under the lamp and dark by the door, and the carpet: straight lines and nothing else, with its fringe in step
-function paintFloor(context, width, height) {
-	paintShaded(context, [back[0], back[3], back[2], back[3], width, height, 0, height], ['#8c7458', '#6a5440', '#46362a', '#2a201a'], 16);
-	for (let board = -3; board < 5; board++)
-		track(context, [[136 + board * 12, 132], [56 + board * 52, 199]], fade('#1a120c', 0.3), 1);
+//the floor of boards, lit under the lamp and dark by the door, the carpet: straight lines and nothing else, with its fringes in step,
+//and the mat at the door
+function paintFloor(context) {
+	const [left, right, far, near] = carpet;
+	paintShaded(context, [...back(leftX), ...back(rightX), ...rightWall(nearZ), ...leftWall(nearZ)],
+		['#8c7458', '#6a5440', '#46362a', '#2a201a', '#2a201a', '#2a201a'], 24);
 
-	paintShaded(context, [140, 134, 180, 134, 236, 199, 84, 199], ['#b4443a', '#8a2e2c', '#5e1e22', '#3e1418'], 16);
-	for (const [stripe, color] of [[[150, 134, 152, 134, 124, 199, 118, 199], '#e06050'],
-		[[168, 134, 170, 134, 202, 199, 196, 199], '#e06050'], [[159, 134, 161, 134, 163, 199, 157, 199], '#f0c860'],
-		[[142, 134, 143, 134, 92, 199, 89, 199], '#f0c860'], [[177, 134, 178, 134, 231, 199, 228, 199], '#f0c860']])
-		polygon(context, stripe, fade(color, 0.55));
+	for (let board = leftX + 10; board < rightX; board += 12)
+		track(context, [view.spot(board, 0, backZ), view.spot(board, 0, 86)], fade('#1a120c', 0.3), 1);
 
-	for (const y of [146, 160, 178]) {
-		const half = 20 + (y - 134) * 0.86;
-		rect(context, 160 - half, y, half * 2, 1, fade('#f0c860', 0.4));
+	paintShaded(context, view.flat(left, right, 0, far, near), ['#b4443a', '#8a2e2c', '#5e1e22', '#3e1418'], 16);
+	for (const [from, color] of [[left + 2, '#f0c860'], [left + 9, '#e06050'], [(left + right) / 2 - 1.5, '#f0c860'], [right - 12, '#e06050'],
+		[right - 5, '#f0c860']])
+		lay(context, from, from + 3, 0, far, near, fade(color, 0.55));
+
+	for (const away of [190, 160, 130])
+		lay(context, left, right, 0, away + 1.6, away, fade('#f0c860', 0.4));
+
+	for (let tuft = left; tuft <= right; tuft += 3) {
+		lay(context, tuft, tuft + 1.2, 0, far + 3, far, '#f0e0b0');
+		lay(context, tuft, tuft + 1.2, 0, near, near - 2.4, '#c8b890');
 	}
 
-	for (let x = 140; x <= 180; x += 3)
-		rect(context, x, 132, 1, 2, '#f0e0b0');
-
-	glow(context, 160, 152, 76, 20, '#f8e0a0', 0.22, 16);
+	glow(context, ...place(lamp[0], lamp[1]), 76, 20, '#f8e0a0', 0.22, 16);
+	lay(context, 78, 98, 0, 128, 104, '#5e4c30');
+	lay(context, 80, 96, 0, 126, 106, '#7a6440');
+	for (let bristle = 108; bristle < 126; bristle += 4)
+		lay(context, 80, 96, 0, bristle + 1, bristle, fade('#2a1e10', 0.4));
 }
 
-//the shadows the lamp casts: the table and the frames on the far wall, the uniform and the mirror, the boots, the boxes and the calendar
+//the shadows the lamp casts: of the table on the wall and the floor, of the photo, the medals and the uniform, of the boxes,
+//and of the chest towards the camera
 function paintCastShadows(context, width, height) {
-	const [nearX, nearY] = right(0.2, 0),
-		[farX, farY] = right(0.7, 0);
-
+	const near = stack(stacks[3]);
 	paintShadows(context, width, height, [
-		[136, 119, 184, 119, 187, 132, 133, 132],
-		[133, 132, 187, 132, 190, 136, 130, 136],
-		[139, 94, 183, 94, 184, 97, 140, 97],
-		[114, 66, 116, 66, 116, 90, 134, 90, 134, 92, 114, 92],
-		[196, 62, 197, 62, 199, 132, 198, 132],
-		[farX, farY, nearX, nearY, nearX - 14, nearY + 3, farX - 6, farY + 1],
-		outline(left, 0.33, 0.49, 0.24, 0.63),
-		outline(left, 0.77, 0.92, 0.38, 0.76),
-		outline(right, 0.32, 0.47, 0.66, 0.86),
-		...[0.34, 0.42, 0.5, 0.58].map(along => {
-			const [x, y] = left(along, 0);
-			return [x + 3, y + 1, x + 12, y + 1, x + 9, y + 5, x - 2, y + 5];
-		})
+		view.flat(table.left - 2, table.right + 4, 0, backZ, table.near - 5),
+		view.facing(table.left + 2, table.right + 5, 0, table.low, backZ),
+		view.facing(photo[0] + 2, photo[1] + 3, photo[2] - 3, photo[2], backZ),
+		view.facing(3, 5, 36, 64, backZ),
+		view.facing(3, 21, 36, 38, backZ),
+		view.facing(-35, -31, 12, 66, backZ),
+		view.flat(near.left - 4, rightX, 0, near.near, near.near - 9),
+		view.along(rightX, 0, near.high - 6, near.near, near.near - 8),
+		view.flat(chest.left, chest.right + 4, 0, chest.near, chest.near - 10)
 	], '#140e10', 0.4);
-
-	ellipse(context, ...right(0.6, 0.78), 9, 11, fade('#140e10', 0.3));
 }
 
-//the far wall: the army photo under crossed sabres, medals in a case, a flag, and the table with the telephone and a model tank
+//the far wall: the army photo under crossed sabres, medals in a case, the uniform on its hanger under the shelf with the cap, boots in
+//a row under it, a flag, and the table with the telephone and a model tank
 function paintBack(context) {
-	track(context, [[146, 48], [174, 60]], '#d8d8e0', 1);
-	track(context, [[174, 48], [146, 60]], '#d8d8e0', 1);
-	rect(context, 144, 47, 4, 3, '#e0c050');
-	rect(context, 172, 47, 4, 3, '#e0c050');
-	rect(context, 138, 62, 44, 32, '#5a4a2a');
-	rect(context, 138, 62, 44, 1, '#b0a060');
-	rect(context, 138, 93, 44, 1, '#3a2e1a');
-	rect(context, 142, 66, 36, 24, '#8a8a7a');
-	rect(context, 142, 66, 36, 8, '#a8a898');
-	rect(context, 164, 70, 12, 6, '#4a4a3a');
-	rect(context, 166, 67, 6, 3, '#4a4a3a');
-	rect(context, 172, 68, 6, 1, '#4a4a3a');
-	rect(context, 163, 76, 14, 2, '#2a2a22');
-	for (let x = 144; x < 164; x += 5) {
-		rect(context, x, 78, 3, 10, '#4a4a3a');
-		rect(context, x, 75, 3, 3, '#c8c0a8');
-		rect(context, x - 1, 74, 5, 1, '#3a3a2a');
+	const wall = (from, to, low, high, color) => paintOn(context, back, from, to, low, high, color),
+		[left, right, low, high] = photo,
+		colors = { top: '#3a3a3e', side: '#0c0c0e', front: '#1a1a1c' },
+		olive = { top: '#8a9a5a', side: '#3a4a2a', front: '#5a6a3a' };
+
+	track(context, [back(36, 82), back(68, 71)], '#d8d8e0', 1);
+	track(context, [back(68, 82), back(36, 71)], '#d8d8e0', 1);
+	wall(34, 38, 80, 83, '#e0c050');
+	wall(66, 70, 80, 83, '#e0c050');
+	wall(left, right, low, high, '#5a4a2a');
+	wall(left, right, high - 1.2, high, '#b0a060');
+	wall(left, right, low, low + 1.2, '#3a2e1a');
+	wall(left + 4, right - 4, low + 4, high - 4, '#8a8a7a');
+	wall(left + 4, right - 4, high - 12, high - 4, '#a8a898');
+	wall(right - 18, right - 6, low + 12, low + 18, '#4a4a3a');
+	wall(right - 16, right - 10, low + 18, low + 21, '#4a4a3a');
+	wall(right - 10, right - 4, low + 19, low + 20.2, '#4a4a3a');
+	wall(right - 19, right - 5, low + 10, low + 12, '#2a2a22');
+	for (let man = left + 6; man < left + 24; man += 5) {
+		wall(man, man + 3, low + 4, low + 14, '#4a4a3a');
+		wall(man, man + 3, low + 14, low + 17, '#c8c0a8');
+		wall(man - 1, man + 4, low + 17, low + 18.2, '#3a3a2a');
 	}
 
-	rect(context, 142, 66, 36, 3, fade('#ffffff', 0.2));
-	rect(context, 116, 64, 18, 26, '#3a2a1a');
-	rect(context, 116, 64, 18, 1, '#7a5a30');
-	rect(context, 118, 66, 14, 22, '#6a1a2a');
-	for (const [x, y, ribbon] of [[120, 68, '#c02020'], [126, 68, '#2a4a9a'], [120, 78, '#e8e0c8'], [126, 78, '#2a7a2a']]) {
-		rect(context, x, y, 3, 4, ribbon);
-		ellipse(context, x + 1, y + 6, 2, 2, '#d0a830');
-		rect(context, x, y + 5, 1, 1, '#fff0a0');
+	wall(left + 4, right - 4, high - 7, high - 4, fade('#ffffff', 0.2));
+	wall(4, 22, 38, 66, '#3a2a1a');
+	wall(4, 22, 64.8, 66, '#7a5a30');
+	wall(6, 20, 40, 64, '#6a1a2a');
+	for (const [across, up, ribbon] of [[8, 57, '#c02020'], [14.5, 57, '#2a4a9a'], [8, 46, '#e8e0c8'], [14.5, 46, '#2a7a2a']]) {
+		wall(across, across + 3.4, up, up + 4.5, ribbon);
+		ellipse(context, ...place(across + 1.7, backZ, up - 2), 2, 2, '#d0a830');
+		rect(context, ...place(across + 0.6, backZ, up - 1), 1, 1, '#fff0a0');
 	}
 
-	rect(context, 195, 58, 1, 74, '#a8844a');
-	rect(context, 196, 60, 10, 4, '#f0f0f0');
-	rect(context, 196, 64, 10, 4, '#d02020');
-	polygon(context, [196, 60, 201, 64, 196, 68], '#2a4a9a');
-	rect(context, 204, 60, 2, 8, fade('#1c1820', 0.25));
-	rect(context, 136, 116, 48, 3, '#6a4422');
-	rect(context, 136, 116, 48, 1, '#a07a48');
-	rect(context, 140, 119, 2, 13, '#3a2210');
-	rect(context, 178, 119, 2, 13, '#3a2210');
-	rect(context, 142, 110, 12, 6, '#2a2a2a');
-	rect(context, 141, 108, 14, 3, '#1a1a1a');
-	rect(context, 141, 108, 14, 1, '#5a5a5a');
-	rect(context, 146, 112, 4, 3, '#8a8a8a');
-	rect(context, 162, 111, 14, 5, '#5a6a3a');
-	rect(context, 165, 108, 7, 3, '#5a6a3a');
-	rect(context, 165, 108, 7, 1, '#8a9a5a');
-	rect(context, 172, 109, 8, 1, '#3a4a2a');
-	rect(context, 162, 115, 14, 1, '#2a2a22');
+	//the shelf with the cap, and the uniform under it: the jacket with its buttons and belt over the trousers
+	face(context, -37, -3, 69, 71, backZ - 8, '#9a7040');
+	face(context, -37, -3, 69, 69.8, backZ - 8, '#5a3a1a');
+	face(context, -29, -11, 71, 77, backZ - 6, '#5a6a3a');
+	face(context, -29, -11, 71, 72.6, backZ - 6, '#1a1a1a');
+	face(context, -31, -9, 71, 71.8, backZ - 10, '#1a1a1a');
+	face(context, -21.2, -18.8, 73.6, 76, backZ - 6, '#e0c040');
+	face(context, -28, -12, 10, 36, backZ - 2, '#4a5a2a');
+	face(context, -20.6, -19.6, 10, 36, backZ - 2, '#38461e');
+	face(context, -31, -9, 34, 66, backZ - 3, '#5a6a3a');
+	face(context, -35, -31, 38, 64, backZ - 3, '#4a5830');
+	face(context, -9, -5, 38, 64, backZ - 3, '#66763f');
+	face(context, -31, -27, 34, 66, backZ - 3, '#3e4c28');
+	face(context, -13, -9, 34, 66, backZ - 3, '#6e7e48');
+	face(context, -31, -9, 60, 66, backZ - 3, '#6a7a44');
+	face(context, -31, -9, 42, 44.4, backZ - 3, '#3a2a1a');
+	face(context, -21.4, -18.6, 42, 44.4, backZ - 3, '#e0c040');
+	for (const up of [56, 51, 46, 38])
+		face(context, -20.7, -19.3, up, up + 1.5, backZ - 3, '#e0c040');
+
+	track(context, [back(-20, 66), back(-20, 69)], '#c8c8c8', 1);
+	for (const boot of [-37, -28, -19]) {
+		paintBox(context, view, { left: boot, right: boot + 6, high: 13, far: backZ - 2, near: backZ - 8 }, colors);
+		paintBox(context, view, { left: boot, right: boot + 6, high: 3.4, far: backZ - 8, near: backZ - 13 }, colors);
+		face(context, boot + 4.6, boot + 6, 2, 12, backZ - 8, '#5a5a62');
+	}
+
+	//the flag on its pole in the corner
+	face(context, 89, 90.4, 0, 78, backZ - 4, '#a8844a');
+	face(context, 88.4, 91, 78, 80, backZ - 4, '#e0c050');
+	face(context, 77, 89, 70, 76, backZ - 4, '#f0f0f0');
+	face(context, 77, 89, 64, 70, backZ - 4, '#d02020');
+	polygon(context, [...view.spot(89, 76, backZ - 4), ...view.spot(82, 70, backZ - 4), ...view.spot(89, 64, backZ - 4)], '#2a4a9a');
+	face(context, 77, 79.4, 64, 76, backZ - 4, fade('#1c1820', 0.25));
+
+	//the table as a box on its legs, the telephone with its handset, and the model tank
+	for (const leg of [table.left + 2, table.right - 5]) {
+		face(context, leg, leg + 3, 0, table.low, backZ - 2, '#2a1a0c');
+		paintBox(context, view, { left: leg, right: leg + 3, high: table.low, far: table.near + 4, near: table.near + 1 },
+			{ side: '#2a1a0c', front: '#3a2210' });
+	}
+
+	paintBox(context, view, { ...table, left: table.left + 1.5, right: table.right - 1.5, low: 17, near: table.near + 1.5 },
+		{ side: '#3a2210', front: '#5a3a1c' });
+
+	paintBox(context, view, table, { top: '#a07a48', side: '#3a2210', front: '#6a4422' });
+	lay(context, table.left, table.right, table.high + 0.1, table.far, table.far - 5, fade('#fff0c8', 0.2));
+	face(context, table.left, table.right, table.high - 0.7, table.high, table.near, '#c09a60');
+	paintBox(context, view, { left: 34, right: 46, low: 24, high: 28.6, far: 217, near: 209 }, colors);
+	paintBox(context, view, { left: 32.4, right: 47.6, low: 28.6, high: 31, far: 215, near: 212 }, { ...colors, top: '#5a5a5a' });
+	ellipse(context, ...place(40, 209, 26.4), 2, 2, '#8a8a8a');
+	paintBox(context, view, { left: 55, right: 71, low: 24, high: 27.6, far: 217, near: 209 }, olive);
+	paintBox(context, view, { left: 59, right: 67, low: 27.6, high: 30.6, far: 216, near: 211 }, olive);
+	face(context, 50, 59, 28.6, 29.8, 213, '#3a4a2a');
+	face(context, 55, 71, 24, 25.2, 209, '#2a2a22');
 }
 
-//the left wall: the uniform and the cap on their hooks, a mirror, and boots in a row under them
+//the left wall, seen at a sharp angle: a tall mirror in its frame and a rail of hooks
 function paintLeft(context) {
-	paintOn(context, left, 0.3, 0.74, 0.66, 0.69, '#5a3a1a');
-	paintOn(context, left, 0.3, 0.74, 0.685, 0.69, '#9a7040');
-	paintOn(context, left, 0.36, 0.52, 0.28, 0.66, '#5a6a3a');
-	paintOn(context, left, 0.36, 0.4, 0.28, 0.66, '#3e4c28');
-	paintOn(context, left, 0.48, 0.52, 0.28, 0.66, '#6e7e48');
-	paintOn(context, left, 0.43, 0.45, 0.5, 0.6, '#e0c040');
-	paintOn(context, left, 0.36, 0.52, 0.6, 0.66, '#6a7a44');
-	paintOn(context, left, 0.58, 0.7, 0.62, 0.68, '#5a6a3a');
-	paintOn(context, left, 0.57, 0.71, 0.61, 0.625, '#1a1a1a');
-	paintOn(context, left, 0.62, 0.65, 0.64, 0.67, '#e0c040');
-	paintOn(context, left, 0.8, 0.95, 0.42, 0.8, '#5a4a2a');
-	paintOn(context, left, 0.93, 0.95, 0.42, 0.8, '#9a7a48');
-	shadeOn(context, left, 0.82, 0.93, 0.45, 0.77, ['#8a98a4', '#c0ccd4', '#e8f0f0'], 8, true);
-	paintOn(context, left, 0.82, 0.86, 0.6, 0.77, fade('#ffffff', 0.3));
-	for (const along of [0.34, 0.42, 0.5, 0.58]) {
-		const [x, y] = left(along, 0);
-		rect(context, x + 3, y - 9, 5, 10, '#1a1a1a');
-		rect(context, x + 3, y - 1, 9, 3, '#1a1a1a');
-		rect(context, x + 6, y - 8, 1, 6, '#6a6a6a');
-		rect(context, x + 8, y - 1, 3, 1, '#5a5a5a');
-	}
+	paintOn(context, leftWall, 150, 186, 32, 74, '#5a4a2a');
+	paintOn(context, leftWall, 183, 186, 32, 74, '#9a7a48');
+	shadeOn(context, leftWall, 153, 183, 35, 71, ['#8a98a4', '#c0ccd4', '#e8f0f0'], 8, true);
+	paintOn(context, leftWall, 153, 161, 54, 71, fade('#ffffff', 0.3));
+	paintOn(context, leftWall, 194, 218, 60, 62, '#5a3a1a');
+	for (const hook of [198, 206, 214])
+		paintOn(context, leftWall, hook, hook + 1.2, 56, 60, '#c8b070');
 }
 
-//the boxes along the right wall, corners in line, lit at their far ends and dark by the camera, with the calendar and the clock over them
-function paintBoxes(context) {
-	for (let box = 0; box < 9; box++) {
-		const low = box * 0.066;
-		shadeOn(context, right, 0.2, 0.7, low, low + 0.045, ['#f0e8d6', '#c4bcac', '#8a8478', '#5e5a56'], 12, true);
-		shadeOn(context, right, 0.2, 0.7, low + 0.045, low + 0.055, ['#e03028', '#b02020', '#781818', '#541418'], 12, true);
-		paintOn(context, right, 0.2, 0.7, low + 0.054, low + 0.055, fade('#fff0e0', 0.4));
-		paintOn(context, right, 0.2, 0.26, low, low + 0.045, fade('#1a1418', 0.25));
-		paintOn(context, right, 0.42, 0.48, low + 0.01, low + 0.036, '#2a7a2a');
-		paintOn(context, right, 0.5, 0.62, low + 0.02, low + 0.028, '#8a8a80');
+//the door in the right wall, by the camera: two panels, three locks, a chain, a handle and a spy hole
+function paintDoor(context) {
+	const [near, far, tall] = door,
+		wall = (from, to, low, high, color) => paintOn(context, rightWall, from, to, low, high, color);
+
+	wall(near - 3, far + 3, 0, tall + 3, '#2a1c12');
+	wall(far + 2, far + 3, 0, tall + 3, '#7a6040');
+	shadeOn(context, rightWall, far, near, 0, tall, ['#7a5632', '#5a3c22', '#42291a'], 8, true);
+	for (const [low, high] of [[36, 59], [6, 30]]) {
+		wall(near + 4, far - 10, low, high, fade('#1e0e04', 0.3));
+		wall(near + 4, far - 10, high - 1.2, high, fade('#1e0e04', 0.4));
+		wall(near + 4, far - 10, low, low + 1, fade('#f8c890', 0.2));
+		wall(far - 11, far - 10, low, high, fade('#f8c890', 0.2));
 	}
 
-	paintOn(context, right, 0.3, 0.44, 0.7, 0.9, '#f0e8d0');
-	paintOn(context, right, 0.3, 0.44, 0.86, 0.9, '#c02020');
-	for (let row = 0; row < 4; row++)
-		paintOn(context, right, 0.32, 0.42, 0.72 + row * 0.035, 0.735 + row * 0.035, '#5a5a6a');
+	for (const up of [48, 37, 20]) {
+		wall(far - 7.5, far - 2, up, up + 5, '#b8a050');
+		wall(far - 7.5, far - 2, up + 4, up + 5, '#f0e090');
+		wall(far - 5.6, far - 4, up + 1.2, up + 3, '#2a2010');
+	}
 
-	ellipse(context, ...right(0.58, 0.8), 9, 11, '#2a2a2a');
-	ellipse(context, ...right(0.58, 0.8), 7, 9, '#f0ece0');
+	wall(far - 9, far - 2.5, 30, 31.6, '#d8c070');
+	wall(far - 9, far - 7.6, 28, 31.6, '#a89040');
+	track(context, [rightWall(far - 3, 55), rightWall(far + 1, 53), rightWall(far + 4, 55)], '#a8a8a8', 1);
+	ellipse(context, ...rightWall((near + far) / 2, 50).map(Math.round), 1, 2, '#c8c8d0');
+	wall(near, near + 8, 0, tall, fade('#140e10', 0.3));
+}
+
+//the boxes along the right wall, corners in line, each with its red edge and green stamp, a slice of pizza printed on the lid of the top
+//ones; over them the calendar and the clock
+function paintBoxes(context) {
+	const [clockX, clockY] = place(rightX, 196, 64),
+		cardboard = { top: '#f4ecd8', side: '#e4dcc8', front: '#b4ac9c' };
+
+	for (const each of stacks) {
+		const { left, right, high, far, near } = stack(each);
+		for (let low = 0; low < high; low += box.tall) {
+			paintBox(context, view, { left, right, low, high: low + box.tall, far, near }, cardboard);
+			polygon(context, view.along(left, low + box.tall - 0.7, low + box.tall, far, near), '#d03028');
+			face(context, left, right, low + box.tall - 0.7, low + box.tall, near, '#901c1c');
+			face(context, left + 4, left + 9, low + 0.3, low + 1.1, near, '#2a6a2a');
+		}
+
+		lay(context, left + 2.5, right - 2.5, high + 0.1, far - 2.5, near + 2.5, '#d03028');
+		lay(context, left + 4, right - 4, high + 0.1, far - 4, near + 4, '#f4ecd8');
+		lay(context, left + 5.5, right - 5.5, high + 0.1, far - 5.5, near + 5.5, '#2a7a2a');
+		polygon(context, view.along(left, 0, high, far, near), fade('#1a1418', (near - 150) / -200 + 0.2));
+	}
+
+	paintOn(context, rightWall, 158, 174, 44, 70, '#f0e8d0');
+	paintOn(context, rightWall, 158, 174, 65, 70, '#c02020');
+	for (let row = 0; row < 4; row++)
+		paintOn(context, rightWall, 160, 172, 47 + row * 4.4, 48.6 + row * 4.4, '#5a5a6a');
+
+	ellipse(context, clockX, clockY, 5, 9, '#2a2a2a');
+	ellipse(context, clockX, clockY, 4, 7, '#f0ece0');
 }
 
 //the lamp in its green enamel shade, its bulb, and the soft cone of its light
 function paintLamp(context) {
-	polygon(context, [146, 28, 174, 28, 236, 199, 84, 199], fade('#f8e8b0', 0.04));
-	polygon(context, [150, 28, 170, 28, 206, 199, 114, 199], fade('#f8e8b0', 0.04));
-	rect(context, 159, 0, 2, 16, '#2a2a2a');
-	paintShaded(context, [152, 16, 168, 16, 174, 28, 146, 28], ['#4e5a36', '#7a8a50', '#5a6a3e', '#3a4428'], 8, true);
-	rect(context, 154, 17, 2, 3, fade('#e8f0c0', 0.5));
-	rect(context, 146, 28, 28, 2, '#f0d070');
-	glow(context, 160, 32, 44, 26, '#f8f0c0', 0.4, 14);
-	rect(context, 156, 30, 8, 3, '#fff8e0');
-	rect(context, 157, 30, 6, 2, '#ffffff');
+	const [x, y] = place(...lamp),
+		[floorX, floorY] = place(lamp[0], lamp[1]),
+		top = place(lamp[0], lamp[1], ceiling)[1];
+
+	polygon(context, [x - 13, y, x + 13, y, floorX + 80, floorY + 10, floorX - 80, floorY + 10], fade('#f8e8b0', 0.04));
+	polygon(context, [x - 9, y, x + 9, y, floorX + 46, floorY + 10, floorX - 46, floorY + 10], fade('#f8e8b0', 0.04));
+	rect(context, x - 1, top, 2, y - 11 - top, '#2a2a2a');
+	paintShaded(context, [x - 7, y - 11, x + 7, y - 11, x + 13, y, x - 13, y], ['#4e5a36', '#7a8a50', '#5a6a3e', '#3a4428'], 8, true);
+	rect(context, x - 5, y - 10, 2, 3, fade('#e8f0c0', 0.5));
+	rect(context, x - 13, y, 26, 2, '#f0d070');
+	glow(context, x, y + 4, 44, 26, '#f8f0c0', 0.4, 14);
+	rect(context, x - 4, y + 2, 8, 3, '#fff8e0');
+	rect(context, x - 3, y + 2, 6, 2, '#ffffff');
+}
+
+//nearest to the camera, in what light reaches the door: the army chest with its brass latches and stencilled bars, a folded blanket
+//and the steel helmet on its lid
+function paintNear(context) {
+	const { left, right, high, far, near } = chest,
+		[helmetX, helmetY, size] = helmet,
+		dome = Array.from({ length: 13 }, (_, i) => [helmetX - Math.cos(i * Math.PI / 12) * size,
+			helmetY - 2 - Math.sin(i * Math.PI / 12) * size * 0.78]);
+
+	paintBox(context, view, chest, { top: '#7a8a50', front: '#4a5a2e' });
+	paintShaded(context, view.flat(left, right, high, far, near), ['#8a9a5c', '#70804a', '#5a6a3c'], 8);
+	paintShaded(context, view.facing(left, right, 0, high, near), ['#5a6a38', '#46562c', '#34422a'], 8);
+	lay(context, left, right, high + 0.1, far, far - 2, fade('#f8f0c0', 0.3));
+	face(context, left, right, high - 0.8, high, near, '#98a868');
+	face(context, left, right, high - 5, high - 4.2, near, '#28341c');
+	face(context, right - 1.4, right, 0, high, near, '#2a3418');
+	for (const latch of [left + 9, right - 12]) {
+		face(context, latch, latch + 3, high - 8, high - 2, near, '#b8a050');
+		face(context, latch, latch + 3, high - 3, high - 2, near, '#f0e090');
+		face(context, latch + 1, latch + 2, high - 7, high - 5.4, near, '#2a2010');
+	}
+
+	for (const [bar, wide] of [[-27, 4], [-21.6, 1.6], [-18.6, 4], [-13.2, 1.6]])
+		face(context, bar, bar + wide, 4, 9, near, '#d8d8c0');
+
+	paintBox(context, view, blanket, { top: '#9a9a8e', side: '#4a4a44', front: '#6e6e64' });
+	face(context, blanket.left, blanket.right, 20, 21, blanket.near, '#3e3e3a');
+	lay(context, blanket.left + 3, blanket.left + 6, blanket.high + 0.1, blanket.far, blanket.near, '#5e5e56');
+	lay(context, blanket.right - 6, blanket.right - 3, blanket.high + 0.1, blanket.far, blanket.near, '#5e5e56');
+	polygon(context, oval(helmetX + 2, helmetY, size + 4, 3), fade('#140e10', 0.4));
+	ellipse(context, helmetX, helmetY - 1, size + 2, 3, '#34422a');
+	polygon(context, dome.flat(), '#56683a');
+	ellipse(context, helmetX + 3, helmetY - 9, 7, 4, '#6e8048');
+	ellipse(context, helmetX + 5, helmetY - 10, 3, 1, '#b0c088');
+	rect(context, helmetX - size, helmetY - 3, size * 2, 1, '#2a3418');
+}
+
+//what stands in front of the figures: the chest with the blanket and the helmet
+function nearShapes() {
+	const [helmetX, helmetY, size] = helmet;
+	return [...faces(chest), ...faces(blanket), oval(helmetX, helmetY - 5, size + 3, size * 0.78 + 1)];
 }
 
 //the clock ticks, the top box still steams, a fly circles it and the telephone's lamp blinks
 function paintLife(context, time) {
-	const [x, y] = right(0.58, 0.8),
+	const [x, y] = place(rightX, 196, 64),
 		hand = time / 60000 * Math.PI * 2,
-		[stackX, stackY] = right(0.45, 0.6);
+		top = stack(stacks[3]),
+		[stackX, stackY] = place((top.left + top.right) / 2, top.near + 6, top.high);
 
-	track(context, [[x, y], [x + Math.sin(hand) * 5, y - Math.cos(hand) * 7]], '#c02020', 1);
-	track(context, [[x, y], [x + 3, y - 4]], '#1a1a1a', 1);
+	track(context, [[x, y], [x + Math.sin(hand) * 3, y - Math.cos(hand) * 6]], '#c02020', 1);
+	track(context, [[x, y], [x + 2, y - 3]], '#1a1a1a', 1);
 	for (let puff = 0; puff < 3; puff++) {
 		const age = (time / 2400 + puff / 3) % 1;
 		ellipse(context, stackX + Math.sin(age * 6 + puff) * 3, stackY - 4 - age * 22, 2 + age * 3, 2 + age * 2, fade('#f0f0f0', 0.3 * (1 - age)));
 	}
 
-	rect(context, Math.round(stackX + 14 + Math.cos(time / 260) * 10), Math.round(stackY - 12 + Math.sin(time / 190) * 6), 1, 1, '#1a1a1a');
+	rect(context, Math.round(stackX - 4 + Math.cos(time / 260) * 10), Math.round(stackY - 12 + Math.sin(time / 190) * 6), 1, 1, '#1a1a1a');
 	if (Math.floor(time / 900) % 2)
-		rect(context, 151, 113, 1, 1, '#f03030');
+		rect(context, ...place(44, 209, 26.4), 1, 1, '#f03030');
 }

@@ -1,5 +1,5 @@
 import { blend, fade, finish, glow, paintDots, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
-import { area, outline, paintDuskCloud, paintOn, paintShaded, shadeOn, smallLettering } from '../view.js';
+import { area, outline, oval, paintDuskCloud, paintInFront, paintOn, paintShaded, shadeOn, smallLettering } from '../view.js';
 
 //the block is seen from its entrance, up its face: a place on it is given by how far along it is (0-1) and by the floor, the ground floor
 //from 0 to 1 and the twelve above it up to 13, each lower than the one under it, while the sides lean together
@@ -8,9 +8,16 @@ const floors = 12,
 		const y = up < 1 ? 156 - 56 * up : 100 - 12.5 * (1 - 0.88 ** (up - 1)) / 0.12;
 		return [160 + (along * 260 - 130) * (y + 220) / 376, y];
 	},
+	lean = (x, y) => 160 + (x - 160) * (y + 220) / 376, //where an upright that stands at x on the ground is at a height of the screen
+	box = ([x, y, wide, tall]) => [x, y, x + wide, y, x + wide, y + tall, x, y + tall],
 	loggias = [0.2, 0.7], //where the two columns of loggias start
 	plain = 9, //the kind of a window with nothing in it
-	glass = ['#a8b8d4', '#5e6e94', '#38425e']; //the sky mirrored in the windows, from their top down
+	glass = ['#a8b8d4', '#5e6e94', '#38425e'], //the sky mirrored in the windows, from their top down
+	//the bench and the dustbins nearest to the camera: the planks of the bench, its iron legs, and where the bins stand
+	planks = [[4, 165, 76, 7], [4, 175, 76, 7], [0, 188, 86, 5]],
+	legs = [[13, 161, 3, 39], [68, 161, 3, 39]],
+	bins = [264, 294],
+	nearShapes = [...planks.map(box), ...legs.map(box), ...bins.flatMap(x => [box([x, 168, 27, 32]), oval(x + 13.5, 167, 15, 4)])];
 
 //the block of flats where Silver lives
 export default {
@@ -65,6 +72,16 @@ export default {
 			walkTo: { x: 206, y: 168, dir: 'N' },
 			look: g => g.say('Forty doorbells. One of them says "Silver".'),
 			interact: g => g.say('The door downstairs is open anyway. Silver\'s flat is upstairs.')
+		},
+		{
+			//the bench and the dustbins stand in front of everybody
+			id: 'near',
+			x: 0,
+			y: 0,
+			width: 320,
+			height: 200,
+			baseline: 1000,
+			picture: (context, width, height) => paintInFront(context, width, height, nearShapes, paintBackground)
 		}
 	]
 };
@@ -132,16 +149,18 @@ function onFront(context, paint) {
 	context.restore();
 }
 
-//another block in the distance: flat rows of windows in a wall shaded through the colors from its top down, its roof and left edge
-//in the sun, and now and then a pane that catches it
+//another block in the distance, which leans with the one in front: rows of windows in a wall shaded through the colors from its top
+//down, its roof and left edge in the sun, and now and then a pane that catches it
 function paintNeighbour(context, left, top, wide, colors, glass, step) {
 	let pane = 0;
-	blend(context, left, top, wide, 156 - top, colors, 12);
-	rect(context, left, top, wide, 1, fade('#f8e0b8', 0.6));
-	rect(context, left, top + 1, 1, 155 - top, fade('#f8e0b8', 0.35));
+	paintShaded(context, [lean(left, top), top, lean(left + wide, top), top, left + wide, 156, left, 156], colors, 12);
+	polygon(context, [lean(left, top), top, lean(left + wide, top), top, lean(left + wide, top + 1), top + 1, lean(left, top + 1), top + 1],
+		fade('#f8e0b8', 0.6));
+	polygon(context, [lean(left, top), top, lean(left + 1, top), top, left + 1, 156, left, 156], fade('#f8e0b8', 0.35));
 	for (let y = top + 4; y < 146; y += step + 2) {
 		for (let x = left + 3; x < left + wide - 3; x += step + 2)
-			rect(context, x, y, step, step - 2, pane++ % 11 === 4 ? fade('#f8e0b0', 0.7) : fade(glass, 0.6));
+			rect(context, Math.round(lean(x, y)), y, Math.round(lean(x + step, y)) - Math.round(lean(x, y)), step - 2,
+				pane++ % 11 === 4 ? fade('#f8e0b0', 0.7) : fade(glass, 0.6));
 	}
 }
 
@@ -414,23 +433,10 @@ function paintDoorbells(context) {
 	smallLettering(context, 'SILVER', 206, 137, '#2a3a80');
 }
 
-//what stands in front of the house: a bench in the shadow, the frame for beating carpets with a rug on it, and the dustbins,
-//whose shadows fall to the right
+//what stands in front of the house: the frame for beating carpets with a rug on it, whose shadow falls to the right, and nearest to
+//the camera the back of a bench in the shadow of the next block and two dustbins with the number of the house
 function paintYard(context) {
 	polygon(context, [246, 171, 282, 171, 298, 164, 262, 164], fade('#2a2448', 0.3));
-	polygon(context, [300, 165, 320, 165, 320, 170, 290, 170], fade('#2a2448', 0.3));
-
-	rect(context, 50, 158, 42, 3, '#a06a3c');
-	rect(context, 50, 158, 42, 1, '#d09058');
-	rect(context, 50, 163, 42, 2, '#b07848');
-	rect(context, 50, 163, 42, 1, '#d8a068');
-	rect(context, 50, 165, 42, 1, '#5a3a24');
-	for (const leg of [54, 85]) {
-		rect(context, leg, 156, 2, 15, '#4a4a50');
-		rect(context, leg, 156, 1, 15, '#8a8a88');
-		rect(context, leg - 1, 170, 4, 1, '#3a4a2a');
-	}
-
 	for (const post of [246, 280]) {
 		rect(context, post, 142, 2, 29, '#3a5a7a');
 		rect(context, post, 142, 1, 29, '#8aa8c0');
@@ -448,20 +454,34 @@ function paintYard(context) {
 	for (let fringe = 254; fringe < 272; fringe += 2)
 		rect(context, fringe, 159, 1, 2, '#e8d8b0');
 
-	for (const [x, color] of [[290, '#5e6664'], [304, '#6e7674']]) {
-		rect(context, x, 154, 12, 16, color);
-		rect(context, x, 154, 1, 16, '#a8b0a8');
-		rect(context, x + 9, 154, 3, 16, fade('#1e1a34', 0.3));
-		rect(context, x - 1, 152, 14, 3, '#8a9290');
-		rect(context, x - 1, 152, 14, 1, '#d0d4c8');
-		rect(context, x + 3, 157, 1, 12, '#4a5250');
-		rect(context, x + 8, 157, 1, 12, '#4a5250');
-		rect(context, x, 170, 12, 1, '#3a4a2a');
+	for (const [x, y, wide, tall] of legs) {
+		rect(context, x, y, wide, tall, '#4a4a50');
+		rect(context, x, y, 1, tall, '#8a8a88');
 	}
 
-	rect(context, 306, 148, 8, 4, '#2a2a30');
-	rect(context, 306, 148, 3, 1, '#6a6a74');
-	rect(context, 308, 147, 3, 1, '#2a2a30');
+	for (const [x, y, wide, tall] of planks) {
+		blend(context, x, y, wide, tall, ['#c08450', '#a06a3c', '#8a5830'], 6);
+		rect(context, x, y, wide, 1, '#e0a468');
+		rect(context, x, y + tall - 1, wide, 1, '#5a3a24');
+		rect(context, x + wide - 2, y, 2, tall, '#6e4628');
+		for (const [bolt] of legs)
+			rect(context, bolt, y + Math.floor(tall / 2) - 1, 2, 2, '#3a3a40');
+	}
+
+	for (const [index, x] of bins.entries()) {
+		paintShaded(context, box([x, 168, 27, 32]), ['#b4bcb4', '#8a9290', '#5e6664', '#464e4e'], 10, true);
+		for (let rib = x + 4; rib < x + 26; rib += 5)
+			rect(context, rib, 172, 1, 28, fade('#2a3030', 0.4));
+
+		rect(context, x, 182, 27, 1, fade('#e0e4d8', 0.5));
+		rect(context, x, 183, 27, 1, fade('#2a3030', 0.4));
+		polygon(context, oval(x + 13.5, 167, 15, 4), '#d8dcd0');
+		polygon(context, oval(x + 14.5, 167.5, 13.5, 3), '#8a9290');
+		rect(context, x + 10, 164, 7, 1, '#3a4240');
+		rect(context, x + 10, 165, 1, 2, '#3a4240');
+		rect(context, x + 16, 165, 1, 2, '#3a4240');
+		smallLettering(context, '21', x + 10, 187 + index, '#e8e0d0');
+	}
 }
 
 //what moves here: a TV flickering behind one window, lights that go on and off, washing in the loggias,

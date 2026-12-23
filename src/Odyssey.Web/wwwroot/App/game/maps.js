@@ -1,48 +1,250 @@
-import { fade, glow, polygon, rect, seeded, track } from '../engine/paint.js';
+import { ellipse, fade, glow, polygon, rect, seeded, track } from '../engine/paint.js';
+import { measureText } from '../engine/text.js';
 import { lettering } from './view.js';
 
-//What the maps of the cities share: a view of the city from above in a display case, with the lines of its transport drawn on the glass.
+//What the maps of the cities share: a picture map of the city in a display case, with the lines of its transport drawn on the glass.
 //A line is { color, stations }, the stations being points of the screen.
-//The lamp over the case shines from the upper left, so what stands up out of the model, and what is drawn on the glass, casts its shadow
+//The lamp over the case shines from the upper left, so what stands up out of the map, and what is drawn on the glass, casts its shadow
 //down and to the right.
 
-const ink = '#20180c'; //the colour of those shadows
+const ink = '#20180c', //the colour of those shadows
+	iconWide = 26,
+	iconTall = 20,
+	plateTall = 10,
+	grounds = { old: '#bcae8e', town: '#bab092', works: '#aca48e', villas: '#a2ac6c', estate: '#aab274' },
+	fieldColors = ['#b4b070', '#a2ac66', '#c0b676', '#98a660', '#aca468', '#a8b06c'],
+	treeColors = ['#4e7a3a', '#5c8a40', '#6a9648', '#547e36'],
+	//The houses of each part of a city: how wide one is at least and by how much more at most, how tall its wall and its roof,
+	//how much of the part is built up, the gap to the next house at least and by how much more at most, and the colours.
+	fabrics = {
+		old: {
+			wide: [3, 3], wall: 3, roof: 2, built: 0.97, gap: [0, 2], trees: 0,
+			roofs: ['#b4583a', '#c06a44', '#a84e34', '#c87a50', '#9c4830', '#b86040'],
+			walls: ['#ecdcb4', '#e0cc9c', '#f0e4c4', '#e4d0a8']
+		},
+		town: {
+			wide: [6, 7], wall: 3, roof: 2, built: 0.94, gap: [1, 2], trees: 0.3,
+			roofs: ['#8c5a44', '#7a6658', '#9a7050', '#6c6660', '#a8644a', '#84786a', '#946048'],
+			walls: ['#d8c8a0', '#c8b890', '#d0c0a8', '#c4b49c', '#dcd0b0', '#ccb898']
+		},
+		villas: {
+			wide: [3, 2], wall: 2, roof: 2, built: 0.7, gap: [1, 3], trees: 0.6,
+			roofs: ['#a8503a', '#8a4a3a', '#b46a48', '#7a5a4a'],
+			walls: ['#f0e8d8', '#e8dcc0', '#f4ecd4']
+		},
+		estate: {
+			wide: [5, 4], wall: 7, roof: 1, built: 0.36, gap: [4, 4], trees: 0.5,
+			roofs: ['#dcdcd4', '#d0d0c8'],
+			walls: ['#c4c4bc', '#b8bcc0', '#ccc8bc', '#bcc0b8']
+		},
+		works: {
+			wide: [8, 6], wall: 3, roof: 2, built: 0.6, gap: [2, 4], trees: 0.1,
+			roofs: ['#8a8a88', '#9a9488', '#7c8084', '#a49c8c'],
+			walls: ['#b8b0a0', '#a8a498', '#c0b4a0']
+		},
+		fields: {
+			wide: [3, 2], wall: 2, roof: 2, built: 0.035, gap: [4, 6], trees: 0.12,
+			roofs: ['#a8503a', '#8a4a3a'],
+			walls: ['#f0e8d8', '#e8dcc0']
+		}
+	};
 
-//a destination with a picture, a look line and the screen it leads to
-export function destination({ id, name, x, y, picture, visible, look, exit }) {
+//A destination: its picture (26x20) stands with its middle at x and its top at y, over a plate with its label.
+//The look is a line to say; the object takes up the picture and the plate.
+export function destination({ x, label, picture, look, ...rest }) {
+	const width = Math.max(iconWide, measureText(label) + 6);
 	return {
-		id,
-		name,
-		x,
-		y,
-		width: 20,
-		height: 16,
-		picture,
-		visible,
-		look: g => g.say(look),
-		exit
+		...rest,
+		label,
+		x: x - Math.round(width / 2),
+		width,
+		height: iconTall + plateTall + 1,
+		picture: context => {
+			context.translate(Math.round(width / 2) - iconWide / 2, 0);
+			picture(context);
+		},
+		look: g => g.say(look)
 	};
 }
 
+//the labels of the places that show, each on a plate under its picture, in the language of the game
+export function paintLabels(context, g, places) {
+	for (const place of places) {
+		if (!place.label || place.visible && !place.visible(g))
+			continue;
+
+		const text = g.translate(place.label),
+			wide = measureText(text) + 5,
+			x = place.x + Math.round((place.width - wide) / 2),
+			y = place.y + iconTall + 1;
+
+		rect(context, x + 1, y + 1, wide, plateTall, fade(ink, 0.45));
+		rect(context, x, y, wide, plateTall, '#f4ecd4');
+		rect(context, x, y + plateTall - 1, wide, 1, '#b8a880');
+		lettering(context, text, x + 3, y + 1, '#3a2a1c');
+	}
+}
+
+//The rectangle a place's picture stands on, a little wider than the picture: left, top, width, height. A city keeps it free of houses.
+export function plotOf({ x, y, width }) {
+	return [x + Math.round(width / 2) - iconWide / 2 - 2, y + 4, iconWide + 5, iconTall - 1];
+}
+
+//A building of a picture map seen from the front and a little from the right and above: its front with the left bottom corner
+//at x, y, its side running back to the upper right in the shade, its flat roof and its shadow on the ground.
+export function paintSolid(context, x, y, wide, tall, deep, wall, roof) {
+	paintGroundShadow(context, x, y, wide, deep);
+	polygon(context, [x + wide, y, x + wide + deep, y - deep, x + wide + deep, y - deep - tall, x + wide, y - tall], wall);
+	polygon(context, [x + wide, y, x + wide + deep, y - deep, x + wide + deep, y - deep - tall, x + wide, y - tall], fade(ink, 0.35));
+	polygon(context, [x, y - tall, x + deep, y - tall - deep, x + wide + deep, y - tall - deep, x + wide, y - tall], roof);
+	rect(context, x, y - tall, wide, tall, wall);
+	rect(context, x, y - tall, wide, 1, fade('#fff8e0', 0.5));
+}
+
+//the same with a gable to the front and the ridge of its roof running back; rise is the height of the gable
+export function paintGabled(context, x, y, wide, tall, deep, rise, wall, roof) {
+	const ridge = x + Math.floor(wide / 2);
+	paintGroundShadow(context, x, y, wide, deep);
+	polygon(context, [x + wide, y, x + wide + deep, y - deep, x + wide + deep, y - deep - tall, x + wide, y - tall], wall);
+	polygon(context, [x + wide, y, x + wide + deep, y - deep, x + wide + deep, y - deep - tall, x + wide, y - tall], fade(ink, 0.35));
+	polygon(context, [ridge, y - tall - rise, ridge + deep, y - tall - rise - deep, x + wide + deep + 1, y - tall - deep, x + wide + 1, y - tall],
+		roof);
+	polygon(context, [x, y - tall, ridge, y - tall - rise, x + wide, y - tall], wall);
+	track(context, [[x - 1, y - tall], [ridge, y - tall - rise - 1]], roof, 1);
+	track(context, [[ridge, y - tall - rise - 1], [x + wide, y - tall]], roof, 1);
+	rect(context, x, y - tall, wide, tall, wall);
+}
+
+//windows in rows on a front, each of the given width and height, columns and rows apart by the steps
+export function paintWindows(context, x, y, columns, rows, [wide, tall], [stepX, stepY], color) {
+	for (let row = 0; row < rows; row++) {
+		for (let column = 0; column < columns; column++)
+			rect(context, x + column * stepX, y + row * stepY, wide, tall, color);
+	}
+}
+
+//a round tree of a picture map with its shadow, its foot at x, y
+export function paintTree(context, x, y, color = treeColors[1]) {
+	rect(context, x, y - 1, 3, 2, fade(ink, 0.3));
+	rect(context, x - 1, y - 3, 3, 3, color);
+	rect(context, x - 1, y - 3, 2, 1, '#9cc070');
+}
+
+//the main station of a city, with its hall, its clock and the platforms behind
 export function paintStation(context) {
-	rect(context, 0, 2, 24, 12, '#d8c8a8');
-	rect(context, 0, 0, 24, 3, '#6a4030');
-	rect(context, 4, 6, 4, 8, '#3a3a5a');
-	rect(context, 16, 6, 4, 8, '#3a3a5a');
-	inShade(context, 19, 0, 5, 14);
+	paintSolid(context, 1, 19, 20, 8, 4, '#dcccaa', '#7a4a38');
+	paintGabled(context, 7, 19, 8, 9, 4, 4, '#e8d8b4', '#7a4a38');
+	rect(context, 9, 13, 4, 6, '#3a3a5a');
+	rect(context, 10, 9, 2, 2, '#f8f8f0');
+	paintWindows(context, 2, 13, 2, 1, [2, 4], [3, 0], '#4a5a7a');
+	paintWindows(context, 16, 13, 2, 1, [2, 4], [3, 0], '#4a5a7a');
 }
 
-//a shop with its sign in the given color
+//a shop with its sign in the given color and its window
 export function paintShop(context, color) {
-	rect(context, 2, 4, 16, 12, '#d8c8a8');
-	rect(context, 3, 5, 14, 3, color);
-	rect(context, 7, 10, 6, 6, '#3a3a4a');
-	inShade(context, 14, 4, 4, 12);
+	paintSolid(context, 3, 19, 17, 10, 4, '#dccca8', '#8a7a68');
+	rect(context, 3, 8, 17, 4, color);
+	rect(context, 5, 9, 13, 2, fade('#fff8e0', 0.75));
+	rect(context, 5, 13, 7, 4, '#b8d8e8');
+	rect(context, 5, 13, 7, 1, '#e8f4f8');
+	rect(context, 14, 13, 4, 6, '#3a3a4a');
 }
 
-//the side of a place's picture turned away from the lamp
-export function inShade(context, x, y, width, height) {
-	rect(context, x, y, width, height, fade(ink, 0.25));
+//A city on a picture map, seen from the south and from above: rows of houses with their fronts to the viewer, denser and older
+//towards the centre, the suburbs with their gardens, the estates of blocks of flats, the factories, and fields and woods beyond.
+//The plan: seed; centre [x, y]; old, town and edge, the half-width and half-height of the old town, of the tenements round it
+//and of the suburbs; waters, each { points, size }; bridges, each [x1, y1, x2, y2]; greens, the parks and wooded hills, each
+//[x, y, halfWidth, halfHeight]; estates and works, rectangles [left, top, width, height] of blocks of flats and of factories;
+//avenues and rails, each a line of points; plots, rectangles that stay free of houses.
+export function paintCity(context, width, height, plan) {
+	const random = seeded(plan.seed),
+		[centreX, centreY] = plan.centre,
+		within = ([left, top, wide, tall], x, y) => x >= left && x < left + wide && y >= top && y < top + tall,
+		wobble = (x, y) => Math.sin(x * 0.11 + plan.seed) * Math.cos(y * 0.13 + plan.seed * 2) * 0.09 + Math.sin(x * 0.05 - y * 0.07) * 0.06,
+		ring = ([halfWide, halfTall], x, y) => Math.hypot((x - centreX) / halfWide, (y - centreY) / halfTall) + wobble(x, y);
+
+	//the part of the city a point is in
+	function partAt(x, y) {
+		if (ring(plan.old, x, y) < 1)
+			return 'old';
+		if (ring(plan.town, x, y) < 1)
+			return 'town';
+		if (plan.works.some(area => within(area, x, y)))
+			return 'works';
+		if (plan.estates.some(area => within(area, x, y)))
+			return 'estate';
+
+		return ring(plan.edge, x, y) < 1 ? 'villas' : 'fields';
+	}
+
+	//whether a point is taken by water, a park, an avenue or a plot
+	function taken(x, y) {
+		return plan.plots.some(plot => within(plot, x, y)) ||
+			plan.greens.some(([greenX, greenY, halfWide, halfTall]) => Math.hypot((x - greenX) / (halfWide + 1), (y - greenY) / (halfTall + 1)) < 1) ||
+			plan.waters.some(({ points, size }) => distanceTo(points, x, y) < size / 2 + 2) ||
+			plan.avenues.some(points => distanceTo(points, x, y) < 1.8) || plan.rails.some(points => distanceTo(points, x, y) < 2);
+	}
+
+	//the ground: streets and yards in the city, lawns in the suburbs, and a patchwork of fields beyond
+	for (let y = 0; y < height; y += 2) {
+		for (let x = 0; x < width; x += 2) {
+			const part = partAt(x, y),
+				strip = Math.floor((x + y * 0.4 + Math.floor(y / 17) * 13) / 27) * 7 + Math.floor(y / 17) * 3;
+
+			rect(context, x, y, 2, 2, grounds[part] ?? fieldColors[strip % fieldColors.length]);
+			if (!grounds[part] && (x + y * 2 + strip * 3) % 6 === 0)
+				rect(context, x, y, 2, 1, fade('#5a5a30', 0.12));
+		}
+	}
+
+	for (const points of plan.avenues) {
+		track(context, points.map(([x, y]) => [x, y + 1]), fade(ink, 0.18), 2);
+		track(context, points, '#e6dec4', 2);
+	}
+
+	for (const points of plan.rails) {
+		track(context, points, '#6a6660', 1);
+		for (let sleeper = 0.01; sleeper < 1; sleeper += 4 / lengthOf(points)) {
+			const [x, y] = pointAt(points, sleeper);
+			rect(context, Math.round(x), Math.round(y) - 1, 1, 3, '#6a6660');
+		}
+	}
+
+	for (const green of plan.greens)
+		paintGreen(context, ...green, random);
+
+	for (const { points, size } of plan.waters)
+		paintRiver(context, points, size);
+
+	for (const [x1, y1, x2, y2] of plan.bridges) {
+		track(context, [[x1 + 1, y1 + 1], [x2 + 1, y2 + 1]], fade(ink, 0.4), 2);
+		track(context, [[x1, y1], [x2, y2]], '#e8e0c8', 2);
+	}
+
+	//the rows of houses from the back to the front, each row with its street below it
+	for (let y = 9; y < height - 2; y += 6) {
+		let x = 3 + Math.floor(random() * 4);
+		while (x < width - 6) {
+			const part = partAt(x, y),
+				fabric = fabrics[part],
+				wide = fabric.wide[0] + Math.floor(random() * fabric.wide[1]),
+				base = y + (part === 'old' ? Math.floor(random() * 3) - 1 : 0),
+				free = !taken(x - 1, base) && !taken(x + wide, base) && !taken(x + wide / 2, base - fabric.wall - fabric.roof);
+
+			if (free && random() < fabric.built)
+				paintHouse(context, x, base, wide, fabric, random);
+			else if (free && random() < fabric.trees)
+				paintTree(context, x + 1, base, treeColors[Math.floor(random() * treeColors.length)]);
+
+			x += wide + fabric.gap[0] + Math.floor(random() * fabric.gap[1]);
+		}
+	}
+}
+
+//the points of a road round a place, such as the ring round an old town
+export function ringRoad(x, y, halfWide, halfTall) {
+	return Array.from({ length: 25 }, (_, corner) => [Math.round(x + Math.cos(corner * Math.PI / 12) * halfWide),
+		Math.round(y + Math.sin(corner * Math.PI / 12) * halfTall)]);
 }
 
 //the point so far (0-1) along a line through the points
@@ -59,32 +261,6 @@ export function pointAt(points, part) {
 	}
 
 	return points[points.length - 1];
-}
-
-//blocks of flats scattered over the estates, each estate given as left, top, width, height and the number of its blocks
-export function paintEstates(context, estates, seed) {
-	const random = seeded(seed);
-	for (const [left, top, wide, tall, blocks] of estates) {
-		for (let block = 0; block < blocks; block++) {
-			const x = Math.floor(left + random() * wide),
-				y = Math.floor(top + random() * tall);
-
-			rect(context, x, y, 5, 2, '#b0b0a8');
-			rect(context, x, y + 2, 5, 1, '#8a8a84');
-		}
-	}
-}
-
-//the old roofs of a town, scattered over a rectangle
-export function paintRoofs(context, left, top, wide, tall, roofs, seed) {
-	const random = seeded(seed);
-	for (let roof = 0; roof < roofs; roof++) {
-		const x = Math.floor(left + random() * wide),
-			y = Math.floor(top + random() * tall);
-
-		rect(context, x, y, 3, 2, '#b06040');
-		rect(context, x, y + 2, 3, 1, '#e8d8b0');
-	}
 }
 
 //the glass of the case over the view: a light haze, the lamp mirrored in it and the reflections of the lights
@@ -161,6 +337,84 @@ export function paintHere(context, time, place) {
 	rect(context, place.x - 3, place.y + place.height + 2, place.width + 6, 1, '#e02020');
 	rect(context, place.x - 3, place.y - 3, 1, place.height + 6, '#e02020');
 	rect(context, place.x + place.width + 2, place.y - 3, 1, place.height + 6, '#e02020');
+}
+
+//one house of a city, its foot at x, y: the roof lit from the left, the wall with its windows when it is tall enough, and its
+//shadow to the right; a block of flats shows a window for each flat, a factory may have a chimney
+function paintHouse(context, x, y, wide, fabric, random) {
+	const roof = fabric.roofs[Math.floor(random() * fabric.roofs.length)],
+		wall = fabric.walls[Math.floor(random() * fabric.walls.length)],
+		top = y - fabric.wall - fabric.roof;
+
+	rect(context, x + 1, y - fabric.wall + 1, wide + 1, fabric.wall, fade(ink, 0.3));
+	rect(context, x, top, wide, fabric.roof, roof);
+	rect(context, x, top, wide, 1, fade('#fff0d0', 0.22));
+	rect(context, x, y - fabric.wall, wide, fabric.wall, wall);
+	rect(context, x + wide - 1, top, 1, fabric.wall + fabric.roof, fade(ink, 0.22));
+	if (fabric.wall > 2) {
+		for (let row = y - fabric.wall + 1; row < y - 1; row += 2) {
+			for (let column = x + 1; column < x + wide - 1; column += 2)
+				rect(context, column, row, 1, 1, fade('#2a3a5a', 0.55));
+		}
+	}
+
+	if (fabric === fabrics.works && random() < 0.4) {
+		rect(context, x + 2, top - 5, 2, 5, '#8a5a4a');
+		rect(context, x + 2, top - 5, 1, 5, '#b07860');
+	}
+}
+
+//a park or a wooded hill, lit from the upper left: the slope in shadow, the lit slope and its trees
+function paintGreen(context, x, y, halfWide, halfTall, random) {
+	ellipse(context, x + 1, y + 1, halfWide, halfTall, '#5a7a40');
+	ellipse(context, x, y, halfWide - 1, halfTall - 1, '#7ea052');
+	ellipse(context, x - 2, y - 1, Math.max(1, halfWide - 5), Math.max(1, halfTall - 3), '#94b464');
+	for (let tree = 0; tree < halfWide * halfTall / 5; tree++) {
+		const angle = random() * Math.PI * 2,
+			distance = Math.sqrt(random()) * 0.85;
+
+		paintTree(context, Math.round(x + Math.cos(angle) * distance * halfWide), Math.round(y + Math.sin(angle) * distance * halfTall) + 1,
+			treeColors[Math.floor(random() * treeColors.length)]);
+	}
+}
+
+//a river between its embankments, the water lighter towards the lit bank and the lamp glinting on it here and there
+function paintRiver(context, points, size) {
+	track(context, points, '#e0d8bc', size + 2);
+	track(context, points.map(([x, y]) => [x - 1, y - 1]), '#8a8468', size + 1);
+	track(context, points, '#4a729e', size);
+	track(context, points.map(([x, y]) => [x + 1, y + 1]), '#5882ae', Math.max(1, size - 2));
+	track(context, points.map(([x, y]) => [x + 1, y + 1]), '#6a92bc', Math.max(1, size - 4));
+	for (let part = 0.02; part < 1; part += 0.045) {
+		const [x, y] = pointAt(points, part);
+		rect(context, Math.round(x) - 1, Math.round(y), 2, 1, '#a4c4dc');
+	}
+}
+
+//the shadow on the ground of a building whose front has its left bottom corner at x, y
+function paintGroundShadow(context, x, y, wide, deep) {
+	polygon(context, [x + 2, y, x + wide, y, x + wide + deep, y - deep, x + wide + deep + 4, y - deep + 2, x + wide + 4, y + 2, x + 2, y + 2],
+		fade(ink, 0.35));
+}
+
+//the length of a line through the points
+function lengthOf(points) {
+	return points.slice(1).reduce((sum, [x, y], index) => sum + Math.hypot(x - points[index][0], y - points[index][1]), 0);
+}
+
+//how far a point is from a line through the points
+function distanceTo(points, x, y) {
+	let nearest = Infinity;
+	for (let index = 1; index < points.length; index++) {
+		const [x1, y1] = points[index - 1],
+			[x2, y2] = points[index],
+			square = (x2 - x1) ** 2 + (y2 - y1) ** 2,
+			part = square ? Math.max(0, Math.min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / square)) : 0;
+
+		nearest = Math.min(nearest, Math.hypot(x - x1 - (x2 - x1) * part, y - y1 - (y2 - y1) * part));
+	}
+
+	return nearest;
 }
 
 //The shadows of the lines, their stations and names on the glass, thrown on the view below: all of it one path filled at once,

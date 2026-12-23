@@ -92,7 +92,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
 ### 2. Peter Lee
 
 - **Who:** he covers beat-'em-ups and claims to be a kung fu master. Sober he says only: "A master does not speak with strangers."
-- **Where:** a bar with a colourful sign, a barman and a few empty tables. Peter Lee is dressed in kung fu yellow.
+- **Where:** a bar with a colourful sign, a barman and a few tables with three silent guests. Peter Lee is dressed in kung fu yellow.
 - **Steps:**
   1. The barman says he drinks water, "unless somebody else is paying". Order him a beer. When he finishes it, order the next drink, and so
      on through everything the barman has: beer, slivovice, Becherovka, Fernet, absinthe, and last a dusty bottle with no label. Marinel

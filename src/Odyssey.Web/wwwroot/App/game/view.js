@@ -2,7 +2,8 @@ import { blend, ellipse, fade, paintDots, polygon, rect, seeded } from '../engin
 import { createCanvas } from '../engine/canvas.js';
 import { getGlyph } from '../engine/font.js';
 
-const lastSteps = new Map(); //of those who step aside, see stepAside
+const lastSteps = new Map(), //of those who step aside, see stepAside
+	crossing = 360; //how far those who pass go from one side of the screen to the other, see passers
 
 //Helpers for screens that are not seen flat from the side. A surface (a wall, a house front) is a function that turns a place on it,
 //given by how far along it is (0-1) and how high up it is (0-1), into a point of the screen.
@@ -98,6 +99,76 @@ export function paintShaded(context, flat, colors, count, across = false) {
 	context.restore();
 }
 
+//a camera that looks into a room, level with its floor, so that everything that runs away from the camera runs towards one point:
+//eye is that point on the screen, tall the height of the camera above the floor and focal its distance from the screen. A place in
+//the room is given by how far it is to the right of the camera, how high above the floor and how far away, all in the pixels of
+//a figure drawn at scale 1, so 54 of them are the height of a man. A camera that looks straight along the room shows it in one-point
+//perspective; one turned to the right by an angle (to the left by a negative one) sees it from a corner.
+export function camera(eye, tall, focal, turn = 0) {
+	const cos = Math.cos(turn),
+		sin = Math.sin(turn),
+		scale = (away, right = 0) => focal / (away * cos + right * sin),
+		spot = (right, up, away) => {
+			const size = scale(away, right);
+			return [eye[0] + (right * cos - away * sin) * size, eye[1] + (tall - up) * size];
+		};
+
+	return {
+		scale,
+		spot,
+		//the corners of a rectangle that faces along the room, of one that lies flat and of one that runs along the room, as flat lists
+		facing: (left, right, low, high, away) =>
+			[...spot(left, high, away), ...spot(right, high, away), ...spot(right, low, away), ...spot(left, low, away)],
+		flat: (left, right, up, far, near) => [...spot(left, up, far), ...spot(right, up, far), ...spot(right, up, near), ...spot(left, up, near)],
+		along: (right, low, high, far, near) =>
+			[...spot(right, high, far), ...spot(right, high, near), ...spot(right, low, near), ...spot(right, low, far)],
+		//the scaling of a room for figures whose feet are between two heights of the screen
+		scaling: (top, bottom) => ({ top, topScale: (top - eye[1]) / tall, bottom, bottomScale: (bottom - eye[1]) / tall })
+	};
+}
+
+//the faces of a box that a camera sees: its top, the side turned towards the camera, if any, and its front
+export function boxFaces(view, { left, right, low = 0, high, far, near }) {
+	const inner = left > 0 ? left : right < 0 ? right : null;
+	return {
+		top: view.flat(left, right, high, far, near),
+		side: inner === null ? null : view.along(inner, low, high, far, near),
+		front: view.facing(left, right, low, high, near)
+	};
+}
+
+//a box in the view of a camera, between two places across, two heights and two distances; a face without a color is left out
+export function paintBox(context, view, box, colors) {
+	const faces = boxFaces(view, box);
+	for (const face of ['top', 'side', 'front']) {
+		if (colors[face] && faces[face])
+			polygon(context, faces[face], colors[face]);
+	}
+}
+
+//what stands in front of the figures, for the picture of an object with a high baseline: the painter paints the whole picture again
+//and only what falls into the shapes, each a flat coordinate list, is kept of it
+export function paintInFront(context, width, height, shapes, paint) {
+	const layer = createCanvas(context.canvas.width, context.canvas.height),
+		picture = layer.getContext('2d');
+
+	picture.scale(layer.width / width, layer.height / height);
+	paint(picture, width, height);
+	context.save();
+	context.beginPath();
+	for (const shape of shapes) {
+		context.moveTo(shape[0], shape[1]);
+		for (let i = 2; i < shape.length; i += 2)
+			context.lineTo(shape[i], shape[i + 1]);
+
+		context.closePath();
+	}
+
+	context.clip();
+	context.drawImage(layer, 0, 0, width, height);
+	context.restore();
+}
+
 //a room seen from the front, as from its door: the back wall is a rectangle of the screen (left, top, right, bottom), and the ceiling,
 //the side walls and the floor run from its edges to the edges of the screen. The back wall itself is left to the caller.
 export function paintRoom(context, width, height, [left, top, right, bottom], colors) {
@@ -165,21 +236,49 @@ export function paintChimneySmoke(context, time, x, y, color, { period = 3600, a
 //the area and the drawing of people who cross the screen now and then with their feet at the given height. Each walker has
 //a speed in pixels per millisecond, the period of one round, the offset it starts at, a dir (1 or -1), a coat and maybe a hat
 //and a bag, the colour of a suitcase pulled behind, or a basket, the colour of what is in it.
-export function passers(walkers, feet) {
+//Where the screen is seen at an angle the lane is given instead of the height: either by its two ends, [x, y, size] each, where one
+//who walks to the right comes in and where he leaves, or as a function that turns how far along the lane he is (0-1) into
+//such a place. The size is that of the figure there, 1 for 50 pixels; between two ends it changes as it does in perspective.
+export function passers(walkers, lane) {
+	const level = typeof lane === 'number',
+		place = level ? x => [Math.round(x), lane, 1] : lanePlace(lane),
+		ends = [-20, crossing / 2 - 20, crossing - 20].map(place),
+		top = Math.round(Math.min(...ends.map(([, y, size]) => y - 50 * size))),
+		bottom = Math.round(Math.max(...ends.map(([, y]) => y))),
+		places = time => walkers.map(walker => [walker, walkerX(walker, time)]).filter(([, x]) => x !== null)
+			.map(([walker, x]) => [walker, ...place(x)]);
+
 	return {
 		x: 0,
-		y: feet - 50,
+		y: top,
 		width: 320,
-		height: 50,
-		baseline: feet,
-		visible: g => walkers.some(walker => walkerX(walker, g.time) !== null),
+		height: bottom - top,
+		//on a lane that runs away the one nearest to the player in x counts, the only one who can be in his way
+		baseline: level ? lane : g => {
+			const [nearest] = places(g.time).sort((a, b) => Math.abs(a[1] - g.player.x) - Math.abs(b[1] - g.player.x));
+			return nearest ? Math.round(nearest[2]) + (lastSteps.get(nearest[0])?.aside ?? 0) : 0;
+		},
+		visible: g => places(g.time).length > 0,
 		draw: (context, time, g) => {
-			for (const walker of walkers) {
-				const x = walkerX(walker, time);
-				if (x !== null)
-					paintPasser(context, x, feet + stepAside(walker, g, x, feet), walker, Math.floor(time / 200) % 2);
+			for (const [walker, x, y, size] of places(time)) {
+				const feet = Math.round(y);
+				paintPasser(context, Math.round(x), feet + stepAside(walker, g, Math.round(x), feet), walker, Math.floor(time / 200) % 2, size);
 			}
 		}
+	};
+}
+
+//where on a lane somebody is who would be at the given x on a level one
+function lanePlace(lane) {
+	if (typeof lane === 'function')
+		return flat => lane((flat + 20) / crossing);
+
+	const [[x, y, size], [toX, toY, toSize]] = lane;
+	return flat => {
+		const part = (flat + 20) / crossing,
+			seen = part * size / ((1 - part) * toSize + part * size); //the far half of the lane takes up less of the screen
+
+		return [x + (toX - x) * seen, y + (toY - y) * seen, size + (toSize - size) * seen];
 	};
 }
 
@@ -199,21 +298,19 @@ export function stepAside(key, g, x, feet) {
 	return Math.round(aside);
 }
 
-//where a walker is at the time, or null while he is off the screen between his rounds
+//where a walker is at the time on a level lane, or null while he is off the screen between his rounds
 function walkerX(walker, time) {
-	const crossing = 360,
-		distance = (time + walker.offset) % walker.period * walker.speed;
-
+	const distance = (time + walker.offset) % walker.period * walker.speed;
 	if (distance > crossing)
 		return null;
 
-	return Math.round(walker.dir > 0 ? distance - 20 : crossing - 20 - distance);
+	return walker.dir > 0 ? distance - 20 : crossing - 20 - distance;
 }
 
-//somebody in a coat from the side, 50 tall, walking where his dir says
-function paintPasser(context, x, feet, walker, step) {
+//somebody in a coat from the side, 50 tall at the size 1, walking where his dir says
+function paintPasser(context, x, feet, walker, step, size = 1) {
 	const skin = walker.skin ?? '#e0b090',
-		part = partPainter(context, walker.dir > 0 ? x : x + 9, feet, walker.dir);
+		part = partPainter(context, walker.dir > 0 ? x : x + Math.round(9 * size), feet, walker.dir, size, size !== 1);
 
 	part(1 - step, 16, 3, 14, '#22222c');
 	part(5 + step, 16, 3, 14, '#2e2e3a');

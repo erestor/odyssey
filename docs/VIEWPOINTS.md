@@ -5,7 +5,7 @@ Edit the **Viewpoint** column freely; the note says where the camera stands and 
 
 ## Vocabulary
 
-- **Side-on:** a flat wall with a floor strip under it, as every screen is painted today. Kept only where flatness is the point.
+- **Side-on:** a flat wall with a floor strip under it, as the screens were first painted. Kept only where flatness is the point.
 - **Frontal:** the camera stands in the middle of the missing fourth wall at eye height. The back wall is flat, the side walls and floor recede to one point.
 - **Corner:** the camera stands in or near a corner and looks across the room, so two walls show and the floor runs diagonally.
   Outdoors it is a house front seen at three quarters.
@@ -23,8 +23,8 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | --- | --- | --- | --- |
 | Manhattan | `manhattan.js` | Side-on | From across the water, far away. A skyline is a silhouette. |
 | Macrospore headquarters | `headquarters.js` | Low | From the street, looking up the tallest tower to the sign. |
-| Boardroom | `boardroom.js` | High, along | Above the short end of the table, looking down its length. The boss sits at the far head, the others along the sides, and Marinel apart from them at the near end, closest to the camera. |
-| Pirate's lair (cutaway) | `lair.js` | High, corner | The same angle as the lair in Brno, from high in the corner by the door, which is at the near end of the left wall. Here the room is dark and only the Pirate's hands show in the light of the desk, labelling the disks. |
+| Boardroom | `boardroom.js` | High, along | Above the short end of the table, looking down its length to one vanishing point above the glass wall. The boss sits at the far head with the others by him, and the chair at the near head is seen from behind, cut by the bottom edge. |
+| Pirate's lair (cutaway) | `lair.js` | Corner | The same room from the same camera as the lair in Brno (`pirate-lair.js`), painted from its picture and darkened: lit by the desk lamp, the green screens, the rack lights and the slit of the window. The Pirate sits at the desk in a swivel chair seen from behind, labelling a disk. |
 | Jumbo jet | `jumbo.js` | Along | Down the aisle from the back of the cabin to the stewardess, seats and smoke on both sides, the rows of windows along both walls. |
 | Sunset | `sunset.js` | Along | From behind the plane and above the clouds: it flies away into the sun and grows small, and the title appears in the sky. |
 
@@ -32,7 +32,7 @@ High and Low are meant mildly. The costumes have only side, front and back views
 
 | Screen | File | Viewpoint | Camera and reason |
 | --- | --- | --- | --- |
-| Safe house | `house.js` | Corner | From the near right corner, looking left into the room. Every hotspot is on the two visible walls, the back and the left one. The door is in the near wall and is seen from behind. |
+| Safe house | `house.js` | Frontal | Straight at the back wall under a beamed ceiling, the furniture as boxes along the three walls. The door is in the right wall, seen at an angle, and a wardrobe near the camera frames the left edge. |
 | Chemistry lab | `lab.js` | High | From the top of the cellar stairs, looking down on the benches, the kiln and the burner. |
 
 ## Brno
@@ -40,35 +40,35 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | Screen | File | Viewpoint | Camera and reason |
 | --- | --- | --- | --- |
 | Brno map | `brno-map.js` | Map | |
-| Napoleon's house | `napoleon-house.js` | Corner | The house front at three quarters from the pavement, the street leaving to the right past the hotline booth. |
-| Street | `street.js` | Corner | A shallow angle along the shop fronts, so the row of shop, pawnshop, newsstand and booth recedes towards the corner with Shadow's house. |
+| Napoleon's house | `napoleon-house.js` | Along | From the pavement along the house fronts, so Napoleon's door is near and large and the street runs away past the hotline booth. A wall lantern and a tree stand near the camera. |
+| Street | `street.js` | Corner | A light angle along the shop fronts from below sign height, so signs, cornices and window rows slope down to the right: shop, pawnshop, newsstand and booth as boxes, passers-by shrinking along the pavement. A street lamp stands near the camera. |
 | Shop | `shop.js` | Frontal | From the door: the counters across the back, the carnival masks on the wall above them. |
-| Shadow's and the Pirate's houses | `houses.js` | Side-on | Two doors side by side, flat and equal. The joke is that they are neighbours. |
-| Shadow's hall | `shadow-hall.js` | Along | Down the narrow hall: the door on the left, the calendar and the umbrella on the wall facing it, the computer and the notepad on the desk at the end. |
-| Pirate's lair | `pirate-lair.js` | High, corner | The same angle as in the prologue, now lit by a bare bulb, which shows an ordinary student's room: the officers search the drives and disk boxes, and the Pirate sits on his chair in the middle. |
+| Shadow's and the Pirate's houses | `houses.js` | Corner | Across the road: number 7 nearest on the left, number 9 behind it, the fronts running away to the right. A lit street lamp on the left and the nose of the red Škoda on the right are near the camera. |
+| Shadow's hall | `shadow-hall.js` | Along | Down the narrow hall to the desk with the computer under the window: the door on the left, the calendar and the umbrella stand on the right. A telephone table and the dressing table under the mirror are near the camera. |
+| Pirate's lair | `pirate-lair.js` | Corner | From beside the door: the racks as cabinets, the bench of computers along the right wall, the Pirate on his chair at the free-standing desk. An open carton of disks and the bed with lecture notes are near the camera. The prologue cutaway (`lair.js`) keeps its own, farther view. |
 | Invex map | `invex-map.js` | Map | |
 | Score stand | `invex-score.js` | Corner, wide | Pulled back and a little raised, so the stand is one of several in a larger piece of the fair, with the crowd passing between them. |
 | History of computers | `invex-history.js` | Side-on | A long scrolling hall of glass cases; a flat panorama scrolls best. |
-| Silicon Graphics | `invex-sgi.js` | Frontal | Centred on the supercomputer, whose screen with the heroine is big and faces the camera. The chair, the disk drive and the demonstration stand are placed round it. |
+| Silicon Graphics | `invex-sgi.js` | Frontal | Centred on the supercomputer, whose screen is big and faces the camera; machine, desk and counters are boxes sized for the people by them. A rope barrier with two visitors seen from behind is near the camera. |
 | Virtual reality | `invex-vr.js` | Along | Down the hopeless queue to the man in the goggles; the disk seller stands in the foreground. |
-| ESCOM | `invex-escom.js` | High | Over the heads of the crowd to the stage of the prize draw. |
+| ESCOM | `invex-escom.js` | Corner | The stage from its near left corner, its front running away to the right; the survey table, the aquarium and the counter board on the left, the crowd from behind on the right. Three onlookers are near the camera. |
 | Slovanské náměstí | `square.js` | High | Across the lawn to the school under its red roof behind a clipped hedge, with a sandy path round the grass. The trolleybus road runs along the left edge of the park, away from the camera into the street that continues to the left of the school. |
 | Grammar school | `school.js` | Corner | From the pavement to the left of the entrance: the brick porch under its concrete canopy with GYMNAZIUM on the edge, the statue of a woman who carries the near corner of the canopy on her head, the steps up to the doors deep inside, the cream wing on the left and the pink one on the right. |
-| School corridor | `school-corridor.js` | Along | Down the corridor: chemistry and physics on the sides, the locked geography room at the end, informatics near the camera on the right. |
+| School corridor | `school-corridor.js` | Corner | The long wall with the stairs, informatics, chemistry and physics runs away to the right, the locked geography room at the end. A bench with a satchel stands near the camera. |
 | Chemistry, Physics | `classroom.js` | Corner | In through the door, which is in the right wall near the front of the room: the blackboard and the teacher are close on the right, the students face them from the left. |
 | Informatics | `informatics.js` | Frontal, turned | From the back of the class, turned only a little: the blackboard ahead, four desks with a computer on each, their screens towards the camera, and the teacher's desk on the right under the portrait of president Havel. Kleinert and Urbánek stand in front of it. |
 | Video-Boss, outside | `video-boss-outside.js` | Corner | The shop front with the sign and posters at three quarters. |
-| Video-Boss | `video-boss.js` | Frontal | The shelves by genre across the back wall, two low racks dividing the floor in front of them, the counter to one side. |
+| Video-Boss | `video-boss.js` | Frontal | From the door: the shelves by genre across the back wall, two racks standing in the room which Marinel walks behind and between, the counter to one side, the television deep on a ceiling bracket. A third rack is near the camera. |
 | Ruská | `ruska.js` | Along | From Slovanské náměstí down the narrow one-way street, laid out as in Brno: the round corner of the park on the left and the road along it leaving to the left at a right angle, the nearer corner with an apartment house on the right, Ted on the wide pavement by the park. |
-| Silver's block of flats | `silver-block.js` | Low | From the entrance, up the face of the block. |
+| Silver's block of flats | `silver-block.js` | Low | From the entrance, up the face of the block; the neighbouring blocks lean to the same point. A bench and the bins stand near the camera. |
 | Silver's door | `silver-door.js` | Close-up | |
-| Silver's flat | `silver-flat.js` | Corner | The Sierra shelf and the shelves of games on one wall, the sofa, TV and computer along the other. |
-| Dolphine's house | `dolphine-house.js` | Side-on | A windowless wall with a small door. It should stay as blank as it is. |
+| Silver's flat | `silver-flat.js` | Corner | From the corner by the door, turned to the right: the TV and the computer along the back wall, the Sierra shelf and the bookcase of games on the right one, Silver on the sofa behind the coffee table. A carton of games and a pile of magazines lie near the camera. |
+| Dolphine's house | `dolphine-house.js` | Corner | The lit end wall near, the shaded door wall running away to the right, chimneys on the horizon. The broken board fence, the oil drum and a hand cart with a smashed monitor stand near the camera. |
 | Dolphine's door | `dolphine-door.js` | Close-up | |
 | Cejl | `cejl.js` | Corner, wide | Across a wide street with a tram line to the old Radost theatre, which stands on its own; the front is on the left, the hall of iron and glass runs away to the right. The gang waits under the lamp on our pavement. |
-| Ludwig's house | `ludwig-house.js` | Frontal | Square on from across the street, the steps and the door in the middle. |
-| Haquel's villa | `haquel-villa.js` | Frontal | Through the gate with the card reader in the foreground, the path leading to the door in the depth. |
-| Charvatská | `charvatska.js` | Corner | An ordinary house at three quarters; nothing special, which is right for the wrong house. Its street runs on to the right up to Slovanské náměstí: the wing of the school closes the row, the park the view, and the trolleybus of the square passes and stops in front of the house. |
+| Ludwig's house | `ludwig-house.js` | Corner | From the road at night: the front, the fence and the pavement run away to the right, the shaded side wall to the left. Marinel walks through the open gate up the path to the door. A parked car fills the near right. |
+| Haquel's villa | `haquel-villa.js` | Corner | A slight angle from the street right of the gate: the garden wall and the villa front run away to the left, the path leads from the gate to the door. A street lamp and an autumn branch frame it. |
+| Charvatská | `charvatska.js` | Along | The house with its deep gable and solid roofs near on the left, the street running on to the right up to Slovanské náměstí. |
 
 ## Brazil
 
@@ -76,11 +76,11 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | --- | --- | --- | --- |
 | Jungle map | `jungle-map.js` | Map | |
 | Airfield | `brazil-airfield.js` | High | The runway runs diagonally into the jungle, with the stones on it, the plane and the control hut beside it. |
-| Market | `market.js` | Frontal | The vegetable stall faces the camera. |
+| Market | `market.js` | Frontal | The stalls as boxes facing the camera. An awning edge with bananas, crates of fruit, a basket of mangoes and a palm trunk frame the picture. |
 | Street of huts | `huts.js` | Along | The huts recede on both sides; the overturned truck lies across the foreground. |
 | River | `river.js` | High | From the high bank: the river crosses diagonally, the fisherman sits below, the path leaves behind him. |
 | Village | `village.js` | High | The huts in a ring round the campfire, the chief's hut at the back. |
-| Chief's house | `chief-house.js` | Frontal | The round hut from its door: the fireplace in the middle with the chief and his throne beside it, weapons and hides on the wall at the sides. |
+| Chief's house | `chief-house.js` | Frontal | The round hut from its door, the hoops and rafters showing that it is round: the fireplace in the middle with the chief and his throne beside it. Gourds, a painted clay pot and a basket of maize are near the camera. |
 | Research station | `station.js` | Corner | The shed at three quarters, the instruments on tables in the clearing. |
 | Terrorist camp | `camp.js` | High | From the edge of the jungle: big leaves to hide behind in the foreground, the huts and the lit one behind, the pit and the bush at the back between them. |
 
@@ -89,52 +89,52 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | Screen | File | Viewpoint | Camera and reason |
 | --- | --- | --- | --- |
 | Study | `elba-study.js` | Corner, close | Close to the desk, so that the paper, the candles and the disk on it can be told apart; the maps on the wall behind it, the terrace door in the other wall. |
-| Terrace | `elba-terrace.js` | Frontal | Out to sea over the balustrade, the ship on the horizon, the study door at the side where Campbell watches it. |
+| Terrace | `elba-terrace.js` | Frontal | Out to sea over the balustrade, the ship on the horizon, the study door at the side where Campbell watches it. The table and an urn stand near the camera. |
 
 ## Prague
 
 | Screen | File | Viewpoint | Camera and reason |
 | --- | --- | --- | --- |
 | Prague map | `prague-map.js` | Map | |
-| Airport | `airport.js` | Frontal | Square on to the counter with the clerk behind it, the departures board above. The doors, the order forms, the phone booth and Gate 2 are to the sides, with windows on the runway between them. |
-| Pizza window | `pizza-window.js` | Frontal | Close to the wall, the window and the mailbox side by side. |
+| Airport | `airport.js` | Along | From the doors down the hall: the wall with the booth, the bench, the board, the ticket counter standing out as a box, the baggage belt and Gate 2 runs away to the right, travellers walking along it. A row of waiting seats and a luggage trolley are near the camera. |
+| Pizza window | `pizza-window.js` | Corner | The house front runs away to the left, the pizza window near with its tiled counter standing out as a box. A standing table with ketchup is in the near right. |
 | Orion Systems, outside | `orion-outside.js` | Corner | Two glass buildings along the street, one behind the other, with the Powder Tower and the Municipal House over their low roofs. |
-| Orion Systems | `orion.js` | Frontal | From the door: the woman stands in the way in the foreground, the reception desk to the left, computers and shelves behind her. |
-| Stock exchange | `exchange.js` | High | From a gallery over the floor: the counters to invest on one side, to sell on the other, the board at the back. |
-| Vision, outside | `vision-outside.js` | Frontal | The two shop windows are symmetric round the door. It also sets it apart from Video-Boss. |
-| Vision | `vision.js` | Corner | The three shelves along two walls, the counter and the poster by the door. |
-| Basketball court | `basketball-court.js` | High, corner | The lines of the court show, the hoop at the far end, the nerd and the ice box at the near sideline. |
-| Irena's house | `irena-house.js` | Frontal | Square on from the open gate in the wire fence, across the front garden, with the window Irena calls from, the dish and the gnome; the family houses and blocks of flats of Skalka around it. |
-| Irena's room | `irena-room.js` | Corner | The bed under the posters, the chest of drawers with the mirror and the answering machine, and the desk under the window, with Irena at her computer in profile. |
+| Orion Systems | `orion.js` | Corner | From behind the round reception counter by the door: the staff door, the programmers' bench and the shelf of games beyond. The curve of the counter with the bell and the visitors' book is near the camera. |
+| Stock exchange | `exchange.js` | Corner | The six counters as booths under striped awnings run away to the left under the board, the door in the end wall. The brass rail of the pit with three traders seen from behind is near the camera. |
+| Vision, outside | `vision-outside.js` | Corner | The shop front runs away to the left, and past the corner the river, the bridge and the Castle show. A lit street lamp stands near the camera. |
+| Vision | `vision.js` | Frontal, turned, high | From a raised eye, turned a little: the three labelled cabinets across the wall, the counter and the clerk on the right, the door and the shop window along the left. Two racks of big game boxes stand across the near edge. |
+| Basketball court | `basketball-court.js` | High | Down the court from above the near gate, the lines running to one point, the hoop at the far end, the nerd and the ice box at the sideline. A bench with a sports bag and a ball and the gate post are near the camera. |
+| Irena's house | `irena-house.js` | Corner | From the street by the gate, a little above head height: the house on the right, its front running away to the left, Irena's window over the porch. The wire fence, the gate posts with the cat, the letter box and two dustbins are near the camera. |
+| Irena's room | `irena-room.js` | Corner | From inside the room, turned right: the long wall with the door, the bed under the posters, the chest of drawers with the mirror and the answering machine and the window runs away to the right; the desk reaches out under the window with Irena at her computer in profile. A chest with a teddy bear and a cassette player is in the near right corner. |
 | Peter Lee's bar, outside | `bar-outside.js` | Corner | The front with its neon sign runs away to the right, the lane to the left, up to a street where the trams pass under the towers of a church. |
-| Peter Lee's bar | `bar.js` | Along | Down the bar: the counter and the shelf of drinks recede on one side, the empty tables on the other. |
+| Peter Lee's bar | `bar.js` | Frontal, turned, wide | A wide room that scrolls: the counter with the shelf of drinks at the left end, tables with three guests along the back wall, the door and the jukebox at the right end. A table with a check cloth, a candle and two beers stands near the camera. |
 | Penguin's house | `penguin-house.js` | Frontal | The penguin shape has to read as a silhouette. |
-| Penguin's house, inside | `penguin-inside.js` | Side-on | A cross-section by design. |
+| Penguin's house, inside | `penguin-inside.js` | High | From above inside the round belly: the door, the map, the glass case and the window on the curved wall, Penguin in the simulator seat seen from behind, the stairs on the right. The workbench with a half-built airliner is near the camera. |
 | Bob's shack | `bob-shack.js` | Corner | The shack at three quarters with the smoke from the chimney. |
-| Bob's shack, inside | `bob-inside.js` | Frontal | The fireplace in the middle, the computer beside it. |
+| Bob's shack, inside | `bob-inside.js` | Frontal | The fireplace in the middle, Bob seated at his table by the computer, seen from behind. A crate with a mug, a guitar and the basket of logs are near the camera. |
 | Fuk's bunker | `fuk-bunker.js` | Low | The concrete hump and its aerial stand against the sky over the grass. |
-| Fuk's bunker, inside | `fuk-inside.js` | Corner | From the near right corner, looking left. Cramped under a low ceiling: computers and the pile of parts on one wall, the violin and the piano on the other. |
-| Uvula's cave | `uvula-cave.js` | Frontal | Into the mouth of the cave and the dark Uvula comes out of; the flat stone, the sign and the skulls in the foreground. |
-| Cpt. Vlada's house | `vlada-house.js` | Frontal | Square on and tidy, like the captain. |
-| Cpt. Vlada's hall | `vlada-hall.js` | Along | Down the carpet to the army photo, the pizza boxes stacked along the wall. |
-| Ice's block of flats | `ice-block.js` | Corner, low | From behind the corner Marinel hides at, along the face of the block and up to the third floor window. |
+| Fuk's bunker, inside | `fuk-inside.js` | Corner | The long wall runs away to the left: the steel door, the parts crates, the desk with the computers, the tape rack with the television, the violin and the piano. Piles of junk are near the camera: a dead television on a crate, cable and film cans, a carton of circuit boards with a robot arm. |
+| Uvula's cave | `uvula-cave.js` | Along | Up the path to the mouth of the cave and the dark Uvula comes out of, the rock face running away to the left under the dusk sky; the flat stone, the sign and the skulls by the mouth. A boulder in each bottom corner and a rock overhang frame it. |
+| Cpt. Vlada's house | `vlada-house.js` | Corner | From off the corner of the house, the eye raised: the sunlit gable runs away to the left, the door wall to the right along the pavement. The picket fence with a rank of gnomes and the no-entry sign are near the camera. |
+| Cpt. Vlada's hall | `vlada-hall.js` | Frontal | A small hall from just inside, beside the door in the right wall: the table, the army photo under crossed sabres, the pizza boxes stacked along the wall. An army chest with a blanket and a helmet is near the camera. |
+| Ice's block of flats | `ice-block.js` | Corner | The block from its corner: the sunlit front runs away to the left, the shaded gable Marinel hides by to the right, up to the third floor window. A birch and a signpost with house numbers frame it. |
 | Andrew's tenement | `andrew-street.js` | Along, high | Down the lane in Malá Strana, raised enough to show the pavement and what lies on it. |
 | Andrew's door | `andrew-door.js` | Close-up | |
-| Andrew's flat | `andrew-flat.js` | Corner | From the near right corner, looking left. Dark, lit from the monitor in the gamer's corner; the shoe cabinet stands by the door. |
-| Office building in Dejvice | `olda-building.js` | Low | Up the high-rise from the bench in the foreground. |
+| Andrew's flat | `andrew-flat.js` | Corner | From the near right corner, looking left. Dark, lit from the monitor in the gamer's corner, where Andrew sits in his swivel chair seen from behind once the power is back; the shoe cabinet stands by the door. Game boxes, an open pizza box and magazines with a joypad are near the camera. |
+| Office building in Dejvice | `olda-building.js` | Low | Up the high-rise from in front of the door; the blocks at the sides recede and lean to the same points. |
 | Mr. Olda's door | `olda-door.js` | Close-up | |
-| Mr. Olda's office | `olda-office.js` | Corner | From behind Olda's shoulder, so the shooter on his screen shows; the telephone and the disk on the desk. |
+| Mr. Olda's office | `olda-office.js` | High, corner | From high in the near left corner, looking down on the carpet: Olda sits at the desk by the back wall in a chair seen from behind, the shooter on his screen, the door in the right wall. The top of a filing cabinet with binders, a plant and the cup is near the camera. |
 
 ## New York
 
 | Screen | File | Viewpoint | Camera and reason |
 | --- | --- | --- | --- |
-| New York airport | `ny-airport.js` | High | From a gallery over the arrivals: a strip of the far wall with the sign and the doors to the city, the booths of passport control across the middle of the floor, the queue between ropes on the left. |
-| Prison cell | `prison-cell.js` | High, corner | From over the cut away near corner: the bunk and the window on the left wall, the bars as the right wall with the corridor to the guard room behind them. The cell looks as small as it is. |
+| New York airport | `ny-airport.js` | Corner | The hall runs away to the right: the booths of passport control and the customs desks as boxes, the roped queue, the exit at the far end. A traveller with a suitcase and a luggage trolley are near the camera. |
+| Prison cell | `prison-cell.js` | Corner | From inside a cell 2.5 m wide and 3 m deep: the bunk on chains along the left wall, the back wall with the window, the toilet and the basin, the bars and the cell door close on the right with the lit corridor behind. A stool with a tin mug is in the near right corner. |
 | Guard room | `guard-room.js` | Corner | The sleeping guards and the table on one side, the cabinet and the cells on the other. |
-| New York street | `ny-street.js` | Low | The prison wall looms, the taxi waits in the foreground, cars pass between. |
-| Kennedy's villa | `kennedy-villa.js` | Frontal, low | The columns over the lawn, the limousine on the drive. |
-| Kennedy's hall | `kennedy-hall.js` | Frontal | Symmetric: statues and candlesticks on both sides, the fax in the middle. |
+| New York street | `ny-street.js` | Frontal | From the near pavement across the kerb and the road to the jail and the towers, the cab at the kerb. A mailbox, a hydrant and a steaming manhole are near the camera. |
+| Kennedy's villa | `kennedy-villa.js` | Corner | A slight three quarters from right of the axis: the columned front runs away to the left, the shaded side wall to the right, the path leads up the steps to the door; the limousine parks along the drive. Two stone gate pillars with lamps and a clipped hedge frame it. |
+| Kennedy's hall | `kennedy-hall.js` | Corner | Turned left: the long wall with the statue niches, the portrait, the clock and the fax runs away to the left, a tall window in the left wall. The palm in its brass pot is near the camera. |
 
 ## Progress
 

@@ -1,33 +1,35 @@
-import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
+import { ellipse, fade, finish, glow, polygon, rect } from '../../engine/paint.js';
 import {
-	destination, inShade, paintCase, paintEstates, paintFrame, paintHere, paintLegend, paintLines, paintRoofs, paintShop, paintStation, pointAt
+	destination, paintCase, paintCity, paintFrame, paintGabled, paintHere, paintLabels, paintLegend, paintLines, paintShop, paintSolid,
+	paintStation, paintTree, paintWindows, plotOf, pointAt, ringRoad
 } from '../maps.js';
 
 const inAct1 = g => !g.flag('act2');
 
-//the tram lines: 1 from the exhibition grounds through the centre and along Cejl, 4 from the station up to Slovanské náměstí,
-//9 from the villas in the north-west across the centre to the east
-const lines = [
-	{
-		color: '#c02020',
-		stations: [[42, 160], [70, 142], [100, 130], [134, 122], [160, 126], [186, 114], [210, 98], [240, 90], [272, 84], [300, 80]]
-	},
-	{
-		color: '#3060c0',
-		stations: [[162, 156], [164, 140], [160, 126], [168, 100], [166, 82], [162, 64], [160, 46]]
-	},
-	{
-		color: '#2a9a3a',
-		stations: [[70, 76], [102, 84], [138, 88], [168, 100], [200, 104], [234, 112], [266, 120]]
-	}
-];
+//the tram lines: 1 from the estate in the south-west past the exhibition grounds through the centre and along Cejl, 4 from the station
+//up to Slovanské náměstí, 9 from the villas in the north-west across the centre to the south-east
+const hub = [[146, 104], [182, 104]],
+	lines = [
+		{
+			color: '#c02020',
+			stations: [[54, 160], [58, 146], [52, 124], [82, 118], [114, 110], ...hub, [200, 92], [226, 84], [244, 80], [272, 78], [306, 82]]
+		},
+		{
+			color: '#3060c0',
+			stations: [[178, 168], [184, 138], hub[1], [180, 74], [186, 48], [170, 28]]
+		},
+		{
+			color: '#2a9a3a',
+			stations: [[74, 38], [80, 54], [112, 60], [116, 88], [130, 98], ...hub, [196, 118], [198, 144], [208, 174]]
+		}
+	];
 
-//the Svratka in the south-west and the Svitava in the east, and the railway from the station
-const svratka = [[0, 112], [30, 122], [60, 132], [84, 150], [100, 170], [110, 186], [118, 200]],
-	svitava = [[268, 0], [262, 30], [264, 60], [258, 92], [260, 124], [250, 148], [244, 172], [240, 200]],
-	railway = [[0, 186], [60, 196], [120, 184], [162, 176], [210, 166], [262, 150], [320, 140]];
+//the Svratka in the south-west and the Svitava in the east, and the railway through the station
+const svratka = [[0, 136], [26, 141], [60, 143], [86, 156], [104, 176], [112, 200]],
+	svitava = [[298, 0], [292, 30], [294, 60], [288, 92], [290, 124], [280, 150], [270, 176], [264, 200]],
+	railway = [[0, 182], [60, 188], [110, 174], [146, 162], [180, 158], [236, 150], [270, 138], [320, 128]];
 
-//the lamp over the case shines from the upper left; the shadows on the paper are of this ink
+//the lamp over the case shines from the upper left; the shadows on the map are of this ink
 const ink = '#2a2418';
 
 //the map of Brno, by docs/ACT1.md and docs/SCREENS.md: the station, the Street, Invex, the school and Video-Boss are open from the start,
@@ -48,26 +50,26 @@ const map = {
 			baseline: 1000,
 			draw: paintLife
 		},
-		{
+		place({
 			id: 'station',
 			name: 'Train to Prague',
-			x: 150,
-			y: 160,
-			width: 24,
-			height: 14,
+			label: 'Station',
+			x: 160,
+			y: 150,
 			picture: paintStation,
-			look: g => g.say('Brno main station. Trains to Prague leave all the time.'),
+			look: 'Brno main station. Trains to Prague leave all the time.',
 			interact: async g => {
 				g.sound('train');
 				await g.cutscene(() => g.narrate('By train to Prague...'));
 				await g.goTo('pragueMap');
 			}
-		},
+		}),
 		place({
 			id: 'napoleon',
 			name: 'Napoleon\'s house',
-			x: 96,
-			y: 92,
+			label: 'Napoleon',
+			x: 94,
+			y: 66,
 			visible: g => inAct1(g) && g.flag('readLetter'),
 			look: 'The address from the back of Napoleon\'s letter.',
 			exit: { room: 'napoleonHouse', entry: 'street' }
@@ -75,8 +77,9 @@ const map = {
 		place({
 			id: 'street',
 			name: 'Street',
-			x: 160,
-			y: 112,
+			label: 'Street',
+			x: 164,
+			y: 86,
 			picture: paintStreet,
 			visible: inAct1,
 			look: 'The shopping street, with a phone booth, a directory, a shop, a pawnshop and a newsstand.',
@@ -85,8 +88,9 @@ const map = {
 		place({
 			id: 'invex',
 			name: 'Invex',
+			label: 'Invex',
 			x: 30,
-			y: 140,
+			y: 104,
 			picture: paintPavilion,
 			look: 'Invex, the computer fair at the Brno exhibition centre.',
 			exit: { room: 'invexMap' }
@@ -94,8 +98,9 @@ const map = {
 		place({
 			id: 'school',
 			name: 'Slovanské náměstí',
-			x: 150,
-			y: 24,
+			label: 'School',
+			x: 142,
+			y: 10,
 			picture: paintSchool,
 			look: 'Slovanské náměstí, with the grammar school and a park.',
 			exit: { room: 'square', entry: 'map' }
@@ -103,8 +108,9 @@ const map = {
 		place({
 			id: 'videoBoss',
 			name: 'Video-Boss',
-			x: 200,
-			y: 108,
+			label: 'Video-Boss',
+			x: 218,
+			y: 100,
 			picture: context => paintShop(context, '#c03030'),
 			look: 'The Video-Boss video rental, in the centre of Brno.',
 			exit: { room: 'videoBossOutside', entry: 'map' }
@@ -112,8 +118,9 @@ const map = {
 		place({
 			id: 'ruska',
 			name: 'Ruská',
-			x: 176,
-			y: 36,
+			label: 'Ruská',
+			x: 206,
+			y: 30,
 			picture: paintStreet,
 			visible: g => inAct1(g) && g.flag('dreamDone'),
 			look: 'Ruská, where Ted Johnson walks around all day.',
@@ -122,8 +129,9 @@ const map = {
 		place({
 			id: 'silver',
 			name: 'Silver\'s block of flats',
-			x: 50,
-			y: 170,
+			label: 'Silver',
+			x: 26,
+			y: 152,
 			picture: paintBlock,
 			visible: g => inAct1(g) && g.flag('tedComing'),
 			look: 'The block of flats where Silver lives.',
@@ -132,8 +140,9 @@ const map = {
 		place({
 			id: 'dolphine',
 			name: 'Dolphine\'s house',
-			x: 210,
-			y: 176,
+			label: 'Dolphine',
+			x: 222,
+			y: 156,
 			picture: paintShack,
 			visible: g => inAct1(g) && g.flag('knowsDolphine'),
 			look: 'Dolphine\'s shack. The big shot lives modestly.',
@@ -142,8 +151,9 @@ const map = {
 		place({
 			id: 'cejl',
 			name: 'Cejl',
-			x: 230,
-			y: 70,
+			label: 'Cejl',
+			x: 262,
+			y: 58,
 			picture: paintStreet,
 			visible: g => inAct1(g) && g.flag('knowsLudwig'),
 			look: 'Cejl, on the way to Martin Ludwig. Lovely neighbourhood, I hear.',
@@ -152,8 +162,9 @@ const map = {
 		place({
 			id: 'haquel',
 			name: 'Haquel\'s villa',
-			x: 60,
-			y: 56,
+			label: 'Haquel',
+			x: 50,
+			y: 30,
 			picture: paintVilla,
 			visible: g => inAct1(g) && g.flag('knowsHaquel'),
 			look: 'The villa of Haquel P. Tickwa, from the phone directory.',
@@ -162,8 +173,9 @@ const map = {
 		place({
 			id: 'charvatska',
 			name: 'Charvatská',
-			x: 200,
-			y: 20,
+			label: 'Charvatská',
+			x: 252,
+			y: 8,
 			visible: g => inAct1(g) && g.flag('knowsCharvatska'),
 			look: 'The house on Charvatská that Shadow named.',
 			exit: { room: 'charvatska', entry: 'map' }
@@ -173,144 +185,147 @@ const map = {
 
 export default map;
 
+const places = map.objects.filter(place => place.label);
+
 //a destination, which is a house unless it has a picture of its own
 function place(definition) {
 	return destination({ picture: paintHouse, ...definition });
 }
 
 function paintHouse(context) {
-	polygon(context, [0, 7, 10, 0, 20, 7], '#5a5a6a');
-	rect(context, 3, 7, 14, 9, '#d8d0c0');
-	inShade(context, 13, 7, 4, 9);
-	rect(context, 8, 10, 4, 6, '#3a2a1a');
+	paintTree(context, 3, 18);
+	paintGabled(context, 7, 19, 11, 7, 4, 5, '#dcd4c4', '#5a5a6a');
+	rect(context, 11, 14, 3, 5, '#3a2a1a');
+	rect(context, 8, 14, 2, 2, '#4a6a8a');
+	rect(context, 15, 14, 2, 2, '#4a6a8a');
+	rect(context, 12, 10, 2, 2, '#4a6a8a');
 }
 
+//a villa behind its garden wall, with a turret
 function paintVilla(context) {
-	polygon(context, [0, 6, 10, 0, 20, 6], '#8a3a2a');
-	rect(context, 2, 6, 16, 10, '#f0e8d8');
-	rect(context, 5, 9, 3, 3, '#4a6a8a');
-	rect(context, 12, 9, 3, 3, '#4a6a8a');
-	inShade(context, 14, 6, 4, 10);
+	paintTree(context, 2, 17);
+	paintGabled(context, 5, 18, 13, 8, 4, 5, '#f4ecdc', '#8a3a2a');
+	paintSolid(context, 16, 18, 4, 12, 2, '#f4ecdc', '#8a3a2a');
+	polygon(context, [15, 6, 18, 2, 22, 5, 22, 6], '#8a3a2a');
+	paintWindows(context, 7, 12, 2, 1, [2, 3], [5, 0], '#4a6a8a');
+	rect(context, 10, 14, 3, 4, '#5a3a20');
+	rect(context, 17, 8, 2, 3, '#4a6a8a');
+	rect(context, 0, 18, 26, 1, '#c8c0b0');
+	rect(context, 0, 19, 26, 1, '#9a9488');
 }
 
+//a shack of boards and tin, with a barrel and a stove pipe
 function paintShack(context) {
-	rect(context, 2, 6, 16, 10, '#8a7a60');
-	inShade(context, 14, 7, 4, 9);
-	rect(context, 0, 4, 20, 3, '#5a4a3a');
-	rect(context, 8, 10, 4, 6, '#3a2a1a');
+	paintSolid(context, 4, 19, 14, 7, 3, '#8a7a60', '#5a4a3a');
+	rect(context, 3, 11, 16, 2, '#6a5a48');
+	for (const x of [7, 11, 15])
+		rect(context, x, 13, 1, 6, '#6c5e48');
+
+	rect(context, 9, 14, 3, 5, '#3a2a1a');
+	rect(context, 15, 6, 1, 5, '#4a4a4a');
+	rect(context, 21, 15, 3, 4, '#7a4a30');
+	rect(context, 21, 16, 3, 1, '#4a4a4a');
 }
 
+//a block of flats of concrete panels, a balcony to each flat
 function paintBlock(context) {
-	rect(context, 2, 0, 16, 16, '#a8a8a0');
-	for (let y = 2; y < 14; y += 4) {
-		rect(context, 4, y, 4, 2, '#4a5a7a');
-		rect(context, 12, y, 4, 2, '#4a5a7a');
-	}
-	inShade(context, 14, 0, 4, 16);
+	paintSolid(context, 6, 19, 12, 17, 3, '#b4b4ac', '#d4d4cc');
+	paintWindows(context, 7, 4, 4, 5, [2, 2], [3, 3], '#4a5a7a');
+	paintWindows(context, 7, 6, 4, 5, [2, 1], [3, 3], '#8a8a84');
+	rect(context, 11, 17, 2, 2, '#3a3a3a');
 }
 
+//a street of shops: three fronts of different heights with their awnings
 function paintStreet(context) {
-	rect(context, 0, 6, 20, 4, '#6a6a6a');
-	rect(context, 2, 0, 6, 6, '#c8b890');
-	rect(context, 12, 0, 6, 6, '#d0a080');
-	rect(context, 4, 10, 6, 6, '#b8a080');
-	rect(context, 12, 10, 6, 6, '#c8c0a0');
+	paintSolid(context, 1, 19, 8, 10, 3, '#c8b890', '#8c5a44');
+	paintSolid(context, 9, 19, 7, 13, 3, '#d8a888', '#7a6658');
+	paintSolid(context, 16, 19, 7, 9, 3, '#c8c8a8', '#9a7050');
+	for (const [x, wide, color] of [[1, 8, '#c03030'], [9, 7, '#3a7a4a'], [16, 7, '#3050a0']]) {
+		rect(context, x, 14, wide, 2, color);
+		rect(context, x + 1, 16, wide - 2, 3, '#3a3a4a');
+	}
+
+	paintWindows(context, 2, 11, 2, 1, [2, 2], [4, 0], '#4a5a7a');
+	paintWindows(context, 10, 8, 2, 2, [2, 2], [3, 3], '#4a5a7a');
+	paintWindows(context, 17, 11, 2, 1, [2, 2], [3, 0], '#4a5a7a');
 }
 
+//the round pavilion of the exhibition grounds under its dome, with flags
 function paintPavilion(context) {
-	rect(context, 0, 6, 20, 10, '#d8d8e0');
-	polygon(context, [0, 6, 10, 0, 20, 6], '#5a7ab0');
-	rect(context, 8, 10, 4, 6, '#3a3a5a');
-	inShade(context, 15, 6, 5, 10);
+	ellipse(context, 15, 17, 12, 3, fade(ink, 0.35));
+	ellipse(context, 13, 11, 12, 6, '#9aa8b8');
+	ellipse(context, 12, 10, 10, 5, '#b8c4d0');
+	ellipse(context, 10, 8, 5, 2, '#d8e0e8');
+	rect(context, 1, 11, 24, 6, '#e0e0e4');
+	ellipse(context, 13, 17, 12, 2, '#e0e0e4');
+	rect(context, 1, 11, 24, 1, '#f4f4f4');
+	for (let x = 3; x < 24; x += 3)
+		rect(context, x, 13, 1, 4, '#8a98b0');
+
+	rect(context, 11, 14, 4, 5, '#3a3a5a');
+	rect(context, 13, 1, 1, 5, '#4a4a4a');
+	rect(context, 14, 1, 4, 2, '#c02020');
 }
 
+//the grammar school: a long front with a gable in the middle
 function paintSchool(context) {
-	rect(context, 0, 4, 20, 12, '#d8c8a0');
-	rect(context, 0, 2, 20, 3, '#8a4a3a');
-	for (let x = 2; x < 18; x += 4)
-		rect(context, x, 7, 2, 3, '#4a5a7a');
-
-	rect(context, 8, 12, 4, 4, '#5a3a20');
-	inShade(context, 16, 4, 4, 12);
+	paintSolid(context, 1, 19, 21, 10, 3, '#dcc8a0', '#8a4a3a');
+	paintGabled(context, 8, 19, 7, 11, 3, 3, '#e4d0a8', '#8a4a3a');
+	paintWindows(context, 2, 11, 2, 2, [2, 2], [3, 4], '#4a5a7a');
+	paintWindows(context, 16, 11, 2, 2, [2, 2], [3, 4], '#4a5a7a');
+	rect(context, 10, 15, 3, 4, '#5a3a20');
+	rect(context, 10, 10, 3, 3, '#4a5a7a');
 }
 
 function paintBackground(context, width, height) {
-	//the city from above on paper lit by the lamp at the upper left: Lužánky park, the wooded hill of Špilberk, the villas on the slope
-	//and the estates at the edges
-	blend(context, 0, 0, width, height, ['#dcd4a4', '#c8c89c', '#b4b890', '#a0a484'], 32);
-	glow(context, 60, 30, 240, 160, '#fff0c0', 0.5);
-	glow(context, 320, 200, 200, 130, '#4a4030', 0.35);
-	speckle(context, 0, 0, width, height, fade(ink, 0.12), 700, 7);
-	speckle(context, 0, 0, width, height, fade('#fff8e0', 0.3), 500, 8);
-	paintGreen(context, 186, 58, 16, 8, ['#5a7a40', '#78a050', '#94bc64', '#4a6c34'], 14, 1);
-	paintGreen(context, 122, 100, 16, 11, ['#3e5c30', '#6a9448', '#8cb460', '#3a5a2c'], 26, 3);
-	paintEstates(context, [[200, 150, 112, 44, 16], [4, 164, 40, 30, 8], [276, 6, 40, 60, 10], [6, 6, 110, 30, 14], [280, 100, 34, 40, 6]], 5);
-	paintRoofs(context, 36, 44, 70, 34, 16, 6);
+	//Brno on a picture map lit by the lamp at the upper left: the old town inside its ring with the castle hill of Špilberk and the
+	//cathedral on Petrov, the tenements round it, the villas on the slope in the north-west, the factories along the Svitava and
+	//the estates at the edges
+	paintCity(context, width, height, {
+		seed: 5,
+		centre: [166, 112],
+		old: [40, 27],
+		town: [84, 56],
+		edge: [142, 92],
+		waters: [{ points: svratka, size: 6 }, { points: svitava, size: 4 }],
+		bridges: [[56, 138, 60, 150], [92, 158, 82, 164], [286, 76, 298, 80], [284, 110, 296, 112], [270, 138, 286, 142]],
+		rails: [railway, [[150, 162], [128, 200]], [[176, 158], [186, 200]]],
+		greens: [[150, 62, 15, 7], [118, 120, 15, 9], [14, 12, 16, 8], [308, 150, 9, 16], [96, 30, 9, 5], [236, 190, 14, 5]],
+		estates: [[2, 144, 56, 50], [84, 4, 44, 24], [296, 92, 22, 60], [172, 180, 60, 16], [294, 4, 24, 40]],
+		works: [[250, 96, 36, 60], [196, 140, 56, 40], [86, 164, 50, 14]],
+		avenues: [...lines.map(line => line.stations), ringRoad(166, 112, 42, 29), [[160, 46], [150, 30]], [[244, 80], [252, 34]],
+			[[114, 110], [70, 96], [0, 84]], [[198, 144], [232, 176]]],
+		plots: [...places.map(plotOf), [108, 110, 22, 10], [140, 118, 14, 16], [250, 174, 70, 26]]
+	});
 
-	//the Svratka and the Svitava with their bridges, and the railway through the station
-	paintRiver(context, svratka, 6);
-	paintRiver(context, svitava, 4);
-	for (const [x1, y1, x2, y2] of [[26, 116, 22, 128], [66, 130, 60, 142], [96, 160, 86, 166], [256, 84, 268, 86], [254, 116, 266, 118],
-		[246, 152, 256, 156]]) {
-		track(context, [[x1 + 1, y1 + 1], [x2 + 1, y2 + 1]], fade(ink, 0.35), 2);
-		track(context, [[x1, y1], [x2, y2]], '#e0d8c0', 2);
+	//the main square and the market of the old town
+	polygon(context, [169, 119, 181, 121, 174, 131, 166, 128], '#e6dec6');
+	rect(context, 173, 123, 1, 3, '#6a6a70');
+	rect(context, 172, 122, 3, 1, '#b8b8c0');
+
+	//the castle on Špilberk with its tower, and the cathedral with its two spires on Petrov, lit from the left
+	paintSolid(context, 109, 119, 16, 5, 3, '#e4d4ac', '#a05a3a');
+	paintSolid(context, 115, 114, 4, 6, 2, '#e4d4ac', '#a05a3a');
+	paintWindows(context, 111, 116, 5, 1, [1, 2], [3, 0], '#6a5a48');
+	paintSolid(context, 142, 133, 9, 6, 3, '#f0e4c0', '#6a5a50');
+	for (const x of [142, 148]) {
+		rect(context, x + 3, 119, 2, 10, fade(ink, 0.4));
+		rect(context, x, 118, 3, 9, '#f0e4c0');
+		rect(context, x + 2, 118, 1, 9, '#b8a880');
+		polygon(context, [x, 118, x + 1, 110, x + 2, 110, x + 3, 118], '#3a4a48');
 	}
 
-	track(context, railway, '#6a6a6a', 1);
-	for (let sleeper = 0.02; sleeper < 1; sleeper += 0.03) {
-		const [x, y] = pointAt(railway, sleeper);
-		rect(context, Math.round(x), Math.round(y) - 1, 1, 3, '#6a6a6a');
-	}
+	//the pavilions of the exhibition grounds by the river
+	for (const [x, y, wide] of [[6, 132, 12], [46, 114, 10]])
+		paintSolid(context, x, y, wide, 3, 2, '#d8d8e0', '#aab4c4');
 
-	track(context, [[150, 178], [130, 200]], '#6a6a6a', 1);
-	track(context, [[170, 176], [176, 200]], '#6a6a6a', 1);
-
-	//the exhibition grounds by the river with their pavilions, each with its shadow to the lower right
-	for (const [x, y, w, h] of [[12, 134, 12, 6], [16, 150, 10, 5], [52, 160, 8, 4]])
-		rect(context, x + 1, y + 1, w, h, fade(ink, 0.3));
-
-	ellipse(context, 61, 151, 6, 4, fade(ink, 0.3));
-	rect(context, 12, 134, 12, 6, '#d8d8e0');
-	ellipse(context, 60, 150, 6, 4, '#d8d8e0');
-	ellipse(context, 60, 150, 3, 2, '#5a7ab0');
-	rect(context, 16, 150, 10, 5, '#c8c8d0');
-	rect(context, 52, 160, 8, 4, '#d8d8e0');
-
-	//the old town inside its ring of streets, the ring darker on its far side: the roofs, the main square and the market
-	ellipse(context, 168, 112, 37, 27, '#7a6a4c');
-	ellipse(context, 167, 111, 36, 26, '#9a8a68');
-	ellipse(context, 168, 112, 35, 25, '#bc9e80');
-	ellipse(context, 166, 110, 32, 22, '#caac8c');
-	paintRoofs(context, 142, 94, 50, 36, 46, 9);
-	polygon(context, [169, 95, 179, 98, 172, 109], fade(ink, 0.3));
-	polygon(context, [168, 94, 178, 97, 171, 108], '#e8e0c8');
-	rect(context, 151, 113, 7, 6, fade(ink, 0.3));
-	rect(context, 150, 112, 7, 6, '#e8e0c8');
-
-	//the castle on Špilberk, and the cathedral with its two spires on Petrov, lit from the left and casting their shadows
-	rect(context, 115, 94, 17, 8, fade(ink, 0.35));
-	rect(context, 114, 94, 16, 6, '#e0d0a8');
-	rect(context, 114, 93, 16, 1, '#a05a3a');
-	rect(context, 114, 94, 1, 6, '#f4e8c8');
-	rect(context, 126, 94, 4, 6, '#c4b28a');
-	rect(context, 118, 96, 8, 2, '#a8a078');
-	rect(context, 121, 90, 2, 4, fade(ink, 0.35));
-	rect(context, 120, 89, 2, 4, '#e0d0a8');
-	ellipse(context, 149, 131, 6, 4, fade(ink, 0.3));
-	ellipse(context, 148, 130, 6, 4, '#a8a078');
-	rect(context, 145, 127, 8, 5, fade(ink, 0.35));
-	rect(context, 146, 118, 2, 9, fade(ink, 0.3));
-	rect(context, 150, 118, 2, 9, fade(ink, 0.3));
-	rect(context, 144, 126, 8, 5, '#d8c8a0');
-	rect(context, 150, 126, 2, 5, '#b8a880');
-	rect(context, 145, 117, 2, 9, '#4a4a50');
-	rect(context, 149, 117, 2, 9, '#4a4a50');
-	rect(context, 145, 117, 1, 9, '#7a7a84');
-	rect(context, 149, 117, 1, 9, '#7a7a84');
+	//the pool of light of the lamp, and the corner it does not reach
+	glow(context, 60, 30, 240, 160, '#fff0c0', 0.4, 16);
+	glow(context, 320, 200, 200, 130, '#4a4030', 0.35, 16);
 
 	//the glass with the lamp mirrored in it, the lines drawn on it, the legend card with a tram, and the frame
 	paintCase(context, width, height);
-	paintLines(context, lines, '149');
+	paintLines(context, lines, '149', [hub[0], hub[1]]);
 	paintLegend(context, 250, 174, 'BRNO 1994', lines, '149');
 	rect(context, 310, 176, 1, 2, '#3a2a1c');
 	rect(context, 306, 178, 8, 4, '#c02020');
@@ -320,38 +335,8 @@ function paintBackground(context, width, height) {
 	finish(context, width, height, { light: '#f8e4b8', shade: '#2a2638', tone: 0.15, vignette: 0.4, colors: 192 });
 }
 
-//a park or a wooded hill seen from above, lit from the upper left: the slope in shadow, the lit slope, and the crowns of its trees
-//with their shadows; the colors are the shadow, the green, the lit green and the trees
-function paintGreen(context, cx, cy, rx, ry, [dark, green, lit, trees], count, seed) {
-	const random = seeded(seed);
-	ellipse(context, cx + 1, cy + 1, rx, ry, dark);
-	ellipse(context, cx, cy, rx - 1, ry - 1, green);
-	ellipse(context, cx - 2, cy - 2, rx - 5, ry - 4, lit);
-	for (let tree = 0; tree < count; tree++) {
-		const angle = random() * Math.PI * 2,
-			distance = Math.sqrt(random()) * 0.8,
-			x = Math.round(cx + Math.cos(angle) * distance * rx) - 1,
-			y = Math.round(cy + Math.sin(angle) * distance * ry) - 1;
-
-		rect(context, x + 1, y + 1, 2, 2, fade(ink, 0.3));
-		rect(context, x, y, 2, 2, trees);
-		rect(context, x, y, 1, 1, lit);
-	}
-}
-
-//a river with its shaded bank on the lower right, the water lighter towards the lit bank and the lamp glinting on it here and there
-function paintRiver(context, points, size) {
-	track(context, points.map(([x, y]) => [x + 1, y + 1]), '#46668c', size + 1);
-	track(context, points, '#5a80a8', size);
-	track(context, points.map(([x, y]) => [x - 1, y - 1]), '#6e96c0', size - 2);
-	for (let part = 0.03; part < 1; part += 0.07) {
-		const [x, y] = pointAt(points, part);
-		rect(context, Math.round(x) - 1, Math.round(y) - 1, 2, 1, '#a8c8e0');
-	}
-}
-
-//what moves on the map: a tram on one line after another, a train leaving the station, and a blinking frame round the place
-//Marinel has come from
+//what moves on the map: a tram on one line after another, a train leaving the station, the labels of the places, and a blinking
+//frame round the place Marinel has come from
 function paintLife(context, time, g) {
 	const tram = pointAt(lines[Math.floor(time / 9000) % lines.length].stations, Math.abs(time % 9000 / 4500 - 1)),
 		train = pointAt(railway, 0.5 - time % 14000 / 14000 * 0.5),
@@ -363,5 +348,6 @@ function paintLife(context, time, g) {
 	rect(context, Math.round(tram[0]) - 2, Math.round(tram[1]), 5, 1, '#c02020');
 	rect(context, Math.round(train[0]) - 3, Math.round(train[1]) - 1, 7, 3, '#2a2a34');
 	rect(context, Math.round(train[0]) - 3, Math.round(train[1]) - 1, 2, 3, '#c02020');
+	paintLabels(context, g, places);
 	paintHere(context, time, map.objects.find(place => from === 'pragueMap' ? place.id === 'station' : from && place.exit?.room === from));
 }

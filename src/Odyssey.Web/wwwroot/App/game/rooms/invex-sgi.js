@@ -1,6 +1,7 @@
 import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { hallFloor, hallRoom, paintHaze, paintVisitor, sideExit, visitorLooks } from '../invex.js';
-import { paintShaded, paintShadows } from '../view.js';
+import { paintInFront, paintShaded, paintShadows } from '../view.js';
+import { outlines, paintOnlooker } from './invex-escom.js';
 
 //pavilion A: the Silicon Graphics stand with the showcase render of a heroine, the most beautiful woman at Invex.
 //the supercomputer stands free on a round platform in the middle of the hall, and people walk behind it
@@ -13,14 +14,23 @@ const copy = {
 	},
 	horizon = 118, //where the floor meets the glass at the back
 	monitor = { x: 120, y: 44, width: 80, height: 58 },
-	pictures = [paintMolecule, paintDinosaur, paintTeapot];
+	pictures = [paintMolecule, paintDinosaur, paintTeapot],
+	//two visitors nearest to the camera look up at the screen over the rope: where the head is, how high its top is, and what they wear
+	onlookers = [
+		{ x: 279, top: 145, coat: ['#d8a848', '#b08030', '#7a5820'], collar: '#f0e8d0', hair: ['#4a3424', '#2e2016'], rim: '#e4ecff' },
+		{ x: 313, top: 153, coat: ['#58a8a0', '#3a8078', '#285a54'], collar: '#d8f0ec', hair: ['#c86838', '#98441c'], long: true, rim: '#e4ecff' }
+	],
+	post = [206, 168], //the top of the rope post before them
+	ropes = [hang([208, 176], [264, 181], 9), hang([170, 203], [204, 176], 4)];
 
 export default {
 	name: 'Silicon Graphics',
 	music: 'invex',
 	...hallRoom,
-	//the platform is in the way
-	walkArea: [0, hallFloor, 70, hallFloor, 78, 166, 242, 166, 250, hallFloor, 320, hallFloor, 320, 199, 0, 199],
+	//the camera stands close to the stand, so everybody is bigger here than in the other halls
+	scaling: { top: hallFloor, topScale: 1.11, bottom: 199, bottomScale: 1.41 },
+	//the platform is in the way, and so are those who watch from the near corner
+	walkArea: [0, hallFloor, 70, hallFloor, 78, 166, 242, 166, 250, hallFloor, 320, hallFloor, 320, 172, 240, 177, 196, 199, 0, 199],
 	background: paintBackground,
 	entries: {
 		vr: { x: 30, y: 180, dir: 'E' }
@@ -36,9 +46,9 @@ export default {
 			id: 'supercomputer',
 			name: 'Supercomputer',
 			x: 108,
-			y: 22,
+			y: 17,
 			width: 104,
-			height: 130,
+			height: 135,
 			walkTo: { x: 160, y: 170, dir: 'N' },
 			look: g => g.say('A Silicon Graphics supercomputer. It costs more than the house in Prague. And the street.'),
 			interact: browse,
@@ -53,8 +63,8 @@ export default {
 		{
 			id: 'chair',
 			name: 'Chair',
-			x: 104,
-			y: 118,
+			x: 98,
+			y: 122,
 			width: 28,
 			height: 44,
 			walkTo: { x: 100, y: 170, dir: 'N' },
@@ -75,11 +85,21 @@ export default {
 			id: 'magnet',
 			name: 'Demonstration stand',
 			x: 10,
-			y: 92,
+			y: 80,
 			width: 50,
-			height: 55,
+			height: 67,
 			walkTo: { x: 40, y: 160, dir: 'N' },
 			look: g => g.say('Some demonstration on the other side. Data storage of the future, or something.')
+		},
+		{
+			//the rope post and the two who watch stand in front of everybody
+			id: 'near',
+			x: 0,
+			y: 0,
+			width: 320,
+			height: 200,
+			baseline: 1000,
+			picture: (context, width, height) => paintInFront(context, width, height, nearShapes(), paintBackground)
 		}
 	]
 };
@@ -142,7 +162,46 @@ function paintBackground(context, width, height) {
 	paintChair(context);
 	paintDemonstration(context);
 	paintCounter(context);
+	paintCordon(context);
+	for (const onlooker of onlookers)
+		paintOnlooker(context, onlooker);
+
 	finish(context, width, height, { light: '#e4eeff', shade: '#180e2a', tone: 0.18, vignette: 0.38, colors: 192 });
+}
+
+//a rope that hangs between two places, sagging so much in the middle
+function hang(from, to, drop) {
+	return Array.from({ length: 9 }, (_, at) => [from[0] + (to[0] - from[0]) * at / 8,
+		Math.round(from[1] + (to[1] - from[1]) * at / 8 + drop * at * (8 - at) / 16)]);
+}
+
+//the corners of such a rope, four pixels thick
+function band(rope) {
+	return [...rope, ...rope.map(([x, y]) => [x, y + 4]).reverse()].flat();
+}
+
+//the outlines of what stands in front of everybody
+function nearShapes() {
+	const [x, top] = post;
+	return [...onlookers.flatMap(outlines), ...ropes.map(band), [x - 4, top - 3, x + 5, top - 3, x + 5, 200, x - 4, 200]];
+}
+
+//the rope post nearest to the camera, its ropes keep everybody back from the machine
+function paintCordon(context) {
+	const [x, top] = post;
+	for (const rope of ropes) {
+		polygon(context, band(rope), '#c83058');
+		track(context, rope, '#f07090', 1);
+		track(context, rope.map(([across, down]) => [across, down + 4]), '#8a1c3a', 1);
+	}
+
+	rect(context, x - 2, top + 4, 5, 196 - top, '#b8bcc8');
+	rect(context, x - 2, top + 4, 1, 196 - top, '#f4f8ff');
+	rect(context, x + 2, top + 4, 1, 196 - top, '#6a7080');
+	rect(context, x - 3, top + 7, 7, 3, '#e0c060');
+	rect(context, x - 3, top + 7, 7, 1, '#fff0a0');
+	ellipse(context, x, top + 1, 4, 4, '#d8dce8');
+	rect(context, x - 2, top - 1, 2, 2, '#ffffff');
 }
 
 //the long side of the pavilion: the arches rise behind the glass roof and come over our heads, the trees of the fairgrounds outside
@@ -210,6 +269,14 @@ function paintMachine(context) {
 		['#c4a0ea', '#9a68c4', '#62388c'], 12);
 
 	polygon(context, [121, 24, 199, 24, 196, 27, 124, 27], '#d0b0f0');
+
+	//we look down on its top a little, as on the counters: it runs away from us, with the grilles the heat leaves by
+	paintShaded(context, [125, 17, 195, 17, 199, 24, 121, 24], ['#b094d4', '#e4d4fa'], 6);
+	rect(context, 125, 17, 70, 1, '#f4f0ff');
+	for (const [x, wide] of [[132, 22], [166, 22]]) {
+		polygon(context, [x, 19, x + wide, 19, x + wide + 1, 22, x - 1, 22], '#3a2456');
+		rect(context, x, 20, wide, 1, '#7a5aa0');
+	}
 
 	//the light of the glass behind runs down both edges
 	track(context, [[121, 24], [111, 40], [108, 84], [111, 124], [118, 152]], fade('#e4ecff', 0.7), 1);
@@ -312,70 +379,86 @@ function paintHeroine(context) {
 
 //the desk before the machine: a keyboard, a mouse and room for an elbow
 function paintDesk(context) {
-	paintShaded(context, [128, 125, 192, 125, 198, 133, 122, 133], ['#e0dcf0', '#b4acc4'], 8);
-	rect(context, 122, 133, 76, 3, '#8a8298');
-	rect(context, 126, 136, 3, 18, '#5a5468');
-	rect(context, 191, 136, 3, 18, '#5a5468');
-	polygon(context, [141, 127, 172, 127, 174, 131, 139, 131], '#e8e4ec');
-	for (let row = 0; row < 2; row++) {
-		for (let key = 142; key < 171; key += 3)
-			rect(context, key - row, 128 + row * 2, 2, 1, '#8a8698');
+	for (const x of [125, 192]) {
+		rect(context, x, 128, 3, 20, '#3c3650');
+		rect(context, x - 1, 148, 5, 1, '#1c1028');
 	}
 
-	rect(context, 179, 128, 10, 4, '#4a3466');
-	rect(context, 182, 128, 4, 3, '#f0ecf4');
-	track(context, [[184, 128], [182, 125]], '#8a8698', 1);
+	paintShaded(context, [121, 118, 199, 118, 202, 128, 118, 128], ['#e0dcf0', '#b4acc4'], 8);
+	rect(context, 118, 128, 84, 3, '#8a8298');
+	rect(context, 118, 128, 84, 1, '#f8f4ff');
+	for (const x of [121, 196]) {
+		rect(context, x, 131, 3, 25, '#5a5468');
+		rect(context, x, 131, 1, 25, '#8a8298');
+		rect(context, x - 1, 156, 5, 1, '#1c1028');
+	}
+
+	polygon(context, [139, 120, 176, 120, 178, 126, 137, 126], '#e8e4ec');
+	rect(context, 137, 126, 41, 1, '#a8a4b4');
+	for (let row = 0; row < 2; row++) {
+		for (let key = 141; key < 175; key += 3)
+			rect(context, key - row, 121 + row * 2, 2, 1, '#8a8698');
+	}
+
+	rect(context, 150, 125, 14, 1, '#8a8698');
+	rect(context, 183, 121, 12, 6, '#4a3466');
+	rect(context, 187, 122, 5, 4, '#f0ecf4');
+	rect(context, 187, 125, 5, 1, '#b0acb8');
+	track(context, [[189, 122], [187, 118]], '#8a8698', 1);
 }
 
 //an office chair on wheels, seen from behind as it faces the screen
 function paintChair(context) {
-	rect(context, 116, 146, 3, 11, '#4a4a54');
-	track(context, [[107, 160], [117, 156], [128, 160]], '#2a2a32', 2);
-	track(context, [[117, 156], [117, 162]], '#2a2a32', 2);
-	for (const [x, y] of [[106, 161], [117, 163], [128, 161]])
+	rect(context, 111, 150, 2, 8, '#4a4a54');
+	track(context, [[101, 161], [112, 158], [123, 161]], '#2a2a32', 2);
+	track(context, [[112, 158], [112, 163]], '#2a2a32', 2);
+	for (const [x, y] of [[100, 162], [112, 164], [123, 162]])
 		ellipse(context, x, y, 2, 1, '#101014');
 
-	ellipse(context, 118, 144, 13, 4, '#1c2434');
-	ellipse(context, 118, 142, 13, 4, '#34425c');
-	rect(context, 116, 136, 3, 7, '#2a2a32');
-	polygon(context, [107, 121, 109, 119, 126, 119, 128, 121, 127, 137, 125, 139, 110, 139, 108, 137], '#2c3850');
-	paintShaded(context, [109, 121, 125, 121, 125, 136, 110, 136], ['#46587a', '#34425c', '#26304a'], 8);
-	rect(context, 109, 119, 17, 1, '#8ca4d8');
-	for (const x of [104, 129]) {
-		rect(context, x, 134, 3, 2, '#1a1a20');
-		rect(context, x + 1, 136, 1, 6, '#4a4a54');
+	ellipse(context, 112, 149, 12, 3, '#1c2434');
+	ellipse(context, 112, 147, 12, 3, '#34425c');
+	rect(context, 111, 142, 2, 5, '#2a2a32');
+	polygon(context, [103, 125, 105, 123, 119, 123, 121, 125, 120, 140, 118, 142, 106, 142, 104, 140], '#2c3850');
+	paintShaded(context, [105, 125, 119, 125, 119, 139, 106, 139], ['#46587a', '#34425c', '#26304a'], 8);
+	rect(context, 105, 123, 14, 1, '#8ca4d8');
+	for (const x of [99, 123]) {
+		rect(context, x, 140, 3, 2, '#1a1a20');
+		rect(context, x + 1, 142, 1, 6, '#4a4a54');
 	}
 }
 
 //data storage of the future, or something: a steel drum on a base, wired to a box with a dial. Only the paper clips know what it is
 function paintDemonstration(context) {
-	polygon(context, [12, 124, 18, 117, 60, 117, 56, 124], '#d8d8de');
-	paintShaded(context, [12, 124, 56, 124, 56, 146, 12, 146], ['#6a7a96', '#50607a', '#36425a'], 8);
-	rect(context, 12, 124, 44, 1, '#f0f0f4');
-	polygon(context, [56, 124, 60, 117, 60, 138, 56, 146], '#2c384c');
-	track(context, [[60, 117], [60, 138]], '#c8d4ec', 1);
-	rect(context, 16, 130, 36, 11, '#e8e8ec');
-	for (const [x, high] of [[20, 4], [26, 6], [32, 5], [38, 8], [44, 7]])
-		rect(context, x, 139 - high, 4, high, '#3080c0');
+	polygon(context, [12, 112, 18, 105, 60, 105, 56, 112], '#d8d8de');
+	paintShaded(context, [12, 112, 56, 112, 56, 146, 12, 146], ['#6a7a96', '#50607a', '#36425a'], 8);
+	rect(context, 12, 112, 44, 1, '#f0f0f4');
+	polygon(context, [56, 112, 60, 105, 60, 138, 56, 146], '#2c384c');
+	track(context, [[60, 105], [60, 138]], '#c8d4ec', 1);
+	rect(context, 16, 119, 36, 17, '#e8e8ec');
+	rect(context, 16, 135, 36, 1, '#a8a8b4');
+	for (const [x, high] of [[20, 6], [26, 9], [32, 7], [38, 12], [44, 10]])
+		rect(context, x, 134 - high, 4, high, '#3080c0');
 
-	rect(context, 21, 117, 20, 3, '#3a3e48');
-	rect(context, 23, 106, 16, 11, '#8a909c');
-	rect(context, 23, 106, 3, 11, '#a8aeb8');
-	rect(context, 35, 106, 4, 11, '#6a707c');
-	ellipse(context, 31, 106, 8, 2, '#b8bec8');
-	ellipse(context, 31, 106, 4, 1, '#70767f');
-	for (const y of [110, 113])
+	rect(context, 21, 105, 20, 3, '#3a3e48');
+	rect(context, 23, 94, 16, 11, '#8a909c');
+	rect(context, 23, 94, 3, 11, '#a8aeb8');
+	rect(context, 35, 94, 4, 11, '#6a707c');
+	ellipse(context, 31, 94, 8, 2, '#b8bec8');
+	ellipse(context, 31, 94, 4, 1, '#70767f');
+	for (const y of [98, 101])
 		rect(context, 23, y, 16, 1, '#8a6a4c');
 
-	track(context, [[39, 115], [43, 120], [47, 118]], '#202028', 1);
-	rect(context, 46, 111, 9, 9, '#d0ccc0');
-	rect(context, 46, 111, 9, 1, '#ece8dc');
-	rect(context, 48, 113, 5, 3, '#f8f8f0');
-	track(context, [[50, 115], [52, 113]], '#c02020', 1);
-	rect(context, 48, 118, 1, 1, '#c02020');
+	track(context, [[39, 103], [43, 108], [47, 106]], '#202028', 1);
+	polygon(context, [46, 99, 48, 97, 57, 97, 55, 99], '#ece8dc');
+	polygon(context, [55, 99, 57, 97, 57, 106, 55, 108], '#8a8678');
+	rect(context, 46, 99, 9, 9, '#d0ccc0');
+	rect(context, 46, 99, 9, 1, '#f8f4e8');
+	rect(context, 48, 101, 5, 3, '#f8f8f0');
+	track(context, [[50, 103], [52, 101]], '#c02020', 1);
+	rect(context, 48, 106, 1, 1, '#c02020');
 
 	//two paper clips hold on to the drum, against all gravity
-	for (const [x, y] of [[22, 111], [36, 108]]) {
+	for (const [x, y] of [[22, 99], [36, 96]]) {
 		rect(context, x, y, 1, 3, '#f8f8ff');
 		rect(context, x + 1, y + 1, 1, 3, '#50565f');
 	}
@@ -383,37 +466,40 @@ function paintDemonstration(context) {
 
 //the counter of the saleswoman: brochures, order forms nobody has touched, and flowers; ropes keep everybody off the machine
 function paintCounter(context) {
-	polygon(context, [264, 123, 270, 116, 314, 116, 310, 123], '#e0d8ec');
-	paintShaded(context, [264, 123, 310, 123, 310, 147, 264, 147], ['#7e4ca0', '#6a3a8a', '#482462'], 8);
-	rect(context, 264, 123, 46, 1, '#f4f0fa');
-	polygon(context, [310, 123, 314, 116, 314, 139, 310, 147], '#3a1e50');
+	polygon(context, [264, 111, 260, 104, 304, 104, 310, 111], '#e0d8ec');
+	paintShaded(context, [264, 111, 310, 111, 310, 147, 264, 147], ['#7e4ca0', '#6a3a8a', '#482462'], 8);
+	rect(context, 264, 111, 46, 1, '#f4f0fa');
+	polygon(context, [264, 111, 260, 104, 260, 139, 264, 147], '#3a1e50');
+	track(context, [[260, 104], [260, 139]], '#c8d4ec', 1);
 	rect(context, 264, 144, 46, 3, '#3a1c50');
-	ellipse(context, 287, 134, 7, 7, '#8a5ab0');
-	ellipse(context, 287, 134, 4, 4, '#c8a0e8');
+	ellipse(context, 287, 127, 9, 9, '#8a5ab0');
+	ellipse(context, 287, 127, 5, 5, '#c8a0e8');
 
-	for (const [x, color] of [[268, '#e06080'], [274, '#50a0d0'], [280, '#e0b040']]) {
-		rect(context, x, 112, 5, 8, color);
-		rect(context, x + 1, 113, 3, 3, '#f8f8f0');
+	for (const [x, color] of [[264, '#e06080'], [270, '#50a0d0'], [276, '#e0b040']]) {
+		rect(context, x, 100, 5, 8, color);
+		rect(context, x + 1, 101, 3, 3, '#f8f8f0');
 	}
 
 	for (let sheet = 0; sheet < 9; sheet++)
-		rect(context, 288, 120 - sheet, 10, 1, sheet % 2 ? '#ffffff' : '#d0ccd8');
-	track(context, [[289, 111], [296, 113]], '#2040a0', 1);
+		rect(context, 283, 108 - sheet, 10, 1, sheet % 2 ? '#ffffff' : '#d0ccd8');
+	track(context, [[284, 99], [291, 101]], '#2040a0', 1);
 
-	polygon(context, [302, 110, 309, 110, 308, 120, 303, 120], '#70b0c8');
-	for (const [x, y, color] of [[301, 102, '#e04060'], [306, 99, '#f0d040'], [310, 103, '#e070b0'], [305, 105, '#f0f0f0']]) {
-		track(context, [[305, 111], [x, y]], '#3a7a3a', 1);
+	polygon(context, [296, 98, 303, 98, 302, 108, 297, 108], '#70b0c8');
+	for (const [x, y, color] of [[295, 90, '#e04060'], [300, 87, '#f0d040'], [304, 91, '#e070b0'], [299, 93, '#f0f0f0']]) {
+		track(context, [[299, 99], [x, y]], '#3a7a3a', 1);
 		ellipse(context, x, y, 2, 2, color);
 		rect(context, x, y, 1, 1, '#fff8c0');
 	}
 
-	for (const posts of [[[80, 152], [98, 161]], [[206, 163], [240, 152]]]) {
+	//the rope posts round the platform reach a visitor's waist
+	for (const posts of [[[80, 152], [93, 162]], [[206, 163], [240, 152]]]) {
 		const [[left, leftFoot], [right, rightFoot]] = posts;
-		track(context, [[left, leftFoot - 15], [(left + right) / 2, (leftFoot + rightFoot) / 2 - 10], [right, rightFoot - 15]], '#c83058', 2);
+		track(context, [[left, leftFoot - 26], [(left + right) / 2, (leftFoot + rightFoot) / 2 - 19], [right, rightFoot - 26]], '#c83058', 2);
 		for (const [x, y] of posts) {
-			rect(context, x - 1, y - 17, 2, 17, '#d8d8e4');
-			rect(context, x - 2, y - 18, 4, 2, '#ffffff');
-			rect(context, x - 3, y, 6, 1, '#8a8a98');
+			rect(context, x - 1, y - 29, 3, 29, '#d8d8e4');
+			rect(context, x + 1, y - 29, 1, 29, '#8a8a98');
+			rect(context, x - 2, y - 31, 5, 3, '#ffffff');
+			rect(context, x - 3, y, 7, 2, '#8a8a98');
 		}
 	}
 }
@@ -439,8 +525,8 @@ function paintLife(context, time, g) {
 
 	for (const [index, x] of [15, 18].entries()) {
 		const pull = (time + index * 900) % 2700 < 260 ? Math.floor(time / 50) % 2 + 1 : 0;
-		rect(context, x + pull, 120, 3, 1, '#f8f8ff');
-		rect(context, x + pull, 121, 2, 1, '#7a828e');
+		rect(context, x + pull, 108, 3, 1, '#f8f8ff');
+		rect(context, x + pull, 109, 2, 1, '#7a828e');
 	}
 }
 
@@ -456,12 +542,12 @@ function paintBlink(context, time) {
 
 //some walk by behind the platform, two stop to stare at the screen and move on
 function paintVisitors(context, time) {
-	clipped(context, [[61, 80, 47, 57], [213, 80, 50, 57]], () => {
+	clipped(context, [[61, 72, 47, 65], [213, 72, 47, 65]], () => {
 		for (let index = 0; index < 4; index++) {
 			const dir = index % 2 ? 1 : -1,
 				way = (time * (0.013 + index * 0.002) + index * 97) % 380 - 30;
 
-			paintVisitor(context, Math.round(dir > 0 ? way : 320 - way), 126 + index % 2, 25, visitorLooks[index + 1],
+			paintVisitor(context, Math.round(dir > 0 ? way : 320 - way), 126 + index % 2, 50, visitorLooks[index + 1],
 				Math.floor(time / 200 + index) % 2, dir);
 		}
 
@@ -470,7 +556,7 @@ function paintVisitors(context, time) {
 				near = Math.min(1, now / 2400, Math.max(0, (19000 - now) / 2400)),
 				walks = near < 1;
 
-			paintVisitor(context, Math.round(edge + (stop - edge) * near), 136, 34, visitorLooks[index ? 5 : 6],
+			paintVisitor(context, Math.round(edge + (stop - edge) * near), 136, 55, visitorLooks[index ? 5 : 6],
 				walks ? Math.floor(time / 200) % 2 : 0, now > 9500 && walks ? -dir : dir);
 		}
 	});

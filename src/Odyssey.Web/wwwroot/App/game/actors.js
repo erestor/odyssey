@@ -61,7 +61,7 @@ export default {
 		talkColor: '#ffb060',
 		room: 'boardroom',
 		x: 160,
-		y: 97,
+		y: 104,
 		dir: 'S',
 		sitting: true,
 		costume: {
@@ -72,8 +72,8 @@ export default {
 		name: 'Executive',
 		talkColor: '#a0d0ff',
 		room: 'boardroom',
-		x: 209,
-		y: 136,
+		x: 198,
+		y: 125,
 		dir: 'W',
 		sitting: true,
 		costume: {
@@ -84,8 +84,8 @@ export default {
 		name: 'Colleague',
 		talkColor: '#ffa0c8',
 		room: 'boardroom',
-		x: 117,
-		y: 124,
+		x: 122,
+		y: 125,
 		dir: 'E',
 		sitting: true,
 		costume: {
@@ -109,9 +109,9 @@ export default {
 		name: 'Napoleon',
 		talkColor: '#c0e0a0',
 		room: 'napoleonHouse',
-		x: 184,
-		y: 158,
-		dir: 'S',
+		x: 140,
+		y: 185,
+		dir: 'E',
 		visible: false,
 		costume: {
 			colors: { shirt: '#6a6a50', shirtShade: '#50503a', pants: '#3a3a30', hair: '#2a2a2a' }
@@ -196,9 +196,10 @@ export default {
 		name: 'Silver',
 		talkColor: '#d0d0e8',
 		room: 'silverFlat',
-		x: 180,
-		y: 170,
-		dir: 'W',
+		x: 181,
+		y: 127,
+		dir: 'S',
+		sitting: true,
 		costume: {
 			colors: { shirt: '#5a5a5a', shirtShade: '#404040', pants: '#2a2a3a', hair: '#b8b8c0' }
 		},
@@ -287,8 +288,8 @@ export default {
 		name: 'Host',
 		talkColor: '#ffe080',
 		room: 'invexEscom',
-		x: 230,
-		y: 94,
+		x: 173,
+		y: 142,
 		dir: 'S',
 		costume: {
 			colors: { shirt: '#e8e8e8', shirtShade: '#c0c0c0', pants: '#2a2a2a', hair: '#3a2a1a' }
@@ -341,8 +342,8 @@ export default {
 		name: 'Martin Ludwig',
 		talkColor: '#ffd0a0',
 		room: 'ludwigHouse',
-		x: 185,
-		y: 150,
+		x: 147,
+		y: 142,
 		dir: 'S',
 		visible: false,
 		costume: {
@@ -445,10 +446,10 @@ export default {
 		name: 'Clerk',
 		talkColor: '#c0c0ff',
 		room: 'airport',
-		x: 160,
-		y: 152,
+		x: 182,
+		y: 157,
 		dir: 'S',
-		walkTo: { x: 160, y: 166, dir: 'N' },
+		walkTo: { x: 216, y: 175, dir: 'N' },
 		costume: {
 			colors: { shirt: '#4a3a7a', shirtShade: '#3a2a6a', pants: '#2a2a4a', hair: '#c08040' }
 		},
@@ -464,8 +465,8 @@ export default {
 		name: 'Attendant',
 		talkColor: '#ffc0e0',
 		room: 'airport',
-		x: 284,
-		y: 168,
+		x: 300,
+		y: 147,
 		dir: 'W',
 		costume: {
 			colors: { shirt: '#3a4a7a', shirtShade: '#2a3a6a', pants: '#3a4a7a', hair: '#1a1a1a' }
@@ -683,8 +684,8 @@ export default {
 		name: 'Shadow of the Beast',
 		talkColor: '#a0e0f0',
 		room: 'houses',
-		x: 98,
-		y: 166,
+		x: 93,
+		y: 181,
 		dir: 'S',
 		work: 'preening',
 		costume: {
@@ -731,8 +732,8 @@ export default {
 		name: 'Old lady',
 		talkColor: '#ffc0e0',
 		room: 'charvatska',
-		x: 86,
-		y: 164,
+		x: 111,
+		y: 157,
 		dir: 'S',
 		visible: false,
 		costume: {
@@ -747,16 +748,16 @@ export default {
 		name: 'Pawnbroker',
 		talkColor: '#d0c080',
 		room: 'street',
-		x: 125,
-		y: 150,
+		x: 137,
+		y: 165,
 		visible: false
 	},
 	newsagent: {
 		name: 'Newsagent',
 		talkColor: '#c0d0a0',
 		room: 'street',
-		x: 186,
-		y: 150,
+		x: 192,
+		y: 166,
 		visible: false
 	},
 	//until the arrest his hood is up and his face stays in its shadow, so that he is first seen at the arrest, as in the prologue
@@ -816,9 +817,10 @@ export default {
 		name: 'Mr. Olda',
 		talkColor: '#e0c0ff',
 		room: 'oldaOffice',
-		x: 250,
-		y: 176,
+		x: 150,
+		y: 121,
 		dir: 'N',
+		sitting: true,
 		visible: false,
 		costume: {
 			colors: { shirt: '#4a4a5a', shirtShade: '#34343e', pants: '#3a3a44', hair: '#4a3a2a' }
@@ -835,12 +837,12 @@ export default {
 		name: 'Irena',
 		talkColor: '#ffb0e0',
 		room: 'irenaRoom',
-		x: 210,
-		y: 174,
+		x: 204,
+		y: 122,
 		dir: 'E',
 		sitting: true,
 		work: 'typing',
-		walkTo: { x: 174, y: 182, dir: 'E' },
+		walkTo: { x: 177, y: 125, dir: 'E' },
 		costume: {
 			colors: { pants: '#40588c', shoes: '#6c2838' },
 			poses: { typing },
@@ -856,10 +858,10 @@ export default {
 		name: 'Barman',
 		talkColor: '#c0e0a0',
 		room: 'bar',
-		x: 268,
-		y: 164,
+		x: 91,
+		y: 136,
 		dir: 'S',
-		walkTo: { x: 262, y: 188, dir: 'N' },
+		walkTo: { x: 121, y: 155, dir: 'W' },
 		costume: {
 			colors: { shirt: '#e8e8e8', shirtShade: '#c8c8c8', pants: '#2a2a2a', hair: '#2a2a2a' }
 		},
@@ -874,9 +876,11 @@ export default {
 		name: 'Peter Lee',
 		talkColor: '#ffe060',
 		room: 'bar',
-		x: 176,
-		y: 172,
+		x: 168,
+		y: 148,
 		dir: 'E',
+		sitting: true,
+		walkTo: { x: 209, y: 148, dir: 'W' },
 		costume: {
 			colors: { shirt: '#e8c020', shirtShade: '#c8a010', pants: '#e8c020', hair: '#1a1a1a', shoes: '#1a1a1a' }
 		},
@@ -896,6 +900,37 @@ export default {
 
 			await g.say('peterLee', peterLeeLines[Math.min(g.flag('drinks') || 0, drinks.length - 1)]);
 			g.face('E', 'peterLee');
+		}
+	},
+	//the guests of the bar have no names, so they can't be talked to: two regulars at one table and a third on his own
+	barRegular: {
+		room: 'bar',
+		x: 275,
+		y: 129,
+		dir: 'E',
+		sitting: true,
+		costume: {
+			colors: { shirt: '#5a6a4a', shirtShade: '#445238', pants: '#3a3a42', hair: '#8a8a8a' }
+		}
+	},
+	barFriend: {
+		room: 'bar',
+		x: 343,
+		y: 126,
+		dir: 'W',
+		sitting: true,
+		costume: {
+			colors: { shirt: '#7a4a2a', shirtShade: '#5e3820', pants: '#2a2a3a', hair: '#3a2a1a' }
+		}
+	},
+	barLoner: {
+		room: 'bar',
+		x: 422,
+		y: 118,
+		dir: 'S',
+		sitting: true,
+		costume: {
+			colors: { shirt: '#3a4a6a', shirtShade: '#2c3a54', pants: '#2a2a2a', hair: '#c8b070' }
 		}
 	},
 	receptionist: {
@@ -919,9 +954,10 @@ export default {
 		name: 'Penguin',
 		talkColor: '#b0e0ff',
 		room: 'penguinInside',
-		x: 120,
-		y: 166,
+		x: 186,
+		y: 148,
 		dir: 'E',
+		sitting: true,
 		costume: {
 			colors: { shirt: '#1a1a22', shirtShade: '#0a0a12', pants: '#1a1a22', hair: '#3a3a3a', shoes: '#e8a020' },
 			hat: penguinGear
@@ -945,9 +981,10 @@ export default {
 		name: 'Bob',
 		talkColor: '#e0d0a0',
 		room: 'bobInside',
-		x: 89,
-		y: 168,
+		x: 106,
+		y: 120,
 		dir: 'N',
+		sitting: true,
 		costume: {
 			colors: { shirt: '#a03030', shirtShade: '#802020', pants: '#3a4a6a', hair: '#8a6a3a', beard: '#8a6a3a' },
 			hat: hermitGear
@@ -970,8 +1007,8 @@ export default {
 		name: 'Pizza seller',
 		talkColor: '#ffd080',
 		room: 'pizzaWindow',
-		x: 160,
-		y: 140,
+		x: 172,
+		y: 148,
 		dir: 'S',
 		work: 'baking',
 		walkTo: { x: 160, y: 172, dir: 'N' },
@@ -990,8 +1027,8 @@ export default {
 		name: 'Salesman',
 		talkColor: '#c0d0ff',
 		room: 'vision',
-		x: 296,
-		y: 152,
+		x: 302,
+		y: 146,
 		dir: 'W',
 		walkTo: { x: 270, y: 172, dir: 'E' },
 		work: 'polishing',
@@ -1010,10 +1047,10 @@ export default {
 		name: 'Rental clerk',
 		talkColor: '#c0ffc0',
 		room: 'videoBoss',
-		x: 296,
-		y: 152,
+		x: 298,
+		y: 127,
 		dir: 'W',
-		walkTo: { x: 270, y: 172, dir: 'E' },
+		walkTo: { x: 270, y: 142, dir: 'E' },
 		work: 'rewinding',
 		costume: {
 			colors: { shirt: '#1a1a1a', shirtShade: '#0a0a0a', pants: '#1a1a1a', shoes: '#0a0a0a', hair: '#e8b080', beard: '#b8b4ac' },
@@ -1031,8 +1068,8 @@ export default {
 		name: 'Fuk',
 		talkColor: '#a0ffa0',
 		room: 'fukInside',
-		x: 171,
-		y: 166,
+		x: 180,
+		y: 167,
 		dir: 'N',
 		work: 'noting',
 		costume: {
@@ -1062,8 +1099,8 @@ export default {
 		name: 'Customs officer',
 		talkColor: '#a0c0ff',
 		room: 'nyAirport',
-		x: 186,
-		y: 160,
+		x: 212,
+		y: 148,
 		dir: 'W',
 		work: 'printout',
 		costume: {
@@ -1078,8 +1115,8 @@ export default {
 		name: 'Policeman',
 		talkColor: '#80a0ff',
 		room: 'nyAirport',
-		x: 236,
-		y: 168,
+		x: 248,
+		y: 146,
 		dir: 'W',
 		work: 'radio',
 		costume: {
@@ -1094,8 +1131,8 @@ export default {
 		name: 'Policeman',
 		talkColor: '#80a0ff',
 		room: 'nyAirport',
-		x: 260,
-		y: 174,
+		x: 280,
+		y: 144,
 		dir: 'W',
 		work: 'leaning',
 		costume: {
@@ -1110,8 +1147,8 @@ export default {
 		name: 'Taxi driver',
 		talkColor: '#ffe080',
 		room: 'nyStreet',
-		x: 200,
-		y: 172,
+		x: 190,
+		y: 161,
 		dir: 'W',
 		costume: {
 			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#3a3a3a', hair: '#2a2a2a' }
@@ -1126,8 +1163,8 @@ export default {
 		name: 'Kennedy',
 		talkColor: '#ffd0a0',
 		room: 'kennedyHall',
-		x: 230,
-		y: 170,
+		x: 257,
+		y: 133,
 		dir: 'W',
 		costume: {
 			colors: { shirt: '#f0f0f0', shirtShade: '#c8c8c8', pants: '#e8e8e0', hair: '#c8a040' }
@@ -1171,9 +1208,9 @@ export default {
 		name: 'Cpt. Vlada',
 		talkColor: '#c8e080',
 		room: 'vladaHall',
-		x: 196,
-		y: 170,
-		dir: 'W',
+		x: 140,
+		y: 124,
+		dir: 'E',
 		costume: {
 			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#4a5a2a', shoes: '#1a1a1a', hair: '#8a8a8a' }
 		},
@@ -1193,9 +1230,9 @@ export default {
 		name: 'Nerd',
 		talkColor: '#e0c0ff',
 		room: 'basketballCourt',
-		x: 250,
-		y: 170,
-		dir: 'E',
+		x: 260,
+		y: 161,
+		dir: 'S',
 		walkTo: { x: 236, y: 174, dir: 'E' },
 		costume: {
 			colors: { shirt: '#e0e0a0', shirtShade: '#c0c080', pants: '#5a4a3a', hair: '#2a1a10' }
@@ -1209,8 +1246,8 @@ export default {
 		name: 'Ice',
 		talkColor: '#c0f0ff',
 		room: 'iceBlock',
-		x: 178,
-		y: 170,
+		x: 160,
+		y: 173,
 		dir: 'S',
 		visible: false,
 		costume: {
@@ -1221,8 +1258,8 @@ export default {
 		name: 'Andrew',
 		talkColor: '#b0ffb0',
 		room: 'andrewFlat',
-		x: 215,
-		y: 174,
+		x: 219,
+		y: 164,
 		dir: 'W',
 		visible: false,
 		costume: {

@@ -236,7 +236,7 @@ function paintBackground(context, width, height) {
 	paintHouse(context, leftFront, -13, 0, { wall: '#c4b890', shade: '#a49a7c', roof: '#b0603c', floors: 2, columns: 6, door: 4, lit: 9 });
 	paintHouse(context, leftFront, 0, 10, { wall: '#b4ac9c', shade: '#968e86', roof: '#aa5a3a', floors: 2, columns: 5, door: 3, lit: 7 });
 	paintPink(context);
-	paintHouse(context, rightFront, 0, 10, { wall: '#c8bc98', shade: '#a49a82', roof: '#4e4a50', floors: 4, columns: 5, door: 2, lit: 11, rise: 0.9 });
+	paintHouse(context, rightFront, 0, 10, { wall: '#c8bc98', shade: '#a49a82', roof: '#4e4a50', floors: 4, columns: 5, door: -1, lit: 11, rise: 0.9 });
 	paintStucco(context);
 	paintShadows(context, width, height, [
 		outline(rightFront, 6.1, 6.9, 3.05, 11.45),
@@ -519,7 +519,7 @@ function paintPink(context) {
 }
 
 //the ornament of the apartment house, from the years before the Great War: grooves in the ground floor, a band of squares under the cornice,
-//an oriel over the door and wreaths beside it
+//an oriel in the middle and wreaths beside it
 function paintStucco(context) {
 	const paint = (from, to, low, high, color) => paintOn(context, rightFront, from, to, low, high, color);
 

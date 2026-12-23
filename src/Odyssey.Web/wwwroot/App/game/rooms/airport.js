@@ -1,15 +1,64 @@
-import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { paintBooth } from '../brno.js';
-import { paintShaded, passers, smallLettering } from '../view.js';
+import { clipped, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { paintBoothBox } from '../brno.js';
+import { area, camera, paintBox, paintInFront, paintShaded, passers, smallLettering } from '../view.js';
 import { salts } from './lab.js';
 
 //the Prague airport hall: in Act 1 the gate to Brazil, opened by Haquel's ticket or one bought with a review fee, until Dundy is free.
 //in Act 2 the gate to New York, for the one trip to Kennedy on a ticket Marinel never pays for
 const flightsOver = g => g.flag('dundyFree'),
 	inAct2 = g => g.flag('act2'),
-	//the windows on the runway, and the rows of the board around the one flight that matters
-	leftWindow = { x: 16, y: 22, width: 84, height: 54 },
-	rightWindow = { x: 220, y: 22, width: 84, height: 46 },
+	//the camera stands at the doors out and looks down the hall: the wall with the windows on the runway runs away to the right, to the gate
+	view = camera([103, 64], 86, 300, 0.3144),
+	back = 254, //how far away that wall stands
+	high = 140, //and how high the hall is
+	//a place in the hall: so far along the wall from the doors out, so high, and so far out of the wall
+	at = (along, up = 0, out = 0) => view.spot(along - 4, up, back - out),
+	stand = (along, out, dir) => {
+		const [x, y] = at(along, 0, out);
+		return { x: Math.round(x), y: Math.round(y), dir };
+	},
+	floor = (...places) => places.flatMap(([along, out]) => at(along, 0, out).map(Math.round)),
+	scaling = { top: 146, topScale: 0.96, bottom: 199, bottomScale: 1.45 },
+	//the lane of those who walk down the hall so far out of the wall, from beyond the doors out to beyond the gate: its two ends, each
+	//with the size of somebody as big there as Marinel is, who is 54 tall where they are 50
+	lane = out => [-30, 300].map(along => {
+		const [x, y] = at(along, 0, out),
+			{ top, topScale, bottom, bottomScale } = scaling;
+
+		return [x, y, (topScale + (y - top) * (bottomScale - topScale) / (bottom - top)) * 54 / 50];
+	}),
+	//a face puts the places of a flat picture where the camera sees them: the picture's place x0, y0 is so far along the wall and so high,
+	//a pixel of it is so many units wide and tall, and the whole stands so far out of the wall
+	face = (x0, y0, along, up, wide, tall, out = 0) => (x, y, more = 0) => at(along + (x - x0) * wide, up - (y - y0) * tall, out + more),
+	corners = (on, x, y, wide, tall, out) => [...on(x, y, out), ...on(x + wide, y, out), ...on(x + wide, y + tall, out), ...on(x, y + tall, out)],
+	spots = (on, flat) => flat.flatMap((x, index) => index % 2 ? [] : on(x, flat[index + 1])),
+	//the windows on the runway: what is seen in them is painted flat and moved down and across by so much
+	leftWindow = { from: 28, to: 118, low: 74, high: 132, drop: 10, shift: 0 },
+	rightWindow = { from: 238, to: 324, low: 88, high: 132, drop: -8, shift: -8 },
+	pane = ({ from, to, low, high }) => [...at(from, high), ...at(to, high), ...at(to, low), ...at(from, low)],
+	onBoard = face(108, 18, 122, 134, 1.06, 0.95),
+	counter = { left: 122, right: 188, high: 34, far: back - 30, near: back - 46 },
+	onCounter = face(124, 152, 126, 0, 66 / 70, 34 / 32, 46),
+	onTop = face(124, 120, 126, 34, 66 / 70, 1.1, 38),
+	//the top of the counter, on which the ticket lies
+	onLid = (x, y) => at(126 + (x - 124) * 66 / 70, 34, 46 - (y - 113) * 2),
+	counterFoot = Math.round(at(192, 0, 46)[1]),
+	ticketPlace = area(onLid, 170, 182, 115, 120),
+	onOffice = face(196, 150, 196, 0, 1.4, 1.39),
+	onForms = face(97, 152, 106, 0, 0.95, 1.25, 10),
+	onBench = face(62, 138, 60, 15.5, 1.25, 1.45, 11),
+	onBelt = face(217, 150, 228, 0, 32 / 41, 1.17, 18),
+	hood = { left: 244, right: 256, low: 14, high: 36, far: back, near: back - 18 },
+	//where the clerk stands behind her counter, and the door of the back office she goes through
+	clerkPlace = stand(159, 14, 'S'),
+	officePlace = stand(210, 10, 'N'),
+	//the seats near the camera, seen from behind
+	row = 125,
+	seats = [108, 132, 156, 180].map(left => [[left + 1, 32], [left + 4, 35], [left + 20, 35], [left + 23, 32], [left + 23, 14], [left + 1, 14]]
+		.flatMap(([right, up]) => view.spot(right, up, row))),
+	//and the luggage trolley beside them, with a suitcase on it
+	suitcase = view.facing(84, 102, 9, 31, row + 6),
+	trolley = [view.facing(80, 83, 0, 41, row + 6), view.facing(80, 106, 4, 9, row + 6)],
 	flights = [['1610', 'MNICHOV', '1'], null, ['1645', 'LONDYN', '4'], ['1720', 'KOSICE', '3']],
 	letters = 'ABCDEFGHIKLMNOPRSTUVWYZ';
 
@@ -17,12 +66,14 @@ export default {
 	name: 'Prague airport',
 	music: 'prague',
 	background: paintBackground,
-	walkArea: [0, 150, 256, 150, 256, 163, 320, 163, 320, 199, 0, 199], //the floor without the desk at the gate
-	scaling: { top: 150, topScale: 0.9, bottom: 199, bottomScale: 1.05 },
+	//the floor without the counter, behind which the clerk stands, and without what stands along the wall
+	walkArea: [...floor([0, 8], [26, 8], [26, 30], [122, 30], [122, 50], [196, 50], [196, 24], [128, 24], [128, 6], [226, 6], [226, 22], [262, 22],
+		[262, 16], [318, 16]), 320, 199, 0, 199],
+	scaling,
 	entries: {
-		map: { x: 30, y: 180, dir: 'E' },
-		plane: { x: 250, y: 176, dir: 'W' },
-		booth: { x: 46, y: 172, dir: 'S' }
+		map: stand(14, 22, 'E'),
+		plane: stand(278, 28, 'W'),
+		booth: stand(41, 40, 'S')
 	},
 	onEnter: async (g, { entry }) => {
 		if (entry === 'plane')
@@ -34,8 +85,8 @@ export default {
 		{
 			id: 'doors',
 			name: 'Doors out',
-			polygon: [0, 62, 13, 76, 13, 199, 0, 199],
-			walkTo: { x: 8, y: 180, dir: 'W' },
+			...area(at, 0, 24, 0, 80),
+			walkTo: stand(12, 14, 'N'),
 			look: g => g.say('The doors out, to the bus and Prague.'),
 			exit: { room: 'pragueMap' }
 		},
@@ -55,31 +106,29 @@ export default {
 			draw: paintLife
 		},
 		{
+			//between the counter and the seats near the camera
 			id: 'travellers',
 			...passers([
 				{ speed: 0.034, period: 31000, offset: 4000, dir: 1, coat: '#7c5c3c', bag: '#34548c' },
 				{ speed: 0.045, period: 43000, offset: 22000, dir: -1, coat: '#a83c50', hair: '#d8b060', bag: '#284838' }
-			], 158)
+			], lane(60))
 		},
 		{
 			id: 'hurried',
 			...passers([
 				{ speed: 0.06, period: 52000, offset: 30000, dir: -1, coat: '#48505c', hat: '#2c3038', bag: '#8c5830' }
-			], 198)
+			], lane(74))
 		},
 		{
 			//in front of the gate
 			id: 'desk',
-			baseline: 161,
+			baseline: Math.round(at(292, 0, 8)[1]),
 			draw: paintDesk
 		},
 		{
 			id: 'board',
 			name: 'Departures board',
-			x: 110,
-			y: 20,
-			width: 100,
-			height: 34,
+			...area(onBoard, 110, 210, 20, 54),
 			baseline: 1,
 			draw: paintBoard,
 			look: g => g.say(boardText(g))
@@ -87,23 +136,17 @@ export default {
 		{
 			id: 'forms',
 			name: 'Order forms',
-			x: 98,
-			y: 128,
-			width: 16,
-			height: 10,
-			walkTo: { x: 112, y: 166, dir: 'N' },
+			...area(onForms, 98, 114, 126, 138),
+			walkTo: stand(114, 36, 'N'),
 			look: g => g.say('Ticket order forms. For people with money.'),
 			interact: g => inAct2(g) ? fillInForm(g) : g.say('I have nothing to fill in. Nothing to pay with, either.')
 		},
 		{
 			id: 'counter',
 			name: 'Counter',
-			x: 124,
-			y: 124,
-			width: 70,
-			height: 28,
-			baseline: 156,
-			walkTo: { x: 160, y: 166, dir: 'N' },
+			...area(onCounter, 124, 194, 120, 152),
+			baseline: counterFoot,
+			walkTo: stand(159, 60, 'N'),
 			draw: paintCounter,
 			look: g => g.say('The ticket counter.'),
 			interact: buyTicket,
@@ -115,18 +158,16 @@ export default {
 		{
 			id: 'nameTag',
 			name: 'Name tag',
-			x: 136,
-			y: 128,
-			width: 16,
-			height: 6,
-			baseline: 157,
+			...area(onCounter, 135, 153, 128, 135),
+			baseline: counterFoot + 1,
 			draw: context => {
-				rect(context, 135, 128, 18, 7, '#b89040');
-				rect(context, 136, 129, 16, 5, '#f4f0e0');
-				rect(context, 138, 130, 8, 1, '#3a3a5a');
-				rect(context, 138, 132, 12, 1, '#8c8ca0');
+				const fill = painter(context, onCounter);
+				fill(135, 128, 18, 7, '#b89040');
+				fill(136, 129, 16, 5, '#f4f0e0');
+				fill(138, 130, 8, 1, '#3a3a5a');
+				fill(138, 132, 12, 1, '#8c8ca0');
 			},
-			walkTo: { x: 144, y: 166, dir: 'N' },
+			walkTo: stand(144, 60, 'N'),
 			look: async g => {
 				await g.say('"Jana Veselá, tickets. Direct line 2470."');
 				g.setFlag('knowsClerkLine');
@@ -135,27 +176,24 @@ export default {
 		{
 			id: 'ticket',
 			name: 'Ticket to New York',
-			x: 170,
-			y: 117,
-			width: 12,
-			height: 4,
-			baseline: 157,
+			x: ticketPlace.x,
+			y: ticketPlace.y - 2,
+			width: ticketPlace.width,
+			height: ticketPlace.height + 4,
+			baseline: counterFoot + 1,
 			visible: g => g.flag('ticketPrinted') && !g.flag('tookNyTicket'),
 			draw: context => {
-				rect(context, 170, 117, 12, 4, '#e8e8f0');
-				rect(context, 170, 117, 3, 4, '#3a5a9a');
+				polygon(context, corners(onLid, 170, 115, 12, 5), '#e8e8f0');
+				polygon(context, corners(onLid, 170, 115, 3, 5), '#3a5a9a');
 			},
-			walkTo: { x: 174, y: 166, dir: 'N' },
+			walkTo: stand(172, 60, 'N'),
 			look: g => g.say('My ticket to New York. Made out to me, waiting for me. Only the money is missing.'),
 			interact: takeTicket
 		},
 		{
 			id: 'office',
 			name: 'Back office',
-			x: 198,
-			y: 104,
-			width: 16,
-			height: 46,
+			...area(onOffice, 198, 214, 104, 150),
 			baseline: 3,
 			draw: paintOffice,
 			look: g => g.say(g.flag('clerkAway') ? 'The back office. Somebody in there is counting.' : 'The door to the back office. Staff only.')
@@ -163,28 +201,32 @@ export default {
 		{
 			id: 'booth',
 			name: 'Phone booth',
-			x: 30,
-			y: 86,
-			width: 28,
-			height: 66,
-			walkTo: { x: 46, y: 166, dir: 'N' },
+			...area((along, up) => at(along, up, 26), 28, 54, 0, 70),
+			walkTo: stand(41, 36, 'N'),
 			look: g => g.say('A Macrospore hotline booth. Even at the airport.'),
 			interact: phone
 		},
 		{
 			id: 'gate',
 			name: 'Gate 2',
-			x: 260,
-			y: 80,
-			width: 50,
-			height: 72,
-			walkTo: { x: 250, y: 168, dir: 'E' },
+			...area(at, 266, 318, 0, 84),
+			walkTo: stand(264, 30, 'E'),
 			look: g => g.say(gateText(g)),
 			interact: board,
 			useItem: {
 				brazilTicket: board,
 				nyTicket: board
 			}
+		},
+		{
+			//the seats near the camera, which stand in front of whoever walks behind them
+			id: 'seats',
+			x: 0,
+			y: 0,
+			width: 320,
+			height: 200,
+			baseline: 200,
+			picture: (context, width, height) => paintInFront(context, width, height, [...seats, suitcase, ...trolley], paintBackground)
 		}
 	]
 };
@@ -344,7 +386,7 @@ async function callClerk(g) {
 		await g.narrate('Marinel dials 2470. In the back office, a telephone rings.');
 		g.sound('telephone');
 		await g.say('clerk', 'My direct line? Excuse me.');
-		await g.walk(206, 152, 'clerk');
+		await g.walk(officePlace.x, officePlace.y, 'clerk');
 		clerk.visible = false;
 		await g.narrate('From the back office: "Veselá speaking?"');
 	});
@@ -367,7 +409,7 @@ async function callClerk(g) {
 	await g.cutscene(async () => {
 		await g.narrate(choice === 1 ? 'From the back office: "You could have just waved, sir."' : 'From the back office: "Prank callers. Even on my own line."');
 		clerk.visible = true;
-		await g.walk(160, 152, 'clerk');
+		await g.walk(clerkPlace.x, clerkPlace.y, 'clerk');
 		clerk.face('S');
 	});
 }
@@ -417,8 +459,8 @@ async function boardForNewYork(g) {
 		const clerk = g.actor('clerk');
 		g.setFlag('clerkAway', false);
 		clerk.visible = true;
-		clerk.x = 160;
-		clerk.y = 152;
+		clerk.x = clerkPlace.x;
+		clerk.y = clerkPlace.y;
 		clerk.face('S');
 		g.sound('takeOff');
 		await g.narrate('To New York...');
@@ -440,8 +482,37 @@ function gateText(g) {
 	return flightsOver(g) ? 'Gate 2. No more flights to Brazil.' : 'Gate 2, Brazil. The plane looks like it has seen a few stones.';
 }
 
-function inWindow(context, { x, y, width, height }, paint) {
-	clipped(context, [[x, y, width, height]], paint);
+//paints rectangles of a face's picture; one as thin as a line is drawn as a line, so that the angle does not lose it
+function painter(context, on) {
+	return (x, y, wide, tall, color, out = 0) => {
+		if (wide >= 2 && tall >= 2) {
+			polygon(context, corners(on, x, y, wide, tall, out), color);
+			return;
+		}
+
+		const [from, to] = (wide < tall ? [[x + wide / 2, y + 0.5], [x + wide / 2, y + tall - 0.5]] :
+			[[x + 0.5, y + tall / 2], [x + wide - 0.5, y + tall / 2]]).map(([left, top]) => on(left, top, out));
+
+		if (Math.abs(to[0] - from[0]) + Math.abs(to[1] - from[1]) < 1)
+			rect(context, Math.floor(from[0]), Math.floor(from[1]), 1, 1, color);
+		else
+			track(context, [from, to], color, 1);
+	};
+}
+
+//paints what is seen through a window: the painter gets the rectangle of the screen that the window takes up
+function inWindow(context, window, paint) {
+	const shape = pane(window);
+	context.save();
+	context.beginPath();
+	context.moveTo(shape[0], shape[1]);
+	for (let i = 2; i < shape.length; i += 2)
+		context.lineTo(shape[i], shape[i + 1]);
+
+	context.closePath();
+	context.clip();
+	paint(area(at, window.from, window.to, window.low, window.high));
+	context.restore();
 }
 
 //an airliner flying to the right, climbing or sinking by the tilt
@@ -458,12 +529,15 @@ function paintWindows(context, time, g) {
 	const round = time % 16000 / 16000,
 		landing = (round - 0.5) / 0.4;
 
-	inWindow(context, leftWindow, () => {
+	inWindow(context, leftWindow, ({ x, y }) => {
+		context.translate(x - 16, y - 22 + leftWindow.drop);
 		if (round < 0.4)
 			paintPlane(context, Math.round(6 + round * 250), Math.round(52 - Math.max(0, round - 0.1) * 120), round > 0.1 ? -2 : 0);
+
 		paintTower(context, time);
 	});
-	inWindow(context, rightWindow, () => {
+	inWindow(context, rightWindow, ({ x, y }) => {
+		context.translate(x - 220 + rightWindow.shift, y - 22 + rightWindow.drop);
 		if (landing > 0 && landing < 1)
 			paintPlane(context, Math.round(200 + landing * 110), Math.round(26 + Math.min(1, landing * 1.2) * 20), landing < 0.8 ? 1 : 0);
 		if (inAct2(g) && !g.flag('flewToNewYork'))
@@ -472,29 +546,34 @@ function paintWindows(context, time, g) {
 			paintOldPlane(context);
 	});
 
-	for (const { x, y, height } of [leftWindow, rightWindow]) {
-		polygon(context, [x + 8, y, x + 22, y, x + 6, y + height, x, y + height, x, y + 24], '#ffffff28');
-		for (const bar of [27, 55]) {
-			rect(context, x + bar, y, 2, height, '#4e4a56');
-			rect(context, x + bar + 1, y, 1, height, '#8c8078');
+	for (const { from, to, low, high } of [leftWindow, rightWindow]) {
+		const fill = painter(context, at);
+		polygon(context, [...at(from + 8, high), ...at(from + 22, high), ...at(from + 6, low), ...at(from, low), ...at(from, high - 24)],
+			'#ffffff28');
+
+		for (const bar of [1, 2]) {
+			fill(from + (to - from) * bar / 3 - 1, low, 2.4, high - low, '#4e4a56');
+			fill(from + (to - from) * bar / 3 + 0.4, low, 1, high - low, '#8c8078');
 		}
 	}
 }
 
 //the sky of the afternoon over the airfield in a window, bright towards the sun beyond the right one, and the field in the haze
 function paintField(context, window) {
-	const { x, y, width, height } = window;
-	inWindow(context, window, () => {
-		blend(context, x, y, width, 34, ['#5c8cc4', '#8cb0d8', '#d0d4d0', '#f0dcb4'], 20);
-		glow(context, 330, y + 30, 150, 40, '#fff0c8', 0.9, 14);
+	inWindow(context, window, ({ x, y, width, height }) => {
+		const ground = y + window.drop;
+		paintShaded(context, [x, y, x + width, y, x + width, ground + 34, x, ground + 34], ['#5c8cc4', '#8cb0d8', '#d0d4d0', '#f0dcb4'], 20);
+		glow(context, 330, ground + 30, 150, 40, '#fff0c8', 0.9, 14);
 		ellipse(context, x + 56, y + 8, 18, 3, fade('#f8f4ec', 0.6));
 		ellipse(context, x + 56, y + 9, 14, 1, fade('#f8d8a8', 0.5));
 		ellipse(context, x + 20, y + 15, 14, 2, fade('#f8f4ec', 0.5));
-		polygon(context, [x, y + 31, x + 30, y + 28, x + 60, y + 31, x + width, y + 29, x + width, y + 36, x, y + 36], '#8a9a84');
-		rect(context, x, y + 34, width, height - 34, '#94a46c');
-		blend(context, x, y + 37, width, height - 37, ['#aaa498', '#8c8882'], 8);
+		polygon(context, [x, ground + 31, x + 30, ground + 28, x + 60, ground + 31, x + width, ground + 29, x + width, ground + 36, x, ground + 36],
+			'#8a9a84');
+
+		rect(context, x, ground + 34, width, height, '#94a46c');
+		paintShaded(context, [x, ground + 37, x + width, ground + 37, x + width, y + height + 2, x, y + height + 2], ['#aaa498', '#8c8882'], 8);
 		for (let dash = x + 3; dash < x + width; dash += 9)
-			rect(context, dash, y + 39, 5, 1, '#ece8dc');
+			rect(context, dash, ground + 39, 5, 1, '#ece8dc');
 	});
 }
 
@@ -590,329 +669,413 @@ function paintJumbo(context) {
 //the rows of flaps; every few seconds one of them turns over
 function paintBoard(context, time, g) {
 	const turning = time % 6500 < 600 ? Math.floor(time / 6500) * 3 % 4 : -1,
-		over = inAct2(g) ? g.flag('flewToNewYork') : flightsOver(g);
+		over = inAct2(g) ? g.flag('flewToNewYork') : flightsOver(g),
+		fill = painter(context, onBoard),
+		write = (text, x, y, color) => smallLettering(context, text, ...onBoard(x, y).map(Math.round), color),
+		[clockX, clockY] = onBoard(160, 68).map(Math.round);
 
-	for (const [row, flight] of flights.entries()) {
-		const y = 30 + row * 6,
+	for (const [index, flight] of flights.entries()) {
+		const y = 30 + index * 6,
 			[hour, city, gate] = flight ?? ['1630', inAct2(g) ? 'NEW YORK' : 'BRAZIL', '2'],
 			color = flight ? '#d8b838' : '#fff0a0';
 
-		rect(context, 113, y - 1, 94, 5, '#14141a');
+		fill(113, y - 1, 94, 6, '#14141a');
 		for (let flap = 114; flap < 205; flap += 4)
-			rect(context, flap, y - 1, 3, 6, '#2c2c36');
-		if (row === turning) {
+			fill(flap, y - 1, 3, 6, '#2c2c36');
+		if (index === turning) {
 			for (let flap = 0; flap < 23; flap++)
-				smallLettering(context, letters[(Math.floor(time / 60) + flap * 7) % letters.length], 114 + flap * 4, y, '#8c8040');
+				write(letters[(Math.floor(time / 60) + flap * 7) % letters.length], 114 + flap * 4, y, '#8c8040');
 			continue;
 		}
 
-		smallLettering(context, hour, 114, y, color);
-		for (const [index, word] of city.split(' ').entries())
-			smallLettering(context, word, 138 + index * 16, y, color);
-		smallLettering(context, gate, 198, y, color);
+		write(hour, 114, y, color);
+		for (const [part, word] of city.split(' ').entries())
+			write(word, 138 + part * 17, y, color);
+
+		write(gate, 198, y, color);
 		if (!flight && over)
-			rect(context, 113, y + 2, 93, 1, '#ff4030');
+			fill(113, y + 2, 93, 1, '#ff4030');
 	}
 
 	//the clock under the board
-	ellipse(context, 160, 66, 9, 9, '#404048');
-	ellipse(context, 160, 66, 8, 8, '#f8f4e8');
-	for (const [x, y] of [[160, 59], [160, 72], [153, 66], [166, 66]])
-		rect(context, x, y, 1, 1, '#404048');
-	const minutes = time / 60000 * Math.PI * 2 / 60;
-	track(context, [[160, 66], [160 + Math.sin(2.1) * 4, 66 - Math.cos(2.1) * 4]], '#202020', 1);
-	track(context, [[160, 66], [160 + Math.sin(minutes) * 6, 66 - Math.cos(minutes) * 6]], '#202020', 1);
-	const second = Math.floor(time / 1000) * Math.PI / 30;
-	track(context, [[160, 66], [160 + Math.sin(second) * 6, 66 - Math.cos(second) * 6]], '#d03028', 1);
+	ellipse(context, clockX, clockY, 9, 9, '#404048');
+	ellipse(context, clockX, clockY, 8, 8, '#f8f4e8');
+	for (const [x, y] of [[0, -7], [0, 6], [-7, 0], [6, 0]])
+		rect(context, clockX + x, clockY + y, 1, 1, '#404048');
+
+	const minutes = time / 60000 * Math.PI * 2 / 60,
+		second = Math.floor(time / 1000) * Math.PI / 30;
+
+	track(context, [[clockX, clockY], [clockX + Math.sin(2.1) * 4, clockY - Math.cos(2.1) * 4]], '#202020', 1);
+	track(context, [[clockX, clockY], [clockX + Math.sin(minutes) * 6, clockY - Math.cos(minutes) * 6]], '#202020', 1);
+	track(context, [[clockX, clockY], [clockX + Math.sin(second) * 6, clockY - Math.cos(second) * 6]], '#d03028', 1);
 }
 
-//the counter with the typewriter and the telephone; the middle stays free for the ticket
+//the counter stands out of the wall, with the typewriter and the telephone on it; the middle stays free for the ticket
 function paintCounter(context) {
-	rect(context, 124, 124, 70, 28, '#6a5a8a');
+	const fill = painter(context, onCounter),
+		put = painter(context, onTop),
+		[phoneX, phoneY] = onTop(188, 118).map(Math.round),
+		[signX, signY] = onCounter(159, 129).map(Math.round);
+
+	paintBox(context, view, counter, { top: '#b08cc0', side: '#4c3e70' });
+	fill(124, 120, 70, 32, '#6a5a8a');
 	for (let x = 124; x < 194; x += 14)
-		rect(context, x, 124, 1, 26, '#54467a');
-	rect(context, 124, 140, 70, 9, fade('#1a1428', 0.3));
-	rect(context, 192, 124, 2, 25, '#8c7cb0');
-	rect(context, 124, 138, 70, 2, '#d8b858');
-	rect(context, 124, 149, 70, 3, '#2c2440');
-	rect(context, 122, 120, 74, 3, '#b08cc0');
-	rect(context, 122, 120, 74, 1, '#dcc4e4');
-	rect(context, 122, 123, 74, 2, '#4a3a6a');
-	rect(context, 157, 128, 32, 7, '#f0ecdc');
-	smallLettering(context, 'TICKETS', 159, 129, '#4a3a6a');
+		fill(x, 124, 1, 26, '#54467a');
 
-	rect(context, 130, 104, 10, 9, '#fcfcf4');
-	rect(context, 132, 106, 6, 1, '#a0a0a0');
-	rect(context, 132, 108, 5, 1, '#a0a0a0');
-	rect(context, 127, 111, 16, 2, '#303438');
-	polygon(context, [128, 113, 142, 113, 144, 120, 126, 120], '#587868');
-	rect(context, 130, 115, 10, 1, '#80a090');
+	fill(124, 140, 70, 9, fade('#1a1428', 0.3));
+	fill(192, 124, 2, 25, '#8c7cb0');
+	fill(124, 138, 70, 2, '#d8b858');
+	fill(124, 149, 70, 3, '#2c2440');
+	fill(124, 120, 70, 3, '#b08cc0');
+	fill(124, 120, 70, 1, '#dcc4e4');
+	fill(124, 123, 70, 2, '#4a3a6a');
+	fill(157, 128, 34, 7, '#f0ecdc');
+	smallLettering(context, 'TICKETS', signX, signY, '#4a3a6a');
 
-	polygon(context, [185, 115, 192, 115, 194, 120, 183, 120], '#c03830');
-	rect(context, 183, 113, 11, 2, '#d85850');
-	rect(context, 183, 113, 2, 3, '#d85850');
-	rect(context, 192, 113, 2, 3, '#d85850');
-	ellipse(context, 188, 118, 2, 2, '#f0ece0');
+	put(130, 104, 10, 9, '#fcfcf4');
+	put(132, 106, 6, 1, '#a0a0a0');
+	put(132, 108, 5, 1, '#a0a0a0');
+	put(127, 111, 16, 2, '#303438');
+	polygon(context, spots(onTop, [128, 113, 142, 113, 144, 120, 126, 120]), '#587868');
+	put(130, 115, 10, 1, '#80a090');
+
+	polygon(context, spots(onTop, [185, 115, 192, 115, 194, 120, 183, 120]), '#c03830');
+	put(183, 113, 11, 2, '#d85850');
+	put(183, 113, 2, 3, '#d85850');
+	put(192, 113, 2, 3, '#d85850');
+	ellipse(context, phoneX, phoneY, 2, 2, '#f0ece0');
 }
 
 //frosted glass in the door; the one who counts behind it walks up and down
 function paintOffice(context, time, g) {
-	rect(context, 196, 102, 20, 48, '#5c4434');
-	rect(context, 198, 104, 16, 46, '#8c6c4c');
-	rect(context, 200, 107, 12, 19, g.flag('clerkAway') ? '#f0e4b8' : '#b0c0c0');
+	const fill = painter(context, onOffice),
+		plate = painter(context, at),
+		write = (text, along) => smallLettering(context, text, ...at(along, 76).map(Math.round), '#fff4e0');
+
+	fill(196, 102, 20, 48, '#5c4434');
+	fill(198, 104, 16, 46, '#8c6c4c');
+	fill(200, 107, 12, 19, g.flag('clerkAway') ? '#f0e4b8' : '#b0c0c0');
 	if (g.flag('clerkAway')) {
 		const x = 206 + Math.round(Math.sin(time / 1100) * 3),
 			nod = Math.floor(time / 500) % 2;
 
-		rect(context, x - 2, 110 + nod, 4, 5, '#8c8468');
-		rect(context, Math.max(200, x - 4), 115 + nod, Math.min(212, x + 4) - Math.max(200, x - 4), 11 - nod, '#8c8468');
+		fill(x - 2, 110 + nod, 4, 5, '#8c8468');
+		fill(Math.max(200, x - 4), 115 + nod, Math.min(212, x + 4) - Math.max(200, x - 4), 11 - nod, '#8c8468');
 	}
 
 	for (let y = 108; y < 126; y += 3)
-		rect(context, 200, y, 12, 1, '#ffffff30');
-	rect(context, 200, 130, 12, 16, '#7c5c40');
-	rect(context, 201, 131, 11, 15, '#947452');
-	rect(context, 211, 127, 2, 3, '#e0c060');
-	rect(context, 186, 92, 41, 8, '#b83028');
-	smallLettering(context, 'STAFF', 188, 94, '#fff4e0');
-	smallLettering(context, 'ONLY', 211, 94, '#fff4e0');
+		fill(200, y, 12, 1, '#ffffff30');
+
+	fill(200, 130, 12, 16, '#7c5c40');
+	fill(201, 131, 11, 15, '#947452');
+	fill(211, 127, 2, 3, '#e0c060');
+	plate(184, 68, 52, 11, '#b83028');
+	write('STAFF', 187);
+	write('ONLY', 215);
 }
 
-//ropes, and the desk the tickets are torn at
+//ropes in front of the gate, and the stand the tickets are torn at
 function paintDesk(context) {
-	for (const x of [260, 276]) {
-		rect(context, x, 138, 2, 22, '#d0b058');
-		ellipse(context, x + 1, 137, 2, 2, '#f0dc90');
-		rect(context, x - 2, 159, 6, 2, '#a08440');
+	const fill = painter(context, at),
+		stand = { left: 316, right: 330, high: 28, far: back - 4, near: back - 16 },
+		[discX, discY] = at(325, 15, 16).map(Math.round);
+
+	for (const along of [270, 292]) {
+		const [x, y] = at(along + 1, 25, 8).map(Math.round);
+		fill(along, 0, 2.4, 24, '#d0b058', 8);
+		fill(along - 2, 0, 6.4, 2, '#a08440', 8);
+		ellipse(context, x, y, 2, 2, '#f0dc90');
 	}
 
-	track(context, [[262, 141], [265, 146], [269, 148], [273, 146], [276, 141]], '#a82838', 2);
+	track(context, [[271, 22], [276, 18], [281, 16.5], [286, 18], [293, 22]].map(([along, up]) => at(along, up, 8)), '#a82838', 2);
+	paintBox(context, view, stand, { top: '#c8ccd4', side: '#6078a0', front: '#3c4c74' });
+	ellipse(context, discX, discY, 5, 5, '#f0c830');
+	smallLettering(context, '2', discX - 1, discY - 2, '#202838');
+}
 
-	rect(context, 299, 137, 21, 24, '#3c4c74');
-	rect(context, 299, 137, 1, 24, '#6078a0');
-	rect(context, 297, 134, 23, 3, '#c8ccd4');
-	rect(context, 299, 158, 21, 3, '#20283c');
-	ellipse(context, 310, 147, 6, 6, '#f0c830');
-	smallLettering(context, '2', 309, 145, '#202838');
-	polygon(context, [302, 131, 310, 131, 311, 134, 301, 134], '#f8f8f0');
-	rect(context, 314, 127, 4, 7, '#48545c');
+//the hood over the end of the belt, into which the bags go
+function paintHood(context) {
+	paintBox(context, view, hood, { top: '#787c84', side: '#14161a', front: '#484c54' });
 }
 
 //bags on the belt, the light of the detector, and the man who missed his flight and will miss the next one
 function paintLife(context, time) {
-	clipped(context, [[217, 118, 29, 18]], () => {
-		for (const [index, [wide, tall, color]] of [[10, 8, '#8c5430'], [8, 11, '#3c6c5c'], [12, 7, '#5c5c88']].entries()) {
-			const x = Math.round(206 + (time / 160 + index * 26) % 78);
-			rect(context, x, 135 - tall, wide, tall, color);
-			rect(context, x, 135 - tall, wide, 1, '#ffffff50');
-			rect(context, x + wide / 2 - 2, 133 - tall, 4, 1, '#202020');
-			rect(context, x + wide - 3, 138 - tall, 2, 3, '#f4f0e0');
-		}
-	});
-	for (let strip = 0; strip < 4; strip++)
-		rect(context, 245 + strip * 3, 121, 2, 14 + Math.floor(time / 300 + strip) % 2, '#303438');
+	const fill = painter(context, onBench),
+		light = painter(context, at),
+		breath = Math.sin(time / 900) * 0.4 + 0.4;
 
-	rect(context, 283, 89, 4, 2, time % 1800 < 900 ? '#50f070' : '#208038');
+	for (const [index, [wide, tall, color]] of [[9, 8, '#8c5430'], [7, 10, '#3c6c5c'], [10, 7, '#5c5c88']].entries()) {
+		const along = 229 + (time / 260 + index * 9) % 27;
+		if (along + wide > 252)
+			continue;
 
-	const breath = Math.round(Math.sin(time / 900) * 0.8 + 0.5);
-	rect(context, 70, 133 - breath, 15, 6 + breath, '#5c7448');
-	rect(context, 74, 133 - breath, 1, 6 + breath, '#445834');
-	rect(context, 72, 135 - breath, 10, 2, '#e0b090');
-	rect(context, 84, 134, 11, 4, '#48485c');
-	rect(context, 93, 131, 3, 7, '#2c2018');
-	rect(context, 64, 133, 6, 5, '#e0b090');
-	rect(context, 62, 131, 8, 3, '#8c6c48');
-	rect(context, 66, 129, 6, 3, '#a88458');
+		polygon(context, [...at(along, 14 + tall, 13), ...at(along + wide, 14 + tall, 13), ...at(along + wide, 14, 13), ...at(along, 14, 13)],
+			color);
+
+		track(context, [at(along, 14 + tall, 13), at(along + wide, 14 + tall, 13)], '#ffffff50', 1);
+		track(context, [at(along, 14 + tall, 13), at(along, 14 + tall, 5)], '#ffffff30', 1);
+	}
+
+	paintHood(context);
+	for (let strip = 0; strip < 4; strip++) {
+		const out = 2 + strip * 4,
+			low = 16 + Math.floor(time / 300 + strip) % 2;
+
+		polygon(context, [...at(248, 35, out), ...at(248, 35, out + 2.6), ...at(248, low, out + 2.6), ...at(248, low, out)], '#3c4046');
+	}
+
+	light(267, 58, 2.2, 2.4, time % 1800 < 900 ? '#50f070' : '#208038');
+
+	fill(70, 133 - breath, 15, 6 + breath, '#5c7448');
+	fill(74, 133 - breath, 1, 6 + breath, '#445834');
+	fill(72, 135 - breath, 10, 2, '#e0b090');
+	fill(84, 134, 11, 4, '#48485c');
+	fill(93, 131, 3, 7, '#2c2018');
+	fill(64, 133, 6, 5, '#e0b090');
+	fill(62, 131, 8, 3, '#8c6c48');
+	fill(66, 129, 6, 3, '#a88458');
 	for (let sleep = 0; sleep < 2; sleep++) {
 		const rise = (time / 2600 + sleep / 2) % 1;
-		if (rise < 0.85)
-			smallLettering(context, 'Z', Math.round(62 + rise * 5 + Math.sin(rise * 9) * 2), Math.round(126 - rise * 18), '#584c44');
+		if (rise < 0.85) {
+			smallLettering(context, 'Z', ...onBench(62 + rise * 5 + Math.sin(rise * 9) * 2, 126 - rise * 18).map(Math.round), '#584c44');
+		}
 	}
 }
 
 //The light: the sun of the afternoon is low beyond the windows on the runway, off to the right. It comes in through them in two shafts
 //that slant down towards the camera and to the left and lie as bright panes on the floor, so that what stands in the hall is lit on its
-//top and its right and turned darker towards the camera. The round lamps under the ceiling light the travertine in pools, the signs
-//glow, and the far end of the jetty is bright with the day.
+//top and turned darker towards the camera. The round lamps under the ceiling light the travertine in pools, the signs
+//glow, and the gate at the far end is bright with the day.
 function paintBackground(context, width, height) {
-	//square on to the counter in the middle of the hall, under the departures board
+	//from the doors out, down the hall: the counter stands out of the wall under the departures board, the gate is at the far end
+	const fill = painter(context, onBoard),
+		wall = painter(context, at),
+		[signX, signY] = at(210, 73);
+
 	paintHall(context, width);
 	paintFloor(context, width, height);
+	paintSunlight(context);
 
 	for (const window of [leftWindow, rightWindow]) {
-		rect(context, window.x - 3, window.y - 3, window.width + 6, window.height + 6, '#4e4c56');
-		rect(context, window.x - 3, window.y - 3, window.width + 6, 1, '#8c8894');
-		rect(context, window.x + window.width + 2, window.y - 3, 1, window.height + 6, '#a49c98');
-		rect(context, window.x - 4, window.y + window.height + 3, window.width + 8, 2, '#f4e8cc');
-		rect(context, window.x - 4, window.y + window.height + 5, window.width + 8, 1, fade('#3a2c24', 0.4));
+		const { from, to, low, high: top } = window;
+		wall(from - 3, low - 3, to - from + 6, top - low + 6, '#4e4c56');
+		wall(to + 2, low - 3, 1, top - low + 6, '#a49c98');
+		wall(from - 4, low - 6, to - from + 8, 3, '#f4e8cc');
+		wall(from - 4, low - 7, to - from + 8, 1, fade('#3a2c24', 0.4));
 		paintField(context, window);
 	}
 
-	rect(context, 108, 18, 104, 38, '#44424e');
-	rect(context, 110, 20, 100, 34, '#1a1a22');
-	rect(context, 108, 18, 104, 1, '#8c8c98');
-	rect(context, 211, 18, 1, 38, '#8c8894');
-	rect(context, 108, 56, 104, 2, fade('#3a2c24', 0.35));
-	smallLettering(context, 'ODLETY', 114, 22, '#f8f8f0');
-	smallLettering(context, 'DEPARTURES', 166, 22, '#a8a8b8');
+	fill(108, 18, 104, 38, '#44424e');
+	fill(110, 20, 100, 34, '#1a1a22');
+	fill(108, 18, 104, 1, '#8c8c98');
+	fill(211, 18, 1, 38, '#8c8894');
+	fill(108, 56, 104, 2, fade('#3a2c24', 0.35));
+	smallLettering(context, 'ODLETY', ...onBoard(114, 22).map(Math.round), '#f8f8f0');
+	smallLettering(context, 'DEPARTURES', ...onBoard(163, 22).map(Math.round), '#a8a8b8');
 
 	paintDoors(context);
-	paintBooth(context, 30, 90, 1);
+	paintBoothBox(context, view, 24, back - 26);
 	paintWaiting(context);
 	paintGate(context);
-	glow(context, 206, 96, 30, 12, '#f05040', 0.35, 12);
-	paintSunlight(context);
+	glow(context, signX, signY, 30, 12, '#f05040', 0.35, 12);
+	paintSeats(context);
 	finish(context, width, height, { light: '#f8dcb0', shade: '#1e1a2c', tone: 0.18, vignette: 0.4, colors: 192 });
 }
 
-//travertine over a base of dark marble, darker under the slatted ceiling and lit in pools by its round lamps
+//travertine over a base of dark marble, lit in pools by the round lamps of the slatted ceiling
 function paintHall(context, width) {
-	const random = seeded(6);
-	blend(context, 0, 14, width, 124, ['#7a684e', '#9c8a6a', '#b4a27e', '#ac9a7a'], 16);
-	for (let row = 0; row < 9; row++) {
-		for (let x = -row % 2 * 12; x < width; x += 24) {
-			const y = 14 + row * 14,
-				tone = random();
+	const random = seeded(6),
+		fill = painter(context, at),
+		[from, to] = [-12, 372],
+		rows = 9,
+		course = (high - 12) / rows;
 
-			rect(context, x, y, 23, 13, tone < 0.5 ? fade('#fff4d8', tone * 0.3) : fade('#6a5638', (tone - 0.5) * 0.2));
-			rect(context, x + 23, y, 1, 13, fade('#5a4a34', 0.35));
-			rect(context, x, y + 13, 24, 1, fade('#5a4a34', 0.35));
-			rect(context, x, y, 23, 1, fade('#fff4d8', 0.15));
+	paintShaded(context, [0, 0, width, 0, ...at(to, high), ...at(from, high)], ['#3a2614', '#5a3c20'], 6);
+	for (const [out, color] of [[4, '#9c7446'], [10, '#86603a'], [18, '#9c7446'], [28, '#86603a'], [42, '#9c7446'], [60, '#86603a']])
+		track(context, [at(from, high, out), at(to + 60, high, out)], color, 1);
+
+	paintShaded(context, [...at(from, high), ...at(to, high), ...at(to, 12), ...at(from, 12)], ['#7a684e', '#9c8a6a', '#b4a27e', '#ac9a7a'], 16);
+	for (let row = 0; row < rows; row++) {
+		const up = 12 + row * course;
+		for (let along = from - row % 2 * 12; along < to; along += 24) {
+			const tone = random();
+			fill(along, up, 23, course - 1, tone < 0.5 ? fade('#fff4d8', tone * 0.3) : fade('#6a5638', (tone - 0.5) * 0.2));
+			fill(along + 23, up, 1, course, fade('#5a4a34', 0.35));
 			for (let vein = 0; vein < 3; vein++)
-				rect(context, x + random() * 15, y + 2 + random() * 10, 4 + random() * 5, 1, fade('#8a7654', 0.35));
+				fill(along + random() * 15, up + 2 + random() * 10, 4 + random() * 5, 1, fade('#8a7654', 0.35));
 		}
+
+		track(context, [at(from, up), at(to, up)], fade('#5a4a34', 0.35), 1);
 	}
 
-	for (let x = 20; x < width; x += 40)
-		glow(context, x, 14, 30, 56, '#ffe8b8', 0.7, 14);
+	for (let along = 40; along < to; along += 80) {
+		const [x, y] = at(along, high - 6);
+		glow(context, x, y, 30, 56, '#ffe8b8', 0.7, 14);
+	}
 
-	blend(context, 0, 138, width, 12, ['#6a544a', '#4a3832', '#3a2a26'], 8);
+	paintShaded(context, [...at(from, 12), ...at(to, 12), ...at(to, 0), ...at(from, 0)], ['#6a544a', '#4a3832', '#3a2a26'], 8);
 	for (let vein = 0; vein < 40; vein++)
-		rect(context, Math.floor(random() * width), 140 + Math.floor(random() * 8), 3 + Math.floor(random() * 6), 1, fade('#a8907c', 0.3));
-	rect(context, 0, 137, width, 1, '#f4e8cc');
-	rect(context, 0, 149, width, 1, '#2a1e1c');
+		fill(from + random() * (to - from), 2 + random() * 8, 3 + random() * 6, 1, fade('#a8907c', 0.3));
 
-	blend(context, 0, 0, width, 15, ['#3a2614', '#5a3c20'], 6);
-	for (let y = 0; y < 14; y += 3)
-		rect(context, 0, y, width, 2, y % 2 ? '#86603a' : '#9c7446');
-	rect(context, 0, 14, width, 1, '#2e1e10');
-	for (let x = 20; x < width; x += 40) {
-		glow(context, x, 9, 22, 10, '#fff0c0', 1, 12);
-		ellipse(context, x, 8, 9, 3, '#6c4c2c');
-		ellipse(context, x, 8, 7, 2, '#fff4d0');
-		ellipse(context, x, 8, 4, 1, '#fffcf0');
+	track(context, [at(from, 12), at(to, 12)], '#f4e8cc', 1);
+	track(context, [at(from, high), at(to, high)], '#2e1e10', 1);
+	for (let along = 200; along < to; along += 60) {
+		const [x, y] = at(along, high, 14).map(Math.round);
+		glow(context, x, y + 1, 22, 10, '#fff0c0', 1, 12);
+		ellipse(context, x, y, 8, 3, '#6c4c2c');
+		ellipse(context, x, y, 6, 2, '#fff4d0');
+		ellipse(context, x, y, 3, 1, '#fffcf0');
 	}
 }
 
-//polished terrazzo, in which everything stands once more upside down, fading the farther below
+//polished terrazzo, in which the windows and the counter stand once more, faintly
 function paintFloor(context, width, height) {
-	const random = seeded(16);
-	blend(context, 0, 150, width, height - 150, ['#c4b8a4', '#b0a492', '#988c7e', '#827868'], 16);
-	for (let chip = 0; chip < 500; chip++)
-		rect(context, random() * width, 150 + random() * 50, 1, 1, fade(['#f0e8d8', '#5c5448', '#a07858'][chip % 3], 0.5));
-	for (const y of [151, 158, 168, 182])
-		rect(context, 0, y, width, 1, fade('#4e4438', 0.3));
-	for (let x = -80; x < 400; x += 32)
-		track(context, [[160 + (x - 160) * 0.9, 151], [160 + (x - 160) * 1.3, 200]], fade('#4e4438', 0.3), 1);
+	const random = seeded(16),
+		foot = x => at(0)[1] + (at(352)[1] - at(0)[1]) * x / at(352)[0];
 
-	for (const [x, wide, color, tall] of [[16, 84, '#f8f4e8', 34], [220, 84, '#fff4dc', 34], [30, 28, '#c02020', 24], [124, 70, '#6a5a8a', 14],
-		[198, 16, '#7c5c40', 20], [262, 46, '#28385c', 26]]) {
-		for (let band = 0; band < 8; band++)
-			rect(context, x, 150 + band * tall / 8, wide, tall / 8, fade(color, 0.3 * (1 - band / 8) ** 2));
+	paintShaded(context, [...at(-12, 0), ...at(372, 0), width, height, 0, height], ['#c4b8a4', '#b0a492', '#988c7e', '#827868'], 16);
+	for (let chip = 0; chip < 600; chip++) {
+		const x = random() * width,
+			y = 138 + random() * 62;
+
+		if (y > foot(x))
+			rect(context, x, y, 1, 1, fade(['#f0e8d8', '#5c5448', '#a07858'][chip % 3], 0.5));
 	}
-}
 
-//the sun through the windows: a pale shaft from each, and on the floor its panes between the shadows of the bars
-function paintSunlight(context) {
-	const onFloor = (x, y) => [x - (150 - y) * 0.6, 150 + (150 - y) * 0.35];
-	for (const { x, y, width, height } of [leftWindow, rightWindow]) {
-		const right = x + width;
-		polygon(context, [x, y, right, y, right, y + height, ...onFloor(right, y + height), ...onFloor(right, y), ...onFloor(x, y)], fade('#f8e0b0', 0.12));
-		for (const [from, to] of [[0, 27], [29, 55], [57, width]]) {
-			polygon(context, [...onFloor(x + from, y + height), ...onFloor(x + to, y + height), ...onFloor(x + to, y), ...onFloor(x + from, y)],
-				fade('#ffe8b8', 0.45));
+	for (const out of [20, 48, 84, 128])
+		track(context, [at(-60, 0, out), at(420, 0, out)], fade('#4e4438', 0.3), 1);
+	for (let along = -24; along < 400; along += 36)
+		track(context, [at(along, 0), at(along, 0, 190)], fade('#4e4438', 0.3), 1);
+
+	track(context, [at(-12, 0), at(372, 0)], '#2a1e1c', 1);
+	for (const [from, to, color, reach] of [[28, 118, '#f8f4e8', 26], [238, 324, '#fff4dc', 26], [28, 54, '#c02020', 18], [196, 224, '#7c5c40', 14],
+		[268, 316, '#d8ecf8', 22]]) {
+		for (let band = 0; band < 6; band++) {
+			polygon(context, [...at(from, 0, band * reach / 6), ...at(to, 0, band * reach / 6), ...at(to, 0, (band + 1) * reach / 6),
+				...at(from, 0, (band + 1) * reach / 6)], fade(color, 0.26 * (1 - band / 6) ** 2));
 		}
 	}
 }
 
-//glass doors in the left wall, with the bus stop behind them
+//the sun through the windows: on the floor its panes between the shadows of the bars
+function paintSunlight(context) {
+	const lands = (along, up) => at(along - up * 0.5, 0, up * 0.45);
+	for (const { from, to, low, high: top } of [leftWindow, rightWindow]) {
+		const third = (to - from) / 3;
+		for (let part = 0; part < 3; part++) {
+			const left = from + part * third + 1.5,
+				right = left + third - 3;
+
+			polygon(context, [...lands(left, low), ...lands(right, low), ...lands(right, top), ...lands(left, top)], fade('#ffe8b8', 0.4));
+		}
+	}
+}
+
+//the glass doors out at the near end of the wall, with the bus stop behind them
 function paintDoors(context) {
-	paintShaded(context, [0, 44, 14, 60, 14, 150, 0, 166], ['#8a7c62', '#a49678'], 6, true);
-	polygon(context, [0, 60, 12, 73, 12, 151, 0, 166], '#50545c');
-	paintShaded(context, [0, 64, 10, 75, 10, 151, 0, 163], ['#d4e4ec', '#a8c4d4', '#8c9c9c'], 8);
-	polygon(context, [0, 108, 10, 109, 10, 136, 0, 141], '#c83028');
-	polygon(context, [0, 113, 10, 113, 10, 121, 0, 122], '#d8ecf4');
-	polygon(context, [0, 127, 10, 125, 10, 127, 0, 130], '#f0e8d0');
-	polygon(context, [0, 141, 10, 136, 10, 151, 0, 163], '#88888c');
-	track(context, [[5, 69], [5, 158]], '#50545c', 1);
-	rect(context, 3, 112, 1, 10, '#e8e8e8');
-	rect(context, 7, 112, 1, 9, '#e8e8e8');
-	polygon(context, [2, 80, 5, 83, 1, 120, 0, 118], fade('#ffffff', 0.3));
-	glow(context, 7, 52, 16, 10, '#a8c8ff', 0.4, 12);
-	rect(context, 0, 48, 14, 8, '#2858a0');
-	smallLettering(context, 'BUS', 1, 50, '#ffffff');
+	const fill = painter(context, at);
+	fill(-6, 0, 30, 82, '#50545c');
+	paintShaded(context, [...at(-6, 78), ...at(22, 78), ...at(22, 0), ...at(-6, 0)], ['#d4e4ec', '#a8c4d4', '#8c9c9c'], 8);
+	fill(-6, 12, 28, 30, '#c83028');
+	fill(-6, 28, 28, 9, '#d8ecf4');
+	fill(-6, 18, 28, 2, '#f0e8d0');
+	fill(-6, 0, 28, 12, '#88888c');
+	fill(9, 0, 2, 78, '#50545c');
+	fill(5, 30, 1.6, 12, '#e8e8e8');
+	fill(13.5, 30, 1.6, 12, '#e8e8e8');
+	polygon(context, [...at(1, 74), ...at(6, 74), ...at(2, 40), ...at(-1, 44)], fade('#ffffff', 0.3));
+	fill(0, 86, 24, 11, '#2858a0');
+	smallLettering(context, 'BUS', ...at(5, 95).map(Math.round), '#ffffff');
 }
 
 //the bench, the stand with the forms, and the belt with the scales
 function paintWaiting(context) {
-	rect(context, 62, 138, 35, 3, '#b87840');
-	rect(context, 62, 138, 35, 1, '#dca064');
-	for (const x of [65, 92])
-		rect(context, x, 141, 2, 11, '#484c54');
-	rect(context, 72, 143, 14, 9, '#7c3c34');
-	rect(context, 72, 143, 14, 1, '#a86050');
-	rect(context, 77, 142, 4, 1, '#202020');
+	const fill = painter(context, onForms),
+		scales = painter(context, onBelt),
+		grey = { top: '#686c74', side: '#34383e', front: '#484c54' };
 
-	rect(context, 105, 138, 2, 14, '#686c74');
-	rect(context, 101, 151, 10, 2, '#484c54');
-	rect(context, 97, 127, 18, 12, '#686c74');
+	for (const left of [57, 96])
+		paintBox(context, view, { left, right: left + 2.5, high: 13, far: back - 6, near: back - 16 }, grey);
+
+	paintBox(context, view, { left: 66, right: 82, high: 9, far: back - 6, near: back - 15 }, { top: '#a86050', side: '#5c2c28', front: '#7c3c34' });
+	paintBox(context, view, { left: 54, right: 100, low: 13, high: 15.5, far: back - 3, near: back - 18 },
+		{ top: '#dca064', side: '#8c5830', front: '#b87840' });
+
+	fill(105, 138, 2, 14, '#686c74');
+	fill(101, 151, 10, 2, '#484c54');
+	polygon(context, [...onForms(97, 127), ...onForms(97, 127, -8), ...onForms(97, 139, -8), ...onForms(97, 139)], '#484c54');
+	fill(97, 127, 18, 12, '#686c74');
 	for (const x of [99, 107]) {
-		rect(context, x, 126, 6, 10, '#f8f8f0');
-		rect(context, x + 1, 128, 4, 1, '#3858a0');
-		rect(context, x + 1, 130, 4, 1, '#a8a8a0');
-		rect(context, x + 1, 132, 3, 1, '#a8a8a0');
+		fill(x, 126, 6, 10, '#f8f8f0');
+		fill(x + 1, 128, 4, 1, '#3858a0');
+		fill(x + 1, 130, 4, 1, '#a8a8a0');
+		fill(x + 1, 132, 3, 1, '#a8a8a0');
 	}
 
-	rect(context, 97, 136, 18, 3, '#8c9098');
-	track(context, [[114, 130], [116, 133], [115, 137]], '#303030', 1);
+	fill(97, 136, 18, 3, '#8c9098');
+	track(context, [onForms(114, 130), onForms(116, 133), onForms(115, 137)], '#303030', 1);
 
-	rect(context, 243, 118, 15, 18, '#484c54');
-	rect(context, 245, 120, 12, 16, '#14161a');
-	rect(context, 217, 135, 41, 3, '#303438');
-	rect(context, 217, 138, 41, 12, '#a8acb0');
-	rect(context, 217, 138, 41, 1, '#d8dce0');
-	for (let x = 220; x < 258; x += 6)
-		rect(context, x, 136, 3, 1, '#606468');
-	rect(context, 230, 142, 14, 5, '#202428');
-	smallLettering(context, '23', 234, 142, '#50f070');
+	paintBox(context, view, { left: 224, right: 256, high: 14, far: back, near: back - 18 }, { top: '#303438', side: '#787c80', front: '#a8acb0' });
+	scales(217, 138, 41, 1, '#d8dce0');
+	scales(230, 141, 14, 6, '#202428');
+	smallLettering(context, '23', ...onBelt(233, 142).map(Math.round), '#50f070');
+	paintHood(context);
 }
 
-//a lit sign over the passage, the detector in it and the bright end of the jetty
+//a lit sign over the gate, the glass doors of the jetty set back in it, bright with the day
 function paintGate(context) {
-	rect(context, 258, 80, 54, 70, '#686a78');
-	rect(context, 310, 80, 2, 70, '#9c9aa4');
-	paintShaded(context, [260, 82, 285, 82, 285, 150, 260, 150], ['#222c4c', '#3a4a74'], 6, true);
-	paintShaded(context, [285, 82, 310, 82, 310, 150, 285, 150], ['#3a4a74', '#26304e'], 6, true);
-	paintShaded(context, [260, 82, 310, 82, 298, 96, 272, 96], ['#303c64', '#5a6c98'], 6);
-	paintShaded(context, [260, 150, 272, 128, 298, 128, 310, 150], ['#b4505a', '#8c3844', '#5c2430'], 8);
-	rect(context, 272, 96, 26, 32, '#6c80aa');
-	glow(context, 285, 114, 26, 24, '#f0f4ff', 0.7, 14);
-	rect(context, 277, 101, 16, 27, '#e8f2f8');
-	rect(context, 284, 101, 1, 27, '#7c90b4');
-	polygon(context, [277, 128, 293, 128, 300, 140, 270, 140], fade('#f0f4ff', 0.25));
+	const fill = painter(context, at),
+		hole = area(at, 268, 316, 0, 66),
+		[lightX, lightY] = at(292, 34),
+		[signX, signY] = at(273, 82).map(Math.round),
+		deep = -14;
 
-	rect(context, 266, 87, 38, 6, '#d8dce0');
-	rect(context, 266, 92, 5, 58, '#c0c4cc');
-	rect(context, 299, 92, 5, 58, '#c0c4cc');
-	rect(context, 270, 93, 1, 57, '#888c98');
-	rect(context, 303, 92, 1, 58, '#888c98');
+	fill(262, 0, 60, 72, '#686a78');
+	clipped(context, [[hole.x, hole.y, hole.width, hole.height]], () => {
+		paintShaded(context, [...at(240, 66, deep), ...at(316, 66, deep), ...at(316, 0, deep), ...at(240, 0, deep)],
+			['#f0f6fc', '#c8dcec', '#a4bcd4'], 8);
 
-	glow(context, 285, 75, 36, 14, '#f8d860', 0.5, 12);
-	rect(context, 264, 70, 42, 10, '#303038');
-	rect(context, 265, 71, 40, 8, '#f4cc38');
-	rect(context, 265, 71, 40, 1, '#fce890');
-	smallLettering(context, 'GATE', 269, 73, '#202028');
-	smallLettering(context, '2', 289, 73, '#202028');
-	track(context, [[296, 75], [301, 75]], '#202028', 1);
-	track(context, [[299, 73], [301, 75], [299, 77]], '#202028', 1);
+		for (const along of [280, 293, 306])
+			track(context, [at(along, 66, deep), at(along, 0, deep)], '#7c90b4', 1);
+
+		polygon(context, [...at(316, 66), ...at(316, 66, deep), ...at(316, 0, deep), ...at(316, 0)], '#3a4a74');
+		polygon(context, [...at(266, 0), ...at(318, 0), ...at(318, 0, deep), ...at(266, 0, deep)], '#8c3844');
+	});
+	glow(context, lightX, lightY, 22, 26, '#f0f4ff', 0.5, 14);
+	fill(266, 0, 3, 68, '#c0c4cc');
+	fill(315, 0, 3, 68, '#c0c4cc');
+	fill(266, 66, 52, 4, '#d8dce0');
+	polygon(context, [...at(268, 0), ...at(316, 0), ...at(316, 0, 16), ...at(268, 0, 16)], fade('#b4505a', 0.6));
+
+	glow(context, signX + 12, signY + 3, 30, 12, '#f8d860', 0.5, 12);
+	fill(268, 72, 48, 13, '#303038');
+	fill(269, 73, 46, 11, '#f4cc38');
+	smallLettering(context, 'GATE', signX, signY, '#202028');
+	smallLettering(context, '2', signX + 19, signY, '#202028');
+}
+
+//the row of seats near the camera, seen from behind, and the luggage trolley with somebody's suitcase beside them
+function paintSeats(context) {
+	const [left, top, right] = suitcase,
+		middle = Math.round((left + right) / 2),
+		[handle, bed] = trolley;
+
+	polygon(context, handle, '#8c9098');
+	track(context, [[handle[0], handle[1]], [handle[6], handle[7]]], '#d8dce0', 1);
+	rect(context, Math.round(handle[0]) - 1, Math.round(handle[1]), 6, 3, '#303438');
+	polygon(context, bed, '#686c74');
+	track(context, [[bed[0], bed[1]], [bed[2], bed[3]]], '#d8dce0', 1);
+	paintShaded(context, suitcase, ['#a86c3c', '#8c5430', '#6c3c20'], 6);
+	rect(context, Math.round(left), Math.round(top), Math.round(right - left), 2, '#c89058');
+	for (const strap of [0.25, 0.72])
+		rect(context, Math.round(left + (right - left) * strap), Math.round(top), 3, 40, '#4c2c18');
+
+	track(context, [[middle - 5, top], [middle - 4, top - 5], [middle + 4, top - 5], [middle + 5, top]], '#3c2414', 2);
+	rect(context, Math.round(right) - 9, Math.round(top) + 6, 5, 7, '#f4f0e0');
+	for (const seat of seats) {
+		paintShaded(context, seat, ['#f4a850', '#e08838', '#b86428'], 8);
+		track(context, [[seat[2], seat[3]], [seat[4], seat[5]]], '#fcd088', 1);
+		track(context, [[seat[6], seat[7]], [seat[8], seat[9]]], '#8c4c20', 1);
+	}
 }

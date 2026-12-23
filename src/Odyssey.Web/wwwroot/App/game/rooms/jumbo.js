@@ -1,20 +1,23 @@
 import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded } from '../../engine/paint.js';
-import { paintShaded } from '../view.js';
+import { paintInFront, paintShaded } from '../view.js';
 
 //the cabin of a jumbo is seen from its back, down to the bulkhead: ten seats across, three by each wall and four in the middle,
-//with an aisle on either side of the middle four. The rows of seats are given by the y of their feet, the windows by how far
-//along a side wall they are from the bulkhead (0-1). Across the cabin places are counted in seats from the middle;
-//an aisle is as wide as a seat.
+//with an aisle on either side of the middle four. The rows of seats are given by the y of their feet, and as they are as far from
+//each other, they close up towards the bulkhead; the windows are given by how far along a side wall they are from the bulkhead (0-1).
+//Across the cabin places are counted in seats from the middle; an aisle is as wide as a seat. The back of a seat reaches
+//to the neck of whoever sits in it, and a figure is drawn so that it fits a seat.
 const middle = 160,
 	farY = 110,
 	ceiling = 78, //the cabin is low: a little under five seats high
 	lockers = [1.3, 1.8, 2.5, 3.5, 5], //how many times nearer than the bulkhead the doors of the lockers begin
 	at = (side, along, up) => [middle + side * (40 + 120 * along), farY + 60 * along - up * (farY - ceiling + 96 * along)],
-	rows = [122, 136, 154, 190],
+	rows = [114, 117, 122, 128, 136, 154, 190],
 	windows = [0.14, 0.34, 0.54, 0.74],
 	seats = [-6, -5, -4, -2, -1, 0, 1, 3, 4, 5],
 	seat = y => (40 + 2 * (y - farY)) / 6,
 	across = (place, y) => Math.round(middle + place * seat(y)),
+	backTall = y => Math.round(seat(y) * 1.38),
+	figure = y => seat(y) / 19.4,
 	hairs = ['#3a2010', '#6a4a2a', '#c8a848', '#202020', '#a8a8a8'],
 	kinds = ['hat', 'headphones', 'bald', 'paper', 'sleeper'],
 	skin = '#d0986c';
@@ -31,9 +34,9 @@ export default {
 	background: paintBackground,
 	//the left aisle and Marinel's seat beside it
 	walkArea: [across(-3, farY), farY, across(-2, farY), farY, across(-2, 182), 182, 128, 182, 128, 199, across(-3, 199), 199],
-	scaling: { top: farY, topScale: 0.55, bottom: 199, bottomScale: 1.15 },
+	scaling: { top: farY, topScale: figure(farY), bottom: 199, bottomScale: figure(199) },
 	entries: {
-		start: { x: 111, y: 186, dir: 'N', sitting: true }
+		start: { x: 111, y: 188, dir: 'N', sitting: true }
 	},
 	objects: [
 		{
@@ -82,7 +85,7 @@ export default {
 				smokers.forEach(([y, place], smoker) => {
 					const wide = Math.round(seat(y)) - 2,
 						x = across(place, y) + 1 + Math.round(wide * 0.8),
-						top = y - Math.round(seat(y) * 0.95 + 4) - 2;
+						top = y - backTall(y) - 2;
 
 					rect(context, x, top, 1, 1, Math.floor(time / 700 + smoker) % 3 ? '#ff8030' : '#ffd060');
 					for (let i = 1; i < 9; i++) {
@@ -93,13 +96,14 @@ export default {
 			}
 		},
 		{
-			//the row Marinel sits in, seen from behind and so painted over him
+			//the backs of the seats in the row Marinel sits in, seen from behind and so in front of him
 			id: 'row',
 			x: 0,
-			y: 155,
+			y: 0,
 			width: 320,
-			height: 35,
-			draw: context => paintRow(context, rows[rows.length - 1], true)
+			height: 200,
+			baseline: 191,
+			picture: (context, width, height) => paintInFront(context, width, height, seats.map(nearBack), paintBackground)
 		},
 		{
 			id: 'smoke',
@@ -278,8 +282,11 @@ function paintBackground(context, width, height) {
 	polygon(context, [...overhead(1, 2.9, 21, 10.2), ...overhead(1, 3.1, 21, 10.2), ...overhead(1, 3.1, 21, 9.5), ...overhead(1, 2.9, 21, 9.5)],
 		'#5a1a14');
 
-	for (const y of rows.slice(0, -1))
-		paintRow(context, y);
+	for (const y of rows)
+		paintRow(context, y, y === rows[rows.length - 1]);
+
+	//a reading light is on over the right of the nearest row
+	glow(context, across(4.5, 190), 150, 26, 14, '#ffe8b0', 0.3, 10);
 
 	finish(context, width, height, { light: '#ffe4b8', shade: '#1c1426', tone: 0.18, vignette: 0.4, colors: 192 });
 }
@@ -331,10 +338,9 @@ function paintWindow(context, side, along, shade) {
 //a row of seat backs with their feet at the given y, and the heads of the passengers above them;
 //in Marinel's row the seat of the middle four by the left aisle is his
 //The seats are lit from above, so their backs darken towards their feet, and the far rows fade into the haze of the cabin.
-//The row painted over Marinel is drawn every frame, so it is shaded in plain rows of a ramp rather than with blend.
 function paintRow(context, y, marinels) {
 	const wide = Math.round(seat(y)) - 2,
-		tall = Math.round(seat(y) * 0.95 + 4),
+		tall = backTall(y),
 		head = Math.round(wide * 0.45),
 		random = seeded(y),
 		haze = Math.max(0, 154 - y) / 100,
@@ -382,6 +388,16 @@ function paintRow(context, y, marinels) {
 		rect(context, x + 3, y - Math.round(tall * 0.3), wide - 6, Math.round(tall * 0.12), '#18203e');
 		rect(context, x + 5, y - Math.round(tall * 0.3) - 1, Math.round(wide / 3), 2, '#d8d2c4');
 	}
+}
+
+//the back of a seat of the nearest row with its armrest, as a flat list
+function nearBack(place) {
+	const y = rows[rows.length - 1],
+		x = across(place, y),
+		right = x + Math.round(seat(y)) - 1,
+		top = y - backTall(y);
+
+	return [x, top, right, top, right, y, x, y];
 }
 
 function smokes(y, place) {
