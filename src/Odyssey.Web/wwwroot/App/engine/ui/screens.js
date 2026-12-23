@@ -6,7 +6,8 @@ import { colors } from './theme.js';
 const saveSlots = 8,
 	checkpointsPerPage = 10,
 	textSpeeds = [{ value: 'slow', name: 'Slow' }, { value: 'normal', name: 'Normal' }, { value: 'fast', name: 'Fast' }],
-	scaleModes = [{ value: 'integer', name: 'Sharp pixels' }, { value: 'fit', name: 'Fit window' }, { value: 'none', name: 'None' }],
+	scaleModes = [{ value: 'integer', name: 'Sharp pixels' }, { value: 'fit', name: 'Fit window' }, { value: 'none', name: 'None' },
+		{ value: '2x', name: '2x' }, { value: '3x', name: '3x' }],
 	volumes = [{ value: 0, name: 'Off' }, { value: 0.3, name: 'Quiet' }, { value: 0.6, name: 'Normal' }, { value: 1, name: 'Loud' }];
 
 export async function openTitleMenu(game) {

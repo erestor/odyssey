@@ -5,6 +5,9 @@ import { logicalHeight, logicalWidth } from './config.js';
 //aspect correction shows the game in the 4:3 shape of the original monitors
 const vgaPixelAspect = 1.2;
 
+//screen pixels per game pixel of the scale modes with a fixed size
+const fixedScales = { none: 1, '2x': 2, '3x': 3 };
+
 //owns the visible canvas and the low resolution back buffer that the game draws into
 export class Display {
 	constructor(container) {
@@ -43,10 +46,11 @@ export class Display {
 			aspect = this.aspectCorrection ? vgaPixelAspect : 1;
 
 		let scale = Math.min(availableWidth / this.width, availableHeight / (this.height * aspect));
-		if (this.scaleMode === 'none')
-			scale = Math.min(scale, 1); //one game pixel per screen pixel, smaller only when the window is too small
-		else if (this.scaleMode === 'integer' && scale >= 1)
-			scale = Math.floor(scale);
+		const fixed = fixedScales[this.scaleMode];
+		if (fixed && scale >= fixed)
+			scale = fixed;
+		else if (this.scaleMode !== 'fit' && scale >= 1)
+			scale = Math.floor(scale); //a window too small for the fixed size gets the largest whole multiple that fits
 
 		const width = Math.max(1, Math.round(this.width * scale)),
 			height = Math.max(1, Math.round(this.height * aspect * scale));
