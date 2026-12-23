@@ -137,6 +137,14 @@ describe('Actor', () => {
 		expect(actor.dir).toBe('N');
 	});
 
+	it('reset leaves whoever waits for a walk waiting', async () => {
+		const actor = create(), done = jasmine.createSpy('done');
+		actor.walk([{ x: 300, y: 100 }]).then(done);
+		actor.reset();
+		await Promise.resolve();
+		expect(done).not.toHaveBeenCalled();
+	});
+
 	it('face ignores unknown directions', () => {
 		const actor = create();
 		actor.face('E');

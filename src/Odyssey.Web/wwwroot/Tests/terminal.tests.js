@@ -42,7 +42,7 @@ describe('terminal', () => {
 			expect(terminal.text).toBe('iddq');
 		});
 
-		it('handle with a right click resolves null, as Escape does', () => {
+		it('handle with a right click resolves null', () => {
 			const terminal = open({ text: 'dir' });
 			terminal.handle({ type: 'click', button: 0, x: 10, y: 10 });
 			expect(closed).toBeFalse();

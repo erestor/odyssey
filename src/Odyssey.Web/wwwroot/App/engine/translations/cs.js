@@ -30,6 +30,7 @@ export default {
 	'Graphics': 'Grafika',
 	'Fullscreen': 'Celá obrazovka',
 	'Tap to type, hold to leave.': 'Klepnutím začneš psát, podržením odejdeš.',
+	'Right click to leave.': 'Pravým tlačítkem odejdeš.',
 	'Turn the device sideways for a bigger picture.': 'Otoč zařízení na šířku, obraz bude větší.',
 
 	'Nothing special about it.': 'Nic zvláštního.',

@@ -61,6 +61,8 @@ Frontend-specific instructions are in `src/Odyssey.Web/AGENTS.md`. The format of
 - `i18n.js` translates texts of the content's source language through catalogs keyed by the source text (game catalogs in
   `game/translations`, the engine's in `engine/translations`). Content and engine pass source texts; they are translated where they are shown
   (`game.say`, `game.choose`, labels, menus), never stored translated. The language is a setting offered only in the Settings opened from the title menu.
+- Escape always opens the pause menu, also during scripts, dialogs and the terminal (in a menu it goes back). Saving is disabled while a script runs,
+  as a running script is not part of `GameState`; loading or quitting drops the script for good.
 - `input.js` turns mouse, touch and keyboard into click and key events. On a touch screen a tap is a left click, a finger held still is a right click,
   and a drag shows the hover label for what is under the finger until it lifts and clicks there. Touch screens also get a menu button
   (they have no Escape key), the terminal types through a hidden text field that brings up the phone's keyboard, and scaling defaults to `fit`.

@@ -20,7 +20,7 @@ import { validateGame } from './validate.js';
 import { Cursor } from './ui/cursor.js';
 import { DialogChoices } from './ui/dialog-choices.js';
 import { iconHeight, iconWidth, InventoryPanel } from './ui/inventory.js';
-import { drawMenuButton, menuButtonContains } from './ui/menu.js';
+import { drawMenuButton, Menu, menuButtonContains } from './ui/menu.js';
 import { openCheckpointMenu, openGameOverMenu, openPauseMenu, openTitleMenu } from './ui/screens.js';
 import { Terminal } from './ui/terminal.js';
 import { colors } from './ui/theme.js';
@@ -396,6 +396,7 @@ export class Game {
 
 	closeAllOverlays() {
 		this.overlays = [];
+		this.input.stopTyping();
 	}
 
 	openInventory() {
@@ -451,7 +452,9 @@ export class Game {
 		if (event.type === 'key' && this.options.dev && this._handleDevKey(event.key))
 			return;
 
-		if (overlay)
+		if (event.type === 'key' && event.key === 'Escape' && this.mode === 'play' && !(overlay instanceof Menu))
+			this._openMenu();
+		else if (overlay)
 			overlay.handle(event);
 		else if (this.mode === 'play' && this.room) {
 			if (event.type === 'key')
@@ -479,19 +482,18 @@ export class Game {
 		return true;
 	}
 
+	//Escape opens the menu whatever is going on, over a scene, a dialog, the inventory or the terminal; in a menu it goes back
+	_openMenu() {
+		if (!this.room)
+			return;
+
+		this._stopIdle();
+		openPauseMenu(this);
+	}
+
 	_handleKey(key) {
 		if (key === '.' || key === ' ')
 			this.skipTexts();
-		else if (key === 'Escape') {
-			if (this._idle)
-				this._stopIdle();
-			else if (this.heldItem)
-				this.heldItem = null;
-			else if (this.busy)
-				this.skipTexts();
-			else
-				openPauseMenu(this);
-		}
 		else if ((key === 'i' || key === 'I') && !this.busy) {
 			this._stopIdle();
 			this.openInventory();

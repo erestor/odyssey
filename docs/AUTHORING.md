@@ -388,7 +388,7 @@ Change the source text and its catalog key together, otherwise the translation i
 | `await g.pickUp(objectId)` | pick up an object of the current room that has an `item` |
 | `await g.goTo(roomId, entry)` | fade to another room, or to a map with `g.goTo('map')`; right after a line it first waits until 2 seconds have passed since it ended |
 | `await g.dialog('hermit')`, `await g.choose(texts, { timeout, shuffle })` | dialog tree by id, or a single choice returning the index; with a timeout in milliseconds it returns -1 when the time runs out first, and a shrinking bar shows the time left. `{ shuffle: true }` shows the texts in random order and still returns the original index; give it to every choice with a right answer, so the answer is never in a fixed place. A number shuffles only that many first texts, so an exit such as "Never mind." stays last |
-| `await g.type({ lines, prompt, text, stopAt })` | a full screen computer to type on, such as a DOS prompt; resolves `{ text, entered }` on Enter, `{ text, entered: false }` as soon as the text matches one of `stopAt`, or `null` on Escape (a long press on touch screens). Its lines are shown untranslated |
+| `await g.type({ lines, prompt, text, stopAt })` | a full screen computer to type on, such as a DOS prompt; resolves `{ text, entered }` on Enter, `{ text, entered: false }` as soon as the text matches one of `stopAt`, or `null` on a right click (a long press on touch screens). Its lines are shown untranslated |
 | `await g.cutscene(async g => {})` | hides the cursor and inventory button while it runs |
 | `g.actor(id)`, `g.player`, `g.room`, `g.state` | direct access when needed |
 | `g.time` | milliseconds since the game started, for things that change on their own |

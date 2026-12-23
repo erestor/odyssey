@@ -83,7 +83,7 @@ export class InventoryPanel {
 	handle(event) {
 		const game = this.game;
 		if (event.type === 'key') {
-			if (['Escape', 'i', 'I'].includes(event.key))
+			if (event.key === 'i' || event.key === 'I')
 				this.close();
 
 			return;

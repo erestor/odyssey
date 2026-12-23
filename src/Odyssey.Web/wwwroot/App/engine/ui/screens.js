@@ -86,7 +86,8 @@ export function openGameOverMenu(game, text) {
 
 export function openPauseMenu(game) {
 	openSubmenu(game, 'Paused', [
-		{ label: 'Save game', action: async () => openSaveMenu(game, await game.storage.list()) },
+		//a script in progress is not saved, so a save in the middle of it could leave the story stuck
+		{ label: 'Save game', action: async () => openSaveMenu(game, await game.storage.list()), disabled: () => game.busy > 0 },
 		{ label: 'Load game', action: async () => openLoadMenu(game, await game.storage.list()) },
 		{ label: 'Settings', action: () => openSettingsMenu(game) },
 		{ label: 'Quit to title', action: () => game.quitToTitle() }

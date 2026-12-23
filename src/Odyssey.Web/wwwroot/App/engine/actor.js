@@ -35,7 +35,9 @@ export class Actor {
 		return this.visible && !!this.name;
 	}
 
+	//a script that waits for the actor to arrive belongs to the game that is over, and never goes on
 	reset() {
+		this._arrived = null;
 		this.restore(this.definition);
 	}
 
