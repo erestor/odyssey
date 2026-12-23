@@ -25,6 +25,8 @@ import { openCheckpointMenu, openGameOverMenu, openPauseMenu, openTitleMenu } fr
 import { Terminal } from './ui/terminal.js';
 import { colors } from './ui/theme.js';
 
+const pauseKeys = ['p', 'P', 'Pause'];
+
 const defaultMessages = {
 	look: ['Nothing special about it.', 'Just what it looks like.', 'Hmm. Interesting. Not really.'],
 	interact: ['I can\'t do anything with that.', 'That won\'t work.', 'Nope.'],
@@ -59,6 +61,7 @@ export class Game {
 		this.cursor = new Cursor(this);
 		this.text = null;
 		this.mode = 'loading';
+		this.paused = false;
 		this.state = null;
 		this.room = null;
 		this.actors = new Map(Object.entries(definition.actors ?? {}).map(([id, actor]) => [id, new Actor(id, actor)]));
@@ -418,10 +421,13 @@ export class Game {
 	}
 
 	_update(dt) {
-		this.time += dt;
 		for (const event of this.input.poll())
 			this._handleEvent(event);
 
+		if (this.paused)
+			return;
+
+		this.time += dt;
 		this._updateFade(dt);
 		this.overlays.forEach(overlay => overlay.update?.(dt));
 		if (this.mode !== 'play' || !this.room || this.overlays.some(overlay => overlay.pauses))
@@ -447,6 +453,9 @@ export class Game {
 	}
 
 	_handleEvent(event) {
+		if (this._handlePause(event))
+			return;
+
 		const overlay = this.overlays.at(-1);
 		this._postponeIdle();
 		if (event.type === 'key' && this.options.dev && this._handleDevKey(event.key))
@@ -462,6 +471,31 @@ export class Game {
 			else if (event.type === 'click')
 				this._handleClick(event);
 		}
+	}
+
+	//P or Pause freezes everything where it is, also in the middle of a line, a walk or a fade, and lets it go on again. Unlike the pause
+	//menu it stops the time and the sound. Meanwhile other input is ignored, except Escape, which goes on to open the menu
+	_handlePause(event) {
+		const key = event.type === 'key' ? event.key : null;
+		if (this.paused) {
+			if (pauseKeys.includes(key) || key === 'Escape')
+				this._setPaused(false);
+
+			return key !== 'Escape';
+		}
+
+		//on a terminal P is a letter to type
+		if (this.mode !== 'play' || !pauseKeys.includes(key) || (key !== 'Pause' && this.overlays.at(-1) instanceof Terminal))
+			return false;
+
+		this._setPaused(true);
+		return true;
+	}
+
+	_setPaused(paused) {
+		this.paused = paused;
+		this.music.setPaused(paused);
+		this.sounds.setPaused(paused);
 	}
 
 	//F9 opens the checkpoint menu, F10 completes the part of the story in progress by jumping to the next checkpoint
@@ -889,6 +923,9 @@ export class Game {
 			context.fillRect(0, 0, logicalWidth, logicalHeight);
 			context.globalAlpha = 1;
 		}
+		if (this.paused)
+			this.text.draw(context, this.t('Paused'), 4, 2, { color: colors.title, align: 'left' });
+
 		this.cursor.draw(context);
 		this.display.present();
 	}

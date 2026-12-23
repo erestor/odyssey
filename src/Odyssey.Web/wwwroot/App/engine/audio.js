@@ -3,6 +3,7 @@
 export class AudioOutput {
 	constructor() {
 		this.volume = 0;
+		this.paused = false;
 		this._context = null;
 		if (typeof window !== 'undefined' && window.AudioContext) {
 			const unlock = () => this._unlock();
@@ -18,6 +19,12 @@ export class AudioOutput {
 			this._master.gain.setTargetAtTime(volume, this._context.currentTime, 0.1);
 			this._updateRunning();
 		}
+	}
+
+	//a pause holds the sound where it is, to go on from there
+	setPaused(paused) {
+		this.paused = paused;
+		this._updateRunning();
 	}
 
 	_unlock() {
@@ -38,10 +45,10 @@ export class AudioOutput {
 		compressor.ratio.value = 4;
 	}
 
-	//runs the sound only while it can be heard: with some volume and with the page in view
+	//runs the sound only while it can be heard: with some volume, with the page in view and with the game not paused
 	_updateRunning() {
 		const context = this._context,
-			audible = this.volume > 0 && !document.hidden;
+			audible = this.volume > 0 && !document.hidden && !this.paused;
 
 		if (audible && context?.state === 'suspended')
 			context.resume();
