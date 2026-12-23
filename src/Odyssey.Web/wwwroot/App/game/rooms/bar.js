@@ -1,4 +1,5 @@
 import { ellipse, fade, finish, glow, polygon, rect, speckle, track } from '../../engine/paint.js';
+import { paintPerson } from '../people.js';
 import { area, boxFaces, camera, paintBox, paintInFront, paintShaded, paintShadows, smallLettering } from '../view.js';
 
 //the barman's shelf, in the order he pours it; Peter Lee gets looser with every glass
@@ -317,6 +318,15 @@ function paintFloor(context, width, height) {
 	speckle(context, 0, 150, width, 48, '#2a1a10', 160, 211);
 }
 
+const fighter = {
+	coat: '#1a1a1a',
+	pants: '#1a1a1a',
+	skin: '#f0d0a0',
+	hair: '#101010',
+	belt: '#f0e040',
+	poses: { strikes: { hands: [[-3, 9], [19, 15]] } }
+};
+
 //on the walls: a kung fu poster, a clock and two old photographs over the tables, darts, and the coats of the guests by the door
 function paintHangings(context) {
 	const [clockX, clockY] = back(-8, 62).map(Math.round),
@@ -325,12 +335,10 @@ function paintHangings(context) {
 	face(context, -78, -48, 32, 76, backZ, '#d8d0c0');
 	face(context, -76, -50, 34, 74, backZ, '#b01c1c');
 	face(context, -74, -52, 68, 72, backZ, '#f0e040');
-	face(context, -68, -60, 58, 66, backZ, '#f0d0a0');
-	face(context, -70, -58, 44, 58, backZ, '#1a1a1a');
-	face(context, -58, -52, 52, 55, backZ, '#1a1a1a');
-	face(context, -74, -69, 47, 50, backZ, '#1a1a1a');
-	face(context, -68, -64, 35, 44, backZ, '#1a1a1a');
-	face(context, -62, -54, 43, 46, backZ, '#1a1a1a');
+	const [fighterX, fighterY] = back(-64, 35),
+		[, fighterTop] = back(-64, 67);
+
+	paintPerson(context, fighterX, fighterY, fighterY - fighterTop, fighter, { pose: 'strikes' });
 	ellipse(context, clockX, clockY, 8, 8, '#a88838');
 	ellipse(context, clockX, clockY, 6, 6, '#e8e8d8');
 	for (const [left, low] of [[26, 47], [41, 50]]) {

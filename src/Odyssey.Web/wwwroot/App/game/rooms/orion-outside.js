@@ -1,7 +1,8 @@
 import { getGlyph } from '../../engine/font.js';
 import { blend, ellipse, fade, finish, glow, paintDots, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
-import { area, lettering, paintDuskCloud, paintOn, paintShaded, paintShadows, partPainter, shadeOn, stepAside } from '../view.js';
+import { paintPerson, strolled } from '../people.js';
+import { area, lettering, paintDuskCloud, paintOn, paintShaded, paintShadows, shadeOn, stepAside } from '../view.js';
 import { prices } from './exchange.js';
 
 //The two glass buildings stand along the street, which runs away to the right. Places are given from the left foot of the first one:
@@ -543,29 +544,45 @@ function paintPrices(context, time, g) {
 	}
 }
 
-//Somebody seen from the side, with his feet at the given place. He has a dir (1 or -1), colours for his coat, legs and hair,
-//a step (0 or 1, or null when he stands), how far aside he steps on the screen, and pieces of his own, painted last in the same measures.
-function paintSomebody(context, along, back, { dir, coat, legs = '#2c3040', hair, step = null, aside = 0 }, pieces = []) {
-	const [x, y] = at(along, back, -aside / scaleAt(along, back)).map(Math.round),
-		size = scaleAt(along, back) * 0.96,
-		stride = step === null ? 0 : step * 2 - 1,
-		piece = partPainter(context, x, y, dir, size, true);
-
-	[
-		[-3 - stride * 2, 21, 4, 20, legs],
-		[0 + stride * 2, 21, 4, 20, legs],
-		[-3 - stride * 2, 2, 6, 2, '#1c1818'],
-		[0 + stride * 2, 2, 6, 2, '#1c1818'],
-		[-4, 37, 9, 18, coat],
-		[-4, 37, 2, 18, '#00000028'],
-		[-3, 47, 7, 10, '#e0b090'],
-		[4, 43, 1, 2, '#e0b090'],
-		[-4, 48, 7, 3, hair],
-		[-4, 46, 3, 6, hair],
-		[2, 44, 1, 2, '#202028'],
-		...pieces
-	].forEach(part => piece(...part));
+//Somebody seen from the side, with his feet at the given place, who steps so far aside on the screen; the rest of his state is that of
+//paintPerson.
+function paintSomebody(context, along, back, look, { aside = 0, ...state }) {
+	const [x, y] = at(along, back, -aside / scaleAt(along, back));
+	paintPerson(context, x, y, 54 * scaleAt(along, back), look, state);
 }
+
+const cleaner = {
+		coat: '#e08830',
+		pants: '#3c5c8c',
+		hair: '#c03830',
+		cap: '#c03830',
+		top: 'sweater',
+		//how low on the pane his squeegee is
+		poses: { wipes: { frames: 17, side: true, hands: index => [[13, index - 7], null] } }
+	},
+	calls = {
+		side: true,
+		hands: [[8.6, 9.4], null],
+		paint: ({ line }) => {
+			line([[8, 10.4], [8.8, 4]], '#181c20', 2.2);
+			line([[8.8, 4], [9, -1]], '#181c20', 0.8);
+		}
+	},
+	broker = {
+		coat: '#34446c',
+		pants: '#283454',
+		hair: '#3c2c20',
+		top: 'jacket',
+		inner: '#f4f4f4',
+		tie: '#c83030',
+		poses: { calls, shouts: { ...calls, hands: [[8.6, 9.4], [19, 14]] } }
+	},
+	argues = { side: true, hands: [null, [18, 14.6]] },
+	investor = { coat: '#8c8474', pants: '#4c4840', hair: '#8c8c90', top: 'coat', briefcase: '#5c3820', cut: 'receding' },
+	losers = [
+		{ coat: '#6c3440', pants: '#2c2c38', hair: '#d8c070', top: 'jacket', briefcase: '#2c2420', poses: { argues } },
+		{ coat: '#3c5c50', pants: '#2c2c38', hair: '#2c2420', top: 'jacket', briefcase: '#2c2420', build: 'large', poses: { argues } }
+	];
 
 //the window cleaner, who finds a spot to wipe on every pane, though there has not been one since Monday
 function paintCleaner(context, time) {
@@ -583,8 +600,8 @@ function paintCleaner(context, time) {
 		paintOn(context, front, along - 2, along + 11, 64 - reach, 66, '#e4f4fc70');
 		rect(context, x - 6, y, 13, 2, '#282c34');
 	}
-	paintSomebody(context, along, -6, { dir: 1, coat: '#e08830', legs: '#3c5c8c', hair: '#c03830', step: walks ? Math.floor(time / 180) % 2 : null },
-		walks ? [[-1, 35, 3, 13, '#c87420']] : [[1, 37, 5, 4, '#c87420'], [4, 41 - reach / 4, 3, 6, '#c87420'], [4, 46 - reach / 4, 3, 5, '#e0b090']]);
+	paintSomebody(context, along, -6, cleaner,
+		{ dir: walks && round >= 3 ? 'W' : 'E', walk: walks ? strolled(time) : null, pose: walks ? null : 'wipes', index: walks ? null : reach });
 
 	if (!walks)
 		rect(context, x, y + 2, 1, 5, '#a0a4a8');
@@ -604,22 +621,13 @@ function paintBroker(context, time, g) {
 		along = out ? 216 + way * 84 : 300 - way * 84,
 		aside = stepAside('broker', g, ...at(along, -54).map(Math.round));
 
-	paintSomebody(context, along, -54,
-		{ aside, dir: out ? 1 : -1, coat: '#34446c', legs: '#283454', hair: '#3c2c20', step: walks ? Math.floor(time / 210) % 2 : null }, [
-			[3, 37, 2, 4, '#f4f4f4'],
-			[4, 36, 1, 8, '#c83030'],
-			[-2, 41, 3, 7, '#283454'],
-			[-2, 46, 4, 4, '#e0b090'],
-			[-1, 50, 3, 9, '#181c20'],
-			[0, 55, 1, 5, '#181c20'],
-			...shouts ? [[4, 41, 2, 2, '#802020'], [4, 34, 9, 3, '#34446c'], [12, 37, 3, 4, '#e0b090']] : [[walks ? 1 : 2, 33, 3, 10, '#283454']]
-		]);
+	paintSomebody(context, along, -54, broker,
+		{ aside, dir: out ? 'E' : 'W', walk: walks ? strolled(time) : null, pose: shouts ? 'shouts' : 'calls', talking: shouts, time });
 }
 
 //One man goes into the exchange with his briefcase. Later two come out, and they do not agree about what happened in there.
 function paintVisitors(context, time) {
 	const round = time % visitEvery,
-		step = Math.floor(time / 200) % 2,
 		entering = round / 5000,
 		leaving = (round - 15000) / 9000,
 		open = entering > 0.86 && entering < 1.2 || leaving > -0.08 && leaving < 0.12;
@@ -628,18 +636,14 @@ function paintVisitors(context, time) {
 		paintOn(context, front, 270, 289, 3, 63, '#2c2420');
 
 	if (entering < 1)
-		paintSomebody(context, 400 - 120 * entering, -14, { dir: -1, coat: '#8c8474', legs: '#4c4840', hair: '#8c8c90', step },
-			[[-1, 35, 3, 14, '#7c7464'], [-5, 22, 11, 8, '#5c3820'], [-1, 23, 3, 1, '#d8b050']]);
+		paintSomebody(context, 400 - 120 * entering, -14, investor, { dir: 'W', walk: strolled(time) });
 
 	if (leaving < 0 || leaving > 1)
 		return;
 
-	for (const [index, [coat, hair]] of [['#6c3440', '#d8c070'], ['#3c5c50', '#2c2420']].entries()) {
-		const argues = Math.floor(time / 700) % 2 === index,
-			turns = index === 0 && argues && leaving > 0.15;
-
-		paintSomebody(context, 280 + leaving * 130 - index * 17, -20 - index * 4, { dir: turns ? -1 : 1, coat, legs: '#2c2c38', hair, step },
-			argues ? [[3, 37, 8, 3, coat], [10, 40 + step, 3, 4, '#e0b090'], [4, 41, 1, 2, '#802020']]
-				: [[-1, 35, 3, 13, coat], [-4, 21, 9, 7, '#2c2420']]);
+	for (const [index, loser] of losers.entries()) {
+		const argues = Math.floor(time / 700) % 2 === index;
+		paintSomebody(context, 280 + leaving * 130 - index * 17, -20 - index * 4, loser,
+			{ dir: 'E', walk: strolled(time), pose: argues ? 'argues' : null });
 	}
 }

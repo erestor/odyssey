@@ -1,4 +1,5 @@
 import { ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
+import { paintPerson } from '../people.js';
 import { boxFaces, camera, paintBox, paintInFront, paintShaded, paintShadows, smallLettering } from '../view.js';
 
 const dontLook = g => g.say('receptionist', 'Please don\'t look at anything. Company policy.'),
@@ -462,39 +463,45 @@ function paintProgrammers(context, time, g) {
 	}
 }
 
+const coders = new Map(programmers.map(({ hair, skin, glasses }, index) => {
+	const look = open => ({
+		coat: ['#4c5870', '#5c4c5c', '#4c6058'][index],
+		top: 'sweater',
+		hair,
+		skin,
+		cut: ['tousled', 'short', 'long'][index],
+		wear: context => {
+			if (glasses) {
+				rect(context, 4.6, 5.4, 3, 2.4, '#b8e0f8');
+				rect(context, 8.4, 5.4, 3, 2.4, '#b8e0f8');
+			}
+			if (glasses && open) {
+				rect(context, 5.8, 6, 1, 1.4, '#202028');
+				rect(context, 9.4, 6, 1, 1.4, '#202028');
+			}
+			if (!open && !glasses) {
+				rect(context, 5, 5.4, 2.6, 2, skin);
+				rect(context, 8.4, 5.4, 2.6, 2, skin);
+			}
+			rect(context, 3.6, -1.4, 8.8, 1.2, '#24262c');
+			for (const ear of [2.2, 11.6])
+				rect(context, ear, 3.4, 2.2, 5, '#24262c');
+		}
+	});
+
+	return [programmers[index], { ...look(true), blinking: look(false) }];
+}));
+
 //one of them in his headphones, the top of his head so high above the floor, with his eyes open or shut; what of him is below
 //the top of the desk is not painted
 function paintProgrammer(context, programmer, high, awake) {
-	const { hair, skin, glasses } = programmer,
-		[seat, away] = seatOf(programmer),
+	const [seat, away] = seatOf(programmer),
 		size = view.scale(away, seat),
-		[x, foot] = view.spot(seat, 0, away).map(Math.round),
-		top = Math.round(foot - high * size),
-		part = (left, down, wide, tall, color) => rect(context, Math.round(x + left * size), Math.round(top + down * size),
-			Math.max(1, Math.round(wide * size)), Math.max(1, Math.round(tall * size)), color);
+		[x, foot] = view.spot(seat, 0, away),
+		look = coders.get(programmer);
 
-	context.save();
-	context.beginPath();
-	context.rect(x - 16, 0, 32, Math.round(view.spot(seat, bench.high, bench.far)[1]));
-	context.clip();
-	part(-10, 15, 20, 20, '#4c5870');
-	part(-10, 15, 20, 2, '#64708c');
-	part(-5, 0, 10, 15, skin);
-	part(-5, -1, 10, 4, hair);
-	part(-6, 1, 2, 7, hair);
-	part(4, 1, 2, 7, hair);
-	part(-7, 4, 2, 5, '#24262c');
-	part(5, 4, 2, 5, '#24262c');
-	part(-6, -2, 12, 1, '#24262c');
-	if (glasses)
-		part(-4, 5, 8, 3, '#b8e0f8');
-
-	if (awake) {
-		part(-3, 6, 1, 2, '#202028');
-		part(2, 6, 1, 2, '#202028');
-	}
-	part(-5, 9, 10, 6, `${programmer.glow}50`);
-	context.restore();
+	paintPerson(context, x, foot + (54 - high) * size, 54 * size, awake ? look : look.blinking,
+		{ low: view.spot(seat, bench.high, bench.far)[1], tint: `${programmer.glow}38` });
 }
 
 //four shelves of games along the right wall, each with a cover of its own, though hardly anybody has seen one this close

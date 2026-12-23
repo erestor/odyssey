@@ -1,5 +1,6 @@
 import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
-import { hallFloor, hallRoom, paintDome, paintHaze, paintVisitor, sideExit, visitorLooks } from '../invex.js';
+import { hallFloor, hallRoom, paintDome, paintHaze, sideExit, visitorLooks } from '../invex.js';
+import { paintPerson, walked } from '../people.js';
 import { area, lettering, paintOn, paintShaded, paintShadows, plane, shadeOn } from '../view.js';
 
 //the stand is seen from a little above, as one of many in the hall: its back wall runs away to the right
@@ -151,7 +152,7 @@ function paintCrowd(context) {
 	}
 
 	for (const [index, [x, y]] of [...people, [6, 140], [24, 136], [270, 132], [308, 134]].sort((a, b) => a[1] - b[1]).entries())
-		paintVisitor(context, x, y, 14 + (y - 106) * 0.7, visitorLooks[index * 5 % visitorLooks.length], 0, index % 3 ? 1 : -1);
+		paintPerson(context, x, y, 14 + (y - 106) * 0.7, visitorLooks[index * 5 % visitorLooks.length], { dir: 'EWNS'[index % 4] });
 }
 
 //white panels in frames of aluminium on a red carpet, the sign with its lamps above
@@ -369,7 +370,7 @@ function paintPassing(context, time) {
 			const dir = index % 2 ? 1 : -1,
 				way = (time * (0.016 + index * 0.0015) + index * 71) % 380 - 30;
 
-			paintVisitor(context, Math.round(dir > 0 ? way : 320 - way), 111 + index % 3, 19, look, Math.floor(time / 190 + index) % 2, dir);
+			paintPerson(context, dir > 0 ? way : 320 - way, 111 + index % 3, 19, look, { dir: dir > 0 ? 'E' : 'W', walk: walked(way + 30, 19) });
 		}
 	});
 }
@@ -423,22 +424,27 @@ function paintFight(context, time) {
 		rect(context, x + 9, y + 10, 4, 1, '#c08060');
 }
 
+const pulls = { side: true, lean: -0.14, hands: [[17.6, 23], [18.4, 22]] },
+	boys = [
+		{ build: 'child', top: 'sweater', cut: 'tousled', coat: '#d08030', hair: '#5a3018', pants: '#3a4a7a', poses: { pulls } },
+		{ build: 'child', top: 'tee', trim: '#f0e0a0', coat: '#408050', hair: '#d8b060', pants: '#5a5048', poses: { pulls } },
+		{ build: 'child', top: 'sweater', coat: '#a03a6a', hair: '#2a1c12', pants: '#2e3a5a' }
+	];
+
 //two boys who pull at one controller, while a third one plays
 function paintBoys(context, time) {
 	const tug = Math.round(Math.sin(time / 330) * 2),
 		[x, y] = [116 + tug, 133];
 
 	track(context, [[102, 139], [108, 145], [x - 1, y + 1]], '#1a1a1e', 1);
-	paintVisitor(context, x - 11, 152, 31, { coat: '#d08030', hair: '#5a3018', pants: '#3a4a7a' });
-	paintVisitor(context, x + 13, 151, 29, { coat: '#408050', hair: '#d8b060', pants: '#5a5048' }, 0, -1);
-	rect(context, x - 8, y, 7, 2, '#b86c24');
-	rect(context, x + 4, y, 7, 2, '#306840');
+	paintPerson(context, x - 8, 152, 33, boys[0], { dir: 'E', pose: 'pulls' });
+	paintPerson(context, x + 11, 151, 31, boys[1], { dir: 'W', pose: 'pulls' });
 	rect(context, x - 2, y - 1, 7, 4, '#101014');
 	rect(context, x - 1, y, 1, 1, '#8a8a90');
 	rect(context, x + 3, y, 1, 1, '#e03030');
 
-	//the third one sits on the carpet with his back to everybody
-	ellipse(context, 62, 152, 8, 5, '#2e3a5a');
-	rect(context, 56, 139, 12, 12, '#a03a6a');
-	ellipse(context, 62, 135 + Math.floor(time / 400) % 2, 4, 4, '#2a1c12');
+	//the third one sits on the carpet with his back to everybody and his legs crossed
+	ellipse(context, 57, 152, 5, 2, '#26304c');
+	ellipse(context, 67, 152, 5, 2, '#26304c');
+	paintPerson(context, 62, 165 + Math.floor(time / 400) % 2, 33, boys[2], { dir: 'N', low: 153 });
 }

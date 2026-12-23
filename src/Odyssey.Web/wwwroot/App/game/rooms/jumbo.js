@@ -1,4 +1,5 @@
 import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded } from '../../engine/paint.js';
+import { paintPerson } from '../people.js';
 import { paintInFront, paintShaded } from '../view.js';
 
 //the cabin of a jumbo is seen from its back, down to the bulkhead: ten seats across, three by each wall and four in the middle,
@@ -20,7 +21,28 @@ const middle = 160,
 	figure = y => seat(y) / 19.4,
 	hairs = ['#3a2010', '#6a4a2a', '#c8a848', '#202020', '#a8a8a8'],
 	kinds = ['hat', 'headphones', 'bald', 'paper', 'sleeper'],
-	skin = '#d0986c';
+	skin = '#d0986c',
+	//their looks, by the colour of the hair and the kind
+	passengers = Object.fromEntries([
+		['child', { coat: '#c85040', build: 'child', skin, hair: '#8a5a30', cut: 'tousled', poses: { holds: { hands: [[1, 14], [15, 14]] } } }],
+		...hairs.flatMap((hair, index) => ['plain', 'hat', 'headphones', 'bald', 'sleeper'].map(kind => [`${hair} ${kind}`, {
+			coat: ['#5a4a3a', '#4a5a4a', '#8a4a5a', '#3a3a4a', '#6a6a60'][index],
+			skin,
+			hair,
+			build: index === 2 ? 'woman' : 'man',
+			cut: kind === 'bald' ? 'bald' : index === 2 ? 'bob' : 'short',
+			hat: kind === 'hat' ? '#4a3c28' : undefined,
+			wear: context => {
+				if (kind !== 'headphones')
+					return;
+
+				rect(context, 3.4, -1.4, 9.2, 1.2, '#202020');
+				for (const ear of [2.2, 11.4])
+					rect(context, ear, 3.4, 2.4, 5, '#202020');
+			},
+			poses: { nods: { away: true, lean: 0.24, hands: [null, null] } }
+		}]))
+	]);
 
 //how far the shade of each window is pulled down (0-1), on the left and on the right,
 //and the passengers who smoke, by the row and the place of their seats
@@ -355,7 +377,7 @@ function paintRow(context, y, marinels) {
 			kind = y === 154 && place === 4 ? 'child' : kinds[Math.floor(random() * 12)];
 
 		if (taken && !(marinels && place === -2))
-			paintPassenger(context, x + Math.round((wide - head) / 2), y - tall, head, hair, smokes(y, place) ? undefined : kind, tint);
+			paintPassenger(context, x + Math.round((wide - head) / 2), y - tall, head, hair, smokes(y, place) ? undefined : kind, haze);
 
 		//the seat in two tones with a cloth over the headrest and an armrest
 		for (let row = 0; row < tall; row++)
@@ -409,50 +431,27 @@ function smokes(y, place) {
 	return false;
 }
 
-//the head of a passenger over the top of a seat back, from behind: x is the left of the head.
+//The head of a passenger over the top of a seat back, from behind: x is the left of the head, which is so many pixels wide.
 //Some wear a hat or headphones, are bald, hold up a newspaper or sleep leaning to the side; a child stands on the seat and looks back.
-//The light from above catches the tops of their heads, and tint fades the colours of the far rows into the haze.
-function paintPassenger(context, x, top, head, hair, kind, tint) {
-	const quarter = Math.ceil(head / 4),
-		face = tint(skin),
-		dark = tint('#202020'),
-		lit = fade('#fff0d0', 0.3);
+//haze fades the colours of the far rows, from 0 to 1.
+function paintPassenger(context, x, top, head, hair, kind, haze) {
+	const middle = x + head / 2,
+		//as tall as somebody whose head is so wide, with the chin at the top of the seat
+		tall = head * 6,
+		tint = haze ? fade('#b0a28c', haze) : null;
 
 	if (kind === 'child') {
-		const small = Math.max(3, Math.round(head * 0.8));
-		rect(context, x, top - small - 1, small, small + 1, face);
-		rect(context, x, top - small - 1, small, Math.ceil(small / 3), tint(hair));
-		rect(context, x, top - small - 1, small, 1, lit);
-		rect(context, x + 1, top - Math.ceil(small / 2), 1, 1, dark);
-		rect(context, x + small - 2, top - Math.ceil(small / 2), 1, 1, dark);
-		rect(context, x - 2, top - 1, 2, 1, face);
-		rect(context, x + small, top - 1, 2, 1, face);
+		paintPerson(context, middle, top + tall * 0.6, tall * 0.76, passengers.child, { pose: 'holds', low: top + 1, tint });
 		return;
 	}
 
 	if (kind === 'paper') {
-		rect(context, x - Math.round(head / 2), top - head - 1, head * 2, head, tint('#ece6d6'));
-		for (let line = 2; line < head - 1; line += 2)
-			rect(context, x - Math.round(head / 2) + 1, top - head - 1 + line, head * 2 - 2, 1, tint('#a8a294'));
-	}
-	else if (kind === 'sleeper') {
-		x += Math.round(head * 0.6);
-		top += Math.round(head * 0.3);
+		rect(context, x - Math.round(head / 2), top - head - 2, head * 2, head + 2, toward('#ece6d6', '#b0a28c', haze));
+		for (let line = 2; line < head; line += 2)
+			rect(context, x - Math.round(head / 2) + 1, top - head - 2 + line, head * 2 - 2, 1, toward('#a8a294', '#b0a28c', haze));
 	}
 
-	rect(context, x, top - head, head, head + 1, kind === 'bald' ? face : tint(hair));
-	rect(context, x + 1, top - quarter, head - 2, quarter, face);
-	rect(context, x, top - head, head, 1, lit);
-	if (kind === 'bald')
-		rect(context, x, top - quarter * 2, head, quarter, tint(hair));
-	else if (kind === 'hat') {
-		rect(context, x, top - head - quarter, head, quarter + 1, tint('#4a3c28'));
-		rect(context, x, top - head - quarter, head, 1, lit);
-		rect(context, x - 1, top - head + 1, head + 2, 1, tint('#3a3020'));
-	}
-	else if (kind === 'headphones') {
-		rect(context, x, top - head - 1, head, 1, dark);
-		rect(context, x - 1, top - quarter * 3, 1, quarter + 1, dark);
-		rect(context, x + head, top - quarter * 3, 1, quarter + 1, dark);
-	}
+	const asleep = kind === 'sleeper';
+	paintPerson(context, middle, top + tall * 0.76, tall, passengers[`${hair} ${kind}`] ?? passengers[`${hair} plain`],
+		{ dir: 'N', pose: asleep ? 'nods' : null, low: top + 1, tint });
 }

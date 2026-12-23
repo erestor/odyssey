@@ -1,6 +1,7 @@
 import { ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { castShadow, groundRoom, jungleExit, paintForest, paintHaze, paintHazySky, paintPalm, paintTrodden } from '../brazil.js';
 import { pointAt } from '../maps.js';
+import { paintPerson } from '../people.js';
 import { boxFaces, camera, oval, paintBox, paintInFront, paintShaded, paintShadows, partPainter, passers } from '../view.js';
 
 const far = 80, //the foot of the forest behind the town
@@ -31,8 +32,8 @@ const crates = [
 
 //the people of the market, who pass in front of the stalls
 const shoppers = [
-	{ speed: 0.02, period: 19000, offset: 2000, dir: 1, coat: '#c87040', hat: '#d8c070', skin: '#b07848', basket: '#e8a030' },
-	{ speed: 0.028, period: 27000, offset: 12000, dir: -1, coat: '#4a6ac8', skin: '#b07848', basket: '#58a040' },
+	{ speed: 0.02, period: 19000, offset: 2000, dir: 1, coat: '#c87040', rolled: true, hat: '#d8c070', skin: '#b07848', basket: '#e8a030' },
+	{ speed: 0.028, period: 27000, offset: 12000, dir: -1, coat: '#4a6ac8', build: 'woman', skirt: true, cut: 'bun', skin: '#b07848', basket: '#58a040' },
 	{ speed: 0.017, period: 37000, offset: 20000, dir: -1, coat: '#e0e0d0', hat: '#d8c070', skin: '#b07848', basket: '#c84838' }
 ];
 
@@ -682,47 +683,51 @@ function paintBasket(context) {
 		rect(context, x + out, y + Math.round(tall * Math.sqrt(1 - out * out / (wide * wide))) - 1, 1, 2, out < 0 ? '#e0b46c' : '#a87838');
 }
 
-//a seller from the waist up, in front of the dark of the stall
-function paintSeller(context, x, skin, hair, shirt, shade) {
-	rect(context, x - 7, 110, 14, 18, shirt);
-	rect(context, x + 4, 110, 3, 18, shade);
-	rect(context, x - 9, 111, 3, 11, shirt);
-	rect(context, x - 9, 122, 3, 4, skin);
-	rect(context, x - 2, 108, 4, 3, skin);
-	rect(context, x - 4, 100, 8, 9, skin);
-	rect(context, x - 5, 99, 10, 3, hair);
-	for (const eye of [-2, 1])
-		rect(context, x + eye, 104, 1, 1, '#202020');
-	rect(context, x - 1, 107, 3, 1, '#00000050');
-}
+const apron = (context, color) => context.shape([[5, 16], [11, 16], [12.4, 22], [12.6, 32], [3.4, 32], [3.6, 22]], color),
+	sellers = [
+		{
+			coat: '#e85c68',
+			skin: '#a06c40',
+			hair: '#2c1c18',
+			build: 'woman',
+			cut: 'long',
+			top: 'blouse',
+			poses: { balances: { hands: [[1.6, 2], [14, 24]] } }
+		},
+		{ coat: '#e8ecec', skin: '#b07848', hair: '#3c3028', cap: '#3868a0', wear: context => apron(context, '#487c98') },
+		{
+			coat: '#f0e8e0',
+			skin: '#b8805c',
+			hair: '#1c1c1c',
+			moustache: true,
+			build: 'large',
+			wear: context => apron(context, '#d8b0a0'),
+			poses: {
+				//he fans the flies away
+				fans: {
+					frames: 6,
+					fps: 7,
+					hands: index => [null, [17 + Math.abs(index - 3) * 0.8, 15]],
+					paint: ({ fill }, index) => {
+						const x = 17 + Math.abs(index - 3) * 1.6;
+						fill([[x - 0.6, 14], [x + 1.4, 14], [x + 4.4, 5], [x - 3.6, 5]], '#d8c070');
+					}
+				}
+			}
+		}
+	];
 
 function paintSellers(context, time) {
-	//her hair is long, and the basket has never fallen yet
+	//the basket has never fallen yet
 	const sway = Math.round(Math.sin(time / 1300));
-	context.save();
-	context.translate(0, 9);
-	rect(context, 40, 101, 2, 9, '#2c1c18');
-	rect(context, 48, 101, 2, 9, '#2c1c18');
-	paintSeller(context, 45, '#a06c40', '#2c1c18', '#e85c68', '#c04050');
-	rect(context, 42, 110, 6, 2, '#f8e8c8');
+	paintPerson(context, 45, 157, 50, sellers[0], { pose: 'balances', time, low: 137 });
 	for (const [dx, color] of [[-5, '#f09428'], [-1, '#c83c38'], [3, '#98b838']])
-		rect(context, 45 + dx + sway, 93, 4, 3, color);
-	polygon(context, [38 + sway, 95, 52 + sway, 95, 50, 99, 40, 99], '#c0904c');
-	rect(context, 38 + sway, 95, 14, 1, '#e0b874');
-	context.restore();
+		ellipse(context, 47 + dx + sway, 103, 2, 2, color);
 
-	paintSeller(context, 223, '#b07848', '#3c3028', '#e8ecec', '#c0c8cc');
-	rect(context, 217, 98, 12, 3, '#3868a0');
-	rect(context, 216, 100, 14, 1, '#284c78');
-	rect(context, 219, 113, 8, 13, '#487c98');
-
-	paintSeller(context, 275, '#b8805c', '#1c1c1c', '#f0e8e0', '#ccc0b8');
-	rect(context, 272, 106, 7, 1, '#1c1c1c');
-	rect(context, 271, 113, 8, 13, '#d8b0a0');
-	rect(context, 273, 118, 3, 3, '#b84440');
-	const swing = Math.round(Math.sin(time / 170) * 4);
-	track(context, [[281, 113], [284, 116], [284 + swing / 2, 110]], '#b8805c', 2);
-	polygon(context, [283 + swing / 2, 110, 286 + swing / 2, 110, 290 + swing, 102, 280 + swing, 102], '#d8c070');
+	polygon(context, [38 + sway, 104, 52 + sway, 104, 50, 108, 40, 108], '#c0904c');
+	rect(context, 38 + sway, 104, 14, 1, '#e0b874');
+	paintPerson(context, 223, 149, 52, sellers[1], { time: time + 900, low: 128 });
+	paintPerson(context, 275, 149, 52, sellers[2], { pose: 'fans', time, low: 128 });
 }
 
 function paintLife(context, time) {

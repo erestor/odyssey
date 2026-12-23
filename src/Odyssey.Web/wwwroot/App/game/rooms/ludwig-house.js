@@ -1,5 +1,6 @@
 import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
+import { paintPerson, strolled } from '../people.js';
 import { area, camera, paintBox, paintChimneySmoke, paintOn, paintShaded, shadeOn } from '../view.js';
 
 //The villa is seen from the road off the corner of its garden: the camera looks to the right along the street, so the fence, the kerb
@@ -545,6 +546,8 @@ function paintLife(context, time, g) {
 	}
 }
 
+const ludwigShape = { coat: '#8a5632', top: 'coat', build: 'large' };
+
 //he walks from one side of his bedroom to the other, getting ready for bed
 function paintSilhouette(context, time) {
 	const [right, , low] = bedroom,
@@ -554,8 +557,7 @@ function paintSilhouette(context, time) {
 		top = pane.y + 10;
 
 	clipped(context, [[pane.x + 1, pane.y + 3, pane.width - 2, pane.height - 5]], () => {
-		ellipse(context, x, top + 5, 3, 4, '#6a3c2099');
-		polygon(context, [x - 3, top + 8, x + 4, top + 8, x + 7, top + 13, x + 7, top + 30, x - 6, top + 30, x - 6, top + 13], '#6a3c2099');
+		paintPerson(context, x, top + 40, 40, ludwigShape, { dir: turn < 1 ? 'E' : 'W', walk: strolled(time, 0.4), tint: '#8a5632' });
 	});
 
 	paintBars(context, right, low, 32, 42, true);

@@ -1,7 +1,8 @@
 import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
+import { paintPerson, strolled, walked } from '../people.js';
 import {
-	area, lettering, outline, paintDuskCloud, paintFigure, paintOn, paintShaded, paintShadows, partPainter, shadeOn, smallLettering,
+	area, lettering, outline, paintDuskCloud, paintOn, paintShaded, paintShadows, shadeOn, smallLettering,
 	stepAside
 } from '../view.js';
 
@@ -642,32 +643,45 @@ function paintGlass(context, time) {
 	}
 }
 
+const barman = {
+		coat: '#e8dcc0',
+		inner: '#54302c',
+		tie: '#c03030',
+		skin: '#d09468',
+		hair: '#2c1c18',
+		moustache: true,
+		poses: {
+			looks: { hands: [[0.6, 7.4], [12, 17]], paint: ({ fill }) => fill([[-2.4, 0.6], [2.6, 0.6], [1.8, 5.8], [-1.6, 5.8]], '#f4fcff') },
+			polishes: {
+				frames: 2,
+				fps: 5.5,
+				hands: index => [[2, 15.4], [4.6 + index * 1.6, 14.4]],
+				under: ({ fill }) => fill([[-0.6, 10.4], [4, 10.4], [3.4, 15.4], [0, 15.4]], '#f4fcff')
+			}
+		}
+	},
+	waiting = [
+		{ coat: '#4c6c94', top: 'coat' },
+		{ coat: '#8c5c44', top: 'coat', build: 'woman', cut: 'bob', skirt: true }
+	],
+	deliveryMan = {
+		coat: '#4c7c9c',
+		pants: '#34406c',
+		cap: '#3c5c3c',
+		rolled: true,
+		poses: {
+			pushes: { side: true, lean: 0.7, hands: [[18, 20.4], [18.6, 21.4]] },
+			wipes: { side: true, hands: [[11.6, 3.6], null], paint: ({ fill }) => fill([[10, 1.6], [13.4, 1.8], [13.6, 5], [10.4, 4.8]], '#f4f0e8') }
+		}
+	};
+
 //the barman behind the right window. He polishes a glass, and now and then holds it up to the light.
 function paintBarman(context, time) {
 	const looks = time % 9000 > 6800,
-		[x, y] = front(190, 43).map(Math.round),
-		rub = Math.floor(time / 180) % 2,
-		shirt = '#e8dcc0',
-		skin = '#d09468';
+		[x, y] = front(190, 43).map(Math.round);
 
 	//from his shoulders up, as the curtain hides the rest
-	rect(context, x - 5, y - 4, 11, 4, shirt);
-	rect(context, x - 2, y - 4, 5, 4, '#54302c');
-	rect(context, x, y - 4, 1, 2, '#c03030');
-	rect(context, x - 2, y - 11, 5, 7, skin);
-	rect(context, x - 2, y - 12, 5, 3, '#2c1c18');
-	rect(context, x + 2, y - 10, 1, 3, '#2c1c18');
-	rect(context, x - 2, y - 6, 3, 1, '#2c1c18');
-	if (looks) {
-		rect(context, x - 7, y - 6, 2, 5, shirt);
-		rect(context, x - 7, y - 8, 2, 2, skin);
-		rect(context, x - 8, y - 12, 4, 4, '#f4fcff');
-	}
-	else {
-		rect(context, x - 7, y - 3, 2, 3, shirt);
-		rect(context, x - 9, y - 6, 4, 4, '#f4fcff');
-		rect(context, x - 9 + rub * 2, y - 4, 2, 2, skin);
-	}
+	paintPerson(context, x, y + 30, 44, barman, { pose: looks ? 'looks' : 'polishes', time, low: y });
 }
 
 //a red and cream tram at the end of the lane. It comes, waits at the stop and goes on, the next one the other way.
@@ -715,8 +729,9 @@ function paintTram(context, time) {
 	rect(context, x - 2, y - 20, 5, 5, '#2860b8');
 	rect(context, x - 1, y - 18, 3, 1, '#f4f0e8');
 	if (round < 4600 || round > 15000) {
-		paintFigure(context, x - 5, y, 12, '#4c6c94');
-		paintFigure(context, x - 22 + Math.abs(Math.floor(time / 500) % 16 - 8), y + 1, 13, '#8c5c44');
+		paintPerson(context, x - 5, y, 14, waiting[0], { dir: 'W' });
+		const along = time / 500 % 16;
+		paintPerson(context, x - 22 + Math.abs(along - 8), y + 1, 14, waiting[1], { dir: along < 8 ? 'W' : 'E', walk: walked(along, 14) });
 	}
 }
 
@@ -741,9 +756,7 @@ function paintDelivery(context, time, g) {
 	const bent = round < 15500,
 		y = lane + stepAside('delivery', g, x, lane),
 		size = scaleAt(along, -50) * 1.08,
-		step = rolling || leaving ? Math.floor(time / 230) % 2 : 0,
-		//a piece of him, given for a man walking to the left
-		piece = partPainter(context, x, y, leaving ? -1 : 1, size, true);
+		walks = rolling || leaving;
 
 	if (bent) {
 		const radius = Math.round(8 * size),
@@ -752,34 +765,11 @@ function paintDelivery(context, time, g) {
 		paintBarrel(context, x - Math.round(17 * size) - (rolling ? 0 : 5), y - radius + sunk, radius, along / 9, y + 1);
 	}
 
-	piece(-4 + step * 2, 20, 4, 20, '#34406c');
-	piece(1 - step * 2, 20, 4, 20, '#2c3460');
-	piece(-5 + step * 2, 2, 5, 2, '#241c1c');
-	piece(-step * 2, 2, 5, 2, '#241c1c');
-	if (bent) {
-		piece(-4, 24, 8, 6, '#34406c');
-		piece(-7, 31, 9, 8, '#4c7c9c');
-		piece(-10, 34, 8, 8, '#4c7c9c');
-		piece(-13, 39, 7, 8, '#e0b090');
-		piece(-13, 42, 8, 4, '#3c5c3c');
-		piece(-15, 39, 2, 1, '#3c5c3c');
-		piece(-14 - step, 29, 6, 3, '#e0b090');
-		piece(-16 - step, 27, 4, 8, '#d0a080');
-		return;
-	}
-
-	piece(-4, 37, 8, 18, '#4c7c9c');
-	piece(-4, 28, 8, 12, '#34406c');
-	piece(-4, 46, 7, 9, '#e0b090');
-	piece(-4, 48, 8, 4, '#3c5c3c');
-	piece(-6, 45, 2, 1, '#3c5c3c');
-	if (!leaving && round % 1200 < 900) {
-		piece(-6, 38, 3, 3, '#4c7c9c');
-		piece(-7, 43, 2, 6, '#e0b090');
-		piece(-7, 45, 4, 2, '#f4f0e8');
-	}
-	else
-		piece(-2 + step * 2, 36, 3, 13, '#e0b090');
+	paintPerson(context, x, y, 52 * size, deliveryMan, {
+		dir: leaving ? 'E' : 'W',
+		walk: walks ? strolled(time, 0.8) : null,
+		pose: bent ? 'pushes' : !leaving && round % 1200 < 900 ? 'wipes' : null
+	});
 }
 
 //a barrel seen from its end, turning as it rolls; nothing of it shows below the given line

@@ -1,6 +1,7 @@
 import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
+import { paintPerson, strolled } from '../people.js';
 import {
-	outline, paintChimneySmoke, paintDuskCloud, paintFigure, paintOn, paintShaded, paintShadows, shadeOn, smallLettering
+	outline, paintChimneySmoke, paintDuskCloud, paintOn, paintShaded, paintShadows, shadeOn, smallLettering
 } from '../view.js';
 import { pointAt } from '../maps.js';
 
@@ -696,7 +697,7 @@ function paintLife(context, time) {
 		const z = 58 - walk * 30,
 			[x, y] = at(-5.8, z);
 
-		paintFigure(context, Math.round(x), Math.round(y), Math.round(170 * 1.75 / z), '#5a3a4a');
+		paintPerson(context, x, y, 170 * 1.75 / z, passer, { walk: strolled(time) });
 	}
 
 	paintSmoker(context, time);
@@ -729,18 +730,25 @@ function paintLife(context, time) {
 	}
 }
 
+const passer = { coat: '#5a3a4a', top: 'coat', build: 'woman', cut: 'bob', skirt: true },
+	smoker = {
+		coat: '#e0e0e0',
+		top: 'tee',
+		skin: '#d8a080',
+		hair: '#6a6a6a',
+		cut: 'receding',
+		poses: { draws: { hands: [[3.4, 11.4], [14, 21]] }, leans: { hands: [[-1, 17.6], [14, 21]] } }
+	};
+
 //the neighbour leans on the sill of an open window, and the cigarette glows when drawn on
 function paintSmoker(context, time) {
 	const [x, y] = rightFront(3, 7.5).map(Math.round),
 		drawing = time % 6000 < 1200;
 
 	rect(context, x - 4, y - 8, 9, 8, '#2a2a34');
-	rect(context, x - 4, y - 4, 8, 4, '#e0e0e0');
-	rect(context, x - 2, y - 9, 5, 5, '#d8a080');
-	rect(context, x - 2, y - 10, 5, 2, '#6a6a6a');
-	rect(context, x - 5, y - 1, 10, 2, '#d8a080');
-	rect(context, drawing ? x - 4 : x - 6, drawing ? y - 5 : y - 2, 2, 1, '#f0f0f0');
-	rect(context, drawing ? x - 5 : x - 7, drawing ? y - 5 : y - 2, 1, 1, drawing ? '#ff8030' : '#b05030');
+	paintPerson(context, x + 1, y + 18, 28, smoker, { pose: drawing ? 'draws' : 'leans', time, low: y + 1 });
+	rect(context, drawing ? x - 3 : x - 6, drawing ? y - 5 : y - 2, 2, 1, '#f0f0f0');
+	rect(context, drawing ? x - 4 : x - 7, drawing ? y - 5 : y - 2, 1, 1, drawing ? '#ff8030' : '#b05030');
 	if (!drawing) {
 		const age = time % 6000 / 6000;
 		rect(context, x - 7 - Math.round(age * 3), y - 4 - Math.round(age * 12), 2, 2, fade('#e0e0e0', 0.5 * (1 - age)));

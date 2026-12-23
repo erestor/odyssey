@@ -1,4 +1,5 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, track } from '../../engine/paint.js';
+import { paintPerson } from '../people.js';
 import { area, lettering, outline, paintOn, paintShaded, plane } from '../view.js';
 
 //the study is seen from a corner and from close to the desk, so that what lies on it can be told apart: the desk stands in front
@@ -234,6 +235,20 @@ function paintMaps(context) {
 		'#7a8a4e');
 }
 
+const sitter = {
+	coat: '#24306a',
+	inner: '#e8e8e0',
+	trim: '#d8b050',
+	top: 'uniform',
+	skin: '#e8c8a0',
+	hair: '#4a3020',
+	build: 'large',
+	wear: context => {
+		context.shape([[0, 2.6], [2.4, -1.4], [6, -3.6], [10, -3.6], [13.6, -1.4], [16, 2.6], [8, 1.4]], '#1a1a1a');
+		rect(context, 7.4, -2, 1.6, 2, '#c03028');
+	}
+};
+
 //the small fireplace with the clock on its mantel, under the portrait in a gilt frame
 function paintHearth(context) {
 	const [clockX, clockY] = left(0.115, 0.46);
@@ -255,10 +270,10 @@ function paintHearth(context) {
 	paintOn(context, left, 0.05, 0.19, 0.58, 0.86, '#b89440');
 	paintOn(context, left, 0.05, 0.055, 0.58, 0.86, '#f0d888');
 	paintOn(context, left, 0.065, 0.175, 0.6, 0.84, '#2e2620');
-	paintOn(context, left, 0.085, 0.155, 0.6, 0.72, '#24306a');
-	paintOn(context, left, 0.115, 0.125, 0.6, 0.72, '#e8e8e0');
-	paintOn(context, left, 0.105, 0.135, 0.72, 0.78, '#e8c8a0');
-	paintOn(context, left, 0.09, 0.15, 0.78, 0.8, '#1a1a1a');
+	const [chestX, frameLow] = left(0.12, 0.6),
+		[, hatTop] = left(0.12, 0.82);
+
+	paintPerson(context, chestX, hatTop + (frameLow - hatTop) * 2.3, (frameLow - hatTop) * 2.2, sitter, { low: frameLow });
 }
 
 //the open door to the terrace: the sky of the late afternoon, the sun just out of sight on the right with its path on the sea,

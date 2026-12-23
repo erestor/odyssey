@@ -49,6 +49,9 @@ Frontend-specific instructions are in `src/Odyssey.Web/AGENTS.md`. The format of
 - `room.js` holds no game state. Everything that changes lives in `GameState` (`state.js`): room, flags, inventory, actor positions, dialog progress.
   New state must go there, otherwise it is not saved.
   A room with `map: true` is a map: the player is not placed in it and clicks on its objects act without walking.
+- `costumes.js` gives an actor its animation frames, from a sprite sheet or as a figure painted by `figure.js`: a small skeleton (the walk is computed
+  from where the feet step), dressed by the `style` and `colors` of the costume. Frames are painted at the size they are shown in and cached.
+  The people painted into the rooms are the same figures, drawn by `paintPerson` in `game/people.js`; never build a person from rectangles.
 - `rules.js` holds the interface rules that need no screen (which handler a click runs, item combinations, available dialog options),
   so they can be tested. `validate.js` checks the references in the game content; `game.js` logs its problems at startup.
 - `idle.js` runs an idle action, a script the player's character starts on his own while the player does nothing. It does not block the game and

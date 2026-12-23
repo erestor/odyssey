@@ -1,5 +1,6 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintLineNumber, paintPuddles, paintTrolleybus, rain, trolleybusComing, trolleybusDistance, trolleybusEvery } from '../brno.js';
+import { paintPerson } from '../people.js';
 import { area, outline, paintChimneySmoke, paintDuskCloud, paintOn, paintShaded, paintShadows, shadeOn } from '../view.js';
 
 //Charvatská runs up to Slovanské náměstí, where it vanishes between the trees of the park. The houses on the left run along the street:
@@ -624,6 +625,8 @@ function drawTrolleybus(context, time) {
 		Math.max(3, Math.round(size * 0.64)), coming);
 }
 
+const neighbour = { coat: '#6a4a5a', skin: '#c89c88', hair: '#d0d0d8', build: 'woman', cut: 'bun' };
+
 //smoke, a game behind drawn curtains, a cat asleep among the geraniums, a neighbourly look from behind the lace, and sparrows on the gutter
 function paintLife(context, time, g) {
 	const [chimneyX, chimneyY] = row(0.77, 1 + pitch + 0.1, 0.28);
@@ -648,10 +651,10 @@ function paintLife(context, time, g) {
 
 	if (!atHome(g) && time % 8000 > 6200) {
 		paintOn(context, row, 0.49, 0.53, 0.21, 0.35, '#3a4460');
-		const [x, y] = row(0.505, 0.31).map(Math.round);
-		rect(context, x, y, 3, 4, '#c89c88');
-		rect(context, x, y - 2, 4, 2, '#d0d0d8');
-		rect(context, x + 1, y + 1, 1, 1, '#202020');
+		const [x, y] = row(0.508, 0.215),
+			[, top] = row(0.508, 0.335);
+
+		paintPerson(context, x, top + (y - top) * 3, (y - top) * 3, neighbour, { dir: 'W', low: y });
 	}
 
 	if (g.flag('raining'))

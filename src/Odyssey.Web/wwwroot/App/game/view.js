@@ -1,6 +1,7 @@
 import { blend, ellipse, fade, paintDots, polygon, rect, seeded } from '../engine/paint.js';
 import { createCanvas } from '../engine/canvas.js';
 import { getGlyph } from '../engine/font.js';
+import { paintPerson, paintSuitcase, walked } from './people.js';
 
 const lastSteps = new Map(), //of those who step aside, see stepAside
 	crossing = 360; //how far those who pass go from one side of the screen to the other, see passers
@@ -202,16 +203,6 @@ export function partPainter(context, x, y, dir = 1, size = 1, joined = false) {
 	};
 }
 
-//a small figure standing in the distance, as tall as given, with the feet at x, y
-export function paintFigure(context, x, y, tall, colour) {
-	const wide = Math.max(2, Math.round(tall / 3)),
-		head = Math.max(2, Math.round(tall / 5));
-
-	rect(context, x - wide / 2, y - tall + head, wide, Math.round((tall - head) * 0.55), colour);
-	rect(context, x - wide / 2, y - Math.round((tall - head) * 0.45), wide, Math.round((tall - head) * 0.45), '#2a2a3a');
-	rect(context, x - head / 2, y - tall, head, head, '#e0b090');
-}
-
 //the sky of the late afternoon over New York, from the top down to the horizon, for blend
 export const dusk = ['#3a5490', '#6a84bc', '#b8b4c4', '#f0c890', '#f8dca0'];
 
@@ -234,8 +225,8 @@ export function paintChimneySmoke(context, time, x, y, color, { period = 3600, a
 }
 
 //the area and the drawing of people who cross the screen now and then with their feet at the given height. Each walker has
-//a speed in pixels per millisecond, the period of one round, the offset it starts at, a dir (1 or -1), a coat and maybe a hat
-//and a bag, the colour of a suitcase pulled behind, or a basket, the colour of what is in it.
+//a speed in pixels per millisecond, the period of one round, the offset it starts at, a dir (1 or -1), the look of a person
+//(see people.js) and maybe a suitcase, the colour of the one he pulls behind him.
 //Where the screen is seen at an angle the lane is given instead of the height: either by its two ends, [x, y, size] each, where one
 //who walks to the right comes in and where he leaves, or as a function that turns how far along the lane he is (0-1) into
 //such a place. The size is that of the figure there, 1 for 50 pixels; between two ends it changes as it does in perspective.
@@ -262,7 +253,7 @@ export function passers(walkers, lane) {
 		draw: (context, time, g) => {
 			for (const [walker, x, y, size] of places(time)) {
 				const feet = Math.round(y);
-				paintPasser(context, Math.round(x), feet + stepAside(walker, g, Math.round(x), feet), walker, Math.floor(time / 200) % 2, size);
+				paintPasser(context, Math.round(x), feet + stepAside(walker, g, Math.round(x), feet), walker, time, size);
 			}
 		}
 	};
@@ -307,46 +298,13 @@ function walkerX(walker, time) {
 	return walker.dir > 0 ? distance - 20 : crossing - 20 - distance;
 }
 
-//somebody in a coat from the side, 50 tall at the size 1, walking where his dir says
-function paintPasser(context, x, feet, walker, step, size = 1) {
-	const skin = walker.skin ?? '#e0b090',
-		part = partPainter(context, walker.dir > 0 ? x : x + Math.round(9 * size), feet, walker.dir, size, size !== 1);
+//somebody 50 tall at the size 1, walking where his dir says
+function paintPasser(context, x, feet, walker, time, size = 1) {
+	const tall = 50 * size;
+	if (walker.suitcase)
+		paintSuitcase(context, x, feet, tall, walker.dir, walker.suitcase);
 
-	part(1 - step, 16, 3, 14, '#22222c');
-	part(5 + step, 16, 3, 14, '#2e2e3a');
-	part(1 - step, 2, 5, 2, '#18141a');
-	part(5 + step, 2, 5, 2, '#18141a');
-	part(0, 38, 9, 25, walker.coat);
-	part(0, 38, 2, 25, '#00000028');
-	part(3, 36, 3, 13, '#00000030');
-	part(3 + step, 24, 3, 3, skin);
-	part(6, 39, 2, 2, '#d8d0c0');
-	part(2, 48, 6, 10, skin);
-	part(8, 44, 1, 2, skin);
-	part(1, 48, 4, 7, walker.hair ?? '#4a3424');
-	part(2, 49, 6, 2, walker.hair ?? '#4a3424');
-	part(6, 45, 1, 2, '#202020');
-	if (walker.bag) {
-		part(-12, 20, 10, 18, walker.bag);
-		part(-12, 20, 10, 1, '#ffffff40');
-		part(-12, 13, 10, 1, '#00000040');
-		part(-11, 2, 2, 2, '#18141a');
-		part(-5, 2, 2, 2, '#18141a');
-		part(-3, 25, 5, 1, '#404448');
-	}
-
-	if (walker.basket) {
-		part(2 + step, 18, 8, 5, '#a87c44');
-		part(2 + step, 18, 8, 1, '#d0a464');
-		part(3 + step, 20, 6, 3, walker.basket);
-		part(2 + step, 23, 1, 4, '#80582c');
-		part(9 + step, 23, 1, 4, '#80582c');
-	}
-
-	if (walker.hat) {
-		part(1, 51, 8, 4, walker.hat);
-		part(0, 48, 11, 1, walker.hat);
-	}
+	paintPerson(context, x, feet, tall, walker, { dir: walker.dir > 0 ? 'E' : 'W', walk: walked((time + walker.offset) * walker.speed, 50) });
 }
 
 //a wall whose things were laid out flat, 320 wide with the floor at the given height, seen at an angle instead:

@@ -1,5 +1,6 @@
 import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintTrolleybus, rain, sideExit, streetRoom, trolleybusComing, trolleybusDistance, trolleybusEvery } from '../brno.js';
+import { paintPerson, strolled } from '../people.js';
 import { outline, paintDuskCloud, paintOn, paintShaded, paintShadows, plane, shadeOn } from '../view.js';
 
 //Slovanské náměstí with the park and the grammar school. Haquel hides in a pile of leaves once Marinel has read his note,
@@ -586,6 +587,19 @@ function paintPile(context, time) {
 	rect(context, 254, 163, 4, 3, '#5a4a3a');
 }
 
+const pensioner = {
+	coat: '#54606c',
+	top: 'coat',
+	pants: '#3c3834',
+	hair: '#d8d8d4',
+	beard: '#e8e8e8',
+	hat: '#6c6c60',
+	poses: {
+		rests: { side: true, hands: [[13.4, 24], [12, 24.6]] },
+		throws: { side: true, hands: [[20, 15], [12, 24.6]] }
+	}
+};
+
 //two benches, a pensioner who feeds the pigeons, a bin and a lamp
 function paintBenches(context, time) {
 	for (const x of [12, 46]) {
@@ -603,18 +617,7 @@ function paintBenches(context, time) {
 	}
 
 	const throwing = time % 4200 < 700;
-	rect(context, 20, 113, 7, 8, '#e0b090');
-	rect(context, 19, 112, 9, 3, '#6c6c60');
-	rect(context, 18, 115, 11, 1, '#54544a');
-	rect(context, 20, 118, 7, 2, '#e8e8e8');
-	rect(context, 24, 116, 1, 1, '#202020');
-	rect(context, 18, 121, 11, 16, '#54606c');
-	rect(context, 18, 121, 3, 16, '#444e58');
-	rect(context, 19, 136, 12, 3, '#3c3834');
-	rect(context, 28, 138, 3, 8, '#3c3834');
-	rect(context, 28, 145, 5, 2, '#201c1c');
-	polygon(context, throwing ? [25, 123, 28, 123, 36, 126, 35, 129] : [25, 123, 28, 123, 31, 133, 27, 133], '#606c78');
-	rect(context, throwing ? 35 : 28, throwing ? 126 : 132, 3, 3, '#e0b090');
+	paintPerson(context, 23, 147, 47, pensioner, { dir: 'E', sitting: true, pose: throwing ? 'throws' : 'rests', time });
 	rect(context, 23, 131, 5, 5, '#e8dcc0');
 	if (throwing) {
 		for (const crumb of [0, 1, 2])
@@ -631,15 +634,21 @@ function paintBenches(context, time) {
 	rect(context, 3, 75, 6, 2, '#34403c');
 }
 
+const children = [
+	{ coat: '#c83838', hair: '#6c4020', cut: 'tousled' },
+	{ coat: '#3868b0', hair: '#d0a850' },
+	{ coat: '#e0b030', hair: '#2c2018', cut: 'bob' }
+].map(look => ({ ...look, build: 'child', pants: '#30384c' }));
+
 //what moves here: children with a ball, a dog, pigeons that fly up from the trolleybus, and falling leaves
 function paintLife(context, time) {
 	const bounce = Math.abs(Math.sin(time / 420)),
 		kick = time / 2600 % 2,
 		ball = 226 + (kick < 1 ? kick : 2 - kick) * 18;
 
-	paintChild(context, 222, 107, '#c83838', '#6c4020', Math.floor(time / 200) % 2);
-	paintChild(context, 250, 106, '#3868b0', '#d0a850', Math.floor(time / 240) % 2);
-	paintChild(context, 236, 102, '#e0b030', '#2c2018', 0);
+	paintPerson(context, 222, 107, 19, children[0], { dir: 'E', walk: strolled(time, 0.7) });
+	paintPerson(context, 250, 106, 19, children[1], { dir: 'W', walk: strolled(time, 0.6) });
+	paintPerson(context, 236, 102, 18, children[2], { time });
 	ellipse(context, Math.round(ball), Math.round(105 - bounce * 7), 2, 2, '#f0f0f0');
 
 	//the dog jumps into the leaves and looks around
@@ -670,16 +679,6 @@ function paintLife(context, time) {
 
 		rect(context, Math.round(from + Math.sin(time / 600 + leaf) * 5 + fall * 0.12), Math.round(50 + fall), 2, 1 + Math.floor(time / 250 + leaf) % 2, autumn[leaf % 4]);
 	}
-}
-
-function paintChild(context, x, foot, coat, hair, step) {
-	rect(context, x - 2 - step, foot - 5, 2, 5, '#30384c');
-	rect(context, x + 1 + step, foot - 5, 2, 5, '#30384c');
-	rect(context, x - 3, foot - 12, 6, 7, coat);
-	rect(context, x - 4, foot - 11 - step, 1, 4, coat);
-	rect(context, x + 3, foot - 11 + step, 1, 4, coat);
-	rect(context, x - 2, foot - 17, 5, 5, '#e8b898');
-	rect(context, x - 2, foot - 18, 5, 2, hair);
 }
 
 //they are in the air for two seconds before and after it passes them, at the start of its way out and at the end of its way back

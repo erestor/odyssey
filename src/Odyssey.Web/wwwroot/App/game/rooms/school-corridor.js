@@ -1,6 +1,7 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, speckle, track } from '../../engine/paint.js';
+import { paintPerson, strolled } from '../people.js';
 import {
-	area, boxFaces, camera, outline, paintBox, paintInFront, paintOn, paintShaded, partPainter, shadeOn, smallLettering
+	area, boxFaces, camera, outline, paintBox, paintInFront, paintOn, paintShaded, shadeOn, smallLettering
 } from '../view.js';
 
 //The school corridor, seen from beside its windows at an angle: the long wall runs away to the right, with the stairs, informatics,
@@ -401,27 +402,20 @@ function paintBench(context) {
 	track(context, [[-4, 0], [-3, 4], [3, 4], [4, 0]].map(([right, up]) => view.spot(middle + right, high + up, near + 3)), '#70421c', 2);
 }
 
-//a pupil with his bag, seen from the side
-function paintPupil(context, x, y, dir, size, step, color) {
-	const part = partPainter(context, x, y, dir, size, true);
-	part(-3 - step, 18, 3, 16, '#2c3850');
-	part(1 + step, 18, 3, 16, '#384868');
-	part(-3 - step, 2, 5, 2, '#f0f0f0');
-	part(1 + step, 2, 5, 2, '#f0f0f0');
-	part(-4, 37, 8, 20, color);
-	part(-4, 37, 2, 20, '#00000028');
-	part(-1, 35, 3, 12, '#00000030');
-	part(-1 + step, 24, 3, 3, '#e0b090');
-	part(-3, 46, 6, 9, '#e0b090');
-	part(3, 43, 1, 2, '#e0b090');
-	part(-4, 47, 5, 6, '#4c3018');
-	part(-3, 48, 6, 2, '#4c3018');
-	part(2, 43, 1, 2, '#202020');
+//somebody behind frosted glass
+const shadow = { coat: '#8c8468' };
 
-	//the school bag
-	part(-8, 36, 4, 12, '#c89038');
-	part(-8, 36, 4, 1, '#e8b860');
-}
+//the pupils with their bags: one who leaves and one who comes
+const pupils = ['#4c70a8', '#b84c4c'].map((coat, index) => ({
+	coat,
+	pants: '#384868',
+	shoes: '#f0f0f0',
+	hair: '#4c3018',
+	top: 'sweater',
+	cut: index ? 'long' : 'tousled',
+	build: index ? 'woman' : 'man',
+	backpack: '#c89038'
+}));
 
 //where the pupil is, his size, how he is turned and how far away he is, so far along his way down the stairs, out of the recess
 //and off to the left
@@ -468,8 +462,12 @@ function paintLife(context, time, g) {
 	paintOnDoor(context, 'physics', 0.2, 0.8, 0.32, 0.53, '#e8dcb0');
 	for (const [speed, offset, tall] of [[2300, 0, 0.14], [3100, 2, 0.17]]) {
 		const along = 0.5 + Math.sin(time / speed + offset) * 0.2;
-		paintOnDoor(context, 'physics', along - 0.09, along + 0.09, 0.32, 0.32 + tall, '#8c8468');
-		paintOnDoor(context, 'physics', along - 0.045, along + 0.045, 0.32 + tall, 0.36 + tall, '#8c8468');
+		const [wall, from] = doors.physics,
+			[x, low] = wall(from + wide * along, 0.32 * 110),
+			[, high] = wall(from + wide * along, (0.36 + tall) * 110);
+
+		//only as much of him as fits into the pane
+		paintPerson(context, x, low + 20, (low - high) + 20, shadow, { low, tint: '#8c8468' });
 	}
 
 	//the monitors of informatics
@@ -485,8 +483,7 @@ function paintLife(context, time, g) {
 		const up = Math.floor(time / 16000) % 2,
 			[pupilX, pupilY, size, dir, away] = pupilAt(up ? 1 - walk : walk);
 
-		paintPupil(context, Math.round(pupilX), Math.round(pupilY), up ? -dir : dir, size * 0.98, Math.floor(time / 180) % 2,
-			up ? '#b84c4c' : '#4c70a8');
+		paintPerson(context, pupilX, pupilY, 50 * size, pupils[up], { dir: (up ? -dir : dir) > 0 ? 'E' : 'W', walk: strolled(time) });
 
 		//on the stairs he is behind the banister
 		if (away > flight.near)

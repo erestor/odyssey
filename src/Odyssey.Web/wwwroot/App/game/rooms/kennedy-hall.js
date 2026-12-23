@@ -1,4 +1,5 @@
 import { ellipse, fade, finish, glow, polygon, rect, track } from '../../engine/paint.js';
+import { paintPerson } from '../people.js';
 import { area, boxFaces, camera, paintBox, paintInFront, paintShaded, paintShadows } from '../view.js';
 
 const sun = '#fff0c0';
@@ -216,7 +217,6 @@ function arch(left, right, spring, top, away) {
 function paintWalls(context) {
 	const walls = [(low, high, color) => face(context, leftX, 230, low, high, backZ, color),
 			(low, high, color) => onSide(context, 120, backZ, low, high, color)],
-		[headX, headY] = back(-34, 79).map(Math.round),
 		[cornerX, cornerY] = back(leftX, ceiling).map(Math.round);
 
 	paintShaded(context, view.facing(leftX, 230, 0, ceiling, backZ), ['#ecd8ac', '#e2cca0', '#d0ba90', '#c2ac84'], 16, true);
@@ -264,12 +264,8 @@ function paintWalls(context) {
 	face(context, -50, -49, 52, 92, backZ, '#f0d878');
 	face(context, -48, -20, 54, 90, backZ, '#8a6a20');
 	face(context, -46.5, -21.5, 55.5, 88.5, backZ, '#3a4a5a');
-	face(context, -42, -26, 55.5, 73, backZ, '#2a2a3a');
-	face(context, -35.4, -32.6, 65, 73, backZ, '#f0f0f0');
-	ellipse(context, headX, headY, 5, 6, '#d8b090');
-	face(context, -31.4, -29.6, 75, 82, backZ, '#b88a6a');
-	face(context, -39, -29, 82.5, 85.5, backZ, '#c8c8c8');
-	face(context, -34.7, -33.3, 64, 71, backZ, '#c02020');
+	const [chestX, frameY] = back(-34, 55.5);
+	paintPerson(context, chestX, frameY + 62, 92, kennedy, { low: frameY });
 
 	face(context, 38, 58, 46, 74, backZ, '#2a2a2a');
 	face(context, 39.4, 56.6, 47.4, 72.6, backZ, '#c83030');
@@ -315,12 +311,49 @@ function paintCastShadows(context, width, height) {
 	], '#3a2a28', 0.35);
 }
 
+//what all of a statue is made of
+const marble = { coat: '#e0e0d8', pants: '#d4d4cc', skin: '#ecece4', hair: '#c4c4bc', shoes: '#c8c8c0', belt: '#a8a8a0', build: 'large' },
+	marbleKnight = {
+		...marble,
+		wear: context => {
+			//the helmet with its slit
+			context.shape([[3.6, 9], [3.4, 1], [6, -1.6], [10, -1.6], [12.6, 1], [12.4, 9], [8, 12]], '#dcdcd4');
+			rect(context, 4.4, 5, 7.2, 1.4, '#707068');
+			rect(context, 7.4, 6, 1.2, 5, '#8c8c84');
+		},
+		poses: {
+			stands: {
+				hands: [[-1, 25], [17, 7]],
+				paint: ({ fill, line }) => {
+					line([[17.6, 8], [19.6, -14]], '#f8f8f0', 1.8);
+					line([[14.6, 5.4], [20.6, 6]], '#b0b0a8', 1.4);
+					fill([[-6, 17], [4, 17], [4, 26], [-1, 33], [-6, 26]], '#d8d8d0');
+					line([[-1, 19], [-1, 30]], '#a8a8a0', 1);
+				}
+			}
+		}
+	},
+	marblePilot = {
+		...marble,
+		wear: context => {
+			context.shape([[2.6, 8], [2.6, 1], [5, -2.4], [11, -2.4], [13.4, 1], [13.4, 8], [11, 12], [5, 12]], '#dcdcd4');
+			context.shape([[4.4, 3.4], [11.6, 3.4], [12, 7], [10, 8.6], [6, 8.6], [4, 7]], '#80807a');
+		},
+		poses: {
+			stands: {
+				hands: [[0, 30], [20, 17]],
+				paint: ({ line }) => {
+					line([[19, 15.6], [27, 14.8]], '#c0c0b8', 2.4);
+					line([[20.4, 16], [20.8, 19.6]], '#a8a8a0', 1.8);
+				}
+			}
+		}
+	},
+	kennedy = { coat: '#2a2a3a', inner: '#f0f0f0', tie: '#c02020', top: 'jacket', skin: '#d8b090', hair: '#c8c8c8' };
+
 //two game heroes in marble on their plinths: a knight with his sword up and a shield, and a pilot with a helmet and a blaster
 function paintStatues(context) {
-	const on = (from, to, low, high, color) => face(context, from, to, low, high, 268, color),
-		size = view.scale(268, niches[0]),
-		head = (right, up, wide, tall, color) => ellipse(context, ...view.spot(right, up, 268).map(Math.round), Math.round(wide * size),
-			Math.round(tall * size), color),
+	const size = view.scale(268, niches[0]),
 		[knight, pilot] = niches;
 
 	for (const middle of niches) {
@@ -328,33 +361,10 @@ function paintStatues(context) {
 		face(context, middle - 12, middle + 12, 15, 16, 258, '#f8f8f0');
 		face(context, middle - 12, middle - 11, 0, 16, 258, '#d0d0c8');
 		face(context, middle - 7, middle + 7, 5, 10, 258, '#c8a848');
-		on(middle - 5, middle - 1, 16, 36, '#e8e8e0');
-		on(middle + 1, middle + 5, 16, 36, '#d0d0c8');
-		on(middle - 6, middle + 6, 34, 58, '#e8e8e0');
-		on(middle + 2.5, middle + 6, 34, 58, '#c8c8c0');
-		on(middle - 6, middle - 5, 34, 58, '#fcfcf4');
-		on(middle - 5, middle - 4, 16, 36, '#fcfcf4');
 	}
 
-	head(knight, 62.5, 4.5, 5.5, '#e8e8e0');
-	on(knight + 1.5, knight + 4.5, 58, 66, '#c8c8c0');
-	on(knight - 5.5, knight + 5.5, 65, 67.5, '#c8c8c0');
-	on(knight - 1, knight + 1, 67.5, 72, '#d8d8d0');
-	on(knight - 10, knight - 6, 44, 57, '#e8e8e0');
-	head(knight - 8, 44, 5, 7, '#d8d8d0');
-	head(knight - 8.6, 44.6, 3, 5, '#ecece4');
-	on(knight + 6, knight + 10, 53, 57, '#e8e8e0');
-	on(knight + 8, knight + 11, 55, 64, '#e8e8e0');
-	on(knight + 6.6, knight + 12.6, 63, 64.6, '#c8c8c0');
-	on(knight + 9, knight + 10.4, 64.6, 79, '#f8f8f0');
-
-	head(pilot, 63, 6, 7, '#e8e8e0');
-	on(pilot - 3.5, pilot + 5.5, 61, 65, '#a8a8a0');
-	on(pilot - 9.5, pilot - 6, 38, 57, '#e8e8e0');
-	on(pilot - 3, pilot, 38, 54, '#d0d0c8');
-	on(pilot + 6, pilot + 17, 51, 55, '#e8e8e0');
-	on(pilot + 15, pilot + 23, 53, 56, '#c8c8c0');
-	on(pilot + 16, pilot + 18.6, 49, 53, '#c8c8c0');
+	for (const [middle, statue] of [[knight, marbleKnight], [pilot, marblePilot]])
+		paintPerson(context, ...view.spot(middle, 16, 266), 54 * size, statue, { pose: 'stands', tint: '#e4e4dcb0' });
 }
 
 //the console table with its runner and candlesticks, the tall clock, and the fax on its marble stand

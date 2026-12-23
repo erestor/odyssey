@@ -1,4 +1,5 @@
 import { ellipse, fade, finish, glow, rect, speckle, track } from '../../engine/paint.js';
+import { paintPerson } from '../people.js';
 import { flatWall, outline, paintCornerRoom, paintShaded, paintShadows, plane, shadeOn, smallLettering } from '../view.js';
 
 //the guard room next to the cell: the guards sleep, Marinel's harmless things wait on the table, the weapons stay locked up
@@ -85,13 +86,10 @@ export default {
 	]
 };
 
-//the guards breathe, and a Z rises from each of them, one after the other
+//a Z rises from each of them, one after the other
 function paintSnore(context, time) {
-	const rise = Math.floor(time / 60) % 30,
-		breath = Math.sin(time / 900) > 0 ? 1 : 0;
+	const rise = Math.floor(time / 60) % 30;
 
-	seats.paint(context, 127, 119 - breath, 10, 1, '#3a4a7a');
-	seats.paint(context, 171, 118 - breath, 10, 1, '#3a4a7a');
 	for (const [x, offset] of [[134, 0], [180, 15]]) {
 		const y = 104 - (rise + offset) % 30;
 		seats.paint(context, x, y, 5, 1, '#f0f0f0');
@@ -171,16 +169,36 @@ function paintFloor(context) {
 	speckle(context, 14, 176, 30, 8, '#a8a8a0', 8, 63);
 }
 
+const prisoners = [
+		{ coat: '#c87830', pants: '#c87830', skin: '#d8b090', hair: '#2a2018', top: 'tee', cut: 'tousled' },
+		{ coat: '#c87830', pants: '#c87830', skin: '#8a6040', hair: '#1a1410', top: 'tee', cut: 'bald' }
+	],
+	//one guard has laid his head on his arms on the table, the other leans back with his feet on it and his cap over his eyes
+	guards = [
+		{ coat: '#2a3a6a', pants: '#1e2a4e', hair: '#5a3a1a', top: 'uniform', trim: '#c8a848', poses: { slumps: { side: true, lean: 0.95, hands: [[17, 12], [17.6, 13]] } } },
+		{
+			coat: '#2a3a6a',
+			pants: '#1e2a4e',
+			skin: '#c89070',
+			shoes: '#101010',
+			top: 'uniform',
+			trim: '#c8a848',
+			build: 'large',
+			poses: { tips: { side: true, lean: -0.3, feetUp: true, hands: [[12.6, 25], [13, 25.6]] } },
+			wear: context => {
+				context.shape([[3.4, 4], [4, 0], [7, -1.8], [11, -1], [12.8, 3], [12.6, 5]], '#1a2a4a');
+				context.shape([[10, 3.6], [15, 6.4], [14.6, 8], [10, 6.4]], '#101010');
+			}
+		}
+	];
+
 //the cells: round bars, the gap of the one that was filed through, and two prisoners in orange
 function paintCells(context) {
 	shadeOn(context, long, 0, 90 / 320, 0, 86 / 156, ['#1c1c1a', '#2a2a26', '#3a3a34'], 10, true);
 	wall.paint(context, 44, 70, 3, 86, '#44443e');
-	for (const [x, y, skin] of [[58, 112, '#d8b090'], [74, 118, '#8a6040']]) {
-		wall.paint(context, x, y, 9, 34, '#c87830');
-		wall.paint(context, x, y, 2, 34, '#a85e20');
-		wall.paint(context, x + 1, y - 8, 7, 8, skin);
-		wall.paint(context, x + 1, y - 9, 7, 3, '#2a2018');
-		wall.paint(context, x + 3, y + 8, 4, 3, '#f0f0e8');
+	for (const [index, x] of [60, 77].entries()) {
+		const [middle, foot] = wall.at(x, 155);
+		paintPerson(context, middle, foot, foot - wall.at(x, 104 + index * 5)[1], prisoners[index], { dir: index ? 'W' : 'S' });
 	}
 
 	wall.paint(context, 12, 138, 26, 4, '#6a6a5a');
@@ -203,14 +221,22 @@ function paintCells(context) {
 	wall.paint(context, 23, 70, 3, 6, '#1a1a1a');
 }
 
+//the faces on the wanted posters, by where they hang
+const wanted = {
+	100: { coat: '#4a5a4a', skin: '#d8b090', hair: '#2a2018', moustache: true },
+	112: { coat: '#5a3a3a', skin: '#8a6040', hair: '#101010', cut: 'bald' },
+	124: { coat: '#3a4a6a', skin: '#e0c0a0', hair: '#a84a20', cut: 'tousled' },
+	106: { coat: '#4a4a4a', skin: '#c89070', hair: '#5a5a5a', cut: 'receding', beard: '#6a6a6a' }
+};
+
 //the wanted board, the clock at ten past three, the duty roster and the rack of truncheons
 function paintBoard(context) {
 	wall.paint(context, 96, 56, 40, 34, '#6a4a2a');
 	wall.paint(context, 98, 58, 36, 30, '#b89868');
-	for (const [x, y, skin, hair] of [[100, 60, '#d8b090', '#2a2018'], [112, 60, '#8a6040', '#101010'], [124, 60, '#e0c0a0', '#a84a20'], [106, 75, '#c89070', '#5a5a5a']]) {
+	for (const [x, y] of [[100, 60], [112, 60], [124, 60], [106, 75]]) {
 		wall.paint(context, x, y, 9, 12, '#e8e0c8');
-		wall.paint(context, x + 2, y + 2, 5, 5, skin);
-		wall.paint(context, x + 2, y + 1, 5, 2, hair);
+		const [faceX, chin] = wall.at(x + 4.5, y + 8);
+		paintPerson(context, faceX, chin + 27, 36, wanted[x], { low: chin });
 		wall.paint(context, x + 1, y + 9, 7, 1, '#3a3a3a');
 	}
 
@@ -235,23 +261,14 @@ function paintBoard(context) {
 //one guard with his head on his arms, one tipped back with his cap over his eyes and his feet up; coffee, doughnuts, cards and keys
 function paintGuards(context) {
 	seats.paint(context, 122, 122, 3, 34, '#3a2a1a');
-	seats.paint(context, 126, 120, 12, 16, '#2a3a6a');
 	seats.paint(context, 166, 112, 3, 44, '#3a2a1a');
-	seats.paint(context, 170, 118, 12, 18, '#2a3a6a');
-	seats.paint(context, 174, 121, 3, 3, '#c8a848');
-	seats.paint(context, 172, 109, 8, 8, '#c89070');
-	seats.paint(context, 171, 107, 10, 4, '#1a2a4a');
-	seats.paint(context, 171, 107, 10, 1, '#4a5a8a');
-	seats.paint(context, 170, 111, 12, 1, '#101010');
-	seats.paint(context, 126, 120, 12, 1, '#4a5a8a');
-	seats.paint(context, 170, 118, 12, 1, '#4a5a8a');
+	const [slumped, tipped] = [seats.at(128, 156), seats.at(172, 156)];
+	paintPerson(context, ...slumped, 50, guards[0], { dir: 'E', sitting: true, pose: 'slumps' });
+	paintPerson(context, ...tipped, 50, guards[1], { dir: 'E', sitting: true, pose: 'tips' });
 	table.table(context, 110, 136, 90, 12, '#7e5a34', '#3e2814');
 	track(context, [table.forward(12).at(110, 136), table.forward(12).at(200, 136)], fade(tube, 0.4), 1);
-	table.paint(context, 122, 131, 20, 5, '#2a3a6a');
-	table.forward(2).paint(context, 127, 128, 10, 6, '#d8b090');
-	table.forward(2).paint(context, 127, 127, 10, 3, '#5a3a1a');
-	things.paint(context, 172, 131, 16, 3, '#1a2a4a');
-	things.paint(context, 188, 129, 4, 5, '#101010');
+	paintPerson(context, ...tipped, 50, guards[1], { dir: 'E', sitting: true, pose: 'tips', low: table.at(180, 137)[1] });
+	paintPerson(context, ...slumped, 50, guards[0], { dir: 'E', sitting: true, pose: 'slumps', low: table.at(136, 137)[1] });
 	table.forward(3).paint(context, 146, 131, 4, 5, '#f0f0f0');
 	table.forward(3).paint(context, 160, 131, 4, 5, '#f0f0f0');
 	table.forward(3).paint(context, 147, 131, 2, 1, '#4a3018');
@@ -347,8 +364,10 @@ function paintLife(context, time) {
 	if (time % 4700 < 90 || time % 6100 < 50)
 		wall.paint(context, 118, 35, 80, 2, '#f8f8e0');
 
-	wall.paint(context, 67 + wave, 100, 3, 12, '#c87830');
-	wall.paint(context, 67 + wave, 97, 3, 3, '#d8b090');
+	//an arm in orange through the bars
+	track(context, [wall.at(66, 116), wall.at(70, 110), wall.at(68 + wave, 101)], '#a85e20', 4);
+	track(context, [wall.at(66, 115), wall.at(70, 109), wall.at(68 + wave, 101)], '#c87830', 3);
+	ellipse(context, ...wall.at(68 + wave, 99).map(Math.round), 2, 2, '#d8b090');
 	if (drop < 500)
 		wall.forward(3).paint(context, 208, 112 + Math.floor(drop / 100), 1, 2, '#3a2410');
 

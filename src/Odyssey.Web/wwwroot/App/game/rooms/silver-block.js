@@ -1,4 +1,5 @@
 import { blend, fade, finish, glow, paintDots, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
+import { paintPerson } from '../people.js';
 import { area, outline, oval, paintDuskCloud, paintInFront, paintOn, paintShaded, shadeOn, smallLettering } from '../view.js';
 
 //the block is seen from its entrance, up its face: a place on it is given by how far along it is (0-1) and by the floor, the ground floor
@@ -524,6 +525,15 @@ function paintLife(context, time) {
 	}
 }
 
+const housewife = {
+	coat: '#5a80b0',
+	build: 'woman',
+	top: 'blouse',
+	hair: '#c04040',
+	cut: 'bun',
+	poses: { shakes: { frames: 2, hands: index => [[-4, 17 + index * 2], [2, 19 + index * 2]] } }
+};
+
 //a woman opens the window, shakes the duster a few times and is gone again
 function paintDuster(context, part) {
 	if (part > 4000)
@@ -533,10 +543,7 @@ function paintDuster(context, part) {
 		shake = Math.floor(part / 160) % 2;
 
 	rect(context, x - 5, y - 6, 10, 7, '#2a3040');
-	rect(context, x - 2, y - 4, 5, 5, '#5a80b0');
-	rect(context, x - 1, y - 7, 3, 3, '#e0b090');
-	rect(context, x - 1, y - 8, 3, 1, '#c04040');
-	rect(context, x - 6, y - 1, 5, 1, '#e0b090');
+	paintPerson(context, x + 1, y + 17, 25, housewife, { pose: 'shakes', index: shake, low: y + 1 });
 	rect(context, x - 8 - shake, y - 1 + shake, 3, 4, '#e8c840');
 	for (let mote = 0; mote < 5; mote++) {
 		const fall = (part / 900 + mote / 5) % 1;

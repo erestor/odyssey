@@ -1,5 +1,6 @@
 import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, track } from '../../engine/paint.js';
-import { outline, paintOn, paintShaded, partPainter, plane } from '../view.js';
+import { paintPerson } from '../people.js';
+import { outline, paintOn, paintShaded, plane } from '../view.js';
 
 //a classroom off the school corridor: a teacher at the blackboard, students at their desks and the door back.
 //It is seen in through its door, which is in the right wall near the front of the room: the wall with the windows is opposite,
@@ -11,17 +12,17 @@ export const corner = 200,
 const ceiling = 20,
 	windows = [12, 110],
 	board = [0.12, 0.8, 0.35, 0.8], //from, to, low, high
-	//who sits in the rows when the subject has no students of its own, each with a sweater, trousers, hair and maybe long hair or a stripe
+	//who sits in the rows when the subject has no students of its own, each with the look of a person (people.js) and maybe a stripe on the sweater
 	quiet = [
-		{ shirt: '#6c4c8c', pants: '#3c4c70', hair: '#3a2010' },
-		{ shirt: '#b84840', pants: '#505058', hair: '#c8a048', long: true },
-		{ shirt: '#3c6ca0', pants: '#3c4c70', hair: '#202020', stripe: '#e0d8c0' },
-		{ shirt: '#5c8c50', pants: '#604830', hair: '#8a4a20', long: true },
-		{ shirt: '#c89838', pants: '#3c4c70', hair: '#3a2010' },
-		{ shirt: '#48506c', pants: '#505058', hair: '#6a4a2a', stripe: '#c84848' },
-		{ shirt: '#a84868', pants: '#3c4c70', hair: '#202020', long: true },
-		{ shirt: '#d8d0b8', pants: '#604830', hair: '#b07830', stripe: '#3c6ca0' },
-		{ shirt: '#3c8080', pants: '#3c4c70', hair: '#4a3018' }
+		{ coat: '#6c4c8c', pants: '#3c4c70', hair: '#3a2010' },
+		{ coat: '#b84840', pants: '#505058', hair: '#c8a048', cut: 'long', build: 'woman' },
+		{ coat: '#3c6ca0', pants: '#3c4c70', hair: '#202020', stripe: '#e0d8c0' },
+		{ coat: '#5c8c50', pants: '#604830', hair: '#8a4a20', cut: 'long', build: 'woman' },
+		{ coat: '#c89838', pants: '#3c4c70', hair: '#3a2010' },
+		{ coat: '#48506c', pants: '#505058', hair: '#6a4a2a', stripe: '#c84848' },
+		{ coat: '#a84868', pants: '#3c4c70', hair: '#202020', cut: 'long', build: 'woman' },
+		{ coat: '#d8d0b8', pants: '#604830', hair: '#b07830', stripe: '#3c6ca0' },
+		{ coat: '#3c8080', pants: '#3c4c70', hair: '#4a3018' }
 	],
 	//where the student of the given place sits, the feet at y; a row behind starts a little to the right
 	seat = index => [22 + index % 3 * 54 + Math.floor(index / 3) * 6, 124 + Math.floor(index / 3) * 20],
@@ -266,44 +267,60 @@ function paintRain(context, time, g) {
 	}
 }
 
+const pencil = ({ line }, x) => line([[x + 1.4, 17.4], [x + 0.4, 21.8]], '#2848a0', 0.8),
+	studentPoses = {
+		writes: {
+			frames: 6,
+			fps: 6,
+			side: true,
+			lean: 0.1,
+			hands: index => [[18.2 + index % 3 * 0.7, 19.4], [17, 19.8]],
+			paint: (brush, index) => pencil(brush, 18.4 + index % 3 * 0.7)
+		},
+		copies: { side: true, lean: 0.42, hands: [[18, 13.6], [16.4, 14.6]] },
+		whispers: { side: true, turned: true, hands: [[16.4, 21], [17, 21]] }
+	},
+	dressed = new Map();
+
+//the whole look of a student, made once
+function lookOf(student, stripe) {
+	if (!dressed.has(student)) {
+		dressed.set(student, {
+			top: 'sweater',
+			...student,
+			poses: studentPoses,
+			wear: context => stripe && rect(context, 5, 20, 6, 1.8, stripe)
+		});
+	}
+
+	return dressed.get(student);
+}
+
 //a student from the side, sitting on a chair at a desk with a notebook; the feet are at y. Some write, some whisper to the one behind.
-function paintStudent(context, x, y, { shirt, pants, hair, long, stripe, copies }, index, time, noisy) {
-	const whispers = !copies && (noisy ? index % 2 === 1 && (time + index * 1900) % 8000 < 5500 : index % 4 === 1 && time % 9000 < 3500),
-		lean = copies && time % 7000 < 4500 ? 4 : 0,
-		writing = whispers ? 0 : Math.round(Math.sin(time / 130 + index * 2) * (Math.sin(time / 1700 + index) > -0.3 ? 1 : 0)),
-		//the head is drawn looking to the right and turned round for a whisper
-		head = partPainter(context, whispers ? x + 8 : x + lean, y, whispers ? -1 : 1);
+function paintStudent(context, x, y, student, index, time, noisy) {
+	const { stripe, copies } = student,
+		whispers = !copies && (noisy ? index % 2 === 1 && (time + index * 1900) % 8000 < 5500 : index % 4 === 1 && time % 9000 < 3500),
+		writes = Math.sin(time / 1700 + index) > -0.3;
 
 	rect(context, x - 3, y - 23, 2, 23, '#8c6038');
 	rect(context, x - 3, y - 23, 2, 8, '#b88450');
 	rect(context, x - 3, y - 9, 12, 2, '#b88450');
 	rect(context, x + 7, y - 7, 2, 7, '#8c6038');
-	rect(context, x, y - 13, 12, 4, pants);
-	rect(context, x + 9, y - 10, 3, 9, pants);
-	rect(context, x + 9, y - 2, 6, 2, '#2c2420');
-	rect(context, x, y - 25, 8, 13, shirt);
-	if (stripe)
-		rect(context, x, y - 20, 8, 2, stripe);
-	rect(context, x, y - 25, 2, 13, '#00000028');
 
-	head(2, 27, 4, 3, '#d8a080');
-	head(1, 34, 7, 8, '#e8b898');
-	head(8, 31, 1, 2, '#e8b898');
-	head(6, 32, 1, 2, '#202020');
-	head(6, 28, 2, 1, whispers && Math.floor(time / 160) % 2 ? '#602020' : '#c07868');
-	head(0, 36, 8, 3, hair);
-	head(0, 34, 3, long ? 13 : 5, hair);
-
-	//the desk, then the arm on it
+	//the desk with the notebook
 	rect(context, x + 14, y - 13, 2, 13, '#50585c');
 	rect(context, x + 36, y - 13, 2, 13, '#50585c');
 	polygon(context, [x + 14, y - 19, x + 42, y - 19, x + 40, y - 15, x + 11, y - 15], '#d0a468');
 	rect(context, x + 11, y - 15, 29, 2, '#94683c');
 	polygon(context, [x + 17, y - 18, x + 25, y - 18, x + 24, y - 15, x + 15, y - 15], '#f8f6ec');
-	track(context, [[x + 4, y - 22], [x + 7, y - 16], [x + 14 + writing, y - 16]], shirt, 3);
-	rect(context, x + 15 + writing, y - 18, 3, 3, '#e8b898');
-	if (!whispers)
-		rect(context, x + 18 + writing, y - 20, 1, 3, '#2848a0');
+
+	paintPerson(context, x + 4, y, 50, lookOf(student, stripe), {
+		dir: 'E',
+		sitting: true,
+		talking: whispers,
+		pose: whispers ? 'whispers' : copies && time % 7000 < 4500 ? 'copies' : 'writes',
+		time: writes ? time + index * 430 : index * 430
+	});
 }
 
 //the teacher's bench between the blackboard and the class, with its top at the height of the hands

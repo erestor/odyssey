@@ -9,7 +9,7 @@ import { giveCassette, giveFilm, rebuildReceiver } from './rooms/fuk-inside.js';
 import * as poses from './poses.js';
 import {
 	anglerGear, bakerGear, chiefHat, copGear, customsGear, emperorHat, featherJacket, grannyGear, guardGear, fukGear, hermitGear,
-	heroGear, metalGear, officeGear, officerHat, penguinGear, shopGear, suitGear
+	metalGear, officeGear, officerHat, shopGear
 } from './hats.js';
 import { arrest } from './rooms/ny-airport.js';
 import { takePepsi } from './rooms/basketball-court.js';
@@ -19,7 +19,8 @@ import { flameTests } from './rooms/chemistry.js';
 import { showReceipt, talkToKleinert } from './rooms/informatics.js';
 import { claimPrize } from './rooms/invex-escom.js';
 import { buyDisks } from './rooms/invex-vr.js';
-import { irenaGear, typing } from './irena.js';
+import { irenaCostume } from './irena.js';
+import { penguinCostume } from './penguin.js';
 import { talkToLudwig } from './rooms/ludwig-house.js';
 import { talkToNapoleon } from './rooms/napoleon-house.js';
 import { showSequel } from './rooms/penguin-inside.js';
@@ -49,9 +50,11 @@ export default {
 	hero: {
 		talkColor: '#ffffff',
 		costume: {
-			colors: { shirt: '#a83a34', shirtShade: '#7e2824', pants: '#3a5a8a', hair: '#4a2c14', shoes: '#e8e8e8' },
-			poses,
-			hat: heroGear
+			colors: {
+				shirt: '#a83a34', shirtShade: '#7e2824', pants: '#3a5a8a', hair: '#4a2c14', shoes: '#e8e8e8', inner: '#e8e4d8', trim: '#e0a020'
+			},
+			style: { top: 'open', hair: 'tousled' },
+			poses
 		}
 	},
 
@@ -65,7 +68,8 @@ export default {
 		dir: 'S',
 		sitting: true,
 		costume: {
-			colors: { shirt: '#5a5a62', shirtShade: '#40404a', pants: '#3a3a42', hair: '#c8c8c8' }
+			colors: { shirt: '#5a5a62', shirtShade: '#40404a', pants: '#3a3a42', hair: '#c8c8c8', tie: '#8a2020' },
+			style: { build: 'large', hair: 'receding', top: 'jacket' }
 		}
 	},
 	executive: {
@@ -77,7 +81,8 @@ export default {
 		dir: 'W',
 		sitting: true,
 		costume: {
-			colors: { shirt: '#20283a', shirtShade: '#141a28', pants: '#20283a', hair: '#2a1a10' }
+			colors: { shirt: '#20283a', shirtShade: '#141a28', pants: '#20283a', hair: '#2a1a10', tie: '#a08030' },
+			style: { top: 'jacket' }
 		}
 	},
 	colleague: {
@@ -89,7 +94,8 @@ export default {
 		dir: 'E',
 		sitting: true,
 		costume: {
-			colors: { shirt: '#8a2a3a', shirtShade: '#6a1a2a', pants: '#3a2a30', hair: '#e0c070' }
+			colors: { shirt: '#8a2a3a', shirtShade: '#6a1a2a', pants: '#3a2a30', hair: '#e0c070', inner: '#f0e8e0' },
+			style: { build: 'woman', hair: 'bob', top: 'jacket', skirt: true }
 		}
 	},
 	stewardess: {
@@ -100,7 +106,8 @@ export default {
 		y: 114,
 		dir: 'S',
 		costume: {
-			colors: { shirt: '#2a4a8a', shirtShade: '#1a3470', pants: '#2a4a8a', hair: '#3a2010' }
+			colors: { shirt: '#2a4a8a', shirtShade: '#1a3470', pants: '#2a4a8a', hair: '#3a2010', inner: '#f0f0f0', tie: '#c03040' },
+			style: { build: 'woman', hair: 'bun', top: 'jacket', skirt: true }
 		}
 	},
 
@@ -114,7 +121,8 @@ export default {
 		dir: 'E',
 		visible: false,
 		costume: {
-			colors: { shirt: '#6a6a50', shirtShade: '#50503a', pants: '#3a3a30', hair: '#2a2a2a' }
+			colors: { shirt: '#6a6a50', shirtShade: '#50503a', pants: '#3a3a30', hair: '#2a2a2a', belt: '#8a3030' },
+			style: { top: 'robe' }
 		},
 		look: g => g.say('A very tall man in a dressing gown, peering through the crack of the door.'),
 		interact: async g => {
@@ -132,7 +140,8 @@ export default {
 		y: 160,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#2a3a7a', shirtShade: '#1a2a5a', pants: '#e8e8e0', hair: '#2a1a10' },
+			colors: { shirt: '#2a3a7a', shirtShade: '#1a2a5a', pants: '#e8e8e0', hair: '#2a1a10', inner: '#f0f0e8' },
+			style: { top: 'jacket' },
 			hat: emperorHat
 		},
 		look: g => g.say('The Emperor himself. Shorter than the other one.'),
@@ -155,7 +164,8 @@ export default {
 		y: 168,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#b02020', shirtShade: '#801818', pants: '#e8e8e0', hair: '#c08040' },
+			colors: { shirt: '#b02020', shirtShade: '#801818', pants: '#e8e8e0', hair: '#c08040', trim: '#e0c060', belt: '#f0f0e8' },
+			style: { top: 'uniform', moustache: true },
 			hat: officerHat
 		},
 		look: g => watchingSea(g) ?
@@ -181,7 +191,8 @@ export default {
 		y: 176,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#c8a030', shirtShade: '#a08020', pants: '#3a4a6a', hair: '#e0c080' }
+			colors: { shirt: '#c8a030', shirtShade: '#a08020', pants: '#3a4a6a', hair: '#e0c080', trim: '#305080' },
+			style: { top: 'tee' }
 		},
 		look: g => g.say('Ted Johnson, bored and suspicious. He walks around Ruská all day.'),
 		interact: async g => {
@@ -201,7 +212,8 @@ export default {
 		dir: 'S',
 		sitting: true,
 		costume: {
-			colors: { shirt: '#5a5a5a', shirtShade: '#404040', pants: '#2a2a3a', hair: '#b8b8c0' }
+			colors: { shirt: '#5a5a5a', shirtShade: '#404040', pants: '#2a2a3a', hair: '#b8b8c0' },
+			style: { top: 'sweater' }
 		},
 		look: g => g.say('Silver. He has no new games and knows nothing, he says.'),
 		interact: async g => {
@@ -230,7 +242,8 @@ export default {
 		y: 164,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#c02020', shirtShade: '#901818', pants: '#2a2a3a', hair: '#3a2a1a' }
+			colors: { shirt: '#c02020', shirtShade: '#901818', pants: '#2a2a3a', hair: '#3a2a1a', trim: '#f0e060' },
+			style: { top: 'tee' }
 		},
 		look: g => g.say('The keeper of the Score stand. He knows everybody, and everybody knows him.'),
 		interact: async g => {
@@ -247,7 +260,8 @@ export default {
 		y: 166,
 		dir: 'E',
 		costume: {
-			colors: { shirt: '#4a4a6a', shirtShade: '#34344a', pants: '#2a2a2a', hair: '#8a8a8a' }
+			colors: { shirt: '#4a4a6a', shirtShade: '#34344a', pants: '#2a2a2a', hair: '#8a8a8a', tie: '#6a3a3a' },
+			style: { hair: 'receding', top: 'jacket', moustache: true }
 		},
 		look: g => g.say('A bored guide. He recites dates.'),
 		interact: async g => {
@@ -263,7 +277,8 @@ export default {
 		y: 168,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#3a8a3a', shirtShade: '#2a6a2a', pants: '#3a3a3a', hair: '#1a1a1a' }
+			colors: { shirt: '#3a8a3a', shirtShade: '#2a6a2a', pants: '#3a3a3a', hair: '#1a1a1a', inner: '#d8d8c8', trim: '#303030' },
+			style: { build: 'large', top: 'open' }
 		},
 		look: g => g.say('A man selling floppy disks. Business is good.'),
 		interact: buyDisks
@@ -276,7 +291,8 @@ export default {
 		y: 168,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#202026', shirtShade: '#101014', pants: '#16161a', hair: '#e0c070' }
+			colors: { shirt: '#202026', shirtShade: '#101014', pants: '#16161a', hair: '#e0c070', inner: '#f0f0f0' },
+			style: { build: 'woman', hair: 'long', top: 'jacket', skirt: true }
 		},
 		look: g => g.say('A saleswoman. She has never sold one of these, by the look of her.'),
 		interact: async g => {
@@ -292,7 +308,8 @@ export default {
 		y: 142,
 		dir: 'S',
 		costume: {
-			colors: { shirt: '#e8e8e8', shirtShade: '#c0c0c0', pants: '#2a2a2a', hair: '#3a2a1a' }
+			colors: { shirt: '#e8e8e8', shirtShade: '#c0c0c0', pants: '#2a2a2a', hair: '#3a2a1a', tie: '#c02040' },
+			style: { top: 'shirt' }
 		},
 		look: g => g.say('The host of the ESCOM prize draw, with a microphone and a lot of patience.'),
 		interact: async g => {
@@ -317,7 +334,8 @@ export default {
 		y: 176,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#3a3a3a', shirtShade: '#2a2a2a', pants: '#2a2a4a', hair: '#1a1a1a' }
+			colors: { shirt: '#3a3a3a', shirtShade: '#2a2a2a', pants: '#2a2a4a', hair: '#1a1a1a', inner: '#8a2020', trim: '#e0e0e0' },
+			style: { build: 'large', top: 'open', hair: 'tousled' }
 		},
 		look: g => g.say(g.flag('gassedGang') ? 'The gang, still weeping. Nobody has ever been this sorry.' :
 			'The gang. They just eye me now. Nothing left worth taking.'),
@@ -335,7 +353,8 @@ export default {
 		dir: 'W',
 		visible: false,
 		costume: {
-			colors: { shirt: '#101010', shirtShade: '#080808', pants: '#101010', hair: '#3a2a1a' }
+			colors: { shirt: '#101010', shirtShade: '#080808', pants: '#101010', hair: '#3a2a1a', inner: '#383838' },
+			style: { top: 'jacket', moustache: true }
 		}
 	},
 	ludwig: {
@@ -347,7 +366,8 @@ export default {
 		dir: 'S',
 		visible: false,
 		costume: {
-			colors: { shirt: '#a03060', shirtShade: '#802048', pants: '#a03060', hair: '#6a6a6a' }
+			colors: { shirt: '#a03060', shirtShade: '#802048', pants: '#a03060', hair: '#6a6a6a', belt: '#f0d0e0' },
+			style: { top: 'robe', hair: 'receding' }
 		},
 		look: g => g.say('Martin Ludwig, the publisher of Excalibur, in a bathrobe. He squints at me.'),
 		interact: g => {
@@ -374,7 +394,8 @@ export default {
 		y: 170,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#4a6a4a', shirtShade: '#3a5a3a', pants: '#3a3a3a', hair: '#5a3a1a' }
+			colors: { shirt: '#4a6a4a', shirtShade: '#3a5a3a', pants: '#3a3a3a', hair: '#5a3a1a' },
+			style: { top: 'sweater' }
 		},
 		look: g => g.say(g.flag('knowsKleinert') ? 'Jan Kleinert. He knows everyone\'s secrets, says Ludwig.' : 'A man talking to the teacher. Talking and talking.'),
 		interact: talkToKleinert,
@@ -390,7 +411,8 @@ export default {
 		y: 170,
 		dir: 'E',
 		costume: {
-			colors: { shirt: '#8a7a5a', shirtShade: '#6a5a4a', pants: '#4a4a4a', hair: '#d0d0d0' }
+			colors: { shirt: '#8a7a5a', shirtShade: '#6a5a4a', pants: '#4a4a4a', hair: '#d0d0d0', tie: '#5a2a2a' },
+			style: { top: 'jacket', hair: 'receding', moustache: true }
 		},
 		look: g => g.say('Professor Urbánek, a strict Pascal man. He hates GOTO the way others hate taxes.'),
 		interact: async g => {
@@ -408,7 +430,8 @@ export default {
 		y: 146,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#f0f0f0', shirtShade: '#c8c8c8', pants: '#5a3a5a', hair: '#8a4a2a' }
+			colors: { shirt: '#f0f0f0', shirtShade: '#c8c8c8', pants: '#5a3a5a', hair: '#8a4a2a', inner: '#8a5a8a' },
+			style: { build: 'woman', hair: 'bun', top: 'coat' }
 		},
 		look: g => g.say('Professor Jarošová, in a lab coat with a few burns.'),
 		interact: flameTests
@@ -421,7 +444,8 @@ export default {
 		y: 146,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#3a6a8a', shirtShade: '#2a5a7a', pants: '#3a3a4a', hair: '#e0c070' }
+			colors: { shirt: '#3a6a8a', shirtShade: '#2a5a7a', pants: '#3a3a4a', hair: '#e0c070' },
+			style: { build: 'woman', hair: 'bob', top: 'blouse', skirt: true }
 		},
 		look: g => g.say('Professor Houšková. She is losing the battle against the chatter.'),
 		interact: lecture
@@ -435,7 +459,8 @@ export default {
 		dir: 'W',
 		visible: false,
 		costume: {
-			colors: { shirt: '#8a6a3a', shirtShade: '#6a4a2a', pants: '#5a4a3a', hair: '#3a2a1a' }
+			colors: { shirt: '#8a6a3a', shirtShade: '#6a4a2a', pants: '#5a4a3a', hair: '#3a2a1a', inner: '#c8c0a0', trim: '#4a7a3a' },
+			style: { top: 'open', hair: 'tousled' }
 		},
 		look: g => g.say('Haquel P. Tickwa, out of the leaves at last. A few are still in his hair.'),
 		interact: g => g.say('haquel', 'Shadow of the Beast, by the Street. Go on. I\'ll keep the leaves warm, just in case.')
@@ -451,7 +476,8 @@ export default {
 		dir: 'S',
 		walkTo: { x: 216, y: 175, dir: 'N' },
 		costume: {
-			colors: { shirt: '#4a3a7a', shirtShade: '#3a2a6a', pants: '#2a2a4a', hair: '#c08040' }
+			colors: { shirt: '#4a3a7a', shirtShade: '#3a2a6a', pants: '#2a2a4a', hair: '#c08040', tie: '#d0b050', trim: '#d0b050' },
+			style: { top: 'uniform' }
 		},
 		look: g => g.say('The clerk behind the counter, with a name tag.'),
 		interact: buyTicket,
@@ -469,7 +495,8 @@ export default {
 		y: 147,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#3a4a7a', shirtShade: '#2a3a6a', pants: '#3a4a7a', hair: '#1a1a1a' }
+			colors: { shirt: '#3a4a7a', shirtShade: '#2a3a6a', pants: '#3a4a7a', hair: '#1a1a1a', inner: '#f0f0f0', tie: '#e06080' },
+			style: { build: 'woman', hair: 'bob', top: 'jacket', skirt: true }
 		},
 		look: g => g.say('The attendant at the gate. She checks tickets with suspicion.'),
 		interact: board,
@@ -486,7 +513,8 @@ export default {
 		y: 168,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#c8b890', shirtShade: '#a89870', pants: '#5a5a3a', hair: '#8a8a8a' }
+			colors: { shirt: '#c8b890', shirtShade: '#a89870', pants: '#5a5a3a', hair: '#8a8a8a', trim: '#6a5a3a' },
+			style: { top: 'uniform', hair: 'receding', moustache: true }
 		},
 		look: g => g.say('The pilot. He has landed on these stones more times than he would like.'),
 		interact: g => g.say('pilot', 'Every time, the stones. One day I\'ll land on the stones and they\'ll move.')
@@ -500,7 +528,8 @@ export default {
 		dir: 'S',
 		walkTo: { x: 105, y: 166, dir: 'N' },
 		costume: {
-			colors: { shirt: '#e0e0c0', shirtShade: '#c0c0a0', pants: '#5a3a2a', hair: '#1a1a1a' }
+			colors: { shirt: '#e0e0c0', shirtShade: '#c0c0a0', pants: '#5a3a2a', hair: '#1a1a1a' },
+			style: { build: 'large', top: 'shirt', moustache: true }
 		},
 		look: g => g.say('The vegetable seller, behind an empty stall.'),
 		interact: async g => {
@@ -530,7 +559,8 @@ export default {
 		y: 172,
 		dir: 'E',
 		costume: {
-			colors: { shirt: '#c06030', shirtShade: '#a04820', pants: '#6a4a2a', skin: '#a46840', skinShade: '#7c4c2c', hair: '#1a1a1a' }
+			colors: { shirt: '#c06030', shirtShade: '#a04820', pants: '#6a4a2a', skin: '#a46840', skinShade: '#7c4c2c', hair: '#1a1a1a', trim: '#f0c060' },
+			style: { top: 'tee' }
 		},
 		look: g => g.say('The villagers. They look at me as if I were the wrong colour.'),
 		interact: async g => {
@@ -556,7 +586,11 @@ export default {
 		y: 163,
 		dir: 'S',
 		costume: {
-			colors: { shirt: '#e0a020', shirtShade: '#c08010', pants: '#6a4a2a', skin: '#a46840', skinShade: '#7c4c2c', hair: '#e0e0e0' },
+			colors: {
+				shirt: '#e0a020', shirtShade: '#c08010', pants: '#6a4a2a', skin: '#a46840', skinShade: '#7c4c2c', hair: '#e0e0e0', inner: '#a46840',
+				belt: '#8a2a1a'
+			},
+			style: { build: 'large', top: 'robe' },
 			hat: chiefHat
 		},
 		look: g => g.say('The chief. He has seen a lot of strangers, and trusted few.'),
@@ -632,6 +666,7 @@ export default {
 		walkTo: { x: 244, y: 176, dir: 'W' },
 		costume: {
 			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#4a5a2a', hair: '#1a1a1a' },
+			style: { top: 'uniform', moustache: true },
 			poses,
 			hat: anglerGear
 		},
@@ -651,6 +686,7 @@ export default {
 		work: 'patrol',
 		costume: {
 			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#4a5a2a', hair: '#2a1a0a' },
+			style: { build: 'large', top: 'uniform' },
 			poses,
 			hat: guardGear
 		},
@@ -669,6 +705,7 @@ export default {
 		walkTo: { x: 226, y: 166, dir: 'E' },
 		costume: {
 			colors: { shirt: '#e0d0a0', shirtShade: '#c0b080', pants: '#8a7a5a', hair: '#c0a060' },
+			style: { top: 'shirt', rolled: true },
 			poses
 		},
 		look: g => g.say('Dundy, tied up and reading by a lamp. He doesn\'t look in a hurry.'),
@@ -690,6 +727,7 @@ export default {
 		work: 'preening',
 		costume: {
 			colors: { shirt: '#7ab0c0', shirtShade: '#5a90a0', pants: '#2a2a3a', hair: '#e0e0e0' },
+			style: { top: 'sweater' },
 			poses,
 			hat: featherJacket
 		},
@@ -719,6 +757,7 @@ export default {
 		work: 'labelling',
 		costume: {
 			colors: { shirt: '#d05050', shirtShade: '#b03838', pants: '#3a3a4a', hair: '#e0b060' },
+			style: { build: 'woman', hair: 'bun', top: 'blouse' },
 			poses,
 			hat: shopGear
 		},
@@ -738,6 +777,7 @@ export default {
 		visible: false,
 		costume: {
 			colors: { shirt: '#8a6a9a', shirtShade: '#6a4a7a', pants: '#4a3a4a', hair: '#e8e8e8' },
+			style: { build: 'woman', hair: 'bun', top: 'blouse', skirt: true },
 			poses,
 			hat: grannyGear
 		}
@@ -773,8 +813,9 @@ export default {
 			//the hood, the shadow it casts on his face and the glint of his sunglasses
 			colors: {
 				shirt: '#8a6a4a', shirtShade: '#6a4a2a', pants: '#3a3a4a', hair: '#7a5a3a',
-				skin: '#1c1c24', skinShade: '#16161c', eyes: '#7a7a88', mouth: '#1c1c24'
-			}
+				skin: '#1c1c24', skinShade: '#16161c', eyes: '#7a7a88', whites: '#2c2c38', mouth: '#1c1c24'
+			},
+			style: { top: 'sweater' }
 		},
 		look: g => g.say('The Pirate, at last. A cardigan with the hood up, and sunglasses. In October.'),
 		interact: async g => {
@@ -796,6 +837,7 @@ export default {
 		visible: false,
 		costume: {
 			colors: { shirt: '#8a6a4a', shirtShade: '#6a4a2a', pants: '#3a3a4a', hair: '#4a3020' },
+			style: { top: 'sweater', hair: 'tousled' },
 			poses
 		},
 		look: g => g.say('The Pirate. An ordinary young man in a cardigan.'),
@@ -823,7 +865,8 @@ export default {
 		sitting: true,
 		visible: false,
 		costume: {
-			colors: { shirt: '#4a4a5a', shirtShade: '#34343e', pants: '#3a3a44', hair: '#4a3a2a' }
+			colors: { shirt: '#4a4a5a', shirtShade: '#34343e', pants: '#3a3a44', hair: '#4a3a2a', tie: '#a03040' },
+			style: { top: 'jacket' }
 		},
 		look: g => g.say(g.flag('oldaCaught') ?
 			'Mr. Olda, holding out his wrists. A publisher, caught red-handed with a pirated game.' :
@@ -843,11 +886,7 @@ export default {
 		sitting: true,
 		work: 'typing',
 		walkTo: { x: 177, y: 125, dir: 'E' },
-		costume: {
-			colors: { pants: '#40588c', shoes: '#6c2838' },
-			poses: { typing },
-			hat: irenaGear
-		},
+		costume: irenaCostume,
 		look: g => g.say('Irena, the youngest of Score. She rates the whole world by its puzzles.'),
 		interact: async g => {
 			faceMarinel(g, 'irena');
@@ -863,7 +902,8 @@ export default {
 		dir: 'S',
 		walkTo: { x: 121, y: 155, dir: 'W' },
 		costume: {
-			colors: { shirt: '#e8e8e8', shirtShade: '#c8c8c8', pants: '#2a2a2a', hair: '#2a2a2a' }
+			colors: { shirt: '#e8e8e8', shirtShade: '#c8c8c8', pants: '#2a2a2a', hair: '#2a2a2a', tie: '#202020' },
+			style: { top: 'shirt', rolled: true, moustache: true }
 		},
 		look: g => g.say('The barman. He has been polishing the same glass since I came in.'),
 		interact: g => g.dialog('barman'),
@@ -882,7 +922,8 @@ export default {
 		sitting: true,
 		walkTo: { x: 209, y: 148, dir: 'W' },
 		costume: {
-			colors: { shirt: '#e8c020', shirtShade: '#c8a010', pants: '#e8c020', hair: '#1a1a1a', shoes: '#1a1a1a' }
+			colors: { shirt: '#e8c020', shirtShade: '#c8a010', pants: '#e8c020', hair: '#1a1a1a', shoes: '#1a1a1a', belt: '#1a1a1a' },
+			style: { top: 'robe' }
 		},
 		look: g => g.say(g.flag('peterLeeAsleep') ? 'Peter Lee, asleep on the bar in the crane stance.'
 			: drunk(g) ? 'Peter Lee, considerably less straight than before.' : 'Peter Lee, the kung fu master of Score. He sits very straight.'),
@@ -910,7 +951,8 @@ export default {
 		dir: 'E',
 		sitting: true,
 		costume: {
-			colors: { shirt: '#5a6a4a', shirtShade: '#445238', pants: '#3a3a42', hair: '#8a8a8a' }
+			colors: { shirt: '#5a6a4a', shirtShade: '#445238', pants: '#3a3a42', hair: '#8a8a8a' },
+			style: { build: 'large', top: 'sweater', hair: 'receding' }
 		}
 	},
 	barFriend: {
@@ -920,7 +962,8 @@ export default {
 		dir: 'W',
 		sitting: true,
 		costume: {
-			colors: { shirt: '#7a4a2a', shirtShade: '#5e3820', pants: '#2a2a3a', hair: '#3a2a1a' }
+			colors: { shirt: '#7a4a2a', shirtShade: '#5e3820', pants: '#2a2a3a', hair: '#3a2a1a', inner: '#c8c0a0' },
+			style: { top: 'jacket', moustache: true }
 		}
 	},
 	barLoner: {
@@ -930,7 +973,8 @@ export default {
 		dir: 'S',
 		sitting: true,
 		costume: {
-			colors: { shirt: '#3a4a6a', shirtShade: '#2c3a54', pants: '#2a2a2a', hair: '#c8b070' }
+			colors: { shirt: '#3a4a6a', shirtShade: '#2c3a54', pants: '#2a2a2a', hair: '#c8b070' },
+			style: { top: 'shirt', rolled: true }
 		}
 	},
 	receptionist: {
@@ -941,7 +985,8 @@ export default {
 		y: 172,
 		dir: 'S',
 		costume: {
-			colors: { shirt: '#f0f0f8', shirtShade: '#d0d0dc', pants: '#d0a080', shoes: '#1c2244', hair: '#e0c060' },
+			colors: { shirt: '#f0f0f8', shirtShade: '#d0d0dc', pants: '#28305c', shoes: '#1c2244', hair: '#e0c060', legs: '#d0a080' },
+			style: { build: 'woman', hair: 'bun', top: 'blouse', skirt: true, arms: false },
 			hat: officeGear
 		},
 		look: g => g.say('The woman at the door. Her job is to make sure nobody sees anything.'),
@@ -958,10 +1003,7 @@ export default {
 		y: 148,
 		dir: 'E',
 		sitting: true,
-		costume: {
-			colors: { shirt: '#1a1a22', shirtShade: '#0a0a12', pants: '#1a1a22', hair: '#3a3a3a', shoes: '#e8a020' },
-			hat: penguinGear
-		},
+		costume: penguinCostume,
 		look: g => g.say('Penguin. He knows the release date of every simulator ever made, and dresses like his house.'),
 		interact: async g => {
 			faceMarinel(g, 'penguin');
@@ -987,6 +1029,7 @@ export default {
 		sitting: true,
 		costume: {
 			colors: { shirt: '#a03030', shirtShade: '#802020', pants: '#3a4a6a', hair: '#8a6a3a', beard: '#8a6a3a' },
+			style: { build: 'large', hair: 'long', top: 'sweater' },
 			hat: hermitGear
 		},
 		look: g => g.say('Bob, a hermit simmer. He saves every watt for the computer.'),
@@ -1014,6 +1057,7 @@ export default {
 		walkTo: { x: 160, y: 172, dir: 'N' },
 		costume: {
 			colors: { shirt: '#a8b8c8', shirtShade: '#8c9cac', pants: '#3a3a3a', hair: '#2a1a10' },
+			style: { build: 'large', top: 'shirt', rolled: true, moustache: true },
 			poses,
 			hat: bakerGear
 		},
@@ -1033,9 +1077,9 @@ export default {
 		walkTo: { x: 270, y: 172, dir: 'E' },
 		work: 'polishing',
 		costume: {
-			colors: { shirt: '#24407c', shirtShade: '#183060', pants: '#24407c', shoes: '#181818', hair: '#2c2018' },
-			poses,
-			hat: suitGear
+			colors: { shirt: '#24407c', shirtShade: '#183060', pants: '#24407c', shoes: '#181818', hair: '#2c2018', tie: '#a02828' },
+			style: { top: 'jacket' },
+			poses
 		},
 		look: g => g.say('The salesman of Vision. He dusts the boxes more often than he sells them.'),
 		interact: async g => {
@@ -1054,6 +1098,7 @@ export default {
 		work: 'rewinding',
 		costume: {
 			colors: { shirt: '#1a1a1a', shirtShade: '#0a0a0a', pants: '#1a1a1a', shoes: '#0a0a0a', hair: '#e8b080', beard: '#b8b4ac' },
+			style: { build: 'large', hair: 'bald', top: 'tee' },
 			poses,
 			hat: metalGear
 		},
@@ -1074,6 +1119,7 @@ export default {
 		work: 'noting',
 		costume: {
 			colors: { shirt: '#22222a', shirtShade: '#16161c', pants: '#3a3a4a', hair: '#9a9a9a', shoes: '#8a4a3a' },
+			style: { top: 'sweater' },
 			poses,
 			hat: fukGear
 		},
@@ -1104,7 +1150,8 @@ export default {
 		dir: 'W',
 		work: 'printout',
 		costume: {
-			colors: { shirt: '#c8d0e0', shirtShade: '#a8b0c0', pants: '#2a3a5a', hair: '#3a2a1a' },
+			colors: { shirt: '#c8d0e0', shirtShade: '#a8b0c0', pants: '#2a3a5a', hair: '#3a2a1a', tie: '#2a3a5a', trim: '#2a3a5a' },
+			style: { top: 'uniform' },
 			poses,
 			hat: customsGear
 		},
@@ -1120,7 +1167,8 @@ export default {
 		dir: 'W',
 		work: 'radio',
 		costume: {
-			colors: { shirt: '#2a3a6a', shirtShade: '#1a2a5a', pants: '#1a2a4a', hair: '#1a1a1a' },
+			colors: { shirt: '#2a3a6a', shirtShade: '#1a2a5a', pants: '#1a2a4a', hair: '#1a1a1a', tie: '#101830', belt: '#101010' },
+			style: { build: 'large', top: 'uniform' },
 			poses,
 			hat: copGear
 		},
@@ -1136,7 +1184,8 @@ export default {
 		dir: 'W',
 		work: 'leaning',
 		costume: {
-			colors: { shirt: '#2a3a6a', shirtShade: '#1a2a5a', pants: '#1a2a4a', hair: '#8a5a2a' },
+			colors: { shirt: '#2a3a6a', shirtShade: '#1a2a5a', pants: '#1a2a4a', hair: '#8a5a2a', tie: '#101830', belt: '#101010' },
+			style: { top: 'uniform', moustache: true },
 			poses,
 			hat: copGear
 		},
@@ -1151,7 +1200,8 @@ export default {
 		y: 161,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#3a3a3a', hair: '#2a2a2a' }
+			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#3a3a3a', hair: '#2a2a2a', inner: '#e0d8c0', trim: '#e0d8c0' },
+			style: { build: 'large', top: 'open', moustache: true }
 		},
 		look: g => g.say('The taxi driver. He chews a toothpick and has an opinion about everything.'),
 		interact: async g => {
@@ -1167,7 +1217,8 @@ export default {
 		y: 133,
 		dir: 'W',
 		costume: {
-			colors: { shirt: '#f0f0f0', shirtShade: '#c8c8c8', pants: '#e8e8e0', hair: '#c8a040' }
+			colors: { shirt: '#f0f0f0', shirtShade: '#c8c8c8', pants: '#e8e8e0', hair: '#c8a040', inner: '#c0d8f0', tie: '#d06080' },
+			style: { top: 'jacket' }
 		},
 		look: g => g.say('Kennedy. A Score freelancer who got rich in New York, nobody knows how. In a white suit, at home.'),
 		interact: async g => {
@@ -1212,7 +1263,8 @@ export default {
 		y: 124,
 		dir: 'E',
 		costume: {
-			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#4a5a2a', shoes: '#1a1a1a', hair: '#8a8a8a' }
+			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#4a5a2a', shoes: '#1a1a1a', hair: '#8a8a8a', trim: '#c8a040' },
+			style: { top: 'uniform', hair: 'receding' }
 		},
 		look: g => g.say('Cpt. Vlada. Ex-army, crew cut, and a section of Score run like a barracks.'),
 		interact: g => {
@@ -1235,7 +1287,8 @@ export default {
 		dir: 'S',
 		walkTo: { x: 236, y: 174, dir: 'E' },
 		costume: {
-			colors: { shirt: '#e0e0a0', shirtShade: '#c0c080', pants: '#5a4a3a', hair: '#2a1a10' }
+			colors: { shirt: '#e0e0a0', shirtShade: '#c0c080', pants: '#5a4a3a', hair: '#2a1a10', belt: '#2a1a10' },
+			style: { top: 'shirt' }
 		},
 		look: g => g.say('A nerd in thick glasses, guarding the ice box like a treasury.'),
 		interact: takePepsi
@@ -1251,7 +1304,8 @@ export default {
 		dir: 'S',
 		visible: false,
 		costume: {
-			colors: { shirt: '#f0f0f8', shirtShade: '#c8c8d8', pants: '#2a2a3a', shoes: '#1a1a1a', hair: '#d8d8e0' }
+			colors: { shirt: '#f0f0f8', shirtShade: '#c8c8d8', pants: '#2a2a3a', shoes: '#1a1a1a', hair: '#d8d8e0', trim: '#60b0e0' },
+			style: { top: 'tee' }
 		},
 	},
 	andrew: {
@@ -1263,7 +1317,8 @@ export default {
 		dir: 'W',
 		visible: false,
 		costume: {
-			colors: { shirt: '#3a3a3a', shirtShade: '#2a2a2a', pants: '#4a4a6a', skin: '#f0e0d8', skinShade: '#d8c8c0', hair: '#4a3a2a' }
+			colors: { shirt: '#3a3a3a', shirtShade: '#2a2a2a', pants: '#4a4a6a', skin: '#f0e0d8', skinShade: '#d8c8c0', hair: '#4a3a2a', trim: '#b0ffb0' },
+			style: { top: 'tee', hair: 'tousled' }
 		},
 		look: g => g.say('Andrew, the deputy editor-in-chief. Pale as a screen, and about as easy to switch off.'),
 		interact: async g => {
@@ -1312,6 +1367,7 @@ function officer(shirt, hair, definition) {
 		workRoom: 'pirateLair',
 		costume: {
 			colors: { shirt, shirtShade: shirt, pants: '#3a3a3a', hair },
+			style: { top: 'jacket' },
 			poses
 		},
 		interact: g => briefOfficer(g),
@@ -1325,7 +1381,8 @@ function officer(shirt, hair, definition) {
 
 function scientist(shirt) {
 	return {
-		colors: { shirt: '#f0f0f0', shirtShade: '#c8c8c8', pants: shirt, hair: '#8a8a8a' },
+		colors: { shirt: '#f0f0f0', shirtShade: '#c8c8c8', pants: shirt, hair: '#8a8a8a', inner: shirt },
+		style: { top: 'coat', hair: 'receding' },
 		poses
 	};
 }

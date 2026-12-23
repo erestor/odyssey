@@ -1,4 +1,5 @@
 import { blend, ellipse, fade, finish, glow, rect, speckle, track } from '../../engine/paint.js';
+import { paintPerson } from '../people.js';
 import { paintShaded, paintShadows, smallLettering } from '../view.js';
 import { andrewOut } from './andrew-street.js';
 
@@ -186,39 +187,34 @@ async function ring(g) {
 	await g.goTo('andrewFlat', 'interview');
 }
 
+//in his overalls and a hard hat
+const electrician = {
+	coat: '#4a6aaa',
+	pants: '#3a5a9a',
+	skin: '#e0b890',
+	build: 'large',
+	moustache: true,
+	wear: context => {
+		context.shape([[4.8, 16.4], [11.2, 16.4], [11.6, 22], [12.2, 32], [3.8, 32], [4.4, 22]], '#3a5a9a');
+		for (const strap of [4.8, 9.8])
+			rect(context, strap, 13.6, 1.4, 3.4, '#2a4a7a');
+
+		context.shape([[3, 2.4], [3.6, -1], [6, -2.8], [10, -2.8], [12.4, -1], [13, 2.4]], '#e0d040');
+		context.shape([[2, 2], [14, 2], [13, 3.6], [3, 3.6]], '#c0b030');
+	}
+};
+
 function paintElectrician(context, time, g) {
 	if (electricianLying(g)) {
 		ellipse(context, 254, 173, 26, 3, fade('#1a1a1a', 0.4));
-		rect(context, 236, 164, 34, 8, '#3a5a9a');
-		rect(context, 236, 169, 34, 3, '#2a4a7a');
-		ellipse(context, 276, 167, 5, 4, '#e0b890');
-		rect(context, 274, 168, 4, 1, '#8a3a2a');
-		rect(context, 279, 162, 6, 4, '#e0d040');
-		rect(context, 230, 166, 6, 5, '#2a2a2a');
+		paintPerson(context, 226, 173, 62, electrician, { lying: 'E' });
 		rect(context, 246, 156, 16, 8, '#c03020');
 		rect(context, 251, 154, 6, 2, '#8a8a8a');
 		return;
 	}
 
 	ellipse(context, 256, 175, 16, 2, fade('#1a1a1a', 0.4));
-	ellipse(context, 256, 80, 8, 9, '#e0b890');
-	rect(context, 248, 70, 16, 5, '#e0d040');
-	rect(context, 246, 74, 20, 2, '#c0b030');
-	rect(context, 250, 80, 2, 2, '#1a1a1a');
-	rect(context, 256, 80, 2, 2, '#1a1a1a');
-	rect(context, 250, 85, 6, 1, '#8a5a3a');
-	rect(context, 244, 90, 24, 50, '#3a5a9a');
-	rect(context, 262, 90, 6, 50, '#2a4a7a');
-	rect(context, 250, 96, 12, 10, '#4a6aaa');
-	rect(context, 248, 90, 3, 12, '#2a4a7a');
-	rect(context, 261, 90, 3, 12, '#2a4a7a');
-	rect(context, 240, 92, 4, 30, '#3a5a9a');
-	rect(context, 240, 122, 4, 5, '#e0b890');
-	rect(context, 268, 92, 4, 46, '#3a5a9a');
-	rect(context, 246, 140, 8, 34, '#2a4a7a');
-	rect(context, 258, 140, 8, 34, '#2a4a7a');
-	rect(context, 244, 172, 11, 4, '#1a1a1a');
-	rect(context, 257, 172, 11, 4, '#1a1a1a');
+	paintPerson(context, 256, 176, 104, electrician, { time });
 	rect(context, 266, 140, 16, 12, '#c03020');
 	rect(context, 266, 140, 16, 2, '#e05040');
 	rect(context, 271, 136, 6, 4, '#8a8a8a');

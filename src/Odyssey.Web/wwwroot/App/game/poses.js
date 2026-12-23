@@ -1,4 +1,5 @@
 import { ellipse, rect } from '../engine/paint.js';
+import { paintFeathers } from './hats.js';
 
 //poses of the placeholder figure, held with g.pose or as the work of an actor: the arms, and whatever they hold, painted over a 16x48 figure,
 //which has its head in the rows 0-11 and its shoulders in the row 13
@@ -25,17 +26,12 @@ const left = (context, colors) => {
 	//from the side, the back a hook and the neck stretched out
 	stoop = (context, colors, talking) => {
 		//the back, a hump between the hips and the shoulders, and the neck pushed forward
-		rect(context, 5, 26, 6, 5, colors.shirt);
-		rect(context, 3, 22, 8, 4, colors.shirt);
-		rect(context, 2, 18, 10, 4, colors.shirt);
-		rect(context, 3, 16, 10, 2, colors.shirt);
-		rect(context, 5, 15, 8, 1, colors.shirt);
-		rect(context, 12, 14, 3, 3, colors.skinShade);
+		context.shape([[4, 31.4], [4.4, 26], [1.4, 21], [2.4, 16.4], [7, 14], [12.6, 14.6], [13.6, 18], [11.6, 23], [10.8, 31.4], [7.5, 31.8]], colors.shirt);
+		context.limb([[11.5, 17], [15, 15]], 3.4, colors.skinShade);
 
 		//the head hangs in front of the chest
-		rect(context, 14, 9, 7, 9, colors.skin);
-		rect(context, 13, 7, 8, 3, colors.hair);
-		rect(context, 13, 10, 3, 5, colors.hair);
+		context.shape([[14, 9], [18, 8], [21, 9.4], [21.2, 14], [20.6, 18], [17, 18.4], [14, 15]], colors.skin);
+		context.shape([[12.4, 9], [14, 6.4], [18, 5.8], [21.4, 7.6], [20.6, 9.8], [17, 10], [16, 13], [15, 15.6], [12.8, 13]], colors.hair);
 		rect(context, 19, 14, 1, 1, colors.eyes);
 		rect(context, 21, 14, 1, 2, colors.skin);
 		rect(context, 19, 16, 2, 1, talking ? colors.mouth : colors.skinShade);
@@ -584,24 +580,16 @@ export const pouring = {
 	}
 };
 
-//Shadow's crest and the fans on his shoulders are painted on him as a hat; this takes them off him again
-const flatten = context => {
-	context.clearRect(-2, -5, 20, 5);
-	context.clearRect(-2, 9, 6, 4);
-	context.clearRect(-2, 13, 5, 6);
-	context.clearRect(12, 9, 6, 4);
-	context.clearRect(13, 13, 5, 6);
-};
-
 //Shadow back from the rain: his crest hangs in his face, and he wrings the water out of his feathers
 export const wringing = {
+	hat: null,
 	frames: 12,
 	fps: 5,
 	paint: (context, index, colors) => {
 		const twist = index < 8 ? index % 4 : 0,
 			grip = twist > 1 ? 1 : 0;
 
-		flatten(context);
+		paintFeathers(context, 'S');
 		rect(context, 3, 13, 10, 18, '#1c304860');
 		for (const [x, high] of [[3, 7], [5, 4], [8, 3], [11, 6], [12, 8]])
 			rect(context, x, 1, 1, high, '#a0b8c4');
@@ -626,11 +614,11 @@ export const wringing = {
 
 //Shadow after the format: plucked down to his vest, he looks at a feather that is left, sticks it back, and it falls off
 export const plucked = {
+	hat: null,
 	frames: 20,
 	fps: 3,
 	paint: (context, index, colors) => {
-		flatten(context);
-		rect(context, 3, 13, 10, 18, '#e4dcc8');
+		context.shape([[3.4, 13], [2.6, 16], [3.2, 20], [3.6, 26], [3, 31.4], [13, 31.4], [12.4, 26], [12.8, 20], [13.4, 16], [12.6, 13]], '#e4dcc8');
 		rect(context, 3, 13, 2, 3, colors.skin);
 		rect(context, 11, 13, 2, 3, colors.skin);
 		rect(context, 6, 13, 4, 2, colors.skin);

@@ -1,5 +1,6 @@
 import { clipped, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintBoothBox } from '../brno.js';
+import { paintPerson } from '../people.js';
 import { area, camera, paintBox, paintInFront, paintShaded, passers, smallLettering } from '../view.js';
 import { salts } from './lab.js';
 
@@ -109,14 +110,14 @@ export default {
 			//between the counter and the seats near the camera
 			id: 'travellers',
 			...passers([
-				{ speed: 0.034, period: 31000, offset: 4000, dir: 1, coat: '#7c5c3c', bag: '#34548c' },
-				{ speed: 0.045, period: 43000, offset: 22000, dir: -1, coat: '#a83c50', hair: '#d8b060', bag: '#284838' }
+				{ speed: 0.034, period: 31000, offset: 4000, dir: 1, coat: '#7c5c3c', top: 'coat', suitcase: '#34548c' },
+				{ speed: 0.045, period: 43000, offset: 22000, dir: -1, coat: '#a83c50', hair: '#d8b060', cut: 'bob', build: 'woman', top: 'coat', suitcase: '#284838' }
 			], lane(60))
 		},
 		{
 			id: 'hurried',
 			...passers([
-				{ speed: 0.06, period: 52000, offset: 30000, dir: -1, coat: '#48505c', hat: '#2c3038', bag: '#8c5830' }
+				{ speed: 0.06, period: 52000, offset: 30000, dir: -1, coat: '#48505c', top: 'coat', hat: '#2c3038', suitcase: '#8c5830' }
 			], lane(74))
 		},
 		{
@@ -799,11 +800,23 @@ function paintHood(context) {
 	paintBox(context, view, hood, { top: '#787c84', side: '#14161a', front: '#484c54' });
 }
 
+//his hat is over his face
+const sleeper = {
+	coat: '#5c7448',
+	pants: '#48485c',
+	top: 'coat',
+	poses: {},
+	wear: context => {
+		context.shape([[2, 2], [14, 2], [15, 7], [12, 11], [4, 11], [1, 7]], '#8c6c48');
+		context.shape([[4, 2.6], [12, 2.6], [12.4, 7], [10, 9], [6, 9], [3.6, 7]], '#a88458');
+	}
+};
+
 //bags on the belt, the light of the detector, and the man who missed his flight and will miss the next one
 function paintLife(context, time) {
-	const fill = painter(context, onBench),
-		light = painter(context, at),
-		breath = Math.sin(time / 900) * 0.4 + 0.4;
+	const light = painter(context, at),
+		[feetX, feetY] = onBench(96, 138.6),
+		[headX] = onBench(62, 138.6);
 
 	for (const [index, [wide, tall, color]] of [[9, 8, '#8c5430'], [7, 10, '#3c6c5c'], [10, 7, '#5c5c88']].entries()) {
 		const along = 229 + (time / 260 + index * 9) % 27;
@@ -827,14 +840,7 @@ function paintLife(context, time) {
 
 	light(267, 58, 2.2, 2.4, time % 1800 < 900 ? '#50f070' : '#208038');
 
-	fill(70, 133 - breath, 15, 6 + breath, '#5c7448');
-	fill(74, 133 - breath, 1, 6 + breath, '#445834');
-	fill(72, 135 - breath, 10, 2, '#e0b090');
-	fill(84, 134, 11, 4, '#48485c');
-	fill(93, 131, 3, 7, '#2c2018');
-	fill(64, 133, 6, 5, '#e0b090');
-	fill(62, 131, 8, 3, '#8c6c48');
-	fill(66, 129, 6, 3, '#a88458');
+	paintPerson(context, feetX, feetY, feetX - headX, sleeper, { lying: 'W' });
 	for (let sleep = 0; sleep < 2; sleep++) {
 		const rise = (time / 2600 + sleep / 2) % 1;
 		if (rise < 0.85) {

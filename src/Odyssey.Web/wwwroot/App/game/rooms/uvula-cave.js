@@ -1,4 +1,5 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, speckle, track } from '../../engine/paint.js';
+import { paintPerson } from '../people.js';
 import { paintInFront, paintShaded, paintShadows, smallLettering } from '../view.js';
 
 //Uvula comes out of the dark only the day after the gold is left in front of the cave
@@ -264,9 +265,10 @@ export async function uvulaOnVlada(g) {
 	]);
 }
 
+const uvulaFace = { coat: '#6a5040', skin: '#d8b090', hair: '#5a4a3a', cut: 'tousled', beard: '#5a4a3a' };
+
 function paintUvula(context, time) {
-	const step = Math.floor(time / 300) % 2,
-		blink = time % 3700 < 140;
+	const step = Math.floor(time / 300) % 2;
 
 	for (let leg = 0; leg < 4; leg++) {
 		for (const side of [-1, 1]) {
@@ -281,19 +283,8 @@ function paintUvula(context, time) {
 	ellipse(context, 156, 129, 5, 3, '#8a6a50');
 	rect(context, 157, 135, 6, 1, '#e0b030');
 	rect(context, 159, 133, 2, 5, '#e0b030');
-	ellipse(context, 160, 116, 7, 8, '#d8b090');
-	rect(context, 153, 108, 14, 4, '#5a4a3a');
-	rect(context, 152, 110, 2, 6, '#5a4a3a');
-	rect(context, 166, 110, 2, 6, '#5a4a3a');
-	rect(context, 155, 113, 4, 1, '#3a2a1a');
-	rect(context, 161, 113, 4, 1, '#3a2a1a');
-	if (!blink) {
-		rect(context, 156, 115, 2, 2, '#1a1a1a');
-		rect(context, 162, 115, 2, 2, '#1a1a1a');
-	}
-
-	rect(context, 159, 117, 2, 3, '#c09878');
-	rect(context, 157, 121, 6, 1, '#7a3a2a');
+	//his head is that of a man
+	paintPerson(context, 160, 187, 80, uvulaFace, { time, low: 126 });
 }
 
 //The evening under Vyšehrad: the sun has set behind the rock, and the sky open on the left lights the tops of the stones coldly. The

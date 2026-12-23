@@ -18,6 +18,7 @@ export class Actor {
 		this._path = [];
 		this._arrived = null;
 		this._time = 0;
+		this._walkTime = 0; //how long the walk goes on, so that it starts with its first step
 		this.reset();
 	}
 
@@ -65,6 +66,9 @@ export class Actor {
 
 	//resolves true on arrival, false when the walk was interrupted; a sitting actor stands up to walk
 	walk(path) {
+		if (!this.walking)
+			this._walkTime = 0;
+
 		this._settle(false);
 		this.sitting = false;
 		this.pose = null;
@@ -108,6 +112,7 @@ export class Actor {
 
 	update(dt) {
 		this._time += dt;
+		this._walkTime += dt;
 		let step = this.speed * this.scale * dt / 1000;
 		while (step > 0 && this._path.length) {
 			const target = this._path[0],
@@ -157,7 +162,7 @@ export class Actor {
 			pose = this.pose ?? (working ? this.work : null),
 			posed = pose ? `${pose}-${action}` : action,
 			animation = this.sitting ? `sit-${posed}` : posed,
-			frame = this.costume.frame(animation, this.dir, this._time),
+			frame = this.costume.frame(animation, this.dir, this.walking ? this._walkTime : this._time, this.scale, context.getTransform?.().a),
 			width = Math.round(frame.width * this.scale),
 			height = Math.round(frame.height * this.scale),
 			anchorX = (frame.flip ? frame.width - frame.anchorX : frame.anchorX) * this.scale,

@@ -1,4 +1,5 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, speckle, track } from '../../engine/paint.js';
+import { paintPerson } from '../people.js';
 import { camera, oval, paintBox, paintInFront, paintShaded, paintShadows, smallLettering } from '../view.js';
 
 //nights the shares have been held; the market falls for three nights after Marinel invests, then soars while gold turns cheap
@@ -399,6 +400,14 @@ function paintLight(context, width, height) {
 	], '#2a1c2c', 0.4);
 }
 
+//the clerks, each in a green eyeshade
+const eyeshade = context => context.shape([[3.4, 2.6], [12.6, 2.6], [13.6, 4.4], [8, 5.2], [2.4, 4.4]], '#2a7a3a'),
+	clerks = [
+		{ coat: '#505054', hair: '#a8a8a0', cut: 'receding', wear: eyeshade },
+		{ coat: '#34425e', hair: '#3a2a1a', moustache: true, wear: eyeshade },
+		{ coat: '#505054', hair: '#6a4a2a', build: 'woman', cut: 'bun', wear: eyeshade }
+	].map(look => ({ ...look, top: 'jacket', inner: '#e8e8e0', tie: '#8a2a2a' }));
+
 //A booth, green to invest and red to sell: a striped awning lit on top, a brass grille with a clerk in an eyeshade behind it, a shelf
 //and a number. Its front is in the shade of the light behind it, the side still darker.
 function paintBooth(context, booth, index) {
@@ -410,15 +419,7 @@ function paintBooth(context, booth, index) {
 	paintShaded(context, view.facing(left, right, 0, high, near), ['#6e5238', '#8a6a48', '#7a5c40', '#5e4630'], 8);
 	face(context, left, left + 1, 0, high, near, '#b89060');
 	face(context, left + 3, right - 3, 30, 54, near, '#22222a');
-	face(context, middle - 6, middle + 6, 30, 37.5, near, index % 2 ? '#34425e' : '#505054');
-	face(context, middle - 1, middle + 1, 33, 37.5, near, '#e8e8e0');
-	face(context, middle - 3.5, middle + 3.5, 37, 46, near, '#c8a080');
-	face(context, middle - 3.5, middle - 1.5, 37, 46, near, '#e0bc98');
-	face(context, middle - 3.5, middle + 3.5, 45, 47.5, near, index % 3 ? '#3a2a1a' : '#a8a8a0');
-	face(context, middle - 4.5, middle + 4.5, 43.2, 44.4, near, '#2a7a3a');
-	for (const eye of [-1.6, 1.4])
-		rect(context, ...view.spot(middle + eye, 42, near).map(Math.round), 1, 1, '#1a1a1a');
-
+	paintPerson(context, ...view.spot(middle, -4, near), 54 * view.scale(near, middle), clerks[index % 3], { low: view.spot(middle, 30, near)[1] });
 	for (let grille = left + 5; grille < right - 3; grille += 4.4)
 		track(context, [view.spot(grille, 31, near), view.spot(grille, 54, near)], '#c8a848', 1);
 

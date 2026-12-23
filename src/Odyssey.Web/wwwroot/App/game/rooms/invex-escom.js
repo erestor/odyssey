@@ -1,7 +1,8 @@
 import { getGlyph } from '../../engine/font.js';
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { paintVisitor, sideExit, visitorLooks } from '../invex.js';
-import { area, camera, lettering, outline, paintBox, paintInFront, paintOn, paintShaded, paintShadows, partPainter, shadeOn } from '../view.js';
+import { sideExit, visitorLooks } from '../invex.js';
+import { paintPerson } from '../people.js';
+import { area, camera, lettering, outline, paintBox, paintInFront, paintOn, paintShaded, paintShadows, shadeOn } from '../view.js';
 
 //The stand is seen from the back of the crowd by a camera turned to the right: the front of the stage runs away to the right and its
 //end with the steps to the left. Places are measured from the near corner of the stage: to the right along its front, up from the floor
@@ -28,7 +29,8 @@ const view = camera([160, 88], 80, 260, 0.55),
 			leaflet: true },
 		{ x: 302, top: 155, coat: ['#6a9a5a', '#4a7a40', '#345a2c'], collar: '#3a3a44', hair: ['#a8a8a8', '#7a7a7a'], cap: ['#4a5cb0', '#28347a'] }
 	],
-	crowd = gatherCrowd();
+	crowd = gatherCrowd(),
+	shouldered = { build: 'child', top: 'sweater', coat: '#e0c040', hair: '#8a5a30', cut: 'tousled' };
 
 //pavilion B: the ESCOM stand, where the prize draw waits for the thousandth survey ticket
 
@@ -265,7 +267,7 @@ function paintStands(context) {
 	for (const [right, away, dir] of [[-96, 372, 1], [-75, 350, -1], [10, 171, -1]]) {
 		const look = visitorLooks[Math.floor(random() * visitorLooks.length)];
 		ellipse(context, ...place(right, 0, away), Math.round(8 * size(right, away)), 1, fade('#1a1622', 0.35));
-		paintVisitor(context, ...place(right, 0, away), Math.round(54 * size(right, away)), look, 0, dir);
+		paintPerson(context, ...place(right, 0, away), 54 * size(right, away), look, { dir: dir > 0 ? 'E' : 'W' });
 	}
 }
 
@@ -601,38 +603,6 @@ function gatherCrowd() {
 	return people.sort((one, other) => one.y - other.y);
 }
 
-//somebody seen from behind, so tall and built like those who walk here
-function paintBack(context, x, y, tall, look) {
-	const part = partPainter(context, x, y, 1, tall / 54, true),
-		hair = look.hair ?? '#3a2a1a',
-		pants = look.pants ?? '#2a2a3a';
-
-	part(-4, 24, 4, 22, pants);
-	part(0, 24, 4, 22, pants);
-	part(0, 23, 1, 21, fade('#000000', 0.3));
-	part(-4, 2, 8, 2, '#2a1c14');
-	part(-7, 40, 14, 12, look.sleeve ?? look.coat);
-	part(-7, 28, 2, 3, '#e0b090');
-	part(5, 28, 2, 3, '#c89878');
-	part(-5, 40, 10, 17, look.coat);
-	part(-4, 41, 8, 1, look.coat);
-	part(-4, 41, 8, 1, fade('#ffffff', 0.18));
-	part(-5, 39, 1, 11, fade('#000000', 0.2));
-	part(4, 39, 1, 11, fade('#000000', 0.2));
-	part(-5, 26, 10, 3, fade('#101020', 0.22));
-	part(-1, 42, 2, 1, '#c89878');
-	part(-4, 53, 8, look.long ? 14 : 10, hair);
-	part(-3, 54, 6, 12, hair);
-	part(-3, 54, 6, 1, fade('#ffffff', 0.2));
-	if (look.backpack) {
-		part(-3, 39, 6, 10, look.backpack);
-		part(-3, 35, 6, 1, fade('#000000', 0.25));
-	}
-
-	if (look.bag)
-		part(5, 27, 4, 6, look.bag);
-}
-
 //the light of a lamp on the boards of the stage
 function pool(aim) {
 	return Array.from({ length: 12 }, (_, at) => spot(aim + Math.cos(at * Math.PI / 6) * 24, stage[2], 42 + Math.sin(at * Math.PI / 6) * 16)).flat();
@@ -660,17 +630,14 @@ function paintLife(context, time, g) {
 			continue;
 
 		const left = x + Math.round(Math.sin(time / 800 + beat) * 0.7),
-			part = partPainter(context, left, y, 1, tall / 54, true);
+			raises = hand && !child && (time / 2600 + beat) % 3 < 1.4;
 
 		ellipse(context, left, y, Math.round(tall / 6), 2, '#1a162250');
-		paintBack(context, left, y, tall, look);
+		paintPerson(context, left, y, tall, look, { dir: 'N', pose: raises ? 'raises' : null });
 		if (child) {
-			part(-3, 63, 6, 10, '#e0c040');
-			part(-2, 69, 4, 6, '#8a5a30');
-		}
-		else if (hand && (time / 2600 + beat) % 3 < 1.4) {
-			part(5, 58, 2, 18, look.sleeve ?? look.coat);
-			part(5, 61, 2, 3, '#e0b090');
+			//on his shoulders
+			const seat = y - tall * 0.71;
+			paintPerson(context, left, seat + tall * 0.24, tall * 0.62, shouldered, { dir: 'N', low: seat + 2 });
 		}
 	}
 

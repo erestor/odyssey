@@ -1,5 +1,6 @@
 import { blend, clipped, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
 import { groundRoom, jungleExit, paintForest, paintPalm, paintPalms, paintTufts } from '../brazil.js';
+import { paintPerson } from '../people.js';
 import { paintShaded, paintShadows } from '../view.js';
 import { salts } from './lab.js';
 
@@ -679,6 +680,52 @@ function paintLife(context, time, g) {
 	paintDog(context, time);
 }
 
+//a child, a woman at the mortar and an old man who carves
+const villagers = [
+	{ coat: '#c83c28', pants: '#c83c28', skirt: true, build: 'child', top: 'tee', cut: 'bob' },
+	{
+		coat: '#d8a038',
+		pants: '#3c7c84',
+		skirt: true,
+		build: 'woman',
+		top: 'tee',
+		cut: 'long',
+		poses: {
+			pounds: {
+				frames: 10,
+				side: true,
+				lean: 0.12,
+				hands: index => {
+					const beat = index / 10,
+						lift = (beat < 0.65 ? beat / 0.65 : (1 - beat) / 0.35) * 10;
+
+					return [[18, 23 - lift], [18, 28 - lift]];
+				}
+			}
+		}
+	},
+	{
+		coat: skin,
+		pants: '#7c5430',
+		top: 'tee',
+		hair: '#d8d4c8',
+		beard: '#d8d4c8',
+		cut: 'receding',
+		poses: {
+			carves: {
+				frames: 8,
+				fps: 6,
+				side: true,
+				lean: 0.14,
+				hands: index => [[14.6 + Math.abs(index - 4), 20.6 - Math.abs(index - 4) * 0.6], [12, 24]],
+				under: ({ line }) => line([[8, 26.4], [24, 17]], '#e0c080', 1.8),
+				paint: ({ line }, index) => line([[16 + Math.abs(index - 4), 19 - Math.abs(index - 4) * 0.6],
+					[19 + Math.abs(index - 4), 17.6 - Math.abs(index - 4) * 0.6]], '#d8e0e4', 1)
+			}
+		}
+	}
+].map(look => ({ skin, hair: ink, shoes: skin, ...look }));
+
 //looks out of the doorway at the stranger, and hides again
 function paintChild(context, time) {
 	const phase = time % 7000;
@@ -689,69 +736,33 @@ function paintChild(context, time) {
 		x = 56 + out;
 
 	clipped(context, [[58, 120, 17, 35]], () => {
-		rect(context, x - 7, 142, 6, 13, '#c83c28');
-		rect(context, x - 8, 133, 8, 9, skin);
-		rect(context, x - 8, 131, 8, 4, ink);
-		rect(context, x - 8, 133, 2, 5, ink);
-		if (phase % 1700 > 120) {
-			rect(context, x - 5, 137, 2, 2, '#f4ecd8');
-			rect(context, x - 2, 137, 2, 2, '#f4ecd8');
-			rect(context, x - 4, 137, 1, 2, ink);
-			rect(context, x - 1, 137, 1, 2, ink);
-		}
-
-		rect(context, x - 4, 140, 3, 1, '#7c3c24');
+		paintPerson(context, x - 5, 155, 27, villagers[0], { time });
 	});
 }
 
 //a woman pounding something in the mortar
 function paintPounder(context, time) {
-	const beat = time % 1100 / 1100,
+	const index = Math.floor(time % 1100 / 110),
+		beat = index / 10,
 		lift = Math.round((beat < 0.65 ? beat / 0.65 : (1 - beat) / 0.35) * 9),
 		x = 158,
 		foot = 146;
 
 	ellipse(context, x + 4, foot, 14, 2, '#5c3c2060');
-	rect(context, x - 4, foot - 2, 3, 2, skin);
-	rect(context, x + 1, foot - 2, 3, 2, skin);
-	polygon(context, [x - 4, foot - 18, x + 4, foot - 18, x + 6, foot - 2, x - 6, foot - 2], '#3c7c84');
-	rect(context, x - 5, foot - 7, 11, 2, '#f0dca0');
-	rect(context, x - 4, foot - 30, 8, 13, '#d8a038');
-	rect(context, x - 4, foot - 30, 2, 13, '#a87428');
-	rect(context, x - 3, foot - 39, 7, 8, skin);
-	rect(context, x - 5, foot - 41, 8, 4, ink);
-	rect(context, x - 6, foot - 39, 4, 10, ink);
-	rect(context, x + 2, foot - 36, 1, 1, ink);
-	rect(context, x - 1, foot - 31, 3, 1, '#c83c28');
-
 	rect(context, x + 11, foot - 33 - lift, 2, 27, '#c8a064');
 	rect(context, x + 10, foot - 12 - lift, 4, 6, '#94683c');
-	for (const hand of [-25, -20])
-		track(context, [[x + 1, foot - 27], [x + 6, foot + hand - lift / 2 + 1], [x + 11, foot + hand - lift]], hand < -22 ? skin : '#8c5430', 2);
+	paintPerson(context, x + 1, foot, 46, villagers[1], { dir: 'E', pose: 'pounds', index });
 	polygon(context, [x + 6, foot - 12, x + 18, foot - 12, x + 15, foot - 5, x + 17, foot, x + 7, foot, x + 9, foot - 5], '#5c3c20');
 	polygon(context, [x + 7, foot - 11, x + 11, foot - 11, x + 11, foot - 1, x + 9, foot - 1, x + 10, foot - 5], '#a07844');
 }
 
 //an old man on a log, sharpening a stick
 function paintCarver(context, time) {
-	const stroke = Math.round(Math.abs(Math.sin(time / 420)) * 5),
-		x = 202,
+	const x = 202,
 		seat = 151;
 
 	rect(context, x - 11, seat - 3, 13, 4, '#7c5430');
-	rect(context, x - 11, seat - 3, 4, 12, skin);
-	rect(context, x - 13, seat + 8, 6, 2, '#8c5430');
-	rect(context, x - 6, seat - 17, 9, 16, skin);
-	rect(context, x + 1, seat - 17, 2, 16, '#7c4c2c');
-	rect(context, x - 6, seat - 14, 8, 1, '#f0e4c8');
-	rect(context, x - 5, seat - 26, 7, 8, skin);
-	rect(context, x - 4, seat - 28, 8, 4, '#d8d4c8');
-	rect(context, x + 1, seat - 26, 3, 6, '#d8d4c8');
-	rect(context, x - 4, seat - 23, 1, 1, ink);
-	rect(context, x - 5, seat - 19, 3, 2, '#d8d4c8');
-	track(context, [[x - 18, seat - 13], [x - 2, seat - 5]], '#e0c080', 2);
-	track(context, [[x, seat - 14], [x - 4, seat - 8], [x - 9 - stroke, seat - 10 - stroke / 2]], '#8c5430', 2);
-	rect(context, x - 12 - stroke, Math.round(seat - 12 - stroke / 2), 3, 1, '#d8e0e4');
+	paintPerson(context, x, seat + 10, 52, villagers[2], { dir: 'W', sitting: true, pose: 'carves', time });
 }
 
 //on the empty rack, as if it were there for parrots

@@ -22,15 +22,15 @@ export default classroom({
 	bench: paintBench,
 	noisy: true,
 	pupils: [
-		{ shirt: '#c85038', pants: '#3c4c70', hair: '#c8a048' },
-		{ shirt: '#3c8058', pants: '#505058', hair: '#3a2010', stripe: '#f0e8d0' },
-		{ shirt: '#7c5c9c', pants: '#3c4c70', hair: '#a04820', long: true },
-		{ shirt: '#d8c050', pants: '#604830', hair: '#202020' },
-		{ shirt: '#5878a8', pants: '#3c4c70', hair: '#6a4a2a', copies: true },
-		{ shirt: '#e0d8c8', pants: '#505058', hair: '#4a2c18', long: true },
-		{ shirt: '#48605c', pants: '#604830', hair: '#8a4a20', stripe: '#d88838' },
-		{ shirt: '#b85878', pants: '#3c4c70', hair: '#d8b868', long: true },
-		{ shirt: '#38405c', pants: '#505058', hair: '#202020', stripe: '#a8b8d0' }
+		{ coat: '#c85038', pants: '#3c4c70', hair: '#c8a048' },
+		{ coat: '#3c8058', pants: '#505058', hair: '#3a2010', stripe: '#f0e8d0' },
+		{ coat: '#7c5c9c', pants: '#3c4c70', hair: '#a04820', cut: 'long', build: 'woman' },
+		{ coat: '#d8c050', pants: '#604830', hair: '#202020' },
+		{ coat: '#5878a8', pants: '#3c4c70', hair: '#6a4a2a', copies: true },
+		{ coat: '#e0d8c8', pants: '#505058', hair: '#4a2c18', cut: 'long', build: 'woman' },
+		{ coat: '#48605c', pants: '#604830', hair: '#8a4a20', stripe: '#d88838' },
+		{ coat: '#b85878', pants: '#3c4c70', hair: '#d8b868', cut: 'long', build: 'woman' },
+		{ coat: '#38405c', pants: '#505058', hair: '#202020', stripe: '#a8b8d0' }
 	]
 });
 

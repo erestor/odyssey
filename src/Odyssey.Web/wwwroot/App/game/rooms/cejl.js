@@ -1,5 +1,6 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { sideExit, streetFloor, streetRoom } from '../brno.js';
+import { paintPerson } from '../people.js';
 import { lettering, paintBricks, paintDuskCloud, paintOn, paintShaded, paintShadows, partPainter, plane, shadeOn } from '../view.js';
 
 //the Radost theatre stands on its own across a wide street with a tram line, seen at its corner: the front on the left,
@@ -554,63 +555,42 @@ function paintFront(context) {
 	polygon(context, [lamp.x - 8, 55, lamp.x + 4, 54, lamp.x + 4, 59, lamp.x - 8, 59], '#2c3430');
 }
 
+const friendPoses = {
+		smokes: { side: true, lean: -0.08, hands: [[14.6, 12.4], null], paint: ({ line }) => line([[12.4, 10.2], [16, 9.8]], '#f0f0f0', 0.9) },
+		tosses: { side: true, lean: -0.08, hands: [[15, 22], null] },
+		//the hands go up to the eyes, and tears run down
+		cries: {
+			frames: 2,
+			side: true,
+			lean: 0.16,
+			hands: index => [[12.6, 7.4 + index * 0.6], [13, 7 + index * 0.6]],
+			paint: ({ dot }, index) => dot(14, 11 + index * 3, 1, 1.6, '#a0d8f8')
+		}
+	},
+	friends = [
+		{ coat: '#8a3430', inner: '#d8d0c0', trim: '#e8c860', top: 'open', pants: '#34405a', skin: '#b87c50', hair: '#241a16', poses: friendPoses },
+		{ coat: '#3a5a48', top: 'sweater', pants: '#2c2c34', skin: '#6e4228', hair: '#14100e', cap: '#b02830', poses: friendPoses }
+	];
+
 //two more of the gang lean at the lamp; one smokes, the other tosses a coin. After the gas they only cry
 function paintFriends(context, time, g) {
 	const gassed = g.flag('gassedGang'),
 		sob = gassed ? Math.floor(time / 260) % 2 : 0;
 
-	paintFriend(context, 200, 167, { coat: '#8a3430', shade: '#6a2624', pants: '#34405a', skin: '#b87c50', hand: '#9c6640', hair: '#241a16' }, sob, gassed);
-	paintFriend(context, 216, 169, { coat: '#3a5a48', shade: '#2a4436', pants: '#2c2c34', skin: '#6e4228', hand: '#5a341e', hair: '#14100e' }, 1 - sob, gassed);
-
-	//a chain for one, a cap for the other
-	rect(context, 197, 134 + sob, 4, 1, '#e8c860');
-	rect(context, 212, 121 - sob, 8, 3, '#b02830');
-	rect(context, 209, 123 - sob, 4, 1, '#b02830');
+	paintPerson(context, 200, 167, 50, friends[0], { dir: 'W', pose: gassed ? 'cries' : 'smokes', index: sob });
+	paintPerson(context, 216, 169, 50, friends[1], { dir: 'W', pose: gassed ? 'cries' : 'tosses', index: 1 - sob });
 	if (gassed)
 		return;
 
-	const glow = time % 3600 < 900;
-	rect(context, 191, 129, 4, 1, '#f0f0f0');
-	rect(context, 190, 129, 1, 1, glow ? '#ffb040' : '#c04020');
+	const glow = time % 3600 < 900,
+		toss = Math.abs(Math.sin(time / 380)) * 9;
+
+	rect(context, 192, 126, 1, 1, glow ? '#ffb040' : '#c04020');
 	for (let puff = 0; puff < 3; puff++) {
 		const rise = (time / 90 + puff * 12) % 36;
-		rect(context, 188 - Math.sin(rise / 6) * 2, 126 - rise, 2 + rise / 12, 2, fade('#d0d0d8', 0.4 * (1 - rise / 36)));
+		rect(context, 190 - Math.sin(rise / 6) * 2, 123 - rise, 2 + rise / 12, 2, fade('#d0d0d8', 0.4 * (1 - rise / 36)));
 	}
-	const toss = Math.abs(Math.sin(time / 380)) * 9;
-	rect(context, 209, 144 - toss, 2, 2, '#f0f0f8');
-}
-
-//one of them from the side, facing left, 47 high with his feet at y and one leg bent
-function paintFriend(context, x, y, look, down, crying) {
-	const top = y - 47 + down,
-		{ skin, hand } = look;
-
-	rect(context, x - 2, y - 18, 4, 16, look.pants);
-	rect(context, x - 4, y - 2, 6, 2, '#1a1618');
-	polygon(context, [x + 1, y - 18, x + 4, y - 18, x + 5, y - 9, x + 7, y - 4, x + 4, y - 3, x + 1, y - 9], look.pants);
-	rect(context, x + 3, y - 4, 5, 2, '#1a1618');
-	rect(context, x - 3, top + 12, 7, 19, look.coat);
-	rect(context, x - 2, top + 11, 4, 1, skin);
-	rect(context, x + 3, top + 12, 1, 19, look.shade);
-
-	rect(context, x - 4, top + 2, 8, 9, skin);
-	rect(context, x - 5, top + 6, 1, 2, skin);
-	rect(context, x - 4, top, 8, 3, look.hair);
-	rect(context, x + 1, top + 3, 3, 5, look.hair);
-	rect(context, x - 3, top + 9, 2, 1, '#4a2018');
-
-	//the arm hangs in front, or goes up to the eyes
-	if (crying) {
-		polygon(context, [x - 1, top + 14, x + 2, top + 14, x - 1, top + 20, x - 5, top + 11, x - 3, top + 10], look.shade);
-		rect(context, x - 5, top + 5, 4, 4, hand);
-		rect(context, x - 6, top + 10 + down * 3, 1, 2, '#a0d8f8');
-	}
-	else {
-		rect(context, x - 3, top + 5, 1, 2, '#f0f0f0');
-		rect(context, x - 4, top + 5, 1, 2, '#101010');
-		polygon(context, [x - 1, top + 14, x + 2, top + 14, x + 2, top + 22, x - 3, top + 26, x - 5, top + 24, x - 1, top + 21], look.shade);
-		rect(context, x - 6, top + 24, 3, 3, skin);
-	}
+	rect(context, 209, 137 - toss, 2, 2, '#f0f0f8');
 }
 
 //what moves here: the puppet, the tram with its sparks, a cat, and the light of the lamp
@@ -652,6 +632,13 @@ function paintPuppet(context, time) {
 	rect(context, body + 2, top + 15, 2, 5 + kick, '#e8c860');
 }
 
+const passengers = [
+	{ coat: '#5a5468' },
+	{ coat: '#6a4848', hair: '#8a8480', hat: '#4a4040', build: 'large' },
+	{ coat: '#4a5a58', hair: '#8a5a30', build: 'woman', cut: 'bob' },
+	{ coat: '#5a5048', hair: '#c8b088', build: 'woman', cut: 'bun' }
+];
+
 //a red and cream tram with its passengers, on the far track
 function paintTram(context, time, x) {
 	const left = Math.round(x),
@@ -666,9 +653,10 @@ function paintTram(context, time, x) {
 	for (let window = left + 8; window < left + length - 20; window += 22) {
 		rect(context, window, rail - 43, 18, 18, '#f8dc90');
 		if (random() > 0.35) {
-			const head = window + 4 + Math.floor(random() * 7);
-			rect(context, head, rail - 37, 6, 6, '#5a4038');
-			rect(context, head - 2, rail - 31, 10, 6, '#4a4458');
+			const middle = window + 6 + Math.floor(random() * 7),
+				look = passengers[Math.floor(random() * passengers.length)];
+
+			paintPerson(context, middle, rail - 6, 34, look, { dir: 'W', low: rail - 25, tint: '#4a384858' });
 		}
 	}
 

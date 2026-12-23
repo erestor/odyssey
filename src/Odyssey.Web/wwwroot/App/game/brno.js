@@ -1,4 +1,5 @@
 import { blend, ellipse, fade, paintDots, polygon, rect } from '../engine/paint.js';
+import { paintPerson } from './people.js';
 import { paintBox } from './view.js';
 
 //shared parts of the Brno street screens: the pavement, the exits at the sides and the hotline booth
@@ -128,6 +129,8 @@ export function paintLineNumber(context, x, y, color, size = 1) {
 	paintDots(context, lineNumber, x, y, color, size);
 }
 
+const driver = { coat: '#4c6080', cap: '#283050', skin: '#d8a888', moustache: true };
+
 //the trolleybus, so wide and with its wheels at the given place, seen from behind or from the front, with its poles up to the wires
 export function paintTrolleybus(context, middle, y, width, coming) {
 	const height = Math.round(width * 1.2),
@@ -171,9 +174,7 @@ export function paintTrolleybus(context, middle, y, width, coming) {
 		part(49, 19, 2, 33, '#1c1c20');
 
 		//the driver with his cap
-		part(62, 30, 15, 12, '#d8a888');
-		part(60, 26, 19, 5, '#283050');
-		part(57, 42, 25, 10, '#4c6080');
+		paintPerson(context, x + width * 0.69, top + height * 0.96, height * 0.7, driver, { low: top + height * 0.52 });
 		part(14, 46, 20, 2, '#101014');
 		part(60, 48, 22, 2, '#101014');
 		part(36, 62, 28, 8, '#901c1c');

@@ -1,6 +1,7 @@
 import { getGlyph } from '../../engine/font.js';
 import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
 import { hotlineBooth, paintBoothBox, paintPuddles, rain, sideExit } from '../brno.js';
+import { paintPerson } from '../people.js';
 import { buyPaper, lookUpPirate, pawnshop, phone } from '../pirate.js';
 import {
 	area, boxFaces, camera, lettering, outline, paintBox, paintDuskCloud, paintInFront, paintOn, paintShaded, paintShadows, partPainter, passers,
@@ -9,9 +10,9 @@ import {
 
 //the passers-by who walk along the pavement now and then: speed in pixels per millisecond, the time of one round and when it starts
 const walkers = [
-		{ speed: 0.03, period: 16000, offset: 0, dir: 1, coat: '#6a4a3a', hat: '#2a2a2a' },
-		{ speed: 0.025, period: 23000, offset: 7000, dir: -1, coat: '#3a5a4a', hat: '#8a6a3a' },
-		{ speed: 0.04, period: 31000, offset: 15000, dir: 1, coat: '#7a3a4a', hat: '#c8c0b0' }
+		{ speed: 0.03, period: 16000, offset: 0, dir: 1, coat: '#6a4a3a', top: 'coat', hat: '#2a2a2a' },
+		{ speed: 0.025, period: 23000, offset: 7000, dir: -1, coat: '#3a5a4a', top: 'jacket', hat: '#8a6a3a' },
+		{ speed: 0.04, period: 31000, offset: 15000, dir: 1, coat: '#7a3a4a', top: 'coat', build: 'woman', cut: 'bob', skirt: true, hat: '#c8c0b0' }
 	],
 	//The row of shop fronts is seen from the pavement at a light angle, from little above the height of a man: the camera looks a little
 	//to the right, so the cornices, the signs, the rows of windows and of the paving and the kerb run away gently to one point far off
@@ -620,19 +621,42 @@ function paintKiosk(context) {
 	paintLetters(context, 'NOVINY', view.spot(left + 3.5, high + 14.6, near - 3), view.spot(right, high + 14.6, near - 3), '#a03020');
 }
 
+const newsagent = {
+		coat: '#4c6048',
+		top: 'sweater',
+		hair: '#b0b0b0',
+		moustache: true,
+		cut: 'receding',
+		build: 'large',
+		poses: { browses: { hands: [[2, 19], [14, 19]] } }
+	},
+	pawnbroker = {
+		coat: '#38445c',
+		inner: '#e8e0d0',
+		tie: '#c09030',
+		top: 'jacket',
+		skin: '#d8a888',
+		hair: '#d8d8d8',
+		cut: 'bald',
+		//he polishes a watch
+		poses: { polishes: { frames: 5, hands: index => [[4.6, 24.4], [8.6 + index, 23]] } },
+		wear: context => {
+			for (const glass of [4.8, 8.6]) {
+				rect(context, glass, 5, 2.8, 2.8, '#807060');
+				rect(context, glass + 0.6, 5.6, 1.8, 1.8, '#f0f0c0');
+			}
+		}
+	};
+
 //the newsagent behind his counter, who turns the pages of a paper of his own
 function paintNewsagent(context, time) {
 	const turning = time % 5200 > 4800,
 		page = turning ? [20, 17, 22, 12, 22, 21, 20, 25] : [20, 17, 28, 15, 28, 23, 20, 25],
-		sheet = flat => flat.flatMap((x, index) => index % 2 ? [] : onKiosk(x, flat[index + 1]));
+		sheet = flat => flat.flatMap((x, index) => index % 2 ? [] : onKiosk(x, flat[index + 1])),
+		[x, top] = onKiosk(20, 3),
+		[, chin] = onKiosk(20, 15);
 
-	paintOnKiosk(context, 16, 5, 8, 10, '#e0b090');
-	paintOnKiosk(context, 15, 4, 10, 3, '#b0b0b0');
-	paintOnKiosk(context, 17, 9, 2, 2, '#303030');
-	paintOnKiosk(context, 21, 9, 2, 2, '#303030');
-	paintOnKiosk(context, 19, 9, 2, 1, '#303030');
-	paintOnKiosk(context, 17, 13, 6, 1, '#b0b0b0');
-	paintOnKiosk(context, 13, 15, 14, 10, '#4c6048');
+	paintPerson(context, x, top + (chin - top) * 4.5, (chin - top) * 4.5, newsagent, { pose: 'browses', time, low: onKiosk(20, 25)[1] });
 	polygon(context, sheet([12, 15, 20, 17, 20, 25, 12, 23]), '#f0ecdc');
 	polygon(context, sheet(page), turning ? '#ffffff' : '#dcd8c8');
 	for (let line = 0; line < 3; line++)
@@ -735,20 +759,9 @@ function paintPawnbroker(context, time, g) {
 		[x, y] = at(126, 0.33),
 		rub = Math.round(Math.sin(time / 180) * (time % 6000 < 4200 ? 2 : 0));
 
-	rect(context, x - 4, y - 9, 8, 10, '#d8a888');
-	rect(context, x - 4, y - 10, 8, 2, '#c09070');
-	rect(context, x - 5, y - 7, 1, 4, '#e0e0e0');
-	rect(context, x + 4, y - 7, 1, 4, '#e0e0e0');
-	rect(context, x - 3, y - 6, 2, 2, '#f0f0c0');
-	rect(context, x + 1, y - 6, 2, 2, '#f0f0c0');
-	rect(context, x - 2, y - 5, 1, 1, '#202020');
-	rect(context, x + 2, y - 5, 1, 1, '#202020');
-	rect(context, x - 3, y - 2, 6, 1, '#807060');
-	rect(context, x - 8, y + 1, 16, 13, '#38445c');
-	rect(context, x - 1, y + 1, 2, 9, '#e8e0d0');
+	paintPerson(context, x, y + 36, 47, pawnbroker, { pose: 'polishes', index: rub + 2, low: y + 14 });
 	ellipse(context, x, y + 9, 3, 4, '#e8c048');
 	rect(context, x - 1, y + 13, 3, 2, '#c09030');
-	rect(context, x - 7, y + 9, 4, 3, '#d8a888');
 	rect(context, x + 2 + rub, y + 7, 5, 4, '#f0f0e8');
 
 	//the shelf with a clock, a guitar and the goods

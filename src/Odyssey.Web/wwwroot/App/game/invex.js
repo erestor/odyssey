@@ -1,5 +1,5 @@
 import { blend, fade, glow, rect, track } from '../engine/paint.js';
-import { paintShaded, partPainter } from './view.js';
+import { paintShaded } from './view.js';
 
 //shared parts of the Invex halls: the floor, the dome, the visitors and the exits at the sides
 export const hallFloor = 150;
@@ -61,39 +61,16 @@ export function paintDome(context, width, foot) {
 	}
 }
 
-//somebody in the crowd, as tall as given, with the feet at x, y. The look has a coat, the colours of hair and trousers,
-//and maybe a bag or a backpack; step is 0 or 1 for those who walk, dir is 1 or -1
-export function paintVisitor(context, x, y, tall, look, step = 0, dir = 1) {
-	const part = partPainter(context, x, y, dir, tall / 24);
-
-	part(-3 - step, 10, 3, 10, look.pants ?? '#2a2a3a');
-	part(0 + step, 10, 3, 10, look.pants ?? '#2a2a3a');
-	if (look.backpack)
-		part(-6, 19, 3, 8, look.backpack);
-
-	//the lights of the hall are overhead: the shoulders and the hair catch them, the hem of the coat is in shade
-	part(-4, 19, 8, 10, look.coat);
-	part(-4, 19, 8, 1, fade('#ffffff', 0.18));
-	part(-4, 13, 8, 4, fade('#101020', 0.22));
-	part(1, 18, 2, 8, look.sleeve ?? look.coat);
-	part(-2, 24, 5, 5, '#e0b090');
-	part(-3, 25, 5, look.long ? 6 : 2, look.hair ?? '#3a2a1a');
-	part(-3, 25, 5, 1, fade('#ffffff', 0.2));
-	if (look.bag) {
-		part(2, 10, 5, 6, look.bag);
-		part(3, 8, 3, 1, '#c03030');
-	}
-}
-
+//the looks of those who came to see the fair
 export const visitorLooks = [
-	{ coat: '#4a5a8a', bag: '#f0f0f0' },
-	{ coat: '#7a3a3a', hair: '#c8a050', long: true, pants: '#3a4a6a' },
-	{ coat: '#5a6a4a', backpack: '#c07030', hair: '#1a1a1a' },
-	{ coat: '#b8a888', hair: '#8a8a8a', pants: '#4a4038' },
-	{ coat: '#2e2e34', bag: '#f0d040', hair: '#6a4020' },
-	{ coat: '#8a5a9a', hair: '#5a2a1a', long: true, bag: '#f0f0f0' },
-	{ coat: '#308080', backpack: '#2a2a4a', hair: '#d0b070' },
-	{ coat: '#c0c0c8', hair: '#2a2018', pants: '#3a5a8a' }
+	{ coat: '#4a5a8a', bag: '#f0f0f0', top: 'jacket', inner: '#c8d0d8' },
+	{ coat: '#a04444', hair: '#c8a050', cut: 'long', build: 'woman', top: 'sweater', pants: '#3a4a6a' },
+	{ coat: '#5a6a4a', backpack: '#c07030', hair: '#1a1a1a', top: 'open', inner: '#d8d4c8' },
+	{ coat: '#b8a888', hair: '#8a8a8a', cut: 'receding', pants: '#4a4038', build: 'large', top: 'coat', inner: '#e8e4d8' },
+	{ coat: '#3a3a44', bag: '#f0d040', hair: '#6a4020', cut: 'tousled', top: 'tee', trim: '#d04040', pants: '#3a4a7a' },
+	{ coat: '#8a5a9a', hair: '#5a2a1a', cut: 'bob', build: 'woman', top: 'blouse', skirt: true, pants: '#4a3a5a', bag: '#f0f0f0' },
+	{ coat: '#308080', backpack: '#2a2a4a', hair: '#d0b070', cut: 'tousled', top: 'sweater', pants: '#3a4a7a' },
+	{ coat: '#c0c0c8', hair: '#2a2018', pants: '#3a5a8a', top: 'shirt', moustache: true }
 ];
 
 //a fade of the colour over the rows between top and bottom, from the strength at the top to none at the bottom, or the other way round

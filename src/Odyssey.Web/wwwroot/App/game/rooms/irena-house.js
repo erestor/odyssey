@@ -1,6 +1,7 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
-import { dimmed, paintIrena } from '../irena.js';
+import { irenaCostume } from '../irena.js';
+import { paintPerson } from '../people.js';
 import { area, camera, outline, paintBox, paintChimneySmoke, paintOn, paintShaded, paintShadows, shadeOn } from '../view.js';
 
 //The house is seen at an angle from the street by its gate: its front runs away to the left, towards a point far beyond the left edge,
@@ -697,15 +698,10 @@ function paintTyping(context, time) {
 		rising = Math.min(1, Math.max(0, round - 13000) / 500, (18000 - round) / 500),
 		top = stands ? Math.round(sill - 19 - rising * 6) : sill - 19;
 
-	context.save();
-	context.translate(pane.x + 2, top);
-	paintIrena(context, stands && rising === 1 ? 'S' : 'E', false, dimmed, sill - top + 1);
-	if (!stands) {
-		const key = round % 2600 < 1900 ? Math.floor(time / 130) % 2 : 0;
-		rect(context, 8, 15, 8, 2, dimmed.P);
-		rect(context, 16, 15 + key, 2, 2, dimmed.S);
-	}
-	context.restore();
+	//she sits so much lower than she stands; the room behind the glass is dim
+	paintPerson(context, pane.x + 10, top + (stands ? 55 : 41), 54, irenaCostume, { dir: stands && rising === 1 ? 'S' : 'E', sitting: !stands,
+		pose: stands ? null : 'typing', time, low: sill + 1, tint: '#2418203c' });
+
 	paintSill(context);
 }
 
@@ -725,25 +721,16 @@ function paintSill(context) {
 
 //Irena in the open window, a hand on the sill, waving and calling down
 function paintCalling(context, elapsed) {
-	const wave = Math.floor(elapsed / 220) % 2,
-		{ left, right, low, high } = room,
+	const { left, right, low, high } = room,
 		x = pane.x + 3;
 
 	paintOn(context, front, left, (left + right) / 2 - 1.2, low, high, '#c89c70');
 	polygon(context, view.along(left, low - 2, high + 2, wall, wall - 22), frame);
 	polygon(context, view.along(left, low + 1, high - 1, wall - 3, wall - 19), '#7c98b0');
 
-	context.save();
-	context.translate(x - 1, sill - 23);
-	paintIrena(context, 'S', Math.floor(elapsed / 160) % 2 === 1, undefined, 24);
-	context.restore();
+	paintPerson(context, x + 7, sill + 32, 54, irenaCostume, { talking: true, pose: 'calling', time: elapsed, low: sill + 1 });
 	paintSill(context);
-
-	rect(context, x + 2, sill - 2, 9, 3, '#683088');
 	rect(context, x - 1, sill - 2, 4, 2, '#f8d0ac');
-	rect(context, x + 11, sill - 8, 5, 3, '#8c4cb0');
-	rect(context, x + 14, sill - 15, 2, 8, '#8c4cb0');
-	rect(context, x + 13 + wave, sill - 19, 3, 4, '#f8d0ac');
 }
 
 //the cat sits on the post of the gate, its tail hanging down, and blinks
@@ -763,14 +750,38 @@ function paintCat(context, time) {
 	}
 }
 
+const raker = {
+	coat: '#5c7048',
+	pants: '#34485c',
+	cap: '#3c4c68',
+	top: 'sweater',
+	build: 'large',
+	hair: '#a8a49c',
+	poses: {
+		rests: {
+			side: true,
+			hands: [[15.4, 17.4], [15.6, 18.6]],
+			under: ({ line }) => line([[16, 15], [16, 54]], '#a87840', 1)
+		},
+		rakes: {
+			frames: 4,
+			fps: 3,
+			side: true,
+			lean: 0.2,
+			hands: index => [[13 - index % 3, 24], [17 - index % 3, 28]],
+			under: ({ line }, index) => {
+				line([[9 - index % 3, 19], [33 - index % 3 * 2, 46]], '#a87840', 1);
+				line([[31 - index % 3 * 2, 47.6], [35.6 - index % 3 * 2, 44.4]], '#6c7078', 1.2);
+			}
+		}
+	}
+};
+
 //the neighbour drags his leaves together behind the hedge, which hides him from the knees down, and leans on the rake when his back
 //has had enough
 function paintNeighbour(context, time) {
 	const rests = time % 11000 > 8200,
-		pull = rests ? 0 : [0, 2, 5, 3][Math.floor(time / 350) % 4],
-		[x, foot] = view.spot(-338, 0, 350).map(Math.round),
-		part = (left, up, wide, tall, color) => rect(context, x + Math.round(left * 1.2), foot - Math.round(up * 1.2), Math.round(wide * 1.2),
-			Math.round(tall * 1.2), color);
+		[x, foot] = view.spot(-338, 0, 350).map(Math.round);
 
 	context.save();
 	context.beginPath();
@@ -780,25 +791,7 @@ function paintNeighbour(context, time) {
 	context.lineTo(...view.spot(hedge.left, hedge.high, hedge.near - 40));
 	context.lineTo(0, 200);
 	context.clip();
-	part(-2, 13, 7, 13, '#34485c');
-	part(-3, 25, 9, 13, '#5c7048');
-	part(-3, 25, 3, 13, '#2630504d');
-	part(-1, 32, 6, 7, '#e0a880');
-	part(-1, 31, 2, 6, '#26305040');
-	part(-2, 34, 8, 3, '#3c4c68');
-	part(4, 31, 3, 1, '#3c4c68');
-	if (rests) {
-		part(8, 27, 1, 27, '#a87840');
-		part(3, 23, 6, 2, '#4c6038');
-		part(7, 24, 3, 3, '#e0a880');
-	}
-	else {
-		track(context, [[x + 3, foot - 30], [x + 28 - pull, foot - 2]], '#a87840', 1);
-		part(2 - Math.round(pull / 2), 20, 8, 2, '#4c6038');
-		part(7 - Math.round(pull / 2), 18, 3, 2, '#e0a880');
-		part(20 - pull, 2, 6, 1, '#6c7078');
-	}
-
+	paintPerson(context, x + 2, foot, 46, raker, { dir: 'E', pose: rests ? 'rests' : 'rakes', time });
 	ellipse(context, x + 16, foot, 9, 3, '#b0742c');
 	ellipse(context, x + 17, foot - 1, 7, 2, '#c8983c');
 	context.restore();

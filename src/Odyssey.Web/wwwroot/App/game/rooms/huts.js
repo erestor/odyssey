@@ -1,7 +1,8 @@
 import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
 import { groundFloor, groundRoom, jungleExit, lightForest, paintForest, paintHotSky, paintPalm } from '../brazil.js';
 import { pointAt } from '../maps.js';
-import { paintOn, paintShadows, partPainter, plane, shadeOn } from '../view.js';
+import { paintPerson, strolled } from '../people.js';
+import { paintOn, paintShadows, plane, shadeOn } from '../view.js';
 
 //the street is seen along its length: the huts run away on both sides, the overturned truck lies across the near end
 const left = plane(0, groundFloor, 84, 116, 110, 24),
@@ -296,57 +297,43 @@ function paintYards(context) {
 	rect(context, 296, 153, 13, 2, '#4c3420');
 }
 
-//somebody from the side or from behind, as tall as size says (1 is 48 pixels), with a sack, a basket or nothing
-function paintLocal(context, x, feet, size, { skin = '#9c6840', hair = '#201814', top, bottom, hat, load, dir = 1, skirt }, step) {
-	const part = partPainter(context, x, feet, dir, size);
-	part(-4 - step, 16, 4, 15, bottom);
-	part(1 + step, 16, 4, 15, bottom);
-	part(-4 - step, 2, 5, 2, '#3c2818');
-	part(1 + step, 2, 5, 2, '#3c2818');
-	if (skirt)
-		part(-6, 22, 12, 14, bottom);
-	part(-5, 37, 10, 19, top);
-	part(-5, 37, 2, 19, '#00000030');
-	part(-3, 47, 7, 10, skin);
-	part(-4, 48, 6, 5, hair);
-	part(-4, 48, 2, 8, hair);
-	if (hat) {
-		part(-4, 51, 8, 4, hat);
-		part(-6, 48, 12, 1, hat);
-	}
-
-	if (load === 'sack') {
-		part(-9, 59, 17, 10, '#b89860');
-		part(-9, 51, 17, 2, '#8c7040');
-		part(-6, 62, 4, 3, '#b89860');
-		part(4, 51, 3, 15, skin);
-	} else if (load === 'basket') {
-		part(3, 30, 4, 8, skin);
-		part(3, 24, 13, 7, '#a87c44');
-		part(4, 27, 11, 3, '#d0a460');
-	} else
-		part(-1 + step, 34, 3, 13, skin);
-}
+//the people of the huts, some with a sack of potatoes on the shoulders
+const carries = {
+		side: true,
+		lean: 0.1,
+		hands: [[10.4, 5], null],
+		under: ({ fill, line }) => {
+			fill([[-2, -2], [4, -5.4], [11, -4.4], [13, 0], [11, 3], [4, 4], [-1, 6.4]], '#b89860');
+			line([[0, 3.4], [6, 1.6], [11.6, 1]], '#8c7040', 0.8);
+		}
+	},
+	locals = [
+		{ coat: '#c87040', pants: '#40405c' },
+		{ coat: '#e0d8c0', pants: '#5c3c28', hat: '#d8c070' },
+		{ coat: '#58905c', pants: '#883c50', build: 'woman', skirt: true, cut: 'bun' },
+		{ coat: '#e8e4d8', pants: '#6c5840', hair: '#d8d8d0', hat: '#c8a860', skin: '#8c5c38', beard: '#d8d8d0', poses: { leans: { side: true, hands: [[14.4, 19], null] } } },
+		{ coat: '#d04868', pants: '#384c80', build: 'woman', skirt: true, cut: 'bun' },
+		{ coat: '#e8c040', pants: '#3c6480', build: 'child', basket: '#d0a460' },
+		{ coat: '#4878a8', pants: '#4c4438', hat: '#8c3c30', poses: { wheels: { side: true, lean: 0.16, hands: [[15, 27], [15.6, 26.6]] } } }
+	].map(look => ({ skin: '#9c6840', hair: '#201814', shoes: '#3c2818', rolled: true, ...look, poses: { carries, ...look.poses } }));
 
 //a few at the huts with what they have got, and others on the way down the street with theirs
 function paintLocals(context, time) {
-	for (const [offset, look] of [[0, { top: '#c87040', bottom: '#40405c', load: 'sack' }],
-		[0.36, { top: '#e0d8c0', bottom: '#5c3c28', load: 'sack', hat: '#d8c070' }],
-		[0.7, { top: '#58905c', bottom: '#883c50', load: 'sack', skirt: true }]]) {
+	for (const [index, offset] of [0, 0.36, 0.7].entries()) {
 		const part = (time / 21000 + offset) % 1,
 			[x, y] = pointAt([[141, 152], [134, 132], [146, 110]], part);
 
-		paintLocal(context, x, y, 0.86 - part * 0.56, look, Math.floor(time / 260 + offset * 5) % 2);
+		paintPerson(context, x, y, 50 * (0.86 - part * 0.56), locals[index], { dir: part < 0.5 ? 'W' : 'E', pose: 'carries', walk: strolled(time, 0.8) });
 	}
 
 	const nod = Math.floor(time / 900) % 2;
-	paintLocal(context, 70, 150, 0.84, { top: '#e8e4d8', bottom: '#6c5840', hair: '#d8d8d0', hat: '#c8a860', skin: '#8c5c38' }, 0);
+	paintPerson(context, 70, 150, 43, locals[3], { dir: 'E', pose: 'leans', time });
 	track(context, [[76, 124], [79, 150]], '#5c4028', 1);
-	paintLocal(context, 90, 151, 0.9, { top: '#d04868', bottom: '#384c80', skirt: true, load: 'sack', dir: -1 }, 0);
-	paintLocal(context, 104, 153 - nod, 0.58, { top: '#e8c040', bottom: '#3c6480', load: 'basket', dir: -1 }, 0);
+	paintPerson(context, 90, 151, 45, locals[4], { dir: 'W', pose: 'carries' });
+	paintPerson(context, 104, 153 - nod, 30, locals[5], { dir: 'W', time });
 
 	//a wheelbarrow holds more than a sack
-	paintLocal(context, 132, 153, 0.9, { top: '#4878a8', bottom: '#4c4438', hat: '#8c3c30', dir: -1 }, 0);
+	paintPerson(context, 134, 153, 46, locals[6], { dir: 'W', pose: 'wheels', time });
 	track(context, [[130, 133], [124, 139], [112, 143]], '#5c4028', 2);
 	polygon(context, [110, 138, 125, 138, 122, 147, 113, 147], '#5c7c50');
 	rect(context, 110, 138, 15, 1, '#88a878');

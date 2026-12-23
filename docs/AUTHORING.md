@@ -129,17 +129,47 @@ hermit: {
 }
 ```
 
+The figure is drawn in code (`engine/figure.js`) at the size it is shown in. Besides `colors` a costume has a `style`, all of it optional:
+
+```js
+costume: {
+	colors: { shirt: '#5a5a62', shirtShade: '#40404a', pants: '#3a3a42', hair: '#c8c8c8', tie: '#8a2020' },
+	style: { build: 'large', hair: 'receding', top: 'jacket' }
+}
+```
+
+- `build`: `man` (default), `woman`, `large` or `child`, or an object with measures of its own (see `builds` in `figure.js`)
+- `hair`: short by default, `tousled`, `receding`, `bald`, `bob`, `long` or `bun`; `moustache: true` adds a moustache
+- `top`: `shirt` (default), `tee`, `open` (a checked shirt over a T-shirt), `sweater`, `blouse`, `uniform`, `jacket`, `coat` or `robe`
+- `skirt: true` wears a skirt in the color of `pants`, `shorts: true` leaves the legs bare below the knees, `rolled: true` has light cuffs, `arms: false` leaves the arms to the hat
+- more colors for the clothes: `inner` (what is under a jacket or an open shirt), `tie`, `belt`, `buckle`, `trim` (a print or shoulder straps), `check`, `legs`
+
+The feet of a walking figure stay where they step at the usual `speed` of 64.
+
 The placeholder figure can hold poses, such as looking at a phone: `costume: { colors, poses: { phone } }`. A pose is `{ frames, fps, side, body, paint }`,
 and its `paint(context, index, colors, talking)` adds the arms and what they hold to the figure, which faces the camera without arms (see `poses.js`).
 With `side: true` the figure stands sideways instead, and with `body: true` the pose paints all of it above the legs, for a bent back.
-There are 16 pixels of room on both sides of the figure.
+There are 16 pixels of room on both sides of the figure. `hat` in a pose replaces the hat of the costume, `null` takes it off.
+Poses and hats paint on a grid of 16x48 pixels that is fitted to the build of the figure. Next to rectangles, its context has `limb(points, width, color)`
+for an arm and `shape(points, color)` for a rounded shape.
+A pose that only moves the hands gives `hands: [one, other]` instead of painting the arms: the places of the hands in the units of the figure, which is
+54 tall with its middle at 8 and its head from the row 0 to 12, or a function of the frame that returns them. `null` leaves an arm as it is.
+The first is the nearer hand of a figure from the side, and the left one on the screen of a figure that faces the camera. `paint(brush, index)` then paints
+over the hands and `under(brush, index)` behind them, `lean` bows the body in radians, and `away: true` turns the back to the camera.
 `g.pose('phone')` starts it and `g.pose(null)` or walking ends it. With a sprite sheet a pose is an animation named `phone-idle-S`, and `phone-talk-S` while talking.
 
 `work: 'hammer'` on an actor names the pose of what he is busy with. In his room he holds it from the moment the player comes in, turns to the player while
 they talk, and then goes back to it. `workRoom: 'pirateLair'` beside it names the room of the work when the actor starts somewhere else.
 
-It can also wear a hat: `costume: { colors, hat }`, where `hat(context, facing, talking, step)` paints it on the head (see `hats.js`),
-or repaints the whole figure above the legs, as Irena's does (`irena.js`).
+It can also wear a hat: `costume: { colors, hat }`, where `hat(context, facing, talking, step)` paints it on the head, and anything else
+over the clothes (see `hats.js`).
+
+A character with a look of his own replaces whole pieces of the figure with `parts: { behind, torso, head }`, each a painter `(brush, facing, state)`,
+and keeps its legs, arms and movement. Irena (`irena.js`) and Penguin (`penguin.js`) are drawn that way.
+
+People who only belong to a picture (crowds, passers-by, neighbours in their windows, faces on posters) are the same figures, painted by
+`paintPerson(context, x, feetY, tall, look, state)` of `people.js`. Never paint them from rectangles. Keep each `look` in a constant, as its frames are cached
+with it. `low` in the state hides what is below a sill or a counter, `walk` takes `strolled(time)`, and `tint` lays a color over somebody far away or in the dark.
 
 A sprite sheet costume replaces the placeholder once art exists:
 

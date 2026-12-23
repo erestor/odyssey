@@ -1,6 +1,8 @@
 import { createCanvas } from '../../engine/canvas.js';
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { jungleExit, paintEarth, paintForest, paintLeaf, paintTufts } from '../brazil.js';
+import { guardGear } from '../hats.js';
+import { paintPerson } from '../people.js';
 import { paintShaded } from '../view.js';
 import { ink, paintFlames, paintSmoke, reed } from './village.js';
 
@@ -530,22 +532,21 @@ function paintOpenPit(context) {
 	paintLeaf(context, x - 15, y + 3, 8, -0.8, ['#203c30', '#34583c', '#54784c']);
 }
 
+const trapped = {
+	coat: '#4c5830',
+	wear: guardGear,
+	poses: { waves: { frames: 2, fps: 3.8, hands: index => [null, [12 + index * 3, -8]] } }
+};
+
 //the guard in it waves now and then, in case somebody has forgotten him too
 function paintPit(context, time) {
 	const [x, y] = trapAt;
 	paintOpenPit(context);
 	if (time % 5200 < 2400) {
-		const wave = Math.floor(time / 260) % 2 * 2;
-		track(context, [[x, y + 3], [x - 1 + wave, y - 4]], '#4c5830', 3);
-		rect(context, x - 2 + wave, y - 8, 3, 4, '#e8b080');
-		rect(context, x - 3 + wave * 2, y - 9, 1, 3, '#e8b080');
+		paintPerson(context, x, y + 38, 36, trapped, { pose: 'waves', time, low: y + 4 });
 	}
-	else {
-		rect(context, x - 4, y - 1, 7, 2, '#7c2c2c');
-		rect(context, x - 3, y + 1, 5, 3, '#e8b080');
-		rect(context, x - 2, y + 2, 1, 1, ink);
-		rect(context, x, y + 2, 1, 1, ink);
-	}
+	else
+		paintPerson(context, x, y + 33, 36, trapped, { time, low: y + 4 });
 }
 
 //the guard steps on the branches, they give way, and for a moment he stays up there to take it in
@@ -560,8 +561,8 @@ function paintFall(context, time, g) {
 		const step = Math.min(1, passed / gives),
 			drop = Math.max(0, passed - drops) ** 2 / 1400,
 			hanging = passed >= gives,
-			frame = g.actor('guard').costume.frame(hanging ? 'falling-idle' : 'walk', hanging ? 'S' : 'N', passed),
-			high = Math.round(frame.height * 0.8);
+			frame = g.actor('guard').costume.frame(hanging ? 'falling-idle' : 'walk', hanging ? 'S' : 'N', passed, 0.8),
+			high = Math.round(frame.anchorY * 0.8);
 
 		//the near edge of the pit hides what is below it
 		context.save();
@@ -575,7 +576,7 @@ function paintFall(context, time, g) {
 			context.clip();
 
 		context.drawImage(frame.source, frame.sx, frame.sy, frame.sw, frame.sh, Math.round(x + 2 - step * 2 - frame.anchorX * 0.8),
-			Math.round(y + 10 - step * 9 - high + drop), Math.round(frame.width * 0.8), high);
+			Math.round(y + 10 - step * 9 - high + drop), Math.round(frame.width * 0.8), Math.round(frame.height * 0.8));
 		context.restore();
 	}
 

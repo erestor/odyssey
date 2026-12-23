@@ -1,8 +1,9 @@
 import { getGlyph } from '../../engine/font.js';
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
+import { paintPerson, paintSuitcase, strolled } from '../people.js';
 import {
-	area, boxFaces, camera, outline, oval, paintBox, paintDuskCloud, paintInFront, paintOn, paintShadows, partPainter, shadeOn, smallLettering,
+	area, boxFaces, camera, outline, oval, paintBox, paintDuskCloud, paintInFront, paintOn, paintShadows, shadeOn, smallLettering,
 	stepAside
 } from '../view.js';
 import { sky } from './penguin-house.js';
@@ -28,7 +29,7 @@ const view = camera([120, 88], 72, 250, -0.7),
 	boy = [-228, wall - 9],
 	sun = 1.13, //how far to the right a shadow falls for each step away from the camera
 	walkers = [
-		{ speed: 0.03, period: 29000, offset: 12000, dir: -1, lane: 186, coat: '#34446c', hat: '#20242c', bag: '#6c3c2c' },
+		{ speed: 0.03, period: 29000, offset: 12000, dir: -1, lane: 186, coat: '#34446c', hat: '#20242c', suitcase: '#6c3c2c' },
 		{ speed: 0.036, period: 37000, offset: 2000, dir: 1, lane: 202, coat: '#9c8454', hair: '#2c2420' }
 	],
 	//the panes that mirror a passing tram
@@ -563,26 +564,29 @@ function paintLife(context, time) {
 	}
 }
 
+const saver = {
+	coat: '#38a058',
+	pants: '#3c4c6c',
+	shoes: '#e8e8e8',
+	hair: '#6c4420',
+	build: 'child',
+	poses: {
+		looks: { side: true, hands: [[14, 23], null] },
+		counts: {
+			frames: 2,
+			fps: 3.4,
+			side: true,
+			lean: 0.1,
+			hands: index => [[14, 22], [15 + index * 1.4, 19]],
+			paint: ({ dot }) => dot(13.4, 20, 2, 1.4, '#f8d040')
+		}
+	}
+};
+
 //a boy looks at the prices and counts the coins in his hand, again and again
 function paintBoy(context, time) {
-	const counting = Math.floor(time / 2600) % 2,
-		pick = counting && Math.floor(time / 300) % 2,
-		[x, y] = view.spot(boy[0], 0, boy[1]).map(Math.round),
-		part = partPainter(context, x, y, 1, view.scale(boy[1], boy[0]) * 1.3, true);
-
-	part(-2, 11, 5, 10, '#3c4c6c');
-	part(-2, 1, 6, 1, '#e8e8e8');
-	part(-3, 24, 7, 13, '#38a058');
-	part(-3, 24, 2, 13, '#2c8044');
-	part(-2, 31 - counting, 6, 7, '#e0b090');
-	part(-3, 32 - counting, 6, 3, '#6c4420');
-	part(-3, 29 - counting, 2, 3, '#6c4420');
-	part(2, 28 - counting * 2, 1, 1, '#202020');
-	part(1, 19, 6, 2, '#2c8044');
-	part(7, 19, 2, 2, '#e0b090');
-	part(7, 20, 2, 1, '#f8d040');
-	if (counting)
-		part(6 + pick, 22, 1, 2, '#e0b090');
+	const [x, y] = view.spot(boy[0], 0, boy[1]);
+	paintPerson(context, x, y, view.scale(boy[1], boy[0]) * 50, saver, { dir: 'E', pose: Math.floor(time / 2600) % 2 ? 'counts' : 'looks', time });
 }
 
 //how far along the front a walker is at the time, or null while he is out of sight between his rounds
@@ -600,18 +604,12 @@ function paintWalker(context, walker, time, g) {
 	if (right === null)
 		return;
 
-	const [x, y] = view.spot(right, 0, walker.lane).map(Math.round),
-		step = Math.floor(time / 200) % 2,
-		skin = '#e0b090',
-		hair = walker.hair ?? '#4a3424',
-		part = partPainter(context, x, y + stepAside(walker, g, x, y), walker.dir, view.scale(walker.lane, right) * 1.1, true);
+	const [x, ground] = view.spot(right, 0, walker.lane).map(Math.round),
+		y = ground + stepAside(walker, g, x, ground),
+		tall = 57 * view.scale(walker.lane, right);
 
-	[
-		[-4 - step, 16, 3, 14, '#22222c'], [step, 16, 3, 14, '#2e2e3a'], [-4 - step, 2, 5, 2, '#18141a'], [step, 2, 5, 2, '#18141a'],
-		[-5, 38, 9, 25, walker.coat], [-5, 38, 2, 25, '#00000028'], [-2, 36, 3, 13, '#00000030'], [-2 + step, 24, 3, 3, skin],
-		[1, 39, 2, 2, '#d8d0c0'], [-3, 48, 6, 10, skin], [3, 44, 1, 2, skin], [-4, 48, 4, 7, hair], [-3, 49, 6, 2, hair], [1, 45, 1, 2, '#202020'],
-		...(walker.bag ? [[-17, 20, 10, 18, walker.bag], [-17, 20, 10, 1, '#ffffff40'], [-16, 2, 2, 2, '#18141a'], [-10, 2, 2, 2, '#18141a'],
-			[-8, 25, 5, 1, '#404448']] : []),
-		...(walker.hat ? [[-4, 51, 8, 4, walker.hat], [-5, 48, 11, 1, walker.hat]] : [])
-	].forEach(piece => part(...piece));
+	if (walker.suitcase)
+		paintSuitcase(context, x, y, tall, walker.dir, walker.suitcase);
+
+	paintPerson(context, x, y, tall, walker, { dir: walker.dir > 0 ? 'E' : 'W', walk: strolled(time) });
 }

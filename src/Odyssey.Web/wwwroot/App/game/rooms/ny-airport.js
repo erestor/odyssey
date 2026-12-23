@@ -1,5 +1,6 @@
 import { ellipse, fade, finish, glow, polygon, rect, speckle, track } from '../../engine/paint.js';
-import { area, boxFaces, camera, paintBox, paintInFront, paintShaded, paintShadows, partPainter, smallLettering } from '../view.js';
+import { paintPerson } from '../people.js';
+import { area, boxFaces, camera, paintBox, paintInFront, paintShaded, paintShadows, smallLettering } from '../view.js';
 
 //what the officer finds in Marinel's pockets, in this order, each worse than the last; the police keep all of it
 const weapons = [
@@ -150,7 +151,11 @@ export default {
 			width: 320,
 			height: 200,
 			baseline: 1000,
-			picture: (context, width, height) => paintInFront(context, width, height, nearShapes(), paintBackground)
+			picture: (context, width, height) => {
+				const [x, y] = nearView.spot(traveller.right, 0, traveller.away);
+				paintPerson(context, x, y, 54 * traveller.size, lastTraveller, { dir: 'N' });
+				paintInFront(context, width, height, nearShapes(), paintBackground);
+			}
 		}
 	]
 };
@@ -207,49 +212,11 @@ function boothShapes() {
 	return booths.flatMap(booth => [...faces(booth), ...faces(roof(booth)), ...faces(lamp(booth)), ...faces({ ...lamp(booth), low: 61 })]);
 }
 
-//the parts of the traveller nearest to the camera, each given by how far right of his middle and how high above his feet it starts,
-//how wide and how tall it is; the first four are his outline
-const travellerParts = [
-	[-10, 43, 20, 43, '#b08c58'],
-	[-5, 47, 10, 4, '#d8b480'],
-	[-5, 55, 10, 8, '#4a3424'],
-	[-8, 59, 16, 5, '#6a5a48'],
-	[-6, 20, 5, 20, '#3a3a44'],
-	[1, 20, 5, 20, '#44444e'],
-	[-8, 43, 16, 27, '#c09c64'],
-	[-8, 43, 3, 27, fade('#3a2a10', 0.25)],
-	[5, 43, 3, 27, fade('#fff0c8', 0.3)],
-	[-1, 28, 1, 12, fade('#3a2a10', 0.35)],
-	[-8, 31, 16, 2, '#8a6c40'],
-	[-10, 42, 3, 19, '#a88450'],
-	[7, 42, 3, 19, '#d0ac74'],
-	[-10, 23, 3, 3, '#d8a888'],
-	[7, 23, 3, 3, '#e8b898'],
-	[-5, 46, 10, 3, '#d8b480'],
-	[-3, 48, 6, 2, '#e0b090'],
-	[-4, 55, 8, 8, '#4a3424'],
-	[-5, 51, 1, 3, '#e0b090'],
-	[4, 51, 1, 3, '#e8c0a0'],
-	[-8, 55, 16, 2, '#5a4a3a'],
-	[-5, 59, 10, 4, '#6a5a48'],
-	[2, 59, 3, 4, fade('#fff0c8', 0.2)],
-	[-5, 56, 10, 1, '#2a2018']
-];
-
-//the traveller, his suitcase with its handle and the post, as shapes
+//the suitcase of the traveller with its handle, the post and the trolley, as shapes
 function nearShapes() {
-	const [x, y] = nearView.spot(traveller.right, 0, traveller.away),
-		[postX, postY] = nearView.spot(nearPost[0], 34, nearPost[1]),
-		outline = travellerParts.slice(0, 4).map(([left, top, wide, tall]) => {
-			const from = Math.round(x + left * traveller.size),
-				to = Math.round(x + (left + wide) * traveller.size),
-				high = Math.round(y - top * traveller.size),
-				low = Math.round(y - (top - tall) * traveller.size);
+	const [postX, postY] = nearView.spot(nearPost[0], 34, nearPost[1]);
 
-			return [from, high, to, high, to, low, from, low];
-		});
-
-	return [...outline, ...faces(suitcase, nearView), ...faces({ left: 39, right: 47, low: 26, high: 30, far: 163, near: 161 }, nearView),
+	return [...faces(suitcase, nearView), ...faces({ left: 39, right: 47, low: 26, high: 30, far: 163, near: 161 }, nearView),
 		[postX - 5, postY - 2, postX + 6, postY - 2, postX + 6, 200, postX - 5, 200],
 		...[{ ...trolley, low: 0 }, ...luggage, handle, { ...handle, low: 9, right: handle.left + 2 }].flatMap(box => faces(box, nearView))];
 }
@@ -399,6 +366,11 @@ function paintCustoms(context) {
 		ellipse(context, fruitX + x, fruitY + y, 2, 2, color);
 }
 
+const officers = [
+	{ coat: '#c8d0e0', tie: '#2a3a5a', top: 'uniform', trim: '#2a3a5a', skin: '#d8b090', hair: '#3a2a1a', moustache: true },
+	{ coat: '#c8d0e0', tie: '#2a3a5a', top: 'uniform', trim: '#2a3a5a', skin: '#9a6c48', hair: '#1a1410', build: 'large' }
+];
+
 //a booth of passport control: the officer behind its glass, the ledge for the passports, the number, the roof and the lamp on it
 function paintBooth(context, booth, number) {
 	const { left, right, near, far } = booth,
@@ -412,12 +384,8 @@ function paintBooth(context, booth, number) {
 	polygon(context, view.along(left, 4, 26, far - 3, near + 3), fade('#2a2c38', 0.25));
 	paintShaded(context, view.along(left, 30, 56, far, near), ['#5a7286', '#7e98ac'], 6, true);
 	paintShaded(context, view.facing(left, right, 30, 56, near), ['#b4cee0', '#9ab6ca'], 6);
-	face(context, middle - 8, middle + 8, 30, 42, near, '#c8d0e0');
-	face(context, middle - 8, middle - 5, 30, 42, near, '#a8b0c0');
-	face(context, middle - 0.6, middle + 0.6, 30, 41, near, '#2a3a5a');
-	face(context, middle - 4, middle + 4, 42, 50, near, '#d8b090');
-	face(context, middle - 4, middle + 4, 49, 52, near, '#3a2a1a');
-	face(context, middle - 4, middle - 3, 46, 50, near, '#3a2a1a');
+	paintPerson(context, ...view.spot(middle, -1, near), 54 * view.scale(near, middle), officers[number % 2],
+		{ low: view.spot(middle, 30, near)[1], tint: '#b4cee040' });
 	face(context, left + 5, left + 7, 32, 54, near, fade('#f8f8f8', 0.5));
 	face(context, left + 9, left + 10, 32, 54, near, fade('#f8f8f8', 0.3));
 	face(context, left, left + 2, 30, 56, near, '#5a5e6a');
@@ -470,18 +438,15 @@ function paintRope(context, places, seen = view) {
 	});
 }
 
-//nearest to the camera: the last traveller of the queue from behind, in his coat and hat, his suitcase beside him, and the post
+//nearest to the camera: the suitcase of the last traveller of the queue, and the post
 //from which the rope of the queue runs away into the hall
 function paintNear(context) {
-	const [x, y] = nearView.spot(traveller.right, 0, traveller.away),
-		part = partPainter(context, x, y, 1, traveller.size, true),
-		on = (from, to, low, high, color) => polygon(context, nearView.facing(from, to, low, high, suitcase.near), color),
+	const on = (from, to, low, high, color) => polygon(context, nearView.facing(from, to, low, high, suitcase.near), color),
 		[postX, postY] = nearView.spot(nearPost[0], 31, nearPost[1]).map(Math.round),
 		[cornerX, cornerY] = view.spot(frontPosts[3][0], 31, frontPosts[3][1]).map(Math.round);
 
 	track(context, [[postX, postY], [(postX + cornerX) / 2 + 2, (postY + cornerY) / 2 + 8], [cornerX, cornerY]], '#a02828', 1);
 	polygon(context, nearView.flat(suitcase.left - 12, suitcase.right, 0, suitcase.near + 2, suitcase.near - 8), fade('#20222c', 0.28));
-	travellerParts.slice(4).forEach(shape => part(...shape));
 	paintBox(context, nearView, suitcase, { top: '#b87848', side: '#5a3018', front: '#8a4a28' });
 	paintShaded(context, nearView.facing(suitcase.left, suitcase.right, 0, suitcase.high, suitcase.near), ['#a05c30', '#8a4a28', '#70381c'], 6);
 	on(suitcase.left, suitcase.right, suitcase.high - 1, suitcase.high, '#d09060');
@@ -588,7 +553,7 @@ function paintQueue(context, time) {
 
 		if (came > -40) {
 			paintTraveller(context, Math.min(headX - gap * (spot + 1) + gap * moved, came), queueZ, who,
-				came < headX - gap * spot || moved % 1 > 0, time);
+				came < headX - gap * spot || moved % 1 > 0);
 		}
 	}
 
@@ -603,7 +568,7 @@ function paintLeaving(context, time, passed) {
 	for (let who = left - 3; who < left; who++) {
 		const spot = along(wayOut(who), (now - who * queueEvery) * pace);
 		if (spot && (spot[1] > booths[0].near) === passed)
-			paintTraveller(context, spot[0], spot[1], who, spot[2], time);
+			paintTraveller(context, spot[0], spot[1], who, spot[2]);
 	}
 }
 
@@ -638,44 +603,28 @@ function along(path, gone) {
 	return null;
 }
 
+//Those who come from the plane: every other one has a suitcase and every third a hat.
+const travellers = Array.from({ length: 12 }, (_, who) => ({
+		coat: coats[who % 4],
+		skin: who % 3 ? '#d8b090' : '#8a6040',
+		hair: who % 2 ? '#3a2a1a' : '#b0a898',
+		hat: who % 3 ? undefined : '#5a4a3a',
+		top: ['coat', 'jacket', 'coat', 'sweater'][who % 4],
+		build: who % 6 === 2 || who % 6 === 5 ? 'woman' : who % 6 === 4 ? 'large' : 'man',
+		cut: who % 6 === 2 ? 'bun' : who % 6 === 5 ? 'long' : 'short',
+		briefcase: who % 2 ? '#7a4a2a' : undefined,
+		bag: who % 4 ? undefined : '#f0e040'
+	})),
+	child = { build: 'child', coat: '#c03028', hair: '#6a4a2a', cut: 'tousled' },
+	lastTraveller = { build: 'large', coat: '#b08c58', top: 'coat', pants: '#3a3a44', hat: '#6a5a48', belt: '#8a6c40' };
+
 //a traveller at his place in the hall, from the side, with what he carries: a suitcase, a hat, a child or a bag from the duty-free
-function paintTraveller(context, right, away, who, walking, time) {
+function paintTraveller(context, right, away, who, walking) {
 	const [x, y] = view.spot(right, 0, away),
-		step = walking ? Math.floor(time / 150) % 2 : 0,
-		skin = who % 3 ? '#d8b090' : '#8a6040',
-		hair = who % 2 ? '#3a2a1a' : '#b0a898',
-		part = partPainter(context, Math.round(x), Math.round(y), 1, sizeAt(y), true);
+		tall = 54 * sizeAt(y);
 
-	part(-3 - step, 18, 3, 16, '#2a2a34');
-	part(step, 18, 3, 16, '#3a3a44');
-	part(-3 - step, 2, 5, 2, '#18141a');
-	part(step, 2, 5, 2, '#18141a');
-	part(-5, 42, 10, 26, coats[who % 4]);
-	part(-5, 42, 2, 26, '#00000028');
-	part(-1, 39, 3, 14, '#00000030');
-	part(-1 + step, 26, 3, 3, skin);
-	part(-3, 52, 7, 10, skin);
-	part(-4, 52, 4, 7, hair);
-	part(-3, 53, 7, 3, hair);
-	part(2, 48, 1, 2, '#202028');
-	if (who % 3 === 0) {
-		part(-4, 55, 9, 4, '#5a4a3a');
-		part(-5, 52, 12, 1, '#5a4a3a');
-	}
+	if (who % 5 === 2)
+		paintPerson(context, x - tall * 0.2, y, tall * 0.62, child, { dir: 'E', walk: walking ? right + 400 : null });
 
-	if (who % 2) {
-		part(7, 15, 9, 13, '#7a4a2a');
-		part(7, 15, 9, 1, '#a06a3a');
-		part(10, 19, 3, 4, '#202028');
-	}
-
-	if (who % 5 === 2) {
-		part(-12, 9, 4, 9, '#3a3a3a');
-		part(-13, 22, 6, 13, '#c03028');
-		part(-13, 30, 6, 8, '#d8b090');
-		part(-13, 31, 5, 3, '#6a4a2a');
-	}
-
-	if (who % 4 === 1)
-		part(-10, 26, 5, 12, '#f0e040');
+	paintPerson(context, x, y, tall, travellers[who % travellers.length], { dir: 'E', walk: walking ? right + 400 : null });
 }

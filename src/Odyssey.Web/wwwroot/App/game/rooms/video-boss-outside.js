@@ -1,5 +1,6 @@
 import { blend, ellipse, fade, finish, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { sideExit, streetFloor, streetRoom } from '../brno.js';
+import { paintPerson } from '../people.js';
 import { area, lettering, passers, plane, paintOn } from '../view.js';
 
 //the shop front is seen at three quarters, running away to the right
@@ -132,11 +133,10 @@ function paintWindow(context) {
 
 	//the hero, cut out of cardboard
 	on(context, 0.283, 0.349, 0.2, 0.55, '#e8e0d0');
-	on(context, 0.295, 0.335, 0.2, 0.36, '#3c4c2c');
-	on(context, 0.29, 0.34, 0.36, 0.47, '#c89068');
-	on(context, 0.303, 0.327, 0.47, 0.535, '#d8a078');
-	on(context, 0.3, 0.33, 0.51, 0.525, '#d02020');
-	on(context, 0.32, 0.352, 0.4, 0.425, '#18181c');
+	const [heroX, heroY] = front(0.316, 0.2),
+		[, heroTop] = front(0.316, 0.545);
+
+	paintPerson(context, heroX, heroY, heroY - heroTop, hero, { pose: 'aims' });
 	on(context, 0.1, 0.115, 0.3, 0.6, '#ffffff20');
 	on(context, 0.125, 0.132, 0.3, 0.6, '#ffffff20');
 }
@@ -172,11 +172,10 @@ function paintPosters(context) {
 
 	part(2, 0.06, 0.08, 0.28, 0.03, '#ff40a0');
 	part(2, 0.68, 0.15, 0.24, 0.03, '#40e0d0');
-	part(2, 0.18, 0.56, 0.64, 0.3, '#0c1418');
-	part(2, 0.36, 0.33, 0.28, 0.23, '#b89078');
-	part(2, 0.33, 0.27, 0.34, 0.08, '#181818');
-	part(2, 0.34, 0.4, 0.32, 0.05, '#000000');
-	part(2, 0.4, 0.41, 0.07, 0.015, '#40e0d0');
+	const [starX, starLow] = front(posters[2] + 0.035, 0.246),
+		[, starTop] = front(posters[2] + 0.035, 0.49);
+
+	paintPerson(context, starX, starTop + (starLow - starTop) * 2.4, (starLow - starTop) * 2.4, replicant, { low: starLow });
 	for (let drop = 0; drop < 7; drop++)
 		part(2, 0.06 + drop * 0.135, drop * 37 % 70 / 100, 0.02, 0.14, '#8ab0c0a0');
 
@@ -281,20 +280,38 @@ function paintLife(context, time) {
 	rect(context, 152, 57, 2, 2, '#181828');
 }
 
+const boy = {
+		coat: '#d0a030',
+		pants: '#3c4c6c',
+		shoes: '#e8e8e8',
+		hair: '#4c3020',
+		build: 'child',
+		backpack: '#c03838',
+		poses: { presses: { away: true, hands: [[0.6, 13], [15.4, 13]] } }
+	},
+	//cut out of cardboard
+	hero = {
+		coat: '#c89068',
+		pants: '#3c4c2c',
+		skin: '#d8a078',
+		hair: '#3a2418',
+		build: 'large',
+		top: 'tee',
+		poses: { aims: { hands: [[3, 25], [14, 21]], paint: ({ line }) => line([[8, 21], [21, 19.4]], '#18181c', 2) } },
+		wear: context => rect(context, 3.6, 1.6, 8.8, 1.6, '#d02020')
+	},
+	replicant = {
+		coat: '#0c1418',
+		skin: '#b89078',
+		hair: '#181818',
+		top: 'coat',
+		wear: context => {
+			rect(context, 4, 5, 8, 2.6, '#000000');
+			rect(context, 5, 5.4, 2, 0.8, '#40e0d0');
+		}
+	};
+
 //the boy with his nose on the glass, who now and then stands on his toes
 function paintBoy(context, time) {
-	const y = time % 5000 < 700 ? 156 : 157;
-
-	rect(context, 73, y - 11, 3, 11, '#3c4c6c');
-	rect(context, 77, y - 11, 3, 11, '#34425e');
-	rect(context, 73, y - 1, 3, 1, '#e8e8e8');
-	rect(context, 77, y - 1, 3, 1, '#e8e8e8');
-	rect(context, 72, y - 24, 9, 13, '#d0a030');
-	rect(context, 71, y - 26, 1, 4, '#e0b090');
-	rect(context, 81, y - 26, 1, 4, '#e0b090');
-	rect(context, 73, y - 22, 7, 8, '#c03838');
-	rect(context, 73, y - 22, 7, 1, '#e05850');
-	rect(context, 73, y - 31, 7, 7, '#4c3020');
-	rect(context, 72, y - 28, 1, 2, '#e0b090');
-	rect(context, 80, y - 28, 1, 2, '#e0b090');
+	paintPerson(context, 77, time % 5000 < 700 ? 156 : 157, 32, boy, { dir: 'N', pose: 'presses' });
 }

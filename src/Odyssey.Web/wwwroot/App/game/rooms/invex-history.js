@@ -1,5 +1,6 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { hallFloor, hallRoom, paintDome, paintVisitor, sideExit, visitorLooks } from '../invex.js';
+import { hallFloor, hallRoom, paintDome, sideExit, visitorLooks } from '../invex.js';
+import { paintPerson } from '../people.js';
 import { lettering, paintShaded } from '../view.js';
 
 //pavilion Sigma: the history of computers, one long hall of glass cases from the 1970s to just after the time of the story.
@@ -473,7 +474,8 @@ function paintLife(context, time) {
 	//one plays, the others wait and shift from foot to foot
 	for (let place = 3; place >= 0; place--) {
 		const shift = Math.floor(time / 1700 + place * 1.7) % 4 === 0 ? 1 : 0;
-		paintVisitor(context, (place ? 366 : 360) + place * 13 + shift, 154, 40 + place % 2 * 3, visitorLooks[[6, 1, 3, 2][place]], 0, -1);
+		paintPerson(context, (place ? 366 : 360) + place * 13 + shift, 154, 40 + place % 2 * 3, visitorLooks[[6, 1, 3, 2][place]],
+			{ dir: 'W', pose: place ? null : 'plays', time: time + place * 900 });
 	}
 }
 

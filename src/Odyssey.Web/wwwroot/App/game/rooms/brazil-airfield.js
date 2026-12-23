@@ -1,5 +1,6 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { groundRoom, jungleExit, lightForest, paintForest, paintHotSky, paintPalm, paintPalms } from '../brazil.js';
+import { paintPerson } from '../people.js';
 import { paintShaded, paintShadows, smallLettering } from '../view.js';
 
 const far = 78,
@@ -458,6 +459,20 @@ function paintLife(context, time) {
 	}
 }
 
+const flagman = {
+	coat: '#e8dcb8',
+	pants: '#48608c',
+	skin: '#b07848',
+	shoes: '#3c2818',
+	rolled: true,
+	poses: { sleeps: { side: true, lean: -0.16, hands: [[14.6, 25.6], [15, 26]] } },
+	//his straw hat is down over his eyes
+	wear: context => {
+		context.shape([[4.4, 3], [5, -1], [8, -2.4], [11.4, -1], [12.6, 4]], '#e8d08c');
+		context.shape([[1.6, 2.4], [8, 3], [15.6, 5.6], [15, 7.4], [8, 5.8], [1.4, 4.2]], '#d8bc70');
+	}
+};
+
 //the man with the flag, on a chair tipped back against his hut
 function paintFlagman(context, time) {
 	const breath = Math.round(Math.sin(time / 950) * 0.5 + 0.5);
@@ -465,15 +480,7 @@ function paintFlagman(context, time) {
 	rect(context, 97, 126, 2, 13, '#7c5430');
 	for (const x of [98, 106])
 		rect(context, x, 140, 2, 12, '#5c3c20');
-	rect(context, 99, 127 - breath, 7, 11 + breath, '#e8dcb8');
-	rect(context, 99, 127 - breath, 2, 11 + breath, '#c0b08c');
-	rect(context, 100, 136, 13, 4, '#48608c');
-	rect(context, 111, 138, 3, 12, '#48608c');
-	rect(context, 111, 149, 6, 3, '#3c2818');
-	rect(context, 100, 120 - breath, 6, 7, '#b07848');
-	rect(context, 97, 119 - breath, 12, 2, '#d8bc70');
-	rect(context, 100, 116 - breath, 7, 3, '#e8d08c');
-	track(context, [[102, 131 - breath], [107, 135]], '#b07848', 2);
+	paintPerson(context, 102, 152 - breath, 48, flagman, { dir: 'E', sitting: true, pose: 'sleeps' });
 	track(context, [[107, 136], [117, 146]], '#a88858', 1);
 	polygon(context, [112, 141, 120, 143, 118, 152, 114, 149], '#d83828');
 

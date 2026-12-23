@@ -1,5 +1,6 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded } from '../../engine/paint.js';
 import { hotlineBooth, paintBoothBox } from '../brno.js';
+import { paintPerson, strolled } from '../people.js';
 import { area, camera, paintBox, paintChimneySmoke, paintDuskCloud, paintInFront, paintOn, paintShadows, shadeOn } from '../view.js';
 
 //The street is seen along its length from the tram rails: the house stands on the left with its door near the camera, and its front,
@@ -363,6 +364,8 @@ function paintFlowers(context, away, low) {
 		paintOn(context, front, away + flower, away + flower + 4, low + 1, low + 5, flower === 16 ? '#f8d848' : '#e04048');
 }
 
+const somebody = { coat: '#b08858' };
+
 //what moves by the house: smoke from the chimney, somebody passing behind the curtain of the lit window upstairs, a pigeon on the eaves
 //that shuffles and now and then flies off, and the leaves coming down
 function paintLife(context, time) {
@@ -374,8 +377,12 @@ function paintLife(context, time) {
 
 	paintChimneySmoke(context, time, chimneyX, chimneyY, '#d8d8d8', { period: 3000, size: [2, 2] });
 
-	if (passing < 0.3)
-		paintOn(context, recess, windows[0] + 6 + passing / 0.3 * 26, windows[0] + 16 + passing / 0.3 * 26, 108, 136, '#5a402073');
+	if (passing < 0.3) {
+		const [x, y] = recess(windows[0] + 11 + passing / 0.3 * 26, 108),
+			[, top] = recess(windows[0] + 11 + passing / 0.3 * 26, 138);
+
+		paintPerson(context, x, y + (y - top) * 0.5, (y - top) * 1.5, somebody, { dir: 'E', walk: strolled(time, 0.5), low: y, tint: '#b08858' });
+	}
 
 	if (pigeon < 11000) {
 		const x = Math.round(pigeonX) + Math.floor(time / 900) % 2;

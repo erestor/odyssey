@@ -73,6 +73,25 @@ describe('Actor', () => {
 		expect(shown).toEqual(['hammer-idle', 'idle', 'talk']);
 	});
 
+	it('draw asks for the frame in the size it is shown in and starts each walk from its beginning', () => {
+		const actor = create(), asked = [];
+		actor.costume = {
+			frame: (animation, dir, time, scale, resolution) => {
+				asked.push([animation, time, scale, resolution]);
+				return { width: 16, height: 48, anchorX: 8, anchorY: 48 };
+			}
+		};
+		const context = { save: () => {}, restore: () => {}, drawImage: () => {}, getTransform: () => ({ a: 2 }) };
+		actor.scale = 0.5;
+		actor.update(300);
+		actor.walk([{ x: 500, y: 100 }]);
+		actor.draw(context);
+		actor.update(100);
+		actor.walk([{ x: 600, y: 100 }]);
+		actor.draw(context);
+		expect(asked).toEqual([['walk', 0, 0.5, 2], ['walk', 100, 0.5, 2]]);
+	});
+
 	it('attend does nothing away from the place of work', () => {
 		const actor = new Actor('dundy', { room: 'camp', x: 50, y: 100, work: 'reading' });
 		actor.restore({ room: 'airfield', x: 50, y: 100, dir: 'S' });

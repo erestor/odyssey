@@ -1,5 +1,6 @@
 import { blend, clipped, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
-import { hallRoom, paintVisitor, sideExit, visitorLooks } from '../invex.js';
+import { hallRoom, sideExit, visitorLooks } from '../invex.js';
+import { paintPerson, strolled, walked } from '../people.js';
 import { lettering, paintOn, paintShaded, plane, shadeOn } from '../view.js';
 
 //the hall is seen along the queue: the arches of pavilion A run away to the stand at the far end, where the man in the goggles gropes about.
@@ -334,8 +335,8 @@ function paintPassing(context, time) {
 			const dir = index % 2 ? 1 : -1,
 				way = (time * (0.008 + index * 0.001) + index * 45) % 190;
 
-			paintVisitor(context, Math.round(dir > 0 ? 50 + way : 240 - way), 115 + index % 2, 17, visitorLooks[index + 2],
-				Math.floor(time / 220 + index) % 2, dir);
+			paintPerson(context, dir > 0 ? 50 + way : 240 - way, 115 + index % 2, 17, visitorLooks[index + 2],
+				{ dir: dir > 0 ? 'E' : 'W', walk: walked(way, 17) });
 		}
 	});
 }
@@ -349,39 +350,50 @@ function paintNeon(context, time) {
 	track(context, [[103, 118], [103, 42], [216, 42], [216, 118]], fade('#ff50c0', bad ? 0.04 : 0.16), 3);
 }
 
+//the man in the goggles, with a black glove on one hand
+const groper = {
+	coat: '#d0a030',
+	pants: '#2c3a5c',
+	hair: '#5a3018',
+	shoes: '#e8e8e8',
+	cut: 'tousled',
+	top: 'sweater',
+	wear: context => {
+		context.shape([[2.8, 4], [13.4, 4], [13.4, 9], [10, 9.6], [8, 8.6], [6, 9.6], [2.8, 9]], '#d8d8e0');
+		rect(context, 4, 5.4, 8, 2.4, '#202028');
+		rect(context, 11, 5.4, 1, 1, '#ff4040');
+	},
+	poses: {
+		gropes: {
+			frames: 40,
+			fps: 9,
+			hands: index => [groping(index, -1), groping(index, 1)],
+			paint: ({ dot, limb }, index) => {
+				const [x, y] = groping(index, 1);
+				limb([x, y - 0.6], [x, y + 0.8], 1.7, 1.6, '#202028');
+				dot(x - 0.6, y - 0.6, 1.2, 1.2, '#40e0f0');
+			}
+		}
+	}
+};
+
+//where one of his hands is
+function groping(index, side) {
+	const angle = Math.sin(index / 40 * Math.PI * (side > 0 ? 6 : 4) + side) * 1.35;
+	return [8 + side * (4.6 + Math.cos(angle) * 9), 17 - Math.sin(angle) * 11];
+}
+
 //he hits what nobody else can see
 function paintPlayer(context, time) {
 	const { x, y } = player,
 		sway = Math.round(Math.sin(time / 520) * 2),
-		left = Math.sin(time / 310) * 1.3,
-		right = Math.sin(time / 230 + 1) * 1.5,
-		body = x + sway,
-		hand = (side, angle) => [body + side * 4 + side * Math.cos(angle) * 10, y - 21 - Math.sin(angle) * 9];
+		body = x + sway;
 
 	//the back half of the ring, and the cable from above
 	track(context, [[x - 13, y - 12], [x - 8, y - 15], [x + 8, y - 15], [x + 13, y - 12]], '#8a8e98', 1);
 	track(context, [[x, 60], [x + 6, 74], [body + 3, y - 30]], '#0c0c10', 1);
 
-	rect(context, body - 4, y - 12, 3, 12, '#2c3a5c');
-	rect(context, body + 1, y - 12, 3, 12, '#2c3a5c');
-	rect(context, body - 5, y - 1, 4, 2, '#e8e8e8');
-	rect(context, body + 1, y - 1, 4, 2, '#e8e8e8');
-	rect(context, body - 4, y - 24, 8, 13, '#d0a030');
-	rect(context, body - 4, y - 18, 8, 2, '#a07818');
-	track(context, [[body - 4, y - 22], hand(-1, left)], '#d0a030', 2);
-	track(context, [[body + 3, y - 22], hand(1, right)], '#d0a030', 2);
-	const [gloveX, gloveY] = hand(1, right).map(Math.round),
-		[handX, handY] = hand(-1, left).map(Math.round);
-
-	rect(context, handX - 1, handY - 1, 3, 3, '#e0b090');
-	rect(context, gloveX - 1, gloveY - 2, 4, 4, '#202028');
-	rect(context, gloveX, gloveY - 1, 1, 1, '#40e0f0');
-
-	rect(context, body - 3, y - 32, 7, 8, '#e0b090');
-	rect(context, body - 3, y - 33, 7, 2, '#5a3018');
-	rect(context, body - 5, y - 31, 11, 5, '#d8d8e0');
-	rect(context, body - 4, y - 30, 9, 3, '#202028');
-	rect(context, body + 3, y - 30, 1, 1, '#ff4040');
+	paintPerson(context, body, y, 34, groper, { pose: 'gropes', time });
 
 	track(context, [[x - 13, y - 12], [x - 8, y - 9], [x + 8, y - 9], [x + 13, y - 12]], '#c8ccd4', 2);
 	for (const post of [-13, 13])
@@ -442,19 +454,16 @@ function paintQueue(context, time) {
 			//he has given up and sits on his bag
 			rect(context, x - 8, y - 9, 15, 9, '#3a5a3a');
 			rect(context, x - 8, y - 9, 15, 2, '#5a7a5a');
-			rect(context, x - 5, y - 24, 9, 16, '#2e2e34');
-			rect(context, x - 2, y - 11, 11, 4, '#4a4a6a');
-			rect(context, x + 6, y - 11, 3, 11, '#4a4a6a');
-			rect(context, x - 3, y - 31 + (Math.floor(time / 1600) % 3 ? 0 : 1), 7, 7, '#e0b090');
-			rect(context, x - 4, y - 32 + (Math.floor(time / 1600) % 3 ? 0 : 1), 7, 3, '#6a4020');
+			paintPerson(context, x, y, tall, visitorLooks[look], { dir: 'E', sitting: true, time });
 			continue;
 		}
 
-		paintVisitor(context, x + step * 2, y, tall, visitorLooks[look], step && Math.floor(time / 200) % 2);
-		if (doing === 'reads') {
-			rect(context, x + 2 + step * 2, y - tall * 0.72, 6, 7, '#f0f0e8');
-			rect(context, x + 3 + step * 2, y - tall * 0.72 + 1, 4, 3, '#c02020');
-		}
+		paintPerson(context, x + step * 2, y, tall, visitorLooks[look], {
+			dir: 'E',
+			pose: doing ?? null,
+			walk: step && !doing ? strolled(time) : null,
+			time: time + index * 700
+		});
 	}
 
 	//the rope on our side of them

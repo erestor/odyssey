@@ -1,5 +1,6 @@
 import { blend, clipped, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { sideExit, streetFloor, streetRoom } from '../brno.js';
+import { paintPerson } from '../people.js';
 import { area, paintDuskCloud, paintOn, paintShaded, plane, shadeOn, smallLettering } from '../view.js';
 
 //the shack is seen at three quarters: the front with the door and the window, and the gable end to the left
@@ -529,6 +530,15 @@ function paintSock(context, time, wind) {
 	}
 }
 
+//only his shape is seen, with his headphones
+const bob = {
+	coat: '#2c2430',
+	wear: context => {
+		for (const ear of [2, 11.6])
+			rect(context, ear, 3, 2.6, 6, '#2c2430');
+	}
+};
+
 //the fire lights one side of the window and the monitor the other; between them Bob leans into the turns he flies
 function paintWindow(context, time) {
 	const flicker = Math.sin(time / 130) + Math.sin(time / 57) * 0.6,
@@ -540,12 +550,7 @@ function paintWindow(context, time) {
 	}
 
 	clipped(context, [[196, 108, 28, 17]], () => {
-		const head = Math.round(210 + lean);
-		polygon(context, [202, 125, 204 + lean * 0.6, 119, 216 + lean * 0.6, 119, 218, 125], '#2c2430');
-		rect(context, head - 2, 116, 4, 4, '#2c2430');
-		ellipse(context, head, 114, 4, 4, '#2c2430');
-		rect(context, head - 5, 112, 2, 4, '#2c2430');
-		rect(context, head + 3, 112, 2, 4, '#2c2430');
+		paintPerson(context, 210 + lean, 157, 48, bob, { dir: 'N', tint: '#2c2430' });
 	});
 
 	rect(context, 209, 108, 2, 17, '#947450');

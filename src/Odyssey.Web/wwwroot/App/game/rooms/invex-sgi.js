@@ -1,5 +1,6 @@
 import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { hallFloor, hallRoom, paintHaze, paintVisitor, sideExit, visitorLooks } from '../invex.js';
+import { hallFloor, hallRoom, paintHaze, sideExit, visitorLooks } from '../invex.js';
+import { paintPerson, walked } from '../people.js';
 import { paintInFront, paintShaded, paintShadows } from '../view.js';
 import { outlines, paintOnlooker } from './invex-escom.js';
 
@@ -547,8 +548,8 @@ function paintVisitors(context, time) {
 			const dir = index % 2 ? 1 : -1,
 				way = (time * (0.013 + index * 0.002) + index * 97) % 380 - 30;
 
-			paintVisitor(context, Math.round(dir > 0 ? way : 320 - way), 126 + index % 2, 50, visitorLooks[index + 1],
-				Math.floor(time / 200 + index) % 2, dir);
+			paintPerson(context, dir > 0 ? way : 320 - way, 126 + index % 2, 50, visitorLooks[index + 1],
+				{ dir: dir > 0 ? 'E' : 'W', walk: walked(way + 30, 50) });
 		}
 
 		for (const [index, [edge, stop, dir]] of [[52, 92, 1], [272, 230, -1]].entries()) {
@@ -556,8 +557,8 @@ function paintVisitors(context, time) {
 				near = Math.min(1, now / 2400, Math.max(0, (19000 - now) / 2400)),
 				walks = near < 1;
 
-			paintVisitor(context, Math.round(edge + (stop - edge) * near), 136, 55, visitorLooks[index ? 5 : 6],
-				walks ? Math.floor(time / 200) % 2 : 0, now > 9500 && walks ? -dir : dir);
+			paintPerson(context, edge + (stop - edge) * near, 136, 55, visitorLooks[index ? 5 : 6],
+				{ dir: (now > 9500 && walks ? -dir : dir) > 0 ? 'E' : 'W', walk: walks ? walked((stop - edge) * near, 55) : null, time });
 		}
 	});
 }

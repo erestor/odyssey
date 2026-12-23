@@ -1,5 +1,6 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, speckle, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
+import { paintPerson } from '../people.js';
 import { area, camera, paintBox, paintDuskCloud, paintShaded, paintShadows, partPainter } from '../view.js';
 import { sky } from './penguin-house.js';
 
@@ -471,21 +472,24 @@ function paintBed(context) {
 	}
 }
 
+const gnome = {
+	coat: '#2a4a9a',
+	pants: '#3a3a2a',
+	skin: '#f0d0b0',
+	beard: '#f8f4ec',
+	hair: '#f8f4ec',
+	build: 'child',
+	belt: '#c8a848',
+	cut: 'bald'
+};
+
 //a gnome at attention, with his hat, his beard and his spade
 function paintGnome(context, [x, y], size) {
 	const part = partPainter(context, x, y, 1, size, true);
 	polygon(context, [x + 3 * size, y, x + 12 * size, y - 3 * size, x + 12 * size, y - 1 * size, x + 3 * size, y + 1], fade(shadow, 0.35));
-	part(-3, 3, 6, 3, '#3a3a2a');
-	part(-3, 10, 6, 7, '#2a4a9a');
-	part(-3, 10, 1.4, 7, '#4a6ac0');
-	part(1, 10, 2, 7, '#1a2e6a');
-	part(-2, 14, 4, 4, '#f0d0b0');
-	part(-1.2, 13.2, 0.8, 0.8, '#1a1a1a');
-	part(0.8, 13.2, 0.8, 0.8, '#1a1a1a');
-	part(-2, 11.6, 4, 3.6, '#f8f4ec');
-	part(1, 11.6, 1, 3.6, '#b8b4c0');
-	polygon(context, [x - 4 * size, y - 13.6 * size, x, y - 22 * size, x + 4 * size, y - 13.6 * size], '#c02020');
-	polygon(context, [x, y - 22 * size, x + 4 * size, y - 13.6 * size, x + 1 * size, y - 13.6 * size], '#801818');
+	paintPerson(context, x, y, 18 * size, gnome);
+	polygon(context, [x - 3 * size, y - 16 * size, x, y - 24 * size, x + 3 * size, y - 16 * size], '#c02020');
+	polygon(context, [x, y - 24 * size, x + 3 * size, y - 16 * size, x + 0.8 * size, y - 16 * size], '#801818');
 	part(3.6, 16, 1, 13, '#c8a890');
 	part(3, 18.5, 2.2, 2.5, '#9a9aa4');
 }

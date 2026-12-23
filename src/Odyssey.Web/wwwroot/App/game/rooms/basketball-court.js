@@ -1,7 +1,8 @@
 import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
+import { paintPerson, strolled } from '../people.js';
 import {
-	boxFaces, camera, oval, paintBox, paintDuskCloud, paintInFront, paintShaded, paintShadows, partPainter, smallLettering
+	boxFaces, camera, oval, paintBox, paintDuskCloud, paintInFront, paintShaded, paintShadows, smallLettering
 } from '../view.js';
 
 //The court is seen from above the gate in the wire at its near end: its lines, the key and the shadows run away to one point over
@@ -145,6 +146,15 @@ export async function takePepsi(g) {
 	g.give('pepsi');
 }
 
+const jumps = { hands: [[4, -3], [13, -4]] },
+	looks = [
+		{ coat: '#c02020', skin: '#8a6040', hair: '#101010' },
+		{ coat: '#e0e0e0', skin: '#d8b090', hair: '#2a2018', trim: '#2a2a3a' },
+		{ coat: '#c02020', skin: '#d8b090', hair: '#a07038', cut: 'tousled', trim: '#f0f0f0' },
+		{ coat: '#e0e0e0', skin: '#8a6040', hair: '#181414', cut: 'bald' },
+		{ coat: '#c02020', skin: '#c08c68', hair: '#2a2018', trim: '#f0f0f0' }
+	].map(look => ({ ...look, top: 'tee', shorts: true, pants: '#2a2a3a', shoes: '#f0f0f0', poses: { jumps } }));
+
 //the players shuffle and jump where they stand, smaller the farther away, and the ball flies over their heads
 function paintPlayers(context, time) {
 	const step = Math.floor(time / 200),
@@ -155,23 +165,14 @@ function paintPlayers(context, time) {
 	players.forEach(([right, away], i) => {
 		const size = view.scale(away) * 1.16,
 			[x, feet] = place(right + (step + i * 3) % 6, away),
-			jump = (step + i) % 4 === 0 ? 3 : 0,
-			skin = i % 3 ? '#d8b090' : '#8a6040',
-			part = partPainter(context, x - Math.round(4 * size), feet - Math.round(jump * size), 1, size, true);
+			jumps = (step + i) % 4 === 0;
 
-		ellipse(context, x + Math.round(7 * size), feet + 1, Math.round(9 * size), 1, fade('#2a2448', 0.4));
-		part(0, 34, 8, 14, i % 2 ? '#e0e0e0' : '#c02020');
-		part(6, 34, 2, 14, i % 2 ? '#b8b8b8' : '#981818');
-		part(3, 30, 2, 5, i % 2 ? '#2a2a3a' : '#f0f0f0');
-		part(0, 20, 8, 7, '#2a2a3a');
-		part(1, 42, 6, 8, skin);
-		part(1, 43, 6, 2, i % 2 ? '#2a2018' : '#101010');
-		part(1, 13, 2, 11, skin);
-		part(5, 13, 2, 11, skin);
-		part(0, 2, 3, 2, '#f0f0f0');
-		part(5, 2, 3, 2, '#f0f0f0');
-		part(-2, jump ? 46 : 32, 2, 10, skin);
-		part(8, (step + i) % 3 ? 32 : 44, 2, 10, skin);
+		ellipse(context, x, feet + 1, Math.round(9 * size), 1, fade('#2a2448', 0.4));
+		paintPerson(context, x, feet - (jumps ? Math.round(3 * size) : 0), 52 * size, looks[i], {
+			dir: ['E', 'S', 'W', 'N', 'W'][i],
+			walk: jumps ? null : strolled(time + i * 700, 0.7),
+			pose: jumps ? 'jumps' : null
+		});
 	});
 	ellipse(context, ballX + 6, 127, 3, 1, fade('#2a2448', 0.3));
 	ellipse(context, ballX, Math.round(ballY), 2, 2, '#e07020');
