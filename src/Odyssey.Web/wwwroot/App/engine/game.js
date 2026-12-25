@@ -460,7 +460,8 @@ export class Game {
 		this._updatePickups(dt);
 
 		const pointer = this.input.pointer;
-		this.hover = !this.busy && !this.overlays.length && pointer.inside ? this._targetAt(pointer.x, pointer.y) : null;
+		this.hover = !this.busy && !this.overlays.length && pointer.inside && !this._isOverButton(pointer.x, pointer.y) ?
+			this._targetAt(pointer.x, pointer.y) : null;
 	}
 
 	_handleEvent(event) {
@@ -635,6 +636,10 @@ export class Game {
 			return { x: actor.x + side * 24 * actor.scale, y: actor.y };
 		}
 		return point;
+	}
+
+	_isOverButton(x, y) {
+		return InventoryPanel.buttonContains(x, y) || this.input.touch && menuButtonContains(x, y);
 	}
 
 	_targetAt(x, y) {
