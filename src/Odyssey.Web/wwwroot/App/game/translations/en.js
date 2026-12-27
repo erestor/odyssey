@@ -818,6 +818,8 @@ export default {
 	'brnoMap.videoBossVideoRental': 'The Video-Boss video rental, in the centre of Brno.',
 	'brnoMap.ruska': 'Ruská',
 	'brnoMap.ruskaWhereTedJohnsonWalks': 'Ruská, where Ted Johnson walks around all day.',
+	'brnoMap.iHaventFinishedWithNapoleon': 'I haven\'t finished with Napoleon yet.',
+	'brnoMap.iCanBarelyKeepMyEyes': 'I can barely keep my eyes open. Bed first.',
 	'brnoMap.silver': 'Silver\'s block of flats',
 	'brnoMap.silverLabel': 'Silver',
 	'brnoMap.blockOfFlatsWhereSilver': 'The block of flats where Silver lives.',

@@ -81,7 +81,8 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 
 - The dream is **required**. It is the early hint of the puppet master.
 - Jet lag catches up with Marinel after talking to Napoleon of *Excalibur*, and he says he is tired. The player has to click the bed in the
-  house. Ted Johnson appears on the map only after Marinel has slept.
+  house. Ruská, where Ted Johnson is, shows on the map as soon as Napoleon names it, but Marinel does not go there before he has slept:
+  "I haven't finished with Napoleon yet," and after the talk, "I can barely keep my eyes open. Bed first."
 - The Emperor, plotting his return, only talks once Marinel gets rid of his British watchdog, Colonel Campbell. Marinel forges a
   letter calling the colonel to Italy. The handwriting comes from a lady's letter kept in Campbell's diary, the seal from candle wax.
 - **Steps:**

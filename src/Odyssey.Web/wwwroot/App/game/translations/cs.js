@@ -818,6 +818,8 @@ export default {
 	'brnoMap.videoBossVideoRental': 'Videopůjčovna Video-Boss, v centru Brna.',
 	'brnoMap.ruska': { text: 'Ruská', acc: 'Ruskou' },
 	'brnoMap.ruskaWhereTedJohnsonWalks': 'Ruská, kde Ted Johnson chodí celý den.',
+	'brnoMap.iHaventFinishedWithNapoleon': 'S Napoleonem jsem ještě neskončil.',
+	'brnoMap.iCanBarelyKeepMyEyes': 'Sotva držím oči otevřené. Nejdřív postel.',
 	'brnoMap.silver': 'Silverův panelák',
 	'brnoMap.silverLabel': { text: 'Silver', acc: 'Silvera' },
 	'brnoMap.blockOfFlatsWhereSilver': 'Panelák, kde bydlí Silver.',

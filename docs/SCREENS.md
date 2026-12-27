@@ -92,7 +92,7 @@ In Act 1 only the house, the station and, after Haquel pays the trip, the airpor
 
 ### Map of Brno
 Same style as the map of Prague. Places appear as they become known. Open from the start: station, Napoleon's house (once the letter is read), Street, Invex, Slovanské náměstí (school), Video-Boss.
-The others appear in story order: Ruská after the dream, Silver's block once Ted comes along, Dolphine's house once Silver gives the address,
+The others appear in story order: Ruská once Napoleon names it (Marinel goes there only after the dream), Silver's block once Ted comes along, Dolphine's house once Silver gives the address,
 Cejl once Dolphine names Ludwig, Haquel's villa once the directory gives the address, and Charvatská once Shadow names it.
 In Act 2 only the station, Invex, Slovanské náměstí (school) and Video-Boss remain.
 

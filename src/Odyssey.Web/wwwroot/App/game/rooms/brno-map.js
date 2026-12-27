@@ -4,7 +4,8 @@ import {
 	paintStation, paintTree, paintWindows, plotOf, pointAt, ringRoad
 } from '../maps.js';
 
-const inAct1 = g => !g.flag('act2');
+const inAct1 = g => !g.flag('act2'),
+	knowsRuska = g => g.flag('tired') || g.state.dialogs.napoleon?.chosen.includes('others'); //Napoleon has named Ted Johnson
 
 //the tram lines: 1 from the estate in the south-west past the exhibition grounds through the centre and along Cejl, 4 from the station
 //up to Slovanské náměstí, 9 from the villas in the north-west across the centre to the south-east
@@ -118,9 +119,9 @@ const map = {
 			x: 206,
 			y: 30,
 			picture: paintStreet,
-			visible: g => inAct1(g) && g.flag('dreamDone'),
+			visible: g => inAct1(g) && knowsRuska(g),
 			look: 'brnoMap.ruskaWhereTedJohnsonWalks', //Ruská, where Ted Johnson walks around all day.
-			exit: { room: 'ruska', entry: 'map' }
+			interact: goToRuska
 		}),
 		place({
 			id: 'silver',
@@ -180,6 +181,16 @@ const map = {
 };
 
 export default map;
+
+//Ruská shows as soon as Napoleon names it, but the dream of Elba comes first
+async function goToRuska(g) {
+	if (!g.flag('tired'))
+		await g.say('brnoMap.iHaventFinishedWithNapoleon'); //I haven't finished with Napoleon yet.
+	else if (!g.flag('dreamDone'))
+		await g.say('brnoMap.iCanBarelyKeepMyEyes'); //I can barely keep my eyes open. Bed first.
+	else
+		await g.goTo('ruska', 'map');
+}
 
 const places = map.objects.filter(place => place.label);
 

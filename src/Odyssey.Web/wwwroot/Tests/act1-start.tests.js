@@ -52,6 +52,26 @@ describe('Act 1 walkthrough', () => {
 			expect(w.reached('napoleon')).toBeTrue();
 		});
 
+		it('Ruská shows on the map once Napoleon names it, but Marinel goes there only after the dream', async () => {
+			const w = await Walkthrough.at('arrival');
+			await w.lookAtItem('letter');
+			await w.goTo('brnoMap');
+			expect(w.canClick('ruska')).toBeFalse();
+			await w.interact('napoleon');
+			await w.answer('napoleon.napoleonFormerlyOfExcalibur', 'napoleon.youWroteToMacrospore', 'napoleon.whoElseCouldTellMe', 'napoleon.illComeBackLater')
+				.interact('bell');
+
+			await w.interact('map');
+			await w.interact('ruska');
+			expect(w.said).toEqual(['brnoMap.iHaventFinishedWithNapoleon']);
+			await w.interact('napoleon');
+			await w.answer('napoleon.whereDoesExcaliburGet', 'napoleon.youLookTired').interact('napoleon');
+			await w.interact('map');
+			await w.interact('ruska');
+			expect(w.said).toEqual(['brnoMap.iCanBarelyKeepMyEyes']);
+			expect(w.room.id).toBe('brnoMap');
+		});
+
 		it('the train to Brno reads the unread letter on the way', async () => {
 			const w = await Walkthrough.at('arrival');
 			await w.goTo('pragueMap');
