@@ -168,6 +168,8 @@ over the hands and `under(brush, index)` behind them, `lean` bows the body in ra
 
 `work: 'hammer'` on an actor names the pose of what he is busy with. In his room he holds it from the moment the player comes in, turns to the player while
 they talk, and then goes back to it. `workRoom: 'pirateLair'` beside it names the room of the work when the actor starts somewhere else.
+`work` may also be a function of `g` that returns the name of the pose, or `null` while there is nothing to do; the actor turns to `workDir` for it and back to
+his `dir` afterwards (Colonel Campbell and his spyglass).
 
 It can also wear a hat: `costume: { colors, hat }`, where `hat(context, facing, talking, step)` paints it on the head, and anything else
 over the clothes (see `hats.js`).

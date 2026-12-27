@@ -1,3 +1,5 @@
+import { showSea } from '../elba.js';
+
 //Colonel Campbell on the terrace of Elba: polite, bored, and fond of Marinel.
 export default {
 	id: 'campbell',
@@ -21,9 +23,11 @@ export default {
 				{
 					id: 'sea',
 					text: 'campbell.lovelyViewOfSea', //Lovely view of the sea.
+					end: true,
 					run: async g => {
 						await g.say('campbell', 'campbell.isntItItalyIsJust'); //Isn't it? Italy is just over there, sir.
 						await g.say('campbell', 'campbell.notThatILookMuch'); //Not that I look. Much.
+						showSea(g);
 					}
 				},
 				{

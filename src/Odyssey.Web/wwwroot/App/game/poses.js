@@ -316,6 +316,29 @@ export const chalk = {
 	}
 };
 
+//Colonel Campbell, who searches the sea with a spyglass at his eye, one hand by the eye and the other under the far end
+export const spyglass = {
+	side: true,
+	frames: 6,
+	fps: 2,
+	hands: index => [[18.4, 9 - raised[index]], [14, 9]],
+	under: ({ fill, line }, index) => {
+		const up = raised[index],
+			tube = (from, to, half, color) => fill([from, to].flatMap((x, end) => [-half, half].map(side => [x, rowAt(x, up) + (end ? -side : side)])),
+				color, false);
+
+		tube(12.2, 15.4, 0.9, '#d8b858');
+		tube(15.2, 19.4, 1.25, '#c09838');
+		tube(19.2, 26, 1.7, '#6a3c20');
+		tube(25.4, 27.6, 2, '#e0c468');
+		line([[19.6, rowAt(19.6, up) - 1], [25.2, rowAt(25.2, up) - 1]], '#a06c44', 0.6);
+	}
+};
+
+//how far the far end of the spyglass is raised in each frame, and the row its middle is at
+const raised = [0, 0, 0.4, 0.8, 0.8, 0.4],
+	rowAt = (x, up) => 6.6 - (x - 12) * (0.03 + up * 0.06);
+
 //the fisherman, who holds a rod that lies in its fork, lifts it full of hope and scratches his head
 export const fishing = {
 	side: true,

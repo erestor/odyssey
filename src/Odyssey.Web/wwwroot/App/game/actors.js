@@ -168,8 +168,11 @@ export default {
 		costume: {
 			colors: { shirt: '#b02020', shirtShade: '#801818', pants: '#e8e8e0', hair: '#c08040', trim: '#e0c060', belt: '#f0f0e8' },
 			style: { top: 'uniform', moustache: true },
-			hat: officerHat
+			hat: officerHat,
+			poses: { spyglass: poses.spyglass }
 		},
+		work: g => watchingSea(g) ? 'spyglass' : null,
+		workDir: 'E', //the ship and the sea are behind his back when he watches the door
 		look: g => watchingSea(g) ?
 			g.say('campbell.colonelCampbellLookingAtSea') : //Colonel Campbell, looking at the sea through his spyglass.
 			g.say('campbell.colonelCampbellBritishWatchdogHe'), //Colonel Campbell, the British watchdog. He keeps an eye on the door of the study.

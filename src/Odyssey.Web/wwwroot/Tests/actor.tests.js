@@ -48,6 +48,21 @@ describe('Actor', () => {
 		expect(actor.dir).toBe('W');
 	});
 
+	it('updateWork starts and ends work that depends on the game, but not while somebody talks to the actor', () => {
+		const actor = new Actor('colonel', { x: 50, y: 100, dir: 'W', workDir: 'E', work: g => g.time > 5 ? 'spyglass' : null });
+		actor.updateWork({ time: 0 });
+		expect([actor.atWork, actor.dir]).toEqual([false, 'W']);
+		actor.updateWork({ time: 6 });
+		expect([actor.atWork, actor.dir]).toEqual([true, 'E']);
+
+		actor.attend({ x: 0, y: 100 });
+		actor.updateWork({ time: 0 });
+		actor.updateWork({ time: 6 });
+		expect([actor.attending, actor.dir]).toEqual([true, 'W']);
+		actor.attend(null);
+		expect(actor.dir).toBe('E');
+	});
+
 	it('attend leaves an actor without work as he is', () => {
 		const actor = create();
 		actor.attend({ x: -50, y: 100 });

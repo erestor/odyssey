@@ -89,6 +89,7 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   1. While Campbell watches the door, the Emperor talks only loudly about the weather and his iron mines, and whispers in between: "Get rid of him."
   2. On the terrace Campbell is polite, bored and likes Marinel. He sighs about the lady in Italy: "She never writes first." Every now and then
      he puts the diary down to look at the sea through his spyglass, and Marinel can read the lady's letter pressed inside.
+     "Lovely view of the sea" ends the talk and makes him look at once.
   3. Using the paper with the diary offers three messages in her hand:
      - "I am terribly ill, come quickly." Campbell: "I shall send a doctor."
      - "I have found your other letters." Campbell locks himself in his room, on the wrong side of the door.

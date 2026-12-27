@@ -1,8 +1,19 @@
 //the dream of Elba: Marinel gets rid of Colonel Campbell with a forged letter, so that the Emperor can talk
 
-//every now and then the colonel looks at the sea through his spyglass for a few seconds, and only then can his diary be read
+const seaTime = 8000; //long enough to walk to the diary
+
+//when Marinel last talked the colonel into looking at the sea; it passes in a few seconds, so it is not kept in the saved game
+let seaShown = -Infinity;
+
+//every now and then, and when Marinel praises the view, the colonel looks at the sea through his spyglass for a few seconds,
+//and only then can his diary be read
 export function watchingSea(g) {
-	return Math.floor(g.time / 5000) % 3 === 2;
+	const since = g.time - seaShown;
+	return since >= 0 && since < seaTime || Math.floor(g.time / 5000) % 3 === 2;
+}
+
+export function showSea(g) {
+	seaShown = g.time;
 }
 
 //the three messages in the lady's hand, in the order offered when forging the letter

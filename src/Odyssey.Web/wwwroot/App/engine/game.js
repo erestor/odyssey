@@ -454,6 +454,7 @@ export class Game {
 		for (const actor of this._actorsInRoom()) {
 			actor.scale = this.room.scaleAt(actor.y);
 			actor.depth = this.room.depthAt(actor.y);
+			actor.updateWork(this.api);
 			actor.update(dt);
 		}
 		this._updateCamera(dt);

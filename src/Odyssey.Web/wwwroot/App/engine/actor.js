@@ -11,7 +11,8 @@ export class Actor {
 		this.name = definition.name ?? null;
 		this.talkColor = definition.talkColor ?? '#fff';
 		this.speed = definition.speed ?? 64;
-		this.work = definition.work ?? null; //the pose of what the actor is busy with while nobody talks to him
+		//the pose of what the actor is busy with while nobody talks to him; work that comes and goes is a function, see updateWork
+		this.work = typeof definition.work === 'function' ? null : definition.work ?? null;
 		this.costume = null;
 		this.scale = 1;
 		this.depth = 1; //how many pixels across the floor one pixel up or down the screen is, see depthAt in room.js
@@ -29,7 +30,7 @@ export class Actor {
 
 	//whether the actor is where his work is
 	get atWork() {
-		return !!this.work && this.room === (this.definition.workRoom ?? this.definition.room ?? null);
+		return !!this.work && this._inWorkRoom;
 	}
 
 	get interactive() {
@@ -106,11 +107,25 @@ export class Actor {
 
 	//an actor with work to do turns from it to whoever talks to him, and goes back to it with null
 	attend(target) {
-		if (!this.atWork)
+		if (!this.definition.work || !this._inWorkRoom)
 			return;
 
 		this.attending = !!target;
-		this.face(target ?? this.definition.dir ?? 'S');
+		this.face(target ?? this._workDir);
+	}
+
+	//looks up work that depends on the game, such as on its time; the actor turns to it when it starts and back when it ends
+	updateWork(api) {
+		if (typeof this.definition.work !== 'function')
+			return;
+
+		const work = this.definition.work(api);
+		if (work === this.work)
+			return;
+
+		this.work = work;
+		if (this._inWorkRoom && !this.attending && !this.walking)
+			this.face(this._workDir);
 	}
 
 	update(dt) {
@@ -188,6 +203,14 @@ export class Actor {
 			context.drawImage(frame.source, frame.sx, frame.sy, frame.sw, frame.sh, left, top, width, height);
 
 		context.restore();
+	}
+
+	get _inWorkRoom() {
+		return this.room === (this.definition.workRoom ?? this.definition.room ?? null);
+	}
+
+	get _workDir() {
+		return (this.work ? this.definition.workDir : null) ?? this.definition.dir ?? 'S';
 	}
 
 	_settle(arrived) {

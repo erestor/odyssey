@@ -49,16 +49,17 @@ export default {
 			width: 10,
 			height: 4,
 			draw: (context, time, g) => {
-				if (g.flag('campbellGone'))
+				const colonel = g.actor('campbell');
+
+				//on the rail beside him, unless he has it at his eye
+				if (g.flag('campbellGone') || colonel.atWork && !colonel.attending)
 					return;
 
-				//at his eye while he watches the sea, on the rail beside him otherwise
-				if (watchingSea(g))
-					rect(context, 205, 109, 15, 3, '#c8a848');
-				else {
-					rect(context, 222, 113, 12, 3, '#c8a848');
-					rect(context, 222, 113, 3, 3, '#8a6a28');
-				}
+				rect(context, 222, 113, 5, 2, '#d8b858');
+				rect(context, 227, 112, 6, 3, '#6a3c20');
+				rect(context, 227, 112, 6, 1, '#94603a');
+				rect(context, 233, 112, 2, 3, '#d8b858');
+				rect(context, 222, 115, 13, 1, fade('#2a2440', 0.4));
 			},
 			baseline: 300
 		},

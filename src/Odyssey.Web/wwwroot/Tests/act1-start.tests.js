@@ -150,6 +150,21 @@ describe('Act 1 walkthrough', () => {
 			expect(w.reached('elba')).toBeTrue();
 		});
 
+		it('praising the view ends the talk and makes the colonel look at the sea', async () => {
+			const w = await Walkthrough.at('napoleon');
+			await w.goTo('elbaTerrace', 'study');
+			waitForSea(w, false);
+			await w.answer('campbell.lovelyViewOfSea').interact('campbell');
+			expect(w.said.at(-1)).toBe('campbell.notThatILookMuch');
+			expect(watchingSea(w.api)).toBeTrue();
+			await w.interact('diary');
+			expect(w.flag('readDiary')).toBeTrue();
+			w.time += 8000;
+			waitForSea(w, false);
+			await w.interact('diary');
+			expect(w.said).toEqual(['elbaTerrace.myDiarySirPrivateIm']);
+		});
+
 		it('the other letters only lock Campbell in for a while, and he sails with the lady\'s letter', async () => {
 			const w = await Walkthrough.at('napoleon');
 			await w.interact('booth');
