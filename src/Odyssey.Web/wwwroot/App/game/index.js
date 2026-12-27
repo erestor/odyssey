@@ -47,7 +47,6 @@ import cejl from './rooms/cejl.js';
 import chemistry from './rooms/chemistry.js';
 import chiefHouse from './rooms/chief-house.js';
 import credits from './rooms/credits.js';
-import dolphineDoor from './rooms/dolphine-door.js';
 import dolphineHouse from './rooms/dolphine-house.js';
 import elbaStudy from './rooms/elba-study.js';
 import elbaTerrace from './rooms/elba-terrace.js';
@@ -190,7 +189,6 @@ export default {
 		silverDoor,
 		silverFlat,
 		dolphineHouse,
-		dolphineDoor,
 		invexMap,
 		invexScore,
 		invexHistory,

@@ -2,7 +2,7 @@ import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, speckle, tra
 import { oval, paintShaded, paintShadows, smallLettering } from '../view.js';
 import boardroom from './boardroom.js';
 import brazilAirfield from './brazil-airfield.js';
-import dolphineDoor from './dolphine-door.js';
+import dolphineHouse from './dolphine-house.js';
 import irenaRoom from './irena-room.js';
 import prisonCell from './prison-cell.js';
 import shadowHall from './shadow-hall.js';
@@ -73,7 +73,7 @@ export default {
 		objects: [{ id: 'life', baseline: 2, draw: paintFuneralLife }]
 	},
 	creditsDundy: scene(brazilAirfield),
-	creditsDolphine: scene(dolphineDoor),
+	creditsDolphine: { ...scene(dolphineHouse), objects: dolphineHouse.objects }, //his eye in the peephole is one of its objects
 	creditsShadow: scene(shadowHall),
 	creditsCell: scene(prisonCell),
 	creditsBoardroom: { ...scene(boardroom), objects: boardroom.objects }, //its table is in front of those who sit at it

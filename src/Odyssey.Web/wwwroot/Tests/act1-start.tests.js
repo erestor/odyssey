@@ -303,11 +303,9 @@ describe('Act 1 walkthrough', () => {
 	describe('The render and the prize', () => {
 		it('the ESCOM draw wins a computer and the render is copied on new disks', async () => {
 			const w = await Walkthrough.at('silver');
-			await w.interact('door');
 			await w.answer('dolphine.areYouDolphine', 'dolphine.whoIsAboveYou', 'dolphine.busySocialLife', 'dolphine.goodbye').interact('peephole');
 			expect(w.said).toContain('dolphine.butAllBrnoTalksAbout');
 
-			await w.interact('back');
 			await w.interact('map');
 			await w.interact('station');
 			await w.interact('house');
@@ -395,19 +393,17 @@ describe('Act 1 walkthrough', () => {
 	describe('Dolphine names his superiors', () => {
 		it('the render disk and the deed under the door make Dolphine name Ludwig and Kleinert', async () => {
 			const w = await Walkthrough.at('invex');
-			await w.interact('door');
 			await w.use('floppy', 'gap');
-			expect(w.said).toEqual(['dolphineDoor.whatIsThatSupposed']);
+			expect(w.said).toEqual(['dolphineHouse.whatIsThatSupposed']);
 			await w.use('deed', 'gap');
-			expect(w.said).toContain('dolphineDoor.niceButNotQuiteEnough');
+			expect(w.said).toContain('dolphineHouse.niceButNotQuiteEnough');
 			expect(w.flag('knowsLudwig')).toBeFalsy();
 
 			await w.use('renderDisk', 'gap');
-			expect(w.said).toContain('dolphineDoor.womenComeAndGoThis');
+			expect(w.said).toContain('dolphineHouse.womenComeAndGoThis');
 			expect(w.has('renderDisk')).toBeFalse();
 			expect(w.has('deed')).toBeFalse();
 
-			await w.interact('back');
 			await w.interact('map');
 			await w.look('cejl');
 			expect(w.reached('dolphine')).toBeTrue();

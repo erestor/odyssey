@@ -1,5 +1,5 @@
 import { blend, ellipse, fade, finish, glow, paintDots, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
-import { paintHere, paintLegend, pointAt } from '../maps.js';
+import { paintLegend, pointAt } from '../maps.js';
 import { lettering, oval, paintShaded, paintShadows } from '../view.js';
 
 //the lamp over the map shines from the upper left; the shadows on the paper are of this ink
@@ -28,15 +28,12 @@ const routes = [
 	signs = [{ color: '#c02020' }, { color: '#3060c0' }, { color: '#2a9a3a' }];
 
 //the map of Invex: pavilions Sigma, A and B. Entrance is free for "the press".
-const map = {
+export default {
 	name: 'rooms.invexMap',
 	music: 'invex',
 	map: true,
 	background: paintBackground,
-	onEnter: async (g, { firstVisit, from }) => {
-		if (from)
-			g.setFlag('invexFrom', from);
-
+	onEnter: async (g, { firstVisit }) => {
 		if (firstVisit)
 			await g.say('invexMap.pressITellGirl'); //"Press," I tell the girl at the gate. She waves me through. Macrospore is press now.
 	},
@@ -61,8 +58,6 @@ const map = {
 		}
 	]
 };
-
-export default map;
 
 //a pavilion takes up a rectangle of the map: left, top, width, height
 function pavilion(id, name, [x, y, width, height], description, exit) {
@@ -400,11 +395,8 @@ function paintLetterSigma(context, x, y, color) {
 	paintDots(context, ['#####', '##...', '.##..', '..##.', '.##..', '##...', '#####'], x, y, color);
 }
 
-//what moves here: the crowd, the flags, the fountain, the balloon over pavilion A, the tram, and the frame round the pavilion
-//Marinel has come from
-function paintLife(context, time, g) {
-	const from = g.flag('invexFrom');
-
+//what moves here: the crowd, the flags, the fountain, the balloon over pavilion A, and the tram
+function paintLife(context, time) {
 	for (const { route, start, speed, x, y, coat } of crowd) {
 		const there = (start * 2 + time * speed) % 2,
 			[left, top] = pointAt(route, there < 1 ? there : 2 - there).map(Math.round);
@@ -438,7 +430,6 @@ function paintLife(context, time, g) {
 
 	paintBalloon(context, time);
 	paintTram(context, time % 26000);
-	paintHere(context, time, from && map.objects.find(object => object.exit?.room === from));
 }
 
 //the advertising balloon on its rope sways over pavilion A

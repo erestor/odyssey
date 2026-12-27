@@ -135,13 +135,10 @@ Built on the layout of the dropped Francouz's cave.
 - **Get:** Dolphine's address.
 
 ### Dolphine's house
-- **Objects:** small door in a windowless wall.
-- **Exits:** Dolphine's door, Brno map.
+- **People:** Dolphine's eye in the peephole. Behind him, pin-ups on the wall.
+- **Objects:** small door in a windowless wall, peephole, gap below the door (give the disk and the deed).
+- **Exits:** Brno map.
 - **Look:** a shack of the poor.
-
-### Dolphine's door (close-up)
-- **People:** Dolphine's eye. Behind him, pin-ups on the wall.
-- **Objects:** peephole, gap below the door (give the disk and the deed).
 - **Get:** addresses of Ludwig and Kleinert.
 
 ### Map of Invex

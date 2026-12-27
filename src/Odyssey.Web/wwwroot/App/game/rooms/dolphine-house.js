@@ -2,15 +2,15 @@ import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded, spe
 import { area, boxFaces, camera, outline, oval, paintBox, paintDuskCloud, paintInFront, paintOn, paintShaded, paintShadows, partPainter,
 	shadeOn } from '../view.js';
 
-//The shack is seen from its corner by a camera turned to the left: the end wall with the window that was runs away gently to the left
-//of the corner, the wall with the door steeply to the right of it. A place in the yard is given by how far it is to the right of that
+//The shack is seen from its corner by a camera turned to the left: close enough to see who looks out of the
+//peephole: the end wall with the window that was runs away to the left of the corner, the wall with the door to the right of it. A place in the yard is given by how far it is to the right of that
 //corner, how high above the mud and how far behind the corner, in the pixels of a figure drawn at scale 1.
-const view = camera([240, 89], 70, 260, -0.5),
-	corner = [-196, 131], //how far to the left of the camera the near corner of the shack stands, and how far away
+const view = camera([234, 70], 70, 260, -0.8),
+	corner = [-167, 56], //how far to the left of the camera the near corner of the shack stands, and how far away
 	endWide = 116, //the end wall
-	sideLong = 220, //the wall with the door
+	sideLong = 190, //the wall with the door
 	eaves = 90,
-	railY = 82, //the track on the embankment behind the house
+	railY = 62, //the track on the embankment behind the house
 	spot = (right, up, away) => view.spot(corner[0] + right, up, corner[1] + away),
 	place = (right, up, away) => spot(right, up, away).map(Math.round),
 	size = (right, away) => view.scale(corner[1] + away, corner[0] + right),
@@ -20,30 +20,32 @@ const view = camera([240, 89], 70, 260, -0.5),
 	slope = (along, up = 0) => spot(6 - 64 * up, 87 + 31 * up, along), //the roof over the door, from its eaves (0) up to the ridge (1)
 	box = (left, right, far, near, high, low = 0) =>
 		({ left: corner[0] + left, right: corner[0] + right, low, high, far: corner[1] + far, near: corner[1] + near }),
-	door = [34, 62, 58], //from where to where along its wall the door is, and how tall
+	door = [34, 70, 63], //from where to where along its wall the door is, and how tall
+	hole = [39, 58, 43, 54], //the opening behind the slide of the peephole, from where to where along the wall and between which heights
+	gap = [40, 64, 5, 8], //under the door, above the step
+	lookout = place(10, 77, 52), //the camera over the door
 	sun = [1.2, 1.8], //how far to the right and how far away a shadow falls for each pixel of height
 	fenceRight = -11, //the broken fence nearest to the camera runs away from it beside the shack
-	slats = [[-66, 50, 1], [-59, 45, -1], [-52, 26, 1.2], [-44, 53, 0.8], [-37.5, 21, -0.6]], //how far away, how tall, how much it leans
+	slats = [[-57, 50, 1], [-50, 45, -1], [-43, 26, 1.2], [-35, 53, 0.8], [-28.5, 21, -0.6]], //how far away, how tall, how much it leans
 	slatWide = 5.5,
-	drum = [106, 14],
-	rainBarrel = [8, 228],
-	cart = box(128, 160, 66, 38, 26, 14),
-	monitor = box(136, 154, 60, 44, 43, 24),
-	wheel = [144, 37],
-	pole = [39, 265],
-	stove = slope(150, 0.6).map(Math.round);
+	drum = [79, 45],
+	rainBarrel = [8, 198],
+	cart = box(68, 100, 112, 84, 26, 14),
+	monitor = box(74, 92, 106, 90, 43, 24),
+	wheel = [84, 83],
+	pole = [10, 260],
+	stove = slope(124, 0.6).map(Math.round);
 
-//Dolphine's shack: a windowless wall with a small door
+//Dolphine's shack: a windowless wall with a small door, where only his eye shows in the peephole. Bribes go under the door.
 export default {
 	name: 'rooms.dolphineHouse',
 	music: 'brno',
 	background: paintBackground,
-	walkArea: [0, 168, 34, 166, 100, 183, 110, 183, 140, 171, 165, 163, 180, 158, 196, 154, 300, 154, 320, 157, 320, 173, 278, 171, 262, 186,
-		246, 188, 204, 188, 200, 199, 58, 199, 56, 187, 44, 185, 0, 195],
-	scaling: view.scaling(154, 199),
+	walkArea: [0, 184, 60, 184, 108, 190, 139, 185, 166, 178, 229, 157, 254, 152, 264, 158, 240, 174, 226, 197, 0, 197],
+	scaling: { top: 156, topScale: 1.23, bottom: 197, bottomScale: 1.5, depth: 260 / 70 },
 	entries: {
-		map: { x: 62, y: 188, dir: 'E' },
-		door: { x: 164, y: 174, dir: 'S' }
+		map: { x: 66, y: 190, dir: 'E' },
+		door: { x: 222, y: 164, dir: 'W' }
 	},
 	onEnter: async (g, { firstVisit }) => {
 		if (firstVisit)
@@ -57,7 +59,7 @@ export default {
 		},
 		{
 			id: 'hen',
-			baseline: 180,
+			baseline: 196,
 			draw: paintHen
 		},
 		{
@@ -65,16 +67,38 @@ export default {
 			name: 'dolphineHouse.map',
 			side: 'left',
 			polygon: [0, 150, 14, 150, 14, 199, 0, 199],
-			walkTo: { x: 12, y: 184, dir: 'W' },
+			walkTo: { x: 12, y: 190, dir: 'W' },
 			exit: { room: 'brnoMap' }
 		},
 		{
 			id: 'door',
 			name: 'dolphineHouse.door',
 			...area(inset, door[0], door[1], 0, door[2]),
-			walkTo: { x: 160, y: 170, dir: 'N' },
+			walkTo: { x: 222, y: 164, dir: 'W' },
 			look: g => g.say('dolphineHouse.smallDoorWithPeephole'), //A small door with a peephole, in a wall with no windows at all.
-			exit: { room: 'dolphineDoor' }
+			interact: g => g.dialog('dolphine')
+		},
+		{
+			id: 'peephole',
+			name: 'dolphineHouse.peephole',
+			...area(inset, ...hole),
+			walkTo: { x: 222, y: 164, dir: 'W' },
+			draw: paintPeephole,
+			look: g => g.say('dolphineHouse.eyeInPeepholeBehind'), //An eye in the peephole. Behind it, a wall of pin-ups. Charming.
+			interact: g => g.dialog('dolphine')
+		},
+		{
+			id: 'gap',
+			name: 'dolphineHouse.gap',
+			...area(inset, gap[0], gap[1], gap[2] - 2, gap[3] + 1),
+			walkTo: { x: 216, y: 168, dir: 'W' },
+			look: g => g.say('dolphineHouse.gapUnderDoorJustWide'), //A gap under the door. Just wide enough for something flat.
+			interact: g => g.say('dolphineHouse.iCouldSlipSomethingUnder'), //I could slip something under it. Something worth it to him.
+			useItem: {
+				renderDisk: giveDisk,
+				deed: giveDeed,
+				default: g => g.say('dolphine', 'dolphineHouse.whatIsThatSupposed') //What is that supposed to be? Keep it.
+			}
 		},
 		{
 			//what is left of the fence, the oil drum and the cart nearest to the camera stand in front of everybody
@@ -88,6 +112,39 @@ export default {
 		}
 	]
 };
+
+async function giveDisk(g) {
+	g.take('renderDisk');
+	await g.say('dolphine', 'dolphineHouse.womanFromSiliconGraphicsStand'); //The woman from the Silicon Graphics stand? Let me see...
+	await g.wait(1000);
+	await g.say('dolphine', 'dolphineHouse.thisIsNotWomanThis'); //This is not a woman. This is... an SVGA dungeon game?
+	await g.say('dolphine', 'dolphineHouse.writtenByDolphineGraphics'); //"Written by Dolphine." "Graphics by Dolphine." "Music by Dolphine." My name is everywhere!
+	await g.say('dolphine', 'dolphineHouse.womenComeAndGoThis'); //Women come and go. This is forever.
+	g.setFlag('dolphineHasGame');
+	await talkIfBribed(g);
+}
+
+async function giveDeed(g) {
+	g.take('deed');
+	await g.say('dolphine', 'dolphineHouse.deedOfGiftForComputer'); //A deed of gift. For a computer. For me?
+	await g.say('dolphineHouse.considerItGiftMacrosporeWould'); //Consider it a gift. Macrospore would call it a bribe.
+	g.setFlag('dolphineHasComputer');
+	await talkIfBribed(g);
+}
+
+//with both the game and the computer, Dolphine names his two superiors
+async function talkIfBribed(g) {
+	if (!g.flag('dolphineHasGame') || !g.flag('dolphineHasComputer')) {
+		await g.say('dolphine', 'dolphineHouse.niceButNotQuiteEnough'); //Nice. But not quite enough.
+		return;
+	}
+
+	await g.say('dolphine', 'dolphineHouse.allRightAllRight'); //All right, all right. I am only the big shot. Above me there are two more.
+	await g.say('dolphine', 'dolphineHouse.martinLudwigHeLivesPast'); //Martin Ludwig. He lives past Cejl. And Jan Kleinert. He sits in the computer classroom at the grammar school, talking with Professor Urbánek.
+	await g.say('dolphine', 'dolphineHouse.andYouDidNotHear'); //And you did not hear it from me.
+	g.setFlag('knowsLudwig');
+	g.setFlag('knowsKleinert');
+}
 
 //The light: the clear autumn afternoon of the Brno streets going to evening, with the sun low on the left behind the camera. The smoke
 //of the factory makes the sky hazy and warm down at the horizon, and the far chimneys and halls pale in it. The sun lights the end
@@ -123,13 +180,13 @@ function within(context, flat, paint) {
 
 //a sky hazy with the smoke of a factory, its chimneys, bare trees and the railway embankment
 function paintDistance(context, width) {
-	blend(context, 0, 0, width, 100, ['#5e6a8c', '#8c90a8', '#bcaeac', '#e0bc98', '#ecc89c'], 40);
-	glow(context, 0, 78, 140, 56, '#f8dcb0', 0.6, 12);
-	for (const [x, y, half] of [[40, 14, 60], [200, 8, 70], [292, 30, 44], [120, 26, 44]])
+	blend(context, 0, 0, width, 80, ['#5e6a8c', '#8c90a8', '#bcaeac', '#e0bc98', '#ecc89c'], 40);
+	glow(context, 0, 58, 140, 50, '#f8dcb0', 0.6, 12);
+	for (const [x, y, half] of [[20, 10, 60], [250, 6, 60], [300, 34, 44]])
 		paintDuskCloud(context, x - half, y, half * 2, -60);
 
 	//the chimneys stand in the haze, lit on the left, and their smoke drifts to the right with its belly warm from the sun
-	for (const [x, top, wide] of [[4, 30, 5], [150, 4, 6], [166, 14, 5], [262, 20, 6], [302, 42, 5]]) {
+	for (const [x, top, wide] of [[6, 14, 5], [30, 28, 4], [236, 6, 6], [252, 16, 5], [303, 20, 5]]) {
 		blend(context, x, top, wide, railY - top, ['#9a8a8c', '#b4a4a2'], 8);
 		rect(context, x, top, 1, railY - top, '#e0c4a8');
 		rect(context, x + wide - 1, top, 1, railY - top, fade('#4a4064', 0.25));
@@ -151,7 +208,7 @@ function paintDistance(context, width) {
 	}
 
 	const random = seeded(16);
-	for (const [x, tall] of [[12, 30], [252, 36], [288, 28], [316, 34]])
+	for (const [x, tall] of [[16, 30], [44, 26], [286, 34], [314, 30]])
 		paintTree(context, random, x, railY + 2, -Math.PI / 2, tall / 2.4, 3);
 
 	blend(context, 0, railY, width, 24, ['#80785a', '#66623f', '#525034'], 12);
@@ -178,13 +235,13 @@ function paintTree(context, random, x, y, angle, length, forks) {
 
 //trodden mud, paler far away, with weeds at the foot of the embankment and tufts of grass
 function paintYard(context, width, height) {
-	blend(context, 0, 104, width, height - 104, ['#8c7c5c', '#8a7458', '#6c5844', '#4a3c32'], 20);
-	rect(context, 0, 104, width, 2, '#5c5c38');
-	speckle(context, 0, 103, width, 5, '#7a7a46', 120, 4);
-	speckle(context, 0, 108, width, 91, fade('#a88e6a', 0.7), 320, 3);
-	speckle(context, 0, 108, width, 91, fade('#2e2420', 0.5), 260, 8);
+	blend(context, 0, 84, width, height - 84, ['#8c7c5c', '#8a7458', '#6c5844', '#4a3c32'], 20);
+	rect(context, 0, 84, width, 2, '#5c5c38');
+	speckle(context, 0, 83, width, 5, '#7a7a46', 120, 4);
+	speckle(context, 0, 88, width, 111, fade('#a88e6a', 0.7), 320, 3);
+	speckle(context, 0, 88, width, 111, fade('#2e2420', 0.5), 260, 8);
 	for (let tuft = 0, random = seeded(5); tuft < 60; tuft++) {
-		const y = 110 + Math.floor(random() * 89);
+		const y = 90 + Math.floor(random() * 109);
 		rect(context, Math.floor(random() * width), y, y < 140 ? 2 : y < 172 ? 3 : 4, 1, '#7a7a46');
 	}
 }
@@ -194,9 +251,9 @@ function paintFence(context) {
 	const random = seeded(19),
 		on = (right, up) => spot(right, up, 340);
 
-	paintOn(context, on, -70, 140, 16, 19, '#5a4c3c');
-	paintOn(context, on, -70, 140, 36, 39, '#5a4c3c');
-	for (let right = -70; right < 140; right += 7) {
+	paintOn(context, on, -190, 40, 16, 19, '#5a4c3c');
+	paintOn(context, on, -190, 40, 36, 39, '#5a4c3c');
+	for (let right = -190; right < 40; right += 7) {
 		const tall = 40 + random() * 14,
 			lean = random() * 4 - 2;
 
@@ -218,7 +275,7 @@ function paintCast(context, width, height) {
 			...cast(fenceRight, away, tall)]),
 		lying(drum[0] - 9, drum[0] + 9, drum[1], 29),
 		lying(rainBarrel[0] - 9, rainBarrel[0] + 9, rainBarrel[1], 29),
-		lying(128, 160, 52, 26),
+		lying(68, 100, 98, 26),
 		lying(pole[0] - 2, pole[0] + 2, pole[1], 180)
 	], '#221e3a', 0.34);
 }
@@ -226,14 +283,14 @@ function paintCast(context, width, height) {
 //puddles in the mud, and planks laid from the gap in the fence to the door
 function paintPath(context) {
 	//the far half of a puddle holds the warm haze, the near half the sky higher up
-	for (const [x, y, wide, tall] of [[118, 194, 46, 5], [70, 177, 20, 3], [300, 147, 12, 2]]) {
+	for (const [x, y, wide, tall] of [[158, 194, 40, 4], [40, 170, 18, 3], [282, 142, 12, 2]]) {
 		ellipse(context, x, y, wide + 2, tall + 1, '#3e3428');
 		ellipse(context, x, y, wide, tall, '#8a90aa');
 		ellipse(context, x, y - Math.floor(tall / 2), wide - 3, Math.ceil(tall / 2), '#c8b4a8');
 		rect(context, x - Math.round(wide / 2), y - 1, Math.round(wide / 2), 1, '#f4dcc0');
 	}
 
-	for (const [from, to] of [[[-38, -52], [-6, -38]], [[-8, -34], [20, -14]], [[17, -12], [27, 20]], [[25, 22], [16, 44]]])
+	for (const [from, to] of [[[-34, -34], [-4, -22]], [[-6, -20], [20, -6]], [[19, -4], [28, 24]], [[27, 27], [18, 48]]])
 		paintPlank(context, from, to);
 }
 
@@ -286,8 +343,8 @@ function paintEndWall(context) {
 
 	paintShaded(context, wall, ['#dcb686', '#eac48e', '#f4ce98'], 16, true);
 	within(context, wall, () => {
-		speckle(context, 28, 34, 80, 146, fade('#fff0d0', 0.4), 150, 6);
-		speckle(context, 28, 34, 80, 146, fade('#5a4630', 0.35), 150, 7);
+		speckle(context, 50, 0, 70, 190, fade('#fff0d0', 0.4), 150, 6);
+		speckle(context, 50, 0, 70, 190, fade('#5a4630', 0.35), 150, 7);
 		polygon(context, gable(-11, -3.5), fade('#221e3a', 0.22));
 	});
 	polygon(context, [...damp.flatMap(([across, up]) => end(across, up + 5)), ...end(endWide), ...end(0)], fade('#5a4a30', 0.25));
@@ -330,20 +387,28 @@ function paintDoorWall(context) {
 
 	paintShaded(context, wall, ['#9a8676', '#a8927e', '#b29e8a'], 12, true);
 	within(context, wall, () => {
-		speckle(context, 104, 64, 134, 112, fade('#d8c4a8', 0.35), 150, 9);
-		speckle(context, 104, 64, 134, 112, fade('#3a2c28', 0.35), 150, 10);
+		speckle(context, 104, 30, 190, 160, fade('#d8c4a8', 0.35), 150, 9);
+		speckle(context, 104, 30, 190, 160, fade('#3a2c28', 0.35), 150, 10);
 	});
 	paintOn(context, side, 0, sideLong, eaves - 10, eaves, fade('#221e3a', 0.22));
 	polygon(context, [...damp.flatMap(([along, up]) => side(along, up + 5)), ...side(sideLong), ...side(0)], fade('#4a3c30', 0.25));
 	polygon(context, [...damp.flatMap(([along, up]) => side(along, up)), ...side(sideLong), ...side(0)], fade('#2e2620', 0.35));
-	for (const [along, tall] of [[18, 24], [84, 16], [118, 34], [186, 20]])
+	for (const [along, tall] of [[10, 24], [84, 16], [112, 34], [170, 20]])
 		paintOn(context, side, along, along + 3, eaves - tall, eaves, fade('#4a3c30', 0.25));
 
 	paintBrickwork(context, side, 5, [[0, 8], [0, 12], [0, 17], [0, 11], [0, 14], [0, 7], [0, 4]], reds);
-	paintBrickwork(context, side, 50, [[204, sideLong], [194, sideLong], [186, sideLong], [190, sideLong], [198, sideLong], [208, sideLong]], reds);
-	paintBrickwork(context, side, 8, [[206, sideLong], [198, sideLong], [202, sideLong], [210, sideLong]], reds);
-	track(context, [side(98, 22), side(106, 30), side(108, 42), side(118, 48)], '#6a5644', 1);
-	track(context, [side(108, 42), side(104, 52)], '#6a5644', 1);
+	paintBrickwork(context, side, 50, [[174, sideLong], [164, sideLong], [156, sideLong], [160, sideLong], [168, sideLong], [178, sideLong]], reds);
+	paintBrickwork(context, side, 8, [[176, sideLong], [168, sideLong], [172, sideLong], [180, sideLong]], reds);
+	track(context, [side(116, 18), side(122, 28), side(120, 40), side(128, 48)], '#6a5644', 1);
+	track(context, [side(33, 68), side(28, 74), side(27, 82), side(20, 88)], '#6a5644', 1);
+	track(context, [side(27, 82), side(14, 78)], '#6a5644', 1);
+
+	//where the plaster came off in a patch, its far edge in the light and its near edge shading the hollow
+	const patch = grow => [[90, 45], [94, 50 + grow], [98, 48 + grow], [102, 54 + grow], [105 + grow, 47], [109 + grow, 44], [106 + grow, 39], [108, 33 - grow],
+		[100, 35 - grow], [97, 31 - grow], [94, 37], [89 - grow, 39]].flatMap(([along, up]) => side(along, up));
+
+	polygon(context, patch(1.6), '#d0b898');
+	paintShaded(context, patch(0), ['#4e4034', '#66543f', '#7a684c'], 8, true);
 
 	paintBox(context, view, box(0, 3, 162, 150, 75, 59), { top: '#7a7e82', side: '#b0b0ac', front: '#f0e8dc' });
 	paintOn(context, face, 151, 152, 59, 75, '#e4dcd0');
@@ -352,59 +417,145 @@ function paintDoorWall(context) {
 	paintOn(context, side, 162, 164, 57, 73, fade('#221e3a', 0.3));
 }
 
-//a low door of planks set back in the wall, with a peephole, a padlock bigger than it needs and a step worn hollow
+//a low door of wide planks set back in the wall and held by two iron bands, with knots, splinters and rust, the slide of the peephole
+//pushed aside, a padlock bigger than it needs and a step worn hollow
 function paintDoor(context) {
 	const [from, to, tall] = door,
+		random = seeded(9),
+		plank = (to - from) / 5,
 		on = (start, stop, low, high, color) => paintOn(context, inset, start, stop, low, high, color);
 
-	paintOn(context, side, from - 3, to + 3, 0, tall + 4, '#3a2e22');
-	paintOn(context, side, from - 3, to + 3, tall + 2.6, tall + 4, '#8a7254');
-	on(from, to, 0, tall, '#5c452e');
-	for (const [index, color] of ['#664e34', '#58422c', '#6a5238', '#5e4830'].entries()) {
-		on(from + index * 7, from + index * 7 + 6, 0, tall, color);
-		on(from + index * 7 + 6, from + index * 7 + 7, 0, tall, '#2e2218');
+	paintOn(context, side, from - 4, to + 4, 0, tall + 5, '#3a2e22');
+	paintOn(context, side, from - 4, from - 1, 0, tall + 5, '#5e4c38');
+	paintOn(context, side, from - 4, to + 4, tall + 2.4, tall + 5, '#7e6850');
+	paintOn(context, side, from - 4, to + 4, tall + 4.2, tall + 5, '#b89a76');
+	on(from, to, 5, tall, '#1c1610');
+	for (const [index, color] of ['#664e34', '#58422c', '#6a5238', '#5e4830', '#644c32'].entries()) {
+		const start = from + index * plank;
+		on(start, start + plank - 0.8, gap[3], tall, color);
+		on(start, start + 0.8, gap[3], tall, '#8a6e50');
+		for (let grain = 0; grain < 9; grain++) {
+			const along = start + 1.4 + random() * (plank - 3),
+				up = 10 + random() * 40;
+
+			track(context, [inset(along, up), inset(along, up + 4 + random() * 10)], random() < 0.5 ? fade('#2a1a0e', 0.4) : fade('#c8a070', 0.3), 1);
+		}
 	}
 
-	for (const up of [5, 49]) {
-		on(from + 1, to - 1, up, up + 4.5, '#4a3624');
-		on(from + 1, to - 1, up + 3.4, up + 4.5, '#7a6044');
-		for (const nail of [3, 10, 17, 24])
-			on(from + nail, from + nail + 1.3, up + 1.4, up + 2.6, '#c8bcac');
+	for (const [along, up] of [[37, 38], [52, 34], [59, 22], [67, 40]]) {
+		const [x, y] = inset(along, up).map(Math.round);
+		ellipse(context, x, y, 2, 3, '#443020');
+		rect(context, x, y - 1, 1, 2, '#2c1e12');
 	}
+
+	for (const [along, up] of [[41, 30], [48.4, 24], [55.6, 36], [62.8, 28]])
+		polygon(context, [...inset(along - 0.4, up + 5), ...inset(along + 1.4, up + 2), ...inset(along, up)], '#a08460');
+
+	for (const up of [12, 56]) {
+		on(from, to, up, up + 4, '#3a3a3e');
+		on(from, to, up + 3.3, up + 4, '#94887c');
+		on(from, to, up - 0.8, up, fade('#140c10', 0.4));
+		for (let nail = from + 3; nail < to; nail += 5) {
+			const [x, y] = inset(nail, up + 2.4).map(Math.round);
+			rect(context, x, y, 1, 1, '#d8ccbc');
+			rect(context, x, y + 1, 1, 1, '#1e1e22');
+			rect(context, x, y + 3, 1, 2 + nail * 7 % 5, fade('#8a4e2a', 0.5));
+		}
+	}
+
+	//worn away above the gap, and scratched by all that was pushed through it
+	for (let along = gap[0]; along < gap[1]; along += 2)
+		on(along, along + 2, gap[3], gap[3] + random() * 1.8, '#1c1610');
 
 	//the door sits deep in its frame: the near jamb and the lintel shade it, the far jamb catches the sun
-	on(from, from + 5, 0, tall, fade('#140c10', 0.35));
-	on(from, to, tall - 5, tall, fade('#140c10', 0.35));
+	on(from, from + 4, 5, tall, fade('#140c10', 0.35));
+	on(from, to, tall - 4, tall, fade('#140c10', 0.35));
 	polygon(context, [...spot(-3, tall, to), ...spot(0, tall, to), ...spot(0, 0, to), ...spot(-3, 0, to)], '#e0c08c');
-	paintSlide(context, '#8a9094');
-	on(42, 54, 45.4, 46.5, '#c8c4bc');
+	paintFittings(context, on);
 
-	//the hasp with a padlock bigger than it needs, hanging open while he is at home, and the handle
-	paintOn(context, side, from - 6, from + 5, 27, 30, '#8a9094');
-	paintOn(context, side, from - 5, from - 3.8, 22, 29, '#b8c0c4');
-	paintOn(context, side, from - 5, from - 0.5, 22, 23.2, '#b8c0c4');
-	paintOn(context, side, from - 6, from + 1, 13, 21, '#c8a848');
-	paintOn(context, side, from - 6, from + 1, 19.8, 21, '#f8e090');
-	paintOn(context, side, from - 3.2, from - 1.8, 15, 18, '#2a2418');
-	on(to - 6, to - 3.5, 24, 33, '#8a9094');
-	on(to - 6, to - 5, 24, 33, '#d8d4cc');
+	//the step, lit on the side that faces the sun, worn hollow and muddy
+	paintBox(context, view, box(0, 12, to + 5, from - 5, 5), { top: '#969084', side: '#5e5a58', front: '#c4b8a2' });
+	polygon(context, [...spot(2, 5.1, to - 6), ...spot(9, 5.1, to - 8), ...spot(9, 5.1, from + 8), ...spot(2, 5.1, from + 6)], '#7e786e');
+	track(context, [spot(12, 5, from - 5), spot(12, 5, to + 5)], '#c8c0b0', 1);
+	for (const [right, away] of [[4, 38], [8, 47], [5, 58], [9, 68]]) {
+		const [x, y] = place(right, 5, away);
+		ellipse(context, x, y, 3, 1, '#665440');
+	}
 
-	//the step, lit on the side that faces the sun
-	paintBox(context, view, box(0, 10, to + 4, from - 4, 5), { top: '#8e887e', side: '#5e5a58', front: '#c4b8a2' });
-	polygon(context, [...spot(2, 5.1, to - 6), ...spot(8, 5.1, to - 6), ...spot(8, 5.1, from + 6), ...spot(2, 5.1, from + 6)], '#7a746c');
+	for (const away of [44, 51, 60])
+		track(context, [spot(0.5, 5.1, away), spot(4, 5.1, away + 1)], '#b8b4aa', 1);
 }
 
-//the peephole with its slide closed, or whatever is seen when it is open
-function paintSlide(context, color) {
-	paintOn(context, inset, 41, 55, 38, 48, '#2a2e32');
-	paintOn(context, inset, 42, 54, 39.4, 46.6, color);
+//the steel slide of the peephole, the hasp with the padlock that hangs open while he is at home, the handle, and what the big shot
+//screwed to his shack
+function paintFittings(context, on) {
+	const [from] = door,
+		[left, right, low, high] = hole,
+		wall = (start, stop, bottom, top, color) => paintOn(context, side, start, stop, bottom, top, color),
+		shadow = fade('#140c10', 0.4);
+
+	on(left, right + 9, low - 2.6, low - 1.4, shadow);
+	on(left - 1, right + 8.4, low - 1.4, high + 1.4, '#26282c');
+	on(left - 1, right + 8.4, high, high + 1.4, '#a4a29c');
+	on(left - 1, right + 8.4, low - 1.4, low, '#5e646a');
+	on(right, right + 7.4, low, high, '#8a9096');
+	on(right, right + 0.8, low, high, '#d0ccc4');
+	on(right + 2, right + 3.2, low + 3.6, low + 7.4, '#4a5056');
+	on(right + 4, right + 7, low, low + 3, fade('#8a5a3a', 0.45));
+
+	//the hasp and the padlock are bigger than they need to be
+	on(from, from + 7, 22, 34, shadow);
+	wall(from - 5, from + 5, 32, 35.4, '#7e848a');
+	wall(from - 5, from + 5, 34.6, 35.4, '#d0c8bc');
+	wall(from - 2.6, from - 1.2, 28, 34, '#c8d0d4');
+	wall(from - 2.6, from + 3.4, 33, 34.2, '#c8d0d4');
+	wall(from + 2.2, from + 3.4, 27, 34, '#a0a8ac');
+	wall(from - 4.4, from + 4.4, 17, 27, '#b89840');
+	wall(from - 4.4, from + 4.4, 25.8, 27, '#f0d888');
+	wall(from - 4.4, from - 3.4, 17, 27, '#dcc068');
+	wall(from - 0.6, from + 0.9, 20, 24, '#2a2418');
+
+	on(66.4, 67.4, 24, 38, shadow);
+	on(63.4, 66.6, 36.6, 38.6, '#2a2a2e');
+	on(63.4, 66.6, 23.4, 25.4, '#2a2a2e');
+	on(64.4, 65.8, 25, 37, '#8a8a92');
+	on(64.4, 65, 25, 37, '#d0c8bc');
+
+	//the brass plate with the dolphin
+	wall(12, 28, 40.6, 51.6, shadow);
+	wall(11, 27, 42, 53, '#7a6020');
+	wall(11.6, 26.4, 42.8, 52.4, '#ccaa54');
+	wall(11.6, 26.4, 51.6, 52.4, '#f0dca0');
+	polygon(context, [...side(13.4, 45), ...side(15.4, 48), ...side(18.4, 50), ...side(19.4, 51.4), ...side(20.4, 50), ...side(22.6, 49), ...side(25.2, 46.6),
+		...side(22, 47), ...side(18, 46.6)], '#5a4414');
+	polygon(context, [...side(12.6, 47.4), ...side(15.4, 46.4), ...side(13.4, 43.8)], '#5a4414');
+
+	//the bracket of the camera over the door, and its cable to the box with the lines
+	wall(50, 54, 70, 77, '#4a4e54');
+	wall(54, 55.6, 69, 76, fade('#221e3a', 0.4));
+	track(context, [side(54, 73), side(64, 76), side(80, 72), side(98, 78), side(128, 76), side(148, 72)], '#26282c', 1);
+	track(context, [side(56, 71), side(66, 74), side(82, 70), side(100, 76), side(128, 74)], fade('#221e3a', 0.3), 1);
+
+	//the scraper for boots beside the step, and a feather of the hen
+	const bar = (start, stop, bottom, top, color) => paintOn(context, (away, up) => spot(12, up, away), start, stop, bottom, top, color);
+	for (const post of [14, 25]) {
+		bar(post, post + 1.4, 0, 11, '#2e2c2e');
+		bar(post, post + 0.7, 0, 11, '#7a7068');
+	}
+
+	bar(14, 26, 5, 7.6, '#48464a');
+	bar(14, 26, 7, 7.6, '#b4a898');
+	const [x, y] = place(38, 0, 32);
+	polygon(context, [x, y, x + 5, y - 3, x + 12, y - 4, x + 8, y - 1, x + 2, y + 1], '#ece4d4');
+	track(context, [[x - 2, y + 1], [x + 11, y - 4]], '#b0a490', 1);
 }
+
 
 //a roof of two halves, tar paper and corrugated iron, with everything that keeps it from flying away, and what a big shot needs on it
 function paintRoof(context) {
 	const middle = 108,
 		under = (along, up) => spot(6, up, along),
-		[dishX, dishY] = slope(22, 0.7).map(Math.round),
+		[dishX, dishY] = slope(20, 0.2).map(Math.round),
 		[pipeX, pipeY] = stove;
 
 	shadeOn(context, slope, -5, middle, 0, 1, ['#625a5c', '#4c484e', '#3e3c44'], 12, true);
@@ -420,11 +571,11 @@ function paintRoof(context) {
 
 	paintOn(context, slope, 124, 142, 0.15, 0.6, fade('#a45a30', 0.4));
 	paintOn(context, slope, 128, 138, 0.25, 0.5, fade('#a45a30', 0.4));
-	paintOn(context, slope, 180, 204, 0.4, 0.9, fade('#a45a30', 0.4));
+	paintOn(context, slope, 156, 178, 0.4, 0.9, fade('#a45a30', 0.4));
 	track(context, [slope(-5, 1), slope(sideLong + 5, 1)], '#2e2a30', 1);
 
 	//the tyres and the bricks that hold the roof down, lit on the left, throw their shadows to the right
-	for (const [along, up] of [[10, 0.3], [76, 0.66], [126, 0.4], [190, 0.62]]) {
+	for (const [along, up] of [[58, 0.4], [84, 0.66], [146, 0.4], [172, 0.62]]) {
 		const [x, y] = slope(along, up).map(Math.round),
 			big = size(-20, along);
 
@@ -435,7 +586,7 @@ function paintRoof(context) {
 		rect(context, x - Math.round(7 * big), y - 3, 4, 1, '#8a7670');
 	}
 
-	for (const [along, up] of [[48, 0.5], [100, 0.3], [160, 0.3], [212, 0.35]]) {
+	for (const [along, up] of [[38, 0.6], [100, 0.3], [160, 0.3], [182, 0.35]]) {
 		const [x, y] = slope(along, up).map(Math.round),
 			big = size(-20, along),
 			wide = Math.round(9 * big);
@@ -451,7 +602,7 @@ function paintRoof(context) {
 	polygon(context, gable(-1, 0), '#3e3a40');
 	polygon(context, [...under(-5, 87), ...under(sideLong + 7, 82), ...under(sideLong + 7, 78), ...under(-5, 83)], '#5c6266');
 	track(context, [under(-5, 87), under(sideLong + 7, 82)], '#b8ac9c', 1);
-	for (const along of [28, 92, 150, 204])
+	for (const along of [28, 86, 132, 178])
 		paintOn(context, under, along, along + 1.6, 79, 88, '#3a3e42');
 
 	paintOn(context, under, sideLong + 5, sideLong + 8, 60, 80, '#5c6266');
@@ -504,7 +655,7 @@ function paintNettles(context) {
 			nettle(-across, -2);
 	}
 
-	for (const [from, to] of [[74, 98], [120, 146], [174, 210]]) {
+	for (const [from, to] of [[4, 11], [82, 104], [118, 140], [156, 184]]) {
 		for (let along = from; along < to; along += 4 + random() * 6)
 			nettle(2, along);
 	}
@@ -604,19 +755,19 @@ function paintSlats(context) {
 function cartShapes() {
 	const bed = boxFaces(view, cart),
 		screen = boxFaces(view, monitor),
-		at = (right, up) => spot(right, up, 38),
+		at = (right, up) => spot(right, up, 84),
 		[x, y] = spot(wheel[0], 9.5, wheel[1]),
 		big = size(...wheel);
 
 	return [bed.top, screen.top, screen.front, bed.front, oval(x, y, 9 * big, 9.5 * big),
-		[...at(106, 25), ...at(128, 25), ...at(128, 22), ...at(106, 22)], [...at(129, 14), ...at(132.5, 14), ...at(132.5, 0), ...at(129, 0)],
-		[...spot(108, 25, 64), ...spot(128, 25, 64), ...spot(128, 22, 64), ...spot(108, 22, 64)]];
+		[...at(46, 25), ...at(68, 25), ...at(68, 22), ...at(46, 22)], [...at(69, 14), ...at(72.5, 14), ...at(72.5, 0), ...at(69, 0)],
+		[...spot(48, 25, 110), ...spot(68, 25, 110), ...spot(68, 22, 110), ...spot(48, 22, 110)]];
 }
 
 //a hand cart of boards on a wheel with a tyre, lit from the left, and on it a monitor with a smashed screen
 function paintCart(context) {
 	const [inside, , , boards, tyre, shaft, leg, farShaft] = cartShapes(),
-		at = (from, to, low, high, color) => polygon(context, [...spot(from, high, 38), ...spot(to, high, 38), ...spot(to, low, 38), ...spot(from, low, 38)], color),
+		at = (from, to, low, high, color) => polygon(context, [...spot(from, high, 84), ...spot(to, high, 84), ...spot(to, low, 84), ...spot(from, low, 84)], color),
 		glass = (right, up) => view.spot(monitor.left + right, monitor.low + up, monitor.near),
 		[x, y] = spot(wheel[0], 9.5, wheel[1]),
 		big = size(...wheel);
@@ -631,11 +782,11 @@ function paintCart(context) {
 
 	polygon(context, [...glass(0, 4), ...glass(18, 4), ...glass(18, 2), ...glass(0, 2)], fade('#221e3a', 0.2));
 	paintShaded(context, boards, ['#c8a26c', '#b08a54', '#8e6c42'], 8);
-	at(128, 160, 25.2, 26, '#ecd0a0');
-	at(128, 160, 21.6, 22.2, '#6a5034');
-	at(128, 160, 17.6, 18.2, '#6a5034');
-	at(128, 129.6, 14, 26, '#4a4038');
-	at(157, 158.6, 14, 26, '#4a4038');
+	at(68, 100, 25.2, 26, '#ecd0a0');
+	at(68, 100, 21.6, 22.2, '#6a5034');
+	at(68, 100, 17.6, 18.2, '#6a5034');
+	at(68, 69.6, 14, 26, '#4a4038');
+	at(97, 98.6, 14, 26, '#4a4038');
 	polygon(context, shaft, '#b8945e');
 	track(context, [shaft.slice(0, 2), shaft.slice(2, 4)], '#ecd0a0', 1);
 	polygon(context, tyre, '#222226');
@@ -650,14 +801,13 @@ function nearShapes() {
 	return [...slatShapes(), ...drumShapes(drum), ...cartShapes()];
 }
 
-//what moves here: a train on the embankment, smoke, drops from the gutter, and Dolphine who checks who is there.
+//what moves here: a train on the embankment, smoke, drops from the gutter, the light under the door, the camera over it and a spider.
 //The pole with the telephone lines stands in front of the train, so it is drawn here too
 function paintLife(context, time) {
 	const [pipeX, pipeY] = stove,
 		[dropX, dropY] = place(6, 60, sideLong + 6.5),
 		water = Math.round(measureDrum(rainBarrel).top),
-		drop = time % 1500,
-		check = time % 14000 - 10500;
+		drop = time % 1500;
 
 	paintTrain(context, time % 34000);
 	paintLines(context);
@@ -672,16 +822,18 @@ function paintLife(context, time) {
 	else if (drop < 800)
 		ellipse(context, dropX, water, Math.round((drop - 420) / 120) + 1, 1, '#6a808c');
 
-	//the slide opens, a pair of eyes looks left and right, and it shuts again
-	if (check > 0 && check < 2800) {
-		const look = Math.floor(check / 700) % 2;
-		paintSlide(context, '#5a4434');
-		paintOn(context, inset, 43, 53, 40.6, 45.4, '#b88a6a');
-		for (const eye of [44, 49]) {
-			paintOn(context, inset, eye, eye + 3.6, 42, 44.4, '#f4f0e8');
-			paintOn(context, inset, eye + look * 1.8, eye + look * 1.8 + 1.8, 42, 44.4, '#181818');
-		}
-	}
+	//the light of his TV under the door, with his feet in it
+	const light = (from, to, low, high, color) => paintOn(context, inset, from, to, low, high, color),
+		step = time % 9000,
+		feet = gap[0] + 2 + (step < 4500 ? step : 9000 - step) / 450;
+
+	light(...gap, tvLight(time));
+	light(gap[0], gap[1], gap[2], gap[2] + 0.8, '#7a5c38');
+	for (const foot of [0, 6])
+		light(feet + foot, feet + foot + 4, gap[2], gap[3] - 0.6, '#241a12');
+
+	paintLookout(context, time);
+	paintSpider(context, time);
 }
 
 //a goods train that passes behind the house: an engine and its wagons, seen only on both sides of it
@@ -690,7 +842,7 @@ function paintTrain(context, part) {
 	if (front > 600)
 		return;
 
-	clipped(context, [[0, 0, 29, 100], [247, 0, 73, 100]], () => {
+	clipped(context, [[0, 0, 54, 100], [286, 0, 34, 100]], () => {
 		for (const [index, color] of ['#8a4038', '#5e564c', '#5e564c', '#4e5c50', '#6a5a4a', '#5e564c', '#4e5c50'].entries()) {
 			const x = Math.round(front - 36 - index * 38);
 			rect(context, x, railY - 15, 35, 12, color);
@@ -736,11 +888,11 @@ function paintHen(context, time) {
 		out = round < 8000,
 		way = Math.min(1, round % 8000 / 5200),
 		walking = way < 1,
-		x = Math.round(150 + 42 * (out ? way : 1 - way)),
+		x = Math.round(104 + 40 * (out ? way : 1 - way)),
 		dir = out ? 1 : -1,
 		peck = !walking && Math.floor(time / 260) % 3 === 1,
 		step = walking ? Math.floor(time / 160) % 2 : 0,
-		part = partPainter(context, x, 181, dir, 1.3, true);
+		part = partPainter(context, x, 196, dir, 1.5, true);
 
 	part(-2 + step, 4, 1, 4, '#d89030');
 	part(1 - step, 4, 1, 4, '#d89030');
@@ -756,4 +908,79 @@ function paintHen(context, time) {
 	part(4, head + 1, 2, 1, '#d02828');
 	part(7, head - 1, 2, 1, '#e8a030');
 	part(6, head - 1, 1, 1, '#181818');
+}
+
+//the colour the TV throws on everything behind the door
+function tvLight(time) {
+	return ['#c89a60', '#b8a080', '#8a98b8', '#c8a070', '#98a8c8', '#b89068'][Math.floor(time / 220) * 5 % 6];
+}
+
+//Dolphine close behind the opening: his brow, one eye and the bridge of his nose, and past him the corners of his pin-ups
+function paintPeephole(context, time) {
+	const [left, right, low, high] = hole,
+		on = (from, to, bottom, top, color) => paintOn(context, inset, left + from, left + to, low + bottom, low + top, color),
+		look = [0, 0, -1, 0, 1, 1, 0, -1][Math.floor(time / 1100) % 8],
+		[eyeX, eyeY] = inset(left + 6, low + 4.8).map(Math.round);
+
+	//the pin-ups hang further back in the dim room, where only the TV reaches them
+	on(0, right - left, 0, high - low, '#3a2a24');
+	on(12.4, 15.4, 5, 10.4, '#d8d4c8');
+	on(12.8, 15, 7.4, 10, '#5898c0');
+	on(12.8, 15, 5.4, 7.4, '#d0b880');
+	on(16, 19, 1.6, 9.6, '#c04070');
+	on(16.6, 18.4, 6.4, 7.6, '#e0c050');
+	on(17, 18.4, 3.6, 6.4, '#d8a880');
+	on(12.6, 15.2, 0.4, 3.8, '#48a090');
+	on(12, right - left, 0, high - low, fade('#1a1018', 0.25));
+	on(12, right - left, 0, high - low, fade(tvLight(time), 0.18));
+
+	//the face, lit by what comes in through the opening, in the shadow of the door at the top, and touched by the TV on its far side
+	polygon(context, [...inset(left, high), ...inset(left + 11, high), ...inset(left + 11.6, low + 7), ...inset(left + 11, low + 5), ...inset(left + 12.6, low),
+		...inset(left, low)], '#c8987a');
+	on(10, 11, 0, high - low, '#8a6450');
+	on(0, 11, high - low - 1, high - low, '#6a4636');
+	rect(context, eyeX - 5, eyeY - 5, 10, 1, '#3a2818');
+	rect(context, eyeX - 3, eyeY - 6, 6, 1, '#3a2818');
+	ellipse(context, eyeX, eyeY, 5, 3, '#8a5c44');
+	if (time % 4300 < 150)
+		rect(context, eyeX - 4, eyeY + 1, 8, 1, '#5a3a28');
+	else {
+		ellipse(context, eyeX, eyeY, 4, 2, '#f0e8dc');
+		rect(context, eyeX - 1 + look * 2, eyeY - 2, 3, 4, '#3a7a3a');
+		rect(context, eyeX + look * 2, eyeY - 1, 1, 2, '#101010');
+	}
+
+	on(0, 1, 0, high - low, fade('#1a1010', 0.4));
+}
+
+//the camera turns from one side to the other and stops at both
+function paintLookout(context, time) {
+	const turn = Math.max(-1, Math.min(1, Math.sin(time / 2600) * 1.7)),
+		[x, y] = lookout,
+		back = Math.round(x - turn * 3),
+		lens = Math.round(x + turn * 5);
+
+	rect(context, back - 7, y - 9, 14, 8, '#7e848a');
+	rect(context, back - 7, y - 9, 14, 1, '#c0c6cc');
+	rect(context, lens - 4, y - 8, 9, 9, '#b0b6bc');
+	rect(context, lens - 4, y - 8, 9, 1, '#e0dcd4');
+	ellipse(context, lens, y - 4, 3, 3, '#26282c');
+	ellipse(context, lens, y - 4, 2, 2, '#3a4a6a');
+	rect(context, lens - 1, y - 5, 1, 1, '#e0e8f0');
+	if (time % 1400 < 800)
+		rect(context, lens + 3, y - 7, 1, 1, '#ff3020');
+}
+
+//the spider lets itself down from the frame of the door, waits, and climbs back
+function paintSpider(context, time) {
+	const down = Math.min(1, Math.sin(time % 21000 / 21000 * Math.PI * 2) * 1.6),
+		[x, top] = inset(36.6, door[2]).map(Math.round),
+		y = Math.round(top + down * 26);
+
+	if (down <= 0)
+		return;
+
+	rect(context, x, top, 1, y - top, fade('#d8d4c8', 0.6));
+	rect(context, x - 1, y, 3, 2, '#141214');
+	rect(context, x - 2, y + Math.floor(time / 200) % 2, 5, 1, '#141214');
 }

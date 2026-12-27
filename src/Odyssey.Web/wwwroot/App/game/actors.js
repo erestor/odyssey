@@ -232,9 +232,9 @@ export default {
 	dolphine: {
 		name: 'actors.dolphine',
 		talkColor: '#ffc0e0',
-		room: 'dolphineDoor',
-		x: 160,
-		y: 76,
+		room: 'dolphineHouse',
+		x: 179,
+		y: 158,
 		visible: false
 	},
 
