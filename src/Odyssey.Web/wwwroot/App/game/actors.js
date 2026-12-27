@@ -191,9 +191,9 @@ export default {
 	ted: {
 		name: 'actors.ted',
 		talkColor: '#a0e0ff',
-		room: 'ruska',
-		x: 108,
-		y: 176,
+		room: 'ruska', //across the road from where Marinel comes, so that there is a reason to cross it
+		x: 243,
+		y: 142,
 		dir: 'W',
 		costume: {
 			colors: { shirt: '#c8a030', shirtShade: '#a08020', pants: '#3a4a6a', hair: '#e0c080', trim: '#305080' },

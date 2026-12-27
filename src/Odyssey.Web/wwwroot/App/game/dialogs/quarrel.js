@@ -61,9 +61,6 @@ export default {
 						const ted = g.actor('ted');
 						await leaveFlat(g, ted);
 						ted.room = 'ruska';
-						ted.x = 108;
-						ted.y = 176;
-						ted.dir = 'W';
 					}
 				},
 				{

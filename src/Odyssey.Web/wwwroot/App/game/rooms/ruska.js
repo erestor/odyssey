@@ -1,7 +1,8 @@
 import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
+import { closestPointOnSegment, distance } from '../../engine/geometry.js';
 import { paintPerson, strolled } from '../people.js';
 import {
-	outline, paintChimneySmoke, paintDuskCloud, paintOn, paintShaded, paintShadows, shadeOn, smallLettering
+	area, outline, paintChimneySmoke, paintDuskCloud, paintOn, paintShaded, paintShadows, shadeOn, smallLettering
 } from '../view.js';
 import { pointAt } from '../maps.js';
 
@@ -58,6 +59,14 @@ const leftHouses = [
 const storeyOf = floors => floors > 2 ? 3.1 : 3.3,
 	roofTop = ({ floors, rise = 2.2 }) => floors * storeyOf(floors) + 0.6 + rise;
 
+//the cars of the time, in metres from the end the camera sees: where the cabin starts, where its roof starts and ends and where the cabin
+//ends; the saloon has its engine under the louvres at the back, and the Trabant is seen from its nose
+const saloon = { length: 4.1, cabin: [0.8, 1.25, 2.5, 3.1], paintEnd: paintTail, louvres: true },
+	hatchback = { length: 3.8, cabin: [0.08, 0.5, 2.4, 3], paintEnd: paintTail },
+	trabant = { length: 3.5, cabin: [1.05, 1.5, 2.85, 3.2], paintEnd: paintNose, roof: '#dcdcc4' },
+	trabantAt = [4.45, 10.82],
+	traffic = [[saloon, '#4a6a4a'], [hatchback, '#c8c4b4'], [saloon, '#3a4a7a']];
+
 //Ruská, where Ted Johnson walks around all day
 export default {
 	name: 'rooms.ruska',
@@ -72,10 +81,13 @@ export default {
 	entries: {
 		map: { x: 30, y: 186, dir: 'E' }
 	},
-	//Ted walks here, except while he is on the way to Silver's with Marinel
+	//Ted stands at the corner across the road, except while he is on the way to Silver's with Marinel
 	onEnter: g => {
 		const ted = g.actor('ted');
 		ted.room = g.flag('tedComing') && !g.flag('knowsDolphine') ? null : 'ruska';
+		ted.x = ted.definition.x;
+		ted.y = ted.definition.y;
+		ted.dir = ted.definition.dir;
 	},
 	objects: [
 		{
@@ -86,12 +98,13 @@ export default {
 			walkTo: { x: 8, y: 188, dir: 'W' },
 			exit: { room: 'brnoMap' }
 		},
-		//everything of the roadway nearer than the crossing; a click walks to the kerb, as the road is no place to walk
+		//everything of the roadway nearer than the crossing; it is outside the walk area, so its script walks there
 		{
 			id: 'road',
 			name: 'ruska.road',
 			polygon: [149, 199, 165, 162, 162, 152, 227, 147, 240, 150, 320, 150, 320, 199],
 			look: g => g.say('ruska.busyRoadThereAreTwo'), //A busy road. There are two zebra crossings, and the drivers stop at neither unless somebody stands on it.
+			walkTo: false,
 			interact: stepOnRoad
 		},
 		{
@@ -106,7 +119,9 @@ export default {
 		},
 		{
 			id: 'bus',
-			baseline: 200,
+			//nearer than Marinel until it has passed him
+			baseline: g => busDistance(g.time - g.flag('ruskaBus').since, g.flag('ruskaBus')) > roadPlace(g.flag('ruskaBus')).z &&
+				!g.flag('ruskaBus').stops ? 4 : 200,
 			visible: g => !!g.flag('ruskaBus'),
 			draw: (context, time, g) => paintBus(context, time - g.flag('ruskaBus').since, g.flag('ruskaBus'))
 		},
@@ -129,43 +144,67 @@ export default {
 	]
 };
 
-//the first step off the kerb is stopped by a bus that just misses Marinel, the second one ends under the next
-async function stepOnRoad(g) {
-	if (!g.flag('warnedRoad')) {
-		g.setFlag('warnedRoad');
-		await g.cutscene(async () => {
-			g.sound('busHorn');
-			g.setFlag('ruskaBus', { since: g.time });
+//Marinel walks off the kerb to where the road was clicked, and a bus comes. The first one just misses him and he goes back to the kerb,
+//the second one does not miss
+async function stepOnRoad(g, definition, { x, y }) {
+	const warned = g.flag('warnedRoad'),
+		fromRight = g.player.x > 195 && g.player.y < 152,
+		//in front of the Trabant, not through it
+		spot = { x, y: x > 250 ? Math.max(y, 160) : y },
+		//the kerb of the pavement he is on, away from the zebra crossing, and the way round the nose of the Trabant
+		kerb = closestPointOnLine(spot, fromRight ? [[228, 145], [240, 147], [248, 147]] : [[162, 158], [163, 162], [147, 199]]),
+		round = fromRight && x > 250 ? [{ x: 246, y: 160 }] : [];
+
+	g.setFlag('warnedRoad');
+	await g.cutscene(async () => {
+		if (warned)
+			await g.say('ruska.itsOnlyFewStepsWhat'); //It's only a few steps. What could happen?
+
+		await g.walk(kerb.x, kerb.y);
+		await walkOnRoad(g, [...round, spot]);
+		g.sound('busHorn');
+		g.setFlag('ruskaBus', { since: g.time, stops: !!warned, ...spot });
+		if (!warned) {
 			await g.wait(2600);
 			g.setFlag('ruskaBus', null);
 			await g.say('ruska.thatWasCloseBusesHere'); //That was close! The buses here don't brake for anybody.
+			await walkOnRoad(g, [...round, kerb]);
 			await g.say('ruska.oneMoreStepAndIm'); //One more step and I'm dead. I'd better use the zebra crossing.
-		});
-		return;
-	}
+			return;
+		}
 
-	await g.cutscene(async () => {
-		const [x, y] = at(0.6, 8.4).map(Math.round);
-		await g.say('ruska.itsOnlyFewStepsWhat'); //It's only a few steps. What could happen?
-		//straight over the kerb, where the walk area would not let him go
-		g.player.walk([{ x, y }]);
-		await g.wait(1000);
-		while (g.player.walking)
-			await g.wait(100);
-
-		g.sound('busHorn');
-		g.setFlag('ruskaBus', { since: g.time, stops: true, x, y });
-		await g.wait(500);
+		//the front of the bus is on him while its back, which is what is seen, still hides him
+		await g.wait(busTime(roadPlace(spot).z * 0.8));
 		g.sound('thud');
 		g.player.visible = false;
 		await g.wait(1800);
 		if (g.actor('ted').room === 'ruska') {
-			g.face('E', 'ted');
+			g.face(spot, 'ted');
 			await g.say('ted', 'ruska.inLucasArtsGameBusWould'); //In a LucasArts game the bus would have missed.
 		}
 
 		await g.gameOver('ruska.marinelSmithCrossedRoadTen'); //Marinel Smith crossed the road ten metres from a zebra crossing. The bus was on time, for once.
 	});
+}
+
+//straight along the points, also where the walk area would not let him go
+async function walkOnRoad(g, path) {
+	g.player.walk(path);
+	do
+		await g.wait(100);
+	while (g.player.walking);
+}
+
+function closestPointOnLine(point, line) {
+	const points = line.map(([x, y]) => ({ x, y }));
+	return points.slice(1).map((end, index) => closestPointOnSegment(point, points[index], end))
+		.sort((a, b) => distance(point, a) - distance(point, b))[0];
+}
+
+//the place on the ground, in metres, of a point of the screen: at turned round
+function roadPlace({ x, y }) {
+	const z = 170 * eye / (y - horizon);
+	return { x: (x - 190) * z / 170, z };
 }
 
 //The light: the sun is low on the left behind the camera. It lights the fronts that face the square, warmly the houses on the right side
@@ -231,8 +270,10 @@ function paintBackground(context, width, height) {
 	for (const [x, z, tall] of [[-5.6, 52, 5], [3.3, 46, 5], [-5.6, 39, 5]])
 		paintStreetTree(context, x, z, tall);
 
-	for (const [x, z, color] of [[1.3, 52, '#8a8a7a'], [-4.1, 48, '#7a3a3a'], [1.3, 40, '#5a7a9a'], [-4.1, 37, '#c0bca8'], [1.3, 29, '#b0542c']])
-		paintCar(context, x, z, color);
+	for (const [x, z, model, color] of [[1.3, 52, saloon, '#8a8a7a'], [-4.1, 48, hatchback, '#7a3a3a'], [1.3, 40, hatchback, '#5a7a9a'],
+		[-4.1, 37, saloon, '#c0bca8'], [1.3, 29, saloon, '#b0542c']]) {
+		paintStreetCar(context, () => x, z, model, color);
+	}
 
 	paintCastShadows(context, width, height);
 	glow(context, 190, 99, 44, 26, '#d8d0cc', 0.55, 14);
@@ -309,7 +350,10 @@ function paintCastShadows(context, width, height) {
 		plate = [[2.37, 3.4], [3.41, 3.4], [3.41, 2.36], [2.37, 2.36]].flatMap(([x, up]) => shadowAt(x, 16.1, up));
 
 	//from the corner on the square the shadow runs over the roadway to the foot of the houses across, then up them
-	const corner = shadowAt(-6.5, 24, sun[2] * 10.5 / sun[0]);
+	const corner = shadowAt(-6.5, 24, sun[2] * 10.5 / sun[0]),
+		[nose, near] = trabantAt,
+		tail = nose + trabant.length;
+
 	paintShadows(context, width, height, [
 		[...at(-6.5, 24), ...at(-6.5, 120), ...edge, ...corner],
 		...leftHouses.map(([from, to, look]) => outline(leftSide, from, to, 0, roofTop(look))),
@@ -318,7 +362,7 @@ function paintCastShadows(context, width, height) {
 		plate,
 		ballShadow(-11.9, 11.9, 7.3, 2.6),
 		poleShadow(-11.9, 11.9, 2, 5, 2),
-		[263, 155, 304, 155, 322, 148, 281, 148],
+		[...at(nose, near), ...at(tail, near), ...shadowAt(tail, near, 0.85), ...shadowAt(tail - 0.6, near + 1.4, 1.4), ...at(nose, near + 1.6)],
 		[298, 139, 313, 139, 321, 136, 306, 136]
 	], shadow, 0.5);
 }
@@ -592,49 +636,145 @@ function paintCorner(context) {
 		rect(context, x + 2, 131, 1, 7, '#565e5c');
 	}
 
-	paintTrabant(context, 264, 155);
+	//the Trabant, whose nose is turned to the park
+	const [nose, near] = trabantAt;
+	paintCar(context, (along, across, up) => at(nose + along, near + 0.8 + across * halfWidth(up), up), -1, trabant, '#a8b898');
 }
 
-//a car in the street, seen from behind, darkened while it drives in the shadow of the houses
-function paintCar(context, x, z, color, shaded = false) {
-	const [left, foot] = at(x - 0.8, z).map(Math.round),
-		scale = 170 / z,
-		wide = Math.round(1.6 * scale),
-		tall = Math.round(1.4 * scale),
-		half = Math.round(tall / 2);
-
-	rect(context, left + 1, foot - tall, wide - 2, half, color);
-	rect(context, left + 2, foot - tall + 1, wide - 4, half - 1, '#3a465a');
-	rect(context, left, foot - tall + half, wide, tall - half - 1, color);
-	rect(context, left, foot - 2, 2, 2, '#1a1a1a');
-	rect(context, left + wide - 2, foot - 2, 2, 2, '#1a1a1a');
-	rect(context, left, foot - tall + half + 1, 2, 1, '#d02020');
-	rect(context, left + wide - 2, foot - tall + half + 1, 2, 1, '#d02020');
-	if (shaded) {
-		rect(context, left + 1, foot - tall, wide - 2, half, fade(shadow, 0.5));
-		rect(context, left, foot - tall + half, wide, tall - half - 1, fade(shadow, 0.5));
-	}
+//half the width of a car at a height: above the waist its sides lean in
+function halfWidth(up) {
+	return 0.8 - Math.max(0, up - 0.55) * 0.2;
 }
 
-//the Trabant on the square, from its side
-function paintTrabant(context, x, foot) {
-	rect(context, x - 1, foot - 1, 42, 2, '#4a4846');
-	polygon(context, [x + 9, foot - 11, x + 13, foot - 18, x + 28, foot - 18, x + 33, foot - 11], '#c8d0b8');
-	rect(context, x + 13, foot - 18, 15, 1, '#eef0dc');
-	polygon(context, [x + 11, foot - 11, x + 14, foot - 16, x + 20, foot - 16, x + 20, foot - 11], '#3a465a');
-	polygon(context, [x + 22, foot - 11, x + 22, foot - 16, x + 27, foot - 16, x + 31, foot - 11], '#3a465a');
-	rect(context, x + 1, foot - 11, 38, 8, '#a8b898');
-	rect(context, x, foot - 9, 40, 5, '#a8b898');
-	rect(context, x + 1, foot - 7, 38, 1, '#c8d0b8');
-	rect(context, x, foot - 4, 40, 1, '#8a8e92');
-	rect(context, x + 21, foot - 11, 1, 7, '#8a9a7a');
-	rect(context, x + 17, foot - 9, 2, 1, '#e0e0e0');
-	rect(context, x, foot - 9, 1, 2, '#f0e8c0');
-	rect(context, x + 39, foot - 9, 1, 2, '#d02020');
-	for (const wheel of [x + 7, x + 32]) {
-		ellipse(context, wheel, foot - 2, 4, 4, '#1a1a1a');
-		ellipse(context, wheel, foot - 2, 2, 2, '#b0b4b8');
+//a car in the street, seen from behind, darkened while it drives in the shadow of the houses; the middle is where it is across the street
+//at a distance
+function paintStreetCar(context, middle, z, model, color, { shaded = false, driven = false } = {}) {
+	const { length } = model,
+		start = middle(z),
+		turn = (middle(z + length) - start) / length,
+		place = (along, across, up) => at(start + turn * along + across * halfWidth(up), z + along, up);
+
+	paintCar(context, place, start > 0 ? -1 : 1, model, color, { shaded, driven });
+}
+
+//A car in perspective. The place turns how far along the car something is from the end the camera sees, how far across it (-1 to 1) and
+//how high up into a point of the screen; the side is the one the camera sees (-1 or 1). The left side is lit by the sun, the right one is not
+function paintCar(context, place, side, model, color, { shaded = false, driven = false } = {}) {
+	const { length, cabin: [back, roofBack, roofFront, front], roof = color } = model,
+		tone = (shade, towards = shade, amount = 0) => {
+			const mixed = ramp([shade, towards], 11)[Math.round(amount * 10)];
+			return shaded ? ramp([mixed, shadow], 3)[1] : mixed;
+		},
+		light = tone(color, '#fff0d4', 0.4),
+		dark = tone(color, '#1c1a2c', 0.5),
+		flank = side < 0 ? tone(color, '#1c1a2c', 0.1) : tone(color, '#1c1a2c', 0.3),
+		glass = tone('#34425a'),
+		shine = tone('#8ea2bc'),
+		chrome = tone('#b4b8bc'),
+		tyre = '#18181c',
+		wall = (along, up) => place(along, side, up),
+		end = (across, up) => place(0, across, up),
+		between = (from, to, part) => from + (to - from) * part,
+		//the window over the end, and those of the side, by how far across or along them and how high up them something is
+		screen = (across, part) => place(between(back, roofBack, part), across, between(0.85, 1.38, part)),
+		windows = (along, part) => wall(between(between(back, front, along), between(roofBack, roofFront, along), part), between(0.85, 1.38, part)),
+		level = (from, to, up, shade) =>
+			polygon(context, [...place(from, -1, up), ...place(from, 1, up), ...place(to, 1, up), ...place(to, -1, up)], shade);
+
+	polygon(context, [...place(-0.15, -1.15, 0), ...place(-0.15, 1.15, 0), ...place(length + 0.1, 1.15, 0), ...place(length + 0.1, -1.15, 0)],
+		fade('#1c1a2c', 0.55));
+
+	//the wheels under the end, then the side with its sill, its lit shoulder, the wheels in their arches and the doors
+	paintOn(context, end, -0.94, -0.68, 0, 0.35, tyre);
+	paintOn(context, end, 0.68, 0.94, 0, 0.35, tyre);
+	paintOn(context, wall, 0, length, 0.22, 0.85, flank);
+	paintOn(context, wall, 0, length, 0.22, 0.32, dark);
+	paintOn(context, wall, 0, length, 0.72, 0.85, side < 0 ? light : tone(color));
+	for (const axle of [0.7, length - 0.75]) {
+		paintDisc(context, wall, axle, 0.32, 0.38, dark);
+		paintDisc(context, wall, axle, 0.29, 0.29, tyre);
+		paintDisc(context, wall, axle, 0.29, 0.16, chrome);
+		paintDisc(context, wall, axle, 0.29, 0.06, dark);
 	}
+
+	const door = between(back, front, 0.5);
+	for (const seam of [back + 0.35, door, front - 0.1])
+		paintOn(context, wall, seam, seam + 0.05, 0.32, 0.84, dark);
+
+	for (const handle of [door - 0.3, front - 0.4])
+		paintOn(context, wall, handle, handle + 0.18, 0.66, 0.72, chrome);
+
+	//the bonnet and the boot, and the cabin on them with its windows and pillars
+	level(0, length, 0.85, light);
+	paintOn(context, windows, 0, 1, 0, 1, flank);
+	paintOn(context, windows, 0.06, 0.47, 0.1, 0.88, glass);
+	paintOn(context, windows, 0.53, 0.94, 0.1, 0.88, glass);
+	paintOn(context, windows, 0.12, 0.2, 0.3, 0.88, shine);
+	paintOn(context, windows, 0.6, 0.68, 0.3, 0.88, shine);
+	paintOn(context, screen, -1, 1, 0, 1, tone(color));
+	paintOn(context, screen, -0.86, 0.86, 0.12, 0.9, glass);
+	paintOn(context, screen, -0.8, 0.8, 0.8, 0.9, shine);
+	if (driven) {
+		//the seats and the back of the driver's head
+		paintOn(context, screen, -0.62, -0.16, 0.12, 0.42, '#20242e');
+		paintOn(context, screen, 0.16, 0.62, 0.12, 0.42, '#20242e');
+		paintDisc(context, screen, -0.39, 0.52, 0.15, '#4a342a', 0.24);
+	}
+
+	polygon(context, [...screen(0.3, 0.12), ...screen(0.42, 0.12), ...screen(0.66, 0.9), ...screen(0.54, 0.9)], fade('#c8d8e8', 0.35));
+	level(roofBack, roofFront, 1.38, tone(roof, '#fff0d4', 0.4));
+	paintOn(context, screen, -1, 1, 0.94, 1.02, tone(roof));
+
+	paintOn(context, end, -1, 1, 0.24, 0.85, tone(color));
+	paintOn(context, end, -1, 1, 0.24, 0.34, dark);
+	paintOn(context, end, -0.98, 0.98, 0.8, 0.85, light);
+	model.paintEnd(context, end, { dark, chrome, tone, louvres: model.louvres });
+}
+
+//a disc on a surface, with its radius along the surface and, if it differs, the one up it
+function paintDisc(context, surface, along, up, radius, color, tall = radius) {
+	polygon(context, Array.from({ length: 16 }, (_, corner) =>
+		surface(along + Math.cos(corner * Math.PI / 8) * radius, up + Math.sin(corner * Math.PI / 8) * tall)).flat(), color);
+}
+
+//the back of a car: the lid with its handle or the louvres of the engine, the lamps, the number plate, the bumper and the exhaust.
+//The lamps are at least a pixel big, so that they are seen far down the street
+function paintTail(context, end, { dark, chrome, tone, louvres }) {
+	if (louvres) {
+		for (const slat of [0.62, 0.68, 0.74])
+			paintOn(context, end, -0.5, 0.5, slat, slat + 0.03, dark);
+	} else {
+		paintOn(context, end, -0.62, 0.62, 0.74, 0.77, dark);
+		paintOn(context, end, -0.12, 0.12, 0.66, 0.7, chrome);
+	}
+
+	for (const [from, to, color] of [[-0.94, -0.64, '#c82420'], [0.64, 0.94, '#c82420']]) {
+		const { x, y, width, height } = area(end, from, to, 0.54, 0.72);
+		rect(context, x, y, Math.max(1, width), Math.max(1, height), color);
+	}
+
+	for (const lamp of [-0.72, 0.64])
+		paintOn(context, end, lamp, lamp + 0.08, 0.54, 0.72, '#e89030');
+
+	paintOn(context, end, -0.3, 0.3, 0.45, 0.57, tone('#e8e8dc'));
+	for (const sign of [-0.24, -0.14, 0.02, 0.12])
+		paintOn(context, end, sign, sign + 0.06, 0.48, 0.54, tone('#3a3a44'));
+
+	paintOn(context, end, -1.02, 1.02, 0.32, 0.42, chrome);
+	paintOn(context, end, -1.02, 1.02, 0.32, 0.35, tone('#5a5e64'));
+	paintOn(context, end, 0.42, 0.54, 0.2, 0.26, '#2a2a2e');
+}
+
+//the nose of the Trabant: the grille with its badge between the round headlamps, the blinkers and the bumper
+function paintNose(context, end, { dark, chrome }) {
+	paintOn(context, end, -0.5, 0.5, 0.5, 0.72, dark);
+	paintOn(context, end, -0.5, 0.5, 0.6, 0.66, chrome);
+	for (const lamp of [-0.72, 0.72]) {
+		paintDisc(context, end, lamp, 0.62, 0.24, chrome, 0.15);
+		paintDisc(context, end, lamp, 0.62, 0.17, '#f4ecc8', 0.1);
+	}
+
+	paintOn(context, end, -1.02, 1.02, 0.32, 0.42, chrome);
 }
 
 //where what drives down into Ruská is across it at a distance: off the middle of the near road and between the parked cars
@@ -643,21 +783,41 @@ function lane(z) {
 }
 
 //cars that pass from behind the camera over the crossing and away down the one-way street. They are not seen near while somebody crosses
+//or stands on the road
 function paintTraffic(context, time, g) {
 	const passing = time % 17000,
 		z = 3.6 * Math.exp(passing / 900),
-		{ x, y } = g.player,
-		crossing = x > 160 && x < 228 && y < 152;
+		ted = g.actor('ted'),
+		crossing = [g.player, ...(ted.room === 'ruska' ? [ted] : [])].some(({ x, y }) => x > 163 && (x < 228 || y > 150));
 
 	if (z < 110 && (z > 17 || !crossing))
-		paintCar(context, lane(z), z, ['#4a6a4a', '#c8c4b4', '#3a4a7a'][Math.floor(time / 17000) % 3], inShadow(lane(z), z));
+		paintStreetCar(context, lane, z, ...traffic[Math.floor(time / 17000) % 3], { shaded: inShadow(lane(z), z), driven: true });
+}
+
+//how far the back of the bus is after so many milliseconds, and when it gets that far; it stops just past whoever it hits
+function busDistance(elapsed, { stops, x, y }) {
+	return Math.min(0.7 * Math.exp(Math.max(0, elapsed) / 600), stops ? roadPlace({ x, y }).z + 1.2 : 200);
+}
+
+function busTime(z) {
+	return 600 * Math.log(z / 0.7);
+}
+
+//where the bus is across the street: over the one it hits, or close by the one it misses, on the side with more room, and then into its lane
+function busLane(z, { stops, x, y }) {
+	const place = roadPlace({ x, y }),
+		past = Math.min(1, Math.max(0, (z - place.z) / 8)),
+		beside = place.x < 1.5 ? place.x + 1.7 : Math.min(3, place.x - 1.7);
+
+	return stops ? place.x : beside + (lane(z) - beside) * past;
 }
 
 //the bus from behind, since it came past the camera: it drives away down the street, or stops over whoever stood in its way,
 //of whom only the shoes are left
-function paintBus(context, elapsed, { stops, x, y }) {
-	const z = Math.min(0.7 * Math.exp(Math.max(0, elapsed) / 600), stops ? 10 : 200),
-		middle = lane(z),
+function paintBus(context, elapsed, bus) {
+	const { stops, x, y } = bus,
+		z = busDistance(elapsed, bus),
+		middle = busLane(z, bus),
 		box = (from, to, low, high, color) => {
 			const [left, top] = at(middle + from, z, high).map(Math.round),
 				[right, bottom] = at(middle + to, z, low).map(Math.round);
@@ -684,7 +844,7 @@ function paintBus(context, elapsed, { stops, x, y }) {
 	if (inShadow(middle, z))
 		box(-1.25, 1.25, 0.35, 3.1, fade(shadow, 0.5));
 
-	if (stops && elapsed > 1100) {
+	if (stops && z > roadPlace(bus).z) {
 		rect(context, x - 6, y - 2, 5, 2, '#402818');
 		rect(context, x + 2, y - 1, 5, 2, '#402818');
 	}

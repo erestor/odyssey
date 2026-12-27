@@ -74,7 +74,7 @@ Objects are everything in a room that can be seen or used. An object with a `nam
 	draw: (context, time, g) => {},        //animated drawing every frame, in room coordinates
 	baseline: 168,                         //actors standing above this y are drawn behind the object; g => y for one that moves
 	visible: g => !g.flag('fireOut'),      //hidden objects are neither drawn nor interactive
-	walkTo: { x: 176, y: 176, dir: 'E' },  //where the player stands to use it; default is the clicked point
+	walkTo: { x: 176, y: 176, dir: 'E' },  //where the player stands to use it; default is the clicked point, false: he stays, see below
 	look: async g => {},                   //right click
 	interact: async g => {},               //left click
 	useItem: { torch: async g => {}, default: async g => {} },   //left click while holding an item
@@ -96,6 +96,10 @@ for example only after a condition is met.
 	pickUpText: 'beach.mightComeInHandy'    //optional; a line or an array of them
 }
 ```
+
+With `walkTo: false` the player does not move before the handler runs, and the handler walks him itself. Handlers get the definition of the
+object and the clicked point after `g`: `interact: async (g, definition, point) => {}`. The road in `ruska.js` uses both, to let the player
+step off the walk area where he was told to.
 
 Without a handler the player answers with a random default reply (`look`, `interact`, `useItem` in `engine/game.js`).
 

@@ -71,13 +71,44 @@ describe('The fatal mistakes', () => {
 	it('a bus on Ruská warns whoever steps off the kerb, and the second step ends under it', async () => {
 		const w = await Walkthrough.at('elba');
 		await w.goTo('ruska', 'map');
-		await w.interact('road');
+		await w.interact('road', { x: 210, y: 175 });
 		expect(w.said).toContain('ruska.oneMoreStepAndIm');
 		expect(w.over).toBeNull();
 
-		await w.interact('road');
+		await w.interact('road', { x: 210, y: 175 });
 		expect(w.said).toContain('ruska.inLucasArtsGameBusWould');
 		expectDeath(w, 'ruska.marinelSmithCrossedRoadTen');
+	});
+
+	it('Marinel meets the bus on Ruská where the road was clicked, and is back on the kerb after the warning', async () => {
+		const w = await Walkthrough.at('elba'),
+			area = WalkArea.fromDefinition(definition.rooms.ruska.walkArea);
+
+		for (const [from, point] of [[{ x: 100, y: 180 }, { x: 210, y: 175 }], [{ x: 245, y: 142 }, { x: 290, y: 180 }]]) {
+			await w.goTo('ruska', 'map');
+			Object.assign(w.player, from);
+			w.state.flags.warnedRoad = false;
+			await w.interact('road', point);
+			expect(area.contains(w.player)).toBeTrue();
+			expect(w.flag('ruskaBus')).toBeNull();
+
+			await w.interact('road', point);
+			expect(w.player).toEqual(jasmine.objectContaining(point));
+			expect(w.flag('ruskaBus')).toEqual(jasmine.objectContaining(point));
+		}
+	});
+
+	it('Ted waits across Ruská from where Marinel comes, and the way to him leads over the zebra crossing', async () => {
+		const w = await Walkthrough.at('elba'),
+			area = WalkArea.fromDefinition(definition.rooms.ruska.walkArea);
+
+		await w.goTo('ruska', 'map');
+		const ted = w.actors.get('ted'),
+			path = area.findPath(w.player, ted);
+
+		expect(area.contains(ted)).toBeTrue();
+		expect(path.at(-1)).toEqual({ x: ted.x, y: ted.y });
+		expect(path.length).toBeGreaterThan(1);
 	});
 
 	it('the pavements of Ruská are joined only by the zebra crossings', () => {

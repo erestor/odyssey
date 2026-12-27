@@ -76,8 +76,9 @@ export class Walkthrough {
 		return this._act('look', targetId);
 	}
 
-	interact(targetId) {
-		return this._act('interact', targetId);
+	//the point is where the click falls, for a target whose script asks for it
+	interact(targetId, point) {
+		return this._act('interact', targetId, null, point);
 	}
 
 	use(item, targetId) {
@@ -215,7 +216,7 @@ export class Walkthrough {
 		return this.answers.shift();
 	}
 
-	_act(verb, targetId, item = null) {
+	_act(verb, targetId, item = null, point = undefined) {
 		return this._perform(() => {
 			const target = this._target(targetId);
 			if (!target)
@@ -231,7 +232,7 @@ export class Walkthrough {
 			if (result.exit)
 				return this.enterRoom(result.exit.room, result.exit.entry);
 
-			return this._run(result.script, result.reply, target.definition);
+			return this._run(result.script, result.reply, target.definition, point);
 		});
 	}
 

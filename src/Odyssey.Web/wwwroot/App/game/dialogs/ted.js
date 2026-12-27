@@ -64,7 +64,8 @@ export default {
 						await g.say('ted', 'ted.somebodyHasToTellHim'); //Somebody has to tell him which one is better. Let's go.
 						g.setFlag('tedComing');
 						const ted = g.actor('ted');
-						g.face('W');
+						//both go back over the zebra crossing
+						await Promise.all([g.walk(40, 186), g.walk(14, 186, 'ted')]);
 						ted.walk([{ x: -20, y: 188 }]); //not g.walk, as he goes on past the side of the screen
 						while (ted.walking)
 							await g.wait(50);

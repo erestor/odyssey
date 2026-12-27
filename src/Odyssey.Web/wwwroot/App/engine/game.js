@@ -581,7 +581,8 @@ export class Game {
 			this.walkActor(this.player, point);
 	}
 
-	//walks the player to the target (except when just looking or on a map) and runs the matching handler of its definition
+	//walks the player to the target (except when just looking, on a map or when its walkTo is false) and runs the matching handler of its
+	//definition, which also gets the clicked point
 	async _interact(target, verb, point) {
 		const player = this.player,
 			definition = target.definition,
@@ -593,7 +594,7 @@ export class Game {
 
 		if (verb === 'look')
 			player.face(target.point);
-		else if (!this.room.isMap) {
+		else if (!this.room.isMap && definition.walkTo !== false) {
 			const arrived = await this.walkActor(player, this._walkDestination(target, point));
 			if (!arrived)
 				return;
@@ -601,7 +602,7 @@ export class Game {
 			player.face(definition.walkTo?.dir ?? target.point);
 		}
 		partner?.attend(player);
-		await this.run(this._script(target, verb, item), definition);
+		await this.run(this._script(target, verb, item), definition, point);
 		partner?.attend(null);
 	}
 
