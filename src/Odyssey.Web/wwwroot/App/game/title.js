@@ -1,25 +1,18 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, speckle, track } from '../engine/paint.js';
 import { smallLettering } from './view.js';
+import { paintWorld } from './world-map.js';
 
 const desk = 156,
 	//the screen of the monitor, four by three
 	tube = { x: 68, y: 12, width: 184, height: 138 },
-	//the stops of the journey on the map, and where their names stand
-	stops = { newYork: [102, 78], brno: [232, 70], prague: [210, 66], elba: [220, 98], brazil: [114, 136] },
+	//the stops of the journey on the map, and where their names stand; Prague and Brno are a little further apart than they really are
+	stops = { newYork: [95, 77], brno: [237, 61], prague: [229, 56], elba: [224, 73], brazil: [113, 132] },
 	labels = [
-		['NEW YORK', stops.newYork, 72, 84],
-		['PRAGUE', stops.prague, 182, 68],
-		['BRNO', stops.brno, 232, 76],
-		['ELBA', stops.elba, 226, 102],
+		['NEW YORK', stops.newYork, 72, 83],
+		['PRAGUE', stops.prague, 221, 46],
+		['BRNO', stops.brno, 235, 66],
+		['ELBA', stops.elba, 228, 75],
 		['BRAZIL', stops.brazil, 84, 126]
-	],
-	lands = [
-		[[68, 20, 100, 16, 122, 30, 118, 52, 108, 66, 104, 82, 96, 92, 84, 96, 68, 92], '#3a8a3a'],
-		[[92, 104, 116, 100, 138, 112, 144, 130, 132, 150, 100, 150, 94, 128], '#3a8a3a'],
-		[[190, 44, 204, 30, 230, 22, 252, 26, 252, 96, 238, 92, 232, 112, 224, 110, 214, 90, 196, 88, 186, 70], '#5a9a4a'],
-		[[196, 122, 252, 116, 252, 150, 206, 150], '#c8a860'],
-		[[172, 28, 182, 24, 186, 36, 176, 42], '#5a9a4a'],
-		[[216, 96, 223, 96, 222, 101, 217, 101], '#5a9a4a']
 	];
 
 //the title is a reviewer's desk in 1994, at night: the game's name and the menu are drawn by the engine onto the monitor's screen
@@ -147,23 +140,12 @@ function paintMonitor(context) {
 //Elba, Brazil, Prague and back, with the jumbo on its way
 function paintMap(context) {
 	const { x, y, width, height } = tube;
-	blend(context, x, y, width, height, ['#123060', '#18407a', '#123060'], 12);
-	for (let wave = 0; wave < 40; wave++)
-		rect(context, x + wave * 37 % (width - 6), y + 4 + wave * 53 % (height - 8), 4, 1, fade('#6090d0', 0.35));
-
+	paintWorld(context, tube);
 	for (let line = 1; line < 4; line++) {
-		rect(context, x, y + line * 34, width, 1, fade('#80a8e0', 0.12));
-		rect(context, x + line * 46, y, 1, height, fade('#80a8e0', 0.12));
+		rect(context, x, y + line * 34, width, 1, fade('#a0c8f0', 0.14));
+		rect(context, x + line * 46, y, 1, height, fade('#a0c8f0', 0.14));
 	}
 
-	for (const [land, color] of lands) {
-		polygon(context, land.map(value => value + 1), '#0c2040');
-		polygon(context, land, color, '#3a7a3a', 0.3);
-	}
-
-	rect(context, 112, 124, 14, 6, '#2a6a2a');
-	rect(context, 100, 132, 10, 4, '#2a6a2a');
-	polygon(context, [222, 64, 228, 58, 236, 62, 232, 68], '#8a8a70');
 	const route = [stops.newYork, stops.brno, stops.elba, stops.brazil, stops.prague, stops.newYork];
 	for (let leg = 0; leg < route.length - 1; leg++) {
 		const [fromX, fromY] = route[leg],
@@ -186,9 +168,9 @@ function paintMap(context) {
 	polygon(context, [146, 66, 160, 64, 166, 58, 169, 58, 166, 64, 172, 63, 174, 60, 176, 60, 175, 65, 148, 69], '#1a0c04');
 	polygon(context, [148, 67, 160, 65, 166, 60, 167, 60, 165, 65, 172, 64, 174, 61, 174, 65, 149, 68], '#f0f0f0');
 	rect(context, 152, 66, 12, 1, '#3060c0');
-	ellipse(context, 236, 136, 9, 9, '#0c2040');
-	polygon(context, [236, 128, 239, 136, 236, 144, 233, 136], '#f04030');
-	polygon(context, [228, 136, 236, 134, 244, 136, 236, 138], '#f0f0e0');
+	ellipse(context, 211, 139, 9, 9, '#0c2040');
+	polygon(context, [211, 131, 214, 139, 211, 147, 208, 139], '#f04030');
+	polygon(context, [203, 139, 211, 137, 219, 139, 211, 141], '#f0f0e0');
 	smallLettering(context, '1994', 74, 140, '#80a8e0');
 }
 
