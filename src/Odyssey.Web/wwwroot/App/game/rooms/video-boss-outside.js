@@ -6,8 +6,8 @@ import { area, lettering, passers, plane, paintOn } from '../view.js';
 //the shop front is seen at three quarters, running away to the right
 const front = plane(40, streetFloor, 126, 280, 146, 90),
 	walkers = [
-		{ speed: 0.032, period: 27000, offset: 9000, dir: 1, coat: '#5c6c4c', hat: '#2c2c30' },
-		{ speed: 0.026, period: 41000, offset: 30000, dir: -1, coat: '#8c4c3c', hair: '#c8a050', basket: '#d8c040' }
+		{ speed: 0.052, period: 27000, offset: 9000, dir: 1, coat: '#5c6c4c', hat: '#2c2c30' },
+		{ speed: 0.045, period: 41000, offset: 30000, dir: -1, coat: '#8c4c3c', hair: '#c8a050', basket: '#d8c040' }
 	],
 	films = ['#4868c8', '#e8a030', '#f0f0e0', '#c83828', '#38a878'],
 	posters = [0.66, 0.745, 0.83];

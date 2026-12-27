@@ -333,7 +333,7 @@ function paintPassing(context, time) {
 	clipped(context, [[60, 90, 42, 27], [218, 94, 8, 23]], () => {
 		for (let index = 0; index < 5; index++) {
 			const dir = index % 2 ? 1 : -1,
-				way = (time * (0.008 + index * 0.001) + index * 45) % 190;
+				way = (time * (0.014 + index * 0.0015) + index * 45) % 190;
 
 			paintPerson(context, dir > 0 ? 50 + way : 240 - way, 115 + index % 2, 17, visitorLooks[index + 2],
 				{ dir: dir > 0 ? 'E' : 'W', walk: walked(way, 17) });

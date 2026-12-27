@@ -320,7 +320,7 @@ const carries = {
 //a few at the huts with what they have got, and others on the way down the street with theirs
 function paintLocals(context, time) {
 	for (const [index, offset] of [0, 0.36, 0.7].entries()) {
-		const part = (time / 21000 + offset) % 1,
+		const part = (time / 13000 + offset) % 1,
 			[x, y] = pointAt([[141, 152], [134, 132], [146, 110]], part);
 
 		paintPerson(context, x, y, 50 * (0.86 - part * 0.56), locals[index], { dir: part < 0.5 ? 'W' : 'E', pose: 'carries', walk: strolled(time, 0.8) });

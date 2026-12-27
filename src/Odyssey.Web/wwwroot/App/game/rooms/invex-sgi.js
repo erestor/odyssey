@@ -546,7 +546,7 @@ function paintVisitors(context, time) {
 	clipped(context, [[61, 72, 47, 65], [213, 72, 47, 65]], () => {
 		for (let index = 0; index < 4; index++) {
 			const dir = index % 2 ? 1 : -1,
-				way = (time * (0.013 + index * 0.002) + index * 97) % 380 - 30;
+				way = (time * (0.044 + index * 0.003) + index * 97) % 380 - 30;
 
 			paintPerson(context, dir > 0 ? way : 320 - way, 126 + index % 2, 50, visitorLooks[index + 1],
 				{ dir: dir > 0 ? 'E' : 'W', walk: walked(way + 30, 50) });
@@ -554,11 +554,11 @@ function paintVisitors(context, time) {
 
 		for (const [index, [edge, stop, dir]] of [[52, 92, 1], [272, 230, -1]].entries()) {
 			const now = (time + index * 9000 + 5000) % 19000,
-				near = Math.min(1, now / 2400, Math.max(0, (19000 - now) / 2400)),
+				near = Math.min(1, now / 800, Math.max(0, (19000 - now) / 800)),
 				walks = near < 1;
 
 			paintPerson(context, edge + (stop - edge) * near, 136, 55, visitorLooks[index ? 5 : 6],
-				{ dir: (now > 9500 && walks ? -dir : dir) > 0 ? 'E' : 'W', walk: walks ? walked((stop - edge) * near, 55) : null, time });
+				{ dir: (now > 9500 && walks ? -dir : dir) > 0 ? 'E' : 'W', walk: walks ? walked((stop - edge) * (now > 9500 ? 1 - near : near), 55) : null, time });
 		}
 	});
 }

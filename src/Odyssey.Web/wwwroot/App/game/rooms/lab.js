@@ -773,9 +773,9 @@ function paintLife(context, time) {
 	const walk = time % 9000,
 		walker = Math.floor(time / 9000) % 3;
 
-	if (walk < 3000) {
-		const x = walker % 2 ? 250 - walk / 3000 * 50 : 200 + walk / 3000 * 50,
-			stride = Math.sin(walk / 130) * 4;
+	if (walk < 1400) {
+		const x = walker % 2 ? 250 - walk / 1400 * 50 : 200 + walk / 1400 * 50,
+			stride = Math.sin(walk / 70) * 4;
 
 		for (const foot of [x + stride, x - stride]) {
 			const left = Math.max(213, Math.round(foot)),

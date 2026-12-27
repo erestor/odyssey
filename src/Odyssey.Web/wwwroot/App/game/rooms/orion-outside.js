@@ -1,7 +1,7 @@
 import { getGlyph } from '../../engine/font.js';
 import { blend, ellipse, fade, finish, glow, paintDots, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
-import { paintPerson, strolled } from '../people.js';
+import { paintPerson, strolled, walked } from '../people.js';
 import { area, lettering, paintDuskCloud, paintOn, paintShaded, paintShadows, shadeOn, stepAside } from '../view.js';
 import { prices } from './exchange.js';
 
@@ -589,9 +589,9 @@ function paintCleaner(context, time) {
 	const round = Math.floor(time / 6000) % 6,
 		index = round < 3 ? round : 5 - round,
 		part = time % 6000,
-		walks = part < 700,
-		along = 12 + index * pane + (walks && round % 3 ? (part / 700 - 1) * pane * (round < 3 ? 1 : -1) : 0),
-		reach = walks ? 0 : Math.round(Math.abs(part % 1400 / 700 - 1) * 16),
+		walks = part < 500,
+		along = 12 + index * pane + (walks && round % 3 ? (part / 500 - 1) * pane * (round < 3 ? 1 : -1) : 0),
+		reach = walks ? 0 : Math.round(Math.abs((part + 200) % 1400 / 700 - 1) * 16),
 		[x, y] = front(along + 4, 64 - reach).map(Math.round),
 		[bucketX, bucketY] = at(along - 12, -10).map(Math.round);
 
@@ -601,7 +601,7 @@ function paintCleaner(context, time) {
 		rect(context, x - 6, y, 13, 2, '#282c34');
 	}
 	paintSomebody(context, along, -6, cleaner,
-		{ dir: walks && round >= 3 ? 'W' : 'E', walk: walks ? strolled(time) : null, pose: walks ? null : 'wipes', index: walks ? null : reach });
+		{ dir: walks && round >= 3 ? 'W' : 'E', walk: walks ? strolled(time, 0.65) : null, pose: walks ? null : 'wipes', index: walks ? null : reach });
 
 	if (!walks)
 		rect(context, x, y + 2, 1, 5, '#a0a4a8');
@@ -612,31 +612,31 @@ function paintCleaner(context, time) {
 
 //a broker who walks up and down with a telephone as big as a brick, and stops when the news is bad
 function paintBroker(context, time, g) {
-	const round = time % 22000,
-		out = round < 11000,
-		part = round % 11000,
-		walks = part < 7000,
-		way = Math.min(1, part / 7000),
+	const round = time % 13000,
+		out = round < 6500,
+		part = round % 6500,
+		walks = part < 2500,
+		way = Math.min(1, part / 2500),
 		shouts = !walks && part % 900 < 500,
 		along = out ? 216 + way * 84 : 300 - way * 84,
 		aside = stepAside('broker', g, ...at(along, -54).map(Math.round));
 
 	paintSomebody(context, along, -54, broker,
-		{ aside, dir: out ? 'E' : 'W', walk: walks ? strolled(time) : null, pose: shouts ? 'shouts' : 'calls', talking: shouts, time });
+		{ aside, dir: out ? 'E' : 'W', walk: walks ? walked(way * 84, 54) : null, pose: shouts ? 'shouts' : 'calls', talking: shouts, time });
 }
 
 //One man goes into the exchange with his briefcase. Later two come out, and they do not agree about what happened in there.
 function paintVisitors(context, time) {
 	const round = time % visitEvery,
-		entering = round / 5000,
-		leaving = (round - 15000) / 9000,
-		open = entering > 0.86 && entering < 1.2 || leaving > -0.08 && leaving < 0.12;
+		entering = round / 2400,
+		leaving = (round - 15000) / 3000,
+		open = entering > 0.7 && entering < 1.4 || leaving > -0.24 && leaving < 0.36;
 
 	if (open)
 		paintOn(context, front, 270, 289, 3, 63, '#2c2420');
 
 	if (entering < 1)
-		paintSomebody(context, 400 - 120 * entering, -14, investor, { dir: 'W', walk: strolled(time) });
+		paintSomebody(context, 400 - 120 * entering, -14, investor, { dir: 'W', walk: walked(entering * 120, 54) });
 
 	if (leaving < 0 || leaving > 1)
 		return;
@@ -644,6 +644,6 @@ function paintVisitors(context, time) {
 	for (const [index, loser] of losers.entries()) {
 		const argues = Math.floor(time / 700) % 2 === index;
 		paintSomebody(context, 280 + leaving * 130 - index * 17, -20 - index * 4, loser,
-			{ dir: 'E', walk: strolled(time), pose: argues ? 'argues' : null });
+			{ dir: 'E', walk: walked(leaving * 130, 54), pose: argues ? 'argues' : null });
 	}
 }

@@ -12,9 +12,9 @@ const outer = plane(54, streetFloor, 114, 118, 160, 132),
 	bricks = ['#d4944e', '#c68442', '#dca462', '#ba783a', '#cc8c4a'],
 	shadow = '#2a2440', //what the shadows of the low sun lean to
 	walkers = [
-		{ speed: 0.026, period: 27000, offset: 4000, dir: 1, coat: '#3c5c8c' },
-		{ speed: 0.031, period: 39000, offset: 17000, dir: -1, coat: '#8c3c44' },
-		{ speed: 0.024, period: 47000, offset: 1000, dir: 1, coat: '#4c6c48' }
+		{ speed: 0.046, period: 27000, offset: 4000, dir: 1, coat: '#3c5c8c' },
+		{ speed: 0.054, period: 39000, offset: 17000, dir: -1, coat: '#8c3c44' },
+		{ speed: 0.043, period: 47000, offset: 1000, dir: 1, coat: '#4c6c48' }
 	];
 
 //the grammar school on Slovanské náměstí, from outside

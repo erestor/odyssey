@@ -1,7 +1,7 @@
 import { getGlyph } from '../../engine/font.js';
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
-import { paintPerson, paintSuitcase, strolled } from '../people.js';
+import { paintPerson, paintSuitcase, walked } from '../people.js';
 import {
 	area, boxFaces, camera, outline, oval, paintBox, paintDuskCloud, paintInFront, paintOn, paintShadows, shadeOn, smallLettering,
 	stepAside
@@ -29,8 +29,8 @@ const view = camera([120, 88], 72, 250, -0.7),
 	boy = [-228, wall - 9],
 	sun = 1.13, //how far to the right a shadow falls for each step away from the camera
 	walkers = [
-		{ speed: 0.03, period: 29000, offset: 12000, dir: -1, lane: 186, coat: '#34446c', hat: '#20242c', suitcase: '#6c3c2c' },
-		{ speed: 0.036, period: 37000, offset: 2000, dir: 1, lane: 202, coat: '#9c8454', hair: '#2c2420' }
+		{ speed: 0.052, period: 29000, offset: 12000, dir: -1, lane: 186, coat: '#34446c', hat: '#20242c', suitcase: '#6c3c2c' },
+		{ speed: 0.058, period: 37000, offset: 2000, dir: 1, lane: 202, coat: '#9c8454', hair: '#2c2420' }
 	],
 	//the panes that mirror a passing tram
 	panes = [[...windows[0], sill, lintel], [...windows[1], sill, lintel], [door[0] + 5, door[1] - 5, 14, 58]],
@@ -611,5 +611,5 @@ function paintWalker(context, walker, time, g) {
 	if (walker.suitcase)
 		paintSuitcase(context, x, y, tall, walker.dir, walker.suitcase);
 
-	paintPerson(context, x, y, tall, walker, { dir: walker.dir > 0 ? 'E' : 'W', walk: strolled(time) });
+	paintPerson(context, x, y, tall, walker, { dir: walker.dir > 0 ? 'E' : 'W', walk: walked((time + walker.offset) * walker.speed, 57) });
 }

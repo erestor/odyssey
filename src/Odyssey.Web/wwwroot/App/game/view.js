@@ -225,7 +225,8 @@ export function paintChimneySmoke(context, time, x, y, color, { period = 3600, a
 }
 
 //the area and the drawing of people who cross the screen now and then with their feet at the given height. Each walker has
-//a speed in pixels per millisecond, the period of one round, the offset it starts at, a dir (1 or -1), the look of a person
+//a speed in pixels per millisecond (0.045 to 0.06 looks natural, less looks like slow motion), the period of one round,
+//the offset it starts at, a dir (1 or -1), the look of a person
 //(see people.js) and maybe a suitcase, the colour of the one he pulls behind him.
 //Where the screen is seen at an angle the lane is given instead of the height: either by its two ends, [x, y, size] each, where one
 //who walks to the right comes in and where he leaves, or as a function that turns how far along the lane he is (0-1) into

@@ -378,9 +378,9 @@ function paintLife(context, time) {
 
 	paintChimneySmoke(context, time, chimneyX, chimneyY, '#d8d8d8', { period: 3000, size: [2, 2] });
 
-	if (passing < 0.3) {
-		const [x, y] = recess(windows[0] + 11 + passing / 0.3 * 26, 108),
-			[, top] = recess(windows[0] + 11 + passing / 0.3 * 26, 138);
+	if (passing < 0.1) {
+		const [x, y] = recess(windows[0] + 11 + passing / 0.1 * 26, 108),
+			[, top] = recess(windows[0] + 11 + passing / 0.1 * 26, 138);
 
 		paintPerson(context, x, y + (y - top) * 0.5, (y - top) * 1.5, somebody, { dir: 'E', walk: strolled(time, 0.5), low: y, tint: '#b08858' });
 	}

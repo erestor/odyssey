@@ -430,8 +430,8 @@ function pupilAt(part) {
 		return [...view.spot(right, (step + 1) * rise, near + 14), view.scale(near + 14, right), 1, near + 14];
 	}
 
-	const [fromRight, fromAway, toRight, toAway, dir] = ways[part < 0.62 ? 0 : 1],
-		along = part < 0.62 ? (part - 0.5) / 0.12 : (part - 0.62) / 0.38,
+	const [fromRight, fromAway, toRight, toAway, dir] = ways[part < 0.66 ? 0 : 1],
+		along = part < 0.66 ? (part - 0.5) / 0.16 : (part - 0.66) / 0.34,
 		right = fromRight + (toRight - fromRight) * along,
 		away = fromAway + (toAway - fromAway) * along;
 
@@ -478,12 +478,12 @@ function paintLife(context, time, g) {
 	paintOnDoor(context, 'informatics', 0.05, 0.95, 0, 0.012, blue);
 
 	//now and then a pupil comes down the stairs and leaves, and the next time one comes in and goes up
-	const walk = time % 16000 / 6000;
+	const walk = time % 16000 / 3800;
 	if (walk < 1) {
 		const up = Math.floor(time / 16000) % 2,
 			[pupilX, pupilY, size, dir, away] = pupilAt(up ? 1 - walk : walk);
 
-		paintPerson(context, pupilX, pupilY, 50 * size, pupils[up], { dir: (up ? -dir : dir) > 0 ? 'E' : 'W', walk: strolled(time) });
+		paintPerson(context, pupilX, pupilY, 50 * size, pupils[up], { dir: (up ? -dir : dir) > 0 ? 'E' : 'W', walk: strolled(time, 0.75) });
 
 		//on the stairs he is behind the banister
 		if (away > flight.near)

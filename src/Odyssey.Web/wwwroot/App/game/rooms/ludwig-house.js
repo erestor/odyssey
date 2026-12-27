@@ -552,12 +552,12 @@ const ludwigShape = { coat: '#8a5632', top: 'coat', build: 'large' };
 function paintSilhouette(context, time) {
 	const [right, , low] = bedroom,
 		pane = area(recess, right + 2, right + 32, low, low + 42),
-		turn = time / 2600 % 2,
+		turn = time / 1600 % 2,
 		x = Math.round(pane.x - 6 + (turn < 1 ? turn : 2 - turn) * (pane.width + 12)),
 		top = pane.y + 10;
 
 	clipped(context, [[pane.x + 1, pane.y + 3, pane.width - 2, pane.height - 5]], () => {
-		paintPerson(context, x, top + 40, 40, ludwigShape, { dir: turn < 1 ? 'E' : 'W', walk: strolled(time, 0.4), tint: '#8a5632' });
+		paintPerson(context, x, top + 40, 40, ludwigShape, { dir: turn < 1 ? 'E' : 'W', walk: strolled(time, 0.6), tint: '#8a5632' });
 	});
 
 	paintBars(context, right, low, 32, 42, true);

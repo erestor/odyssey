@@ -110,14 +110,14 @@ export default {
 			//between the counter and the seats near the camera
 			id: 'travellers',
 			...passers([
-				{ speed: 0.034, period: 31000, offset: 4000, dir: 1, coat: '#7c5c3c', top: 'coat', suitcase: '#34548c' },
-				{ speed: 0.045, period: 43000, offset: 22000, dir: -1, coat: '#a83c50', hair: '#d8b060', cut: 'bob', build: 'woman', top: 'coat', suitcase: '#284838' }
+				{ speed: 0.05, period: 31000, offset: 4000, dir: 1, coat: '#7c5c3c', top: 'coat', suitcase: '#34548c' },
+				{ speed: 0.056, period: 43000, offset: 22000, dir: -1, coat: '#a83c50', hair: '#d8b060', cut: 'bob', build: 'woman', top: 'coat', suitcase: '#284838' }
 			], lane(60))
 		},
 		{
 			id: 'hurried',
 			...passers([
-				{ speed: 0.06, period: 52000, offset: 30000, dir: -1, coat: '#48505c', top: 'coat', hat: '#2c3038', suitcase: '#8c5830' }
+				{ speed: 0.068, period: 52000, offset: 30000, dir: -1, coat: '#48505c', top: 'coat', hat: '#2c3038', suitcase: '#8c5830' }
 			], lane(74))
 		},
 		{

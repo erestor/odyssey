@@ -32,9 +32,9 @@ const crates = [
 
 //the people of the market, who pass in front of the stalls
 const shoppers = [
-	{ speed: 0.02, period: 19000, offset: 2000, dir: 1, coat: '#c87040', rolled: true, hat: '#d8c070', skin: '#b07848', basket: '#e8a030' },
-	{ speed: 0.028, period: 27000, offset: 12000, dir: -1, coat: '#4a6ac8', build: 'woman', skirt: true, cut: 'bun', skin: '#b07848', basket: '#58a040' },
-	{ speed: 0.017, period: 37000, offset: 20000, dir: -1, coat: '#e0e0d0', hat: '#d8c070', skin: '#b07848', basket: '#c84838' }
+	{ speed: 0.043, period: 19000, offset: 2000, dir: 1, coat: '#c87040', rolled: true, hat: '#d8c070', skin: '#b07848', basket: '#e8a030' },
+	{ speed: 0.048, period: 27000, offset: 12000, dir: -1, coat: '#4a6ac8', build: 'woman', skirt: true, cut: 'bun', skin: '#b07848', basket: '#58a040' },
+	{ speed: 0.04, period: 37000, offset: 20000, dir: -1, coat: '#e0e0d0', hat: '#d8c070', skin: '#b07848', basket: '#c84838' }
 ];
 
 //the tropical market: the vegetable seller gives directions for five potatoes; the loose change the gang missed buys the rest, eaten on the spot

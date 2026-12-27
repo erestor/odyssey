@@ -177,7 +177,9 @@ and keeps its legs, arms and movement. Irena (`irena.js`) and Penguin (`penguin.
 
 People who only belong to a picture (crowds, passers-by, neighbours in their windows, faces on posters) are the same figures, painted by
 `paintPerson(context, x, feetY, tall, look, state)` of `people.js`. Never paint them from rectangles. Keep each `look` in a constant, as its frames are cached
-with it. `low` in the state hides what is below a sill or a counter, `walk` takes `strolled(time)`, and `tint` lays a color over somebody far away or in the dark.
+with it. `low` in the state hides what is below a sill or a counter, `walk` takes `strolled(time)`
+or, better, `walked(pixels, tall)`, which keeps the feet where they step, and `tint` lays a color over somebody far away or in the dark.
+Somebody 54 tall looks natural at 45 to 65 pixels per second across the screen (Marinel walks at 64), and slower only with a load or while pacing.
 
 A sprite sheet costume replaces the placeholder once art exists:
 

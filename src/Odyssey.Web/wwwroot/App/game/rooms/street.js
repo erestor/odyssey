@@ -10,9 +10,9 @@ import {
 
 //the passers-by who walk along the pavement now and then: speed in pixels per millisecond, the time of one round and when it starts
 const walkers = [
-		{ speed: 0.03, period: 16000, offset: 0, dir: 1, coat: '#6a4a3a', top: 'coat', hat: '#2a2a2a' },
-		{ speed: 0.025, period: 23000, offset: 7000, dir: -1, coat: '#3a5a4a', top: 'jacket', hat: '#8a6a3a' },
-		{ speed: 0.04, period: 31000, offset: 15000, dir: 1, coat: '#7a3a4a', top: 'coat', build: 'woman', cut: 'bob', skirt: true, hat: '#c8c0b0' }
+		{ speed: 0.052, period: 16000, offset: 0, dir: 1, coat: '#6a4a3a', top: 'coat', hat: '#2a2a2a' },
+		{ speed: 0.046, period: 23000, offset: 7000, dir: -1, coat: '#3a5a4a', top: 'jacket', hat: '#8a6a3a' },
+		{ speed: 0.058, period: 31000, offset: 15000, dir: 1, coat: '#7a3a4a', top: 'coat', build: 'woman', cut: 'bob', skirt: true, hat: '#c8c0b0' }
 	],
 	//The row of shop fronts is seen from the pavement at a light angle, from little above the height of a man: the camera looks a little
 	//to the right, so the cornices, the signs, the rows of windows and of the paving and the kerb run away gently to one point far off

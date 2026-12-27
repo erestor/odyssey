@@ -1,6 +1,6 @@
 import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
-import { paintPerson, strolled, walked } from '../people.js';
+import { paintPerson, walked } from '../people.js';
 import {
 	area, lettering, outline, paintDuskCloud, paintOn, paintShaded, paintShadows, shadeOn, smallLettering,
 	stepAside
@@ -730,7 +730,7 @@ function paintTram(context, time) {
 	rect(context, x - 1, y - 18, 3, 1, '#f4f0e8');
 	if (round < 4600 || round > 15000) {
 		paintPerson(context, x - 5, y, 14, waiting[0], { dir: 'W' });
-		const along = time / 500 % 16;
+		const along = time / 250 % 16;
 		paintPerson(context, x - 22 + Math.abs(along - 8), y + 1, 14, waiting[1], { dir: along < 8 ? 'W' : 'E', walk: walked(along, 14) });
 	}
 }
@@ -740,7 +740,7 @@ function deliveryAt(time) {
 	const round = time % deliveryEvery,
 		rolling = round < 13000,
 		leaving = round > 19000,
-		part = rolling ? round / 13000 : leaving ? 1 - (round - 19000) / 9000 : 1,
+		part = rolling ? (round - 6500) / 6500 : leaving ? 1 - (round - 19000) / 4500 : 1,
 		along = 262 - 226 * part,
 		[x, y] = at(along, -50).map(Math.round);
 
@@ -767,7 +767,7 @@ function paintDelivery(context, time, g) {
 
 	paintPerson(context, x, y, 52 * size, deliveryMan, {
 		dir: leaving ? 'E' : 'W',
-		walk: walks ? strolled(time, 0.8) : null,
+		walk: walks ? walked(226 * (rolling ? part : 1 - part), 56) : null,
 		pose: bent ? 'pushes' : !leaving && round % 1200 < 900 ? 'wipes' : null
 	});
 }
