@@ -103,6 +103,18 @@ export default {
 			interact: takeSierraGame
 		},
 		{
+			//the corner without the shelf and its shadow
+			id: 'bareWall',
+			x: 0,
+			y: 0,
+			width: 320,
+			height: 200,
+			baseline: 1,
+			visible: g => g.flag('shelfFell'),
+			picture: (context, width, height) => paintInFront(context, width, height, [[196, 36, 244, 36, 244, 112, 196, 112]],
+				(...picture) => paintBackground(...picture, true))
+		},
+		{
 			id: 'fallenShelf',
 			x: 196,
 			y: 40,
@@ -259,15 +271,12 @@ function tableLegs() {
 		.map(([left, near]) => ({ left, right: left + 2, high: table.low, far: near + 2, near }));
 }
 
-//the bare wall with the hole of the nail, a little cleaner where the shelf and its shadow were, and the shelf with its boxes on the
-//floor, with Marinel's shoes sticking out
+//the hole of the nail in the bare wall, and the shelf with its boxes on the floor, with Marinel's shoes sticking out
 function paintFallenShelf(context) {
 	const random = seeded(4),
 		[nailX, nailY] = side(189, 70).map(Math.round),
 		[x, y] = view.spot(128, 0, 184).map(Math.round);
 
-	paintShaded(context, [...side(sierra.far + 2, 68), ...side(sierra.near - 4, 68), ...side(sierra.near - 4, 24), ...side(sierra.far + 2, 24)],
-		['#68784e', '#546240'], 6, true);
 	rect(context, nailX, nailY, 2, 2, '#2a2a1a');
 	rect(context, x - 14, y + 1, 7, 3, '#402818');
 	rect(context, x - 14, y + 5, 7, 3, '#402818');
@@ -285,7 +294,7 @@ function paintFallenShelf(context) {
 
 //night: the lamp hanging in the middle of the room lights the corner, the rug and the low table, and the walls fall off into the
 //dark towards the door and the near end of the bookcase; the TV and the 486 add their cold light. Shadows fall away from the lamp
-function paintBackground(context, width, height) {
+function paintBackground(context, width, height, fallen = false) {
 	rect(context, 0, 0, width, height, '#24281c');
 	paintShaded(context, [0, 0, width, 0, ...side(60, ceiling), ...back(rightX, ceiling), ...back(-60, ceiling)], ['#14160e', '#24281c', '#3a402c'], 10);
 	paintShaded(context, view.facing(-60, rightX, 0, ceiling, backZ), ['#2e3626', '#46523a', '#6a7a50', '#86965e', '#7a8a58'], 16, true);
@@ -293,10 +302,10 @@ function paintBackground(context, width, height) {
 	paintShaded(context, [...back(-60), ...back(rightX), ...side(60), width, height, 0, height], ['#4a3420', '#7a5634', '#6a4a2c', '#2a1c10'], 16);
 	paintWalls(context);
 	paintFloor(context, height);
-	paintCast(context, width, height);
+	paintCast(context, width, height, fallen);
 	paintHangings(context);
 	paintLeft(context);
-	paintShelves(context);
+	paintShelves(context, fallen);
 	paintTable(context);
 	paintNear(context);
 	paintGlows(context, width, height);
@@ -349,14 +358,14 @@ function paintFloor(context, height) {
 }
 
 //the lamp throws the shadows of what stands by the walls and in the room away from it across the floor and up the walls
-function paintCast(context, width, height) {
+function paintCast(context, width, height, fallen) {
 	paintShadows(context, width, height, [
 		view.flat(stand.left - 4, stand.right, 0, stand.near, stand.near - 4),
 		view.flat(desk.left - 3, desk.right, 0, desk.near, desk.near - 5),
 		view.flat(sofa.left - 2, rightX, 0, sofa.near, sofa.near - 5),
 		view.flat(table.left - 2, table.right + 4, 0, table.far + 5, table.near + 2),
 		view.flat(bookcase.left - 5, bookcase.left, 0, bookcase.far + 3, bookcase.near - 6),
-		view.along(rightX, sierra.low - 8, sierra.high - 4, sierra.far + 6, sierra.near),
+		...fallen ? [] : [view.along(rightX, sierra.low - 8, sierra.high - 4, sierra.far + 6, sierra.near)],
 		view.facing(94, 134, 38, 68, backZ),
 		view.facing(14, 30, 42, 64, backZ),
 		view.facing(door[0] - 6, door[0] - 2, 0, door[2], backZ),
@@ -470,14 +479,17 @@ function paintGames(context, { left, far, near }, low, high, rows, [colour, othe
 
 //the shelves: the Sierra shelf hanging on its one nail, the bookcase of older games on its feet beside it with a cup and a box on top,
 //and the plant
-function paintShelves(context) {
+function paintShelves(context, fallen) {
 	const nail = side(189, 70).map(Math.round),
 		[plantX, plantY] = view.spot(136, 12, 100).map(Math.round);
 
-	paintBox(context, view, sierra, { top: '#7a5230', side: '#5a3a20', front: '#3a2410' });
-	paintGames(context, sierra, sierra.low, sierra.high, 4, games[0]);
-	track(context, [side(178, sierra.high), nail, side(200, sierra.high)], '#2a2a1a', 1);
-	rect(context, nail[0], nail[1] - 1, 2, 2, '#c8c8c8');
+	if (!fallen) {
+		paintBox(context, view, sierra, { top: '#7a5230', side: '#5a3a20', front: '#3a2410' });
+		paintGames(context, sierra, sierra.low, sierra.high, 4, games[0]);
+		track(context, [side(178, sierra.high), nail, side(200, sierra.high)], '#2a2a1a', 1);
+		rect(context, nail[0], nail[1] - 1, 2, 2, '#c8c8c8');
+	}
+
 	paintBox(context, view, bookcase, { top: '#6a4626', side: '#5a3a20', front: '#3a2410' });
 	paintGames(context, bookcase, 6, bookcase.high - 1, 5, games[1]);
 	polygon(context, view.along(bookcase.left, 0, 6, bookcase.far, bookcase.near), '#4a3018');
