@@ -39,12 +39,16 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('napoleon');
 			expect(w.room.id).toBe('napoleonHouse');
 
-			await w.answer('napoleon.napoleonFormerlyOfExcalibur', 'napoleon.illComeBackLater').interact('bell');
-			expect(w.flag('tired')).toBeFalsy();
-			await w.answer('napoleon.youWroteToMacrospore', 'napoleon.whereDoesExcaliburGet', 'napoleon.whoElseCouldTellMe', 'napoleon.youLookTired')
-				.interact('napoleon');
+			await w.answer('napoleon.youWroteToMacrospore', 'napoleon.napoleonFormerlyOfExcalibur', 'napoleon.illComeBackLater').interact('bell');
+			expect(w.choices).toEqual([
+				['napoleon.napoleonFormerlyOfExcalibur', 'napoleon.youWroteToMacrospore', 'napoleon.illComeBackLater'],
+				['napoleon.napoleonFormerlyOfExcalibur', 'napoleon.illComeBackLater'],
+				['napoleon.whereDoesExcaliburGet', 'napoleon.whoElseCouldTellMe', 'napoleon.illComeBackLater']
+			]);
 
-			expect(w.said).toContain('napoleon.theyKnowNothingButThey');
+			expect(w.flag('tired')).toBeFalsy();
+			await w.answer('napoleon.whoElseCouldTellMe', 'napoleon.whereDoesExcaliburGet', 'napoleon.youLookTired').interact('napoleon');
+			expect(w.said).toContain('napoleon.soHaveISincePlane');
 			expect(w.reached('napoleon')).toBeTrue();
 		});
 

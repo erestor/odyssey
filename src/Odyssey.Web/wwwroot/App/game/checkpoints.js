@@ -28,7 +28,6 @@ export default [
 		done: g => g.flag('tired'),
 		apply: g => {
 			g.setFlag('readLetter');
-			g.setFlag('metNapoleon');
 			g.setFlag('tired');
 			g.state.visited.napoleonHouse = true;
 		}

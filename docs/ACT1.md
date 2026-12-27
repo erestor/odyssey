@@ -62,14 +62,15 @@ A short scene in the boardroom, with one choice that changes nothing.
 - **Where:** his Brno address is on the back of the letter from the briefing.
 - **Motive:** he got out of *Excalibur*, could not write about what he had seen, and sent a letter to Macrospore in New York instead.
 - **Puzzle:** none. He has second thoughts at the door, but talks anyway.
-- **Talk:** every choice leads on.
-  1. He opens the door a crack. *Excalibur* was an empire, and his leaving was exile: "I abdicated." He never says why he is called Napoleon,
-     and he is quite tall.
-  2. He denies sending the letter. "It's signed Napoleon." "Plenty of people are Napoleon. Ask any doctor."
-  3. He gives in: the staff get all the games before they are released, for free, and nobody asks where from. "I asked once. The next day my modem
-     was dead."
-  4. He names Ted Johnson, who walks around Ruská, and Silver, who lives in a block of flats. "They know nothing, but they know it loudly."
-  5. He has slept badly since his exile. Marinel says that he is tired too, which leads to the dream.
+- **Talk:** he can be asked about himself and the letter first, in any order. That brings up the games and the other members, again in any order,
+  and the last topic comes up once all four have been asked, so nothing is missed.
+  - He opens the door a crack. *Excalibur* was an empire, and his leaving was exile: "I abdicated." He never says why he is called Napoleon,
+    and he is quite tall.
+  - He denies sending the letter. "It's signed Napoleon." "Plenty of people are Napoleon. Ask any doctor."
+  - He should not talk about where the games come from, but gives in: the staff get all the games before they are released, for free,
+    and nobody asks where from. "I asked once. The next day my modem was dead."
+  - He names Ted Johnson, who walks around Ruská, and Silver, who lives in a block of flats. "They know nothing, but they know it loudly."
+  - Last, he has slept badly since his exile. Marinel says that he is tired too, which leads to the dream.
 - **Result:** he knows only two former colleagues, Ted Johnson and Silver.
 - **Tutorial:** he teaches talking, the map and the phone booth, and sets up the Pirate's hold on *Excalibur*.
 

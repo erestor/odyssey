@@ -1,4 +1,9 @@
-//Napoleon of Excalibur, the first contact: no puzzle, every choice leads on.
+//Napoleon of Excalibur, the first contact: no puzzle. Who he is and the letter come first, in any order, then the games and the others,
+//in any order too, and he gets tired once he has been asked about all of them.
+const opening = ['formerly', 'letter'],
+	topics = [...opening, 'games', 'others'],
+	asked = (g, ids) => ids.every(id => g.state.dialogs.napoleon.chosen.includes(id));
+
 export default {
 	id: 'napoleon',
 	nodes: {
@@ -18,7 +23,6 @@ export default {
 					id: 'letter',
 					text: 'napoleon.youWroteToMacrospore', //You wrote to Macrospore.
 					once: true,
-					when: g => g.state.dialogs.napoleon.chosen.includes('formerly'),
 					run: async g => {
 						await g.say('napoleon', 'napoleon.iNeverWroteToAnybody'); //I never wrote to anybody.
 						await g.say('napoleon.itsSignedNapoleon'); //It's signed Napoleon.
@@ -29,27 +33,27 @@ export default {
 					id: 'games',
 					text: 'napoleon.whereDoesExcaliburGet', //Where does Excalibur get its games?
 					once: true,
-					when: g => g.state.dialogs.napoleon.chosen.includes('letter'),
+					when: g => asked(g, opening),
 					run: async g => {
+						await g.say('napoleon', 'napoleon.iShouldNotTalkAbout'); //I should not talk about that.
 						await g.say('napoleon', 'napoleon.ohAllRightStaffGet'); //Oh, all right. The staff get every game before it is released. For free.
 						await g.say('napoleon', 'napoleon.nobodyAsksWhere'); //Nobody asks where from. I asked once. The next day my modem was dead.
 					}
 				},
 				{
 					id: 'others',
-					text: 'napoleon.whoElseCouldTellMe', //Who else could tell me more?
+					text: 'napoleon.whoElseCouldTellMe', //Do you know anybody else from Excalibur?
 					once: true,
-					when: g => g.state.dialogs.napoleon.chosen.includes('games'),
+					when: g => asked(g, opening),
 					run: async g => {
 						await g.say('napoleon', 'napoleon.tedJohnsonWalksAroundRuska'); //Ted Johnson walks around Ruská all day. And Silver, in his block of flats.
 						await g.say('napoleon', 'napoleon.theyKnowNothingButThey'); //They know nothing, but they know it loudly.
-						g.setFlag('metNapoleon');
 					}
 				},
 				{
 					id: 'tired',
 					text: 'napoleon.youLookTired', //You look tired.
-					when: g => g.flag('metNapoleon'),
+					when: g => asked(g, topics),
 					end: true,
 					run: async g => {
 						await g.say('napoleon', 'napoleon.iHaveSleptBadlySince'); //I have slept badly since my exile.
