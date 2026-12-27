@@ -1913,7 +1913,7 @@ export default {
 	'school.slovanskeNamesti': 'Slovanské náměstí',
 	'school.entrance': 'Vchod',
 
-	'napoleon.veryTallManInDressing': 'Velmi vysoký muž v županu, který vykukuje škvírou ve dveřích.',
+	'napoleon.veryTallManInDressing': 'Velmi vysoký muž v županu, na prahu vlastního domu.',
 	'napoleon.napoleonFormerlyOfExcalibur': 'Napoleon, dříve z Excaliburu?',
 	'napoleon.formerlyExcaliburWasEmpire': 'Dříve. Excalibur byla říše a já ji opustil. Abdikoval jsem.',
 	'napoleon.youAreTaller': 'Jste vyšší, než jsem čekal.',

@@ -120,12 +120,13 @@ export default {
 		x: 140,
 		y: 185,
 		dir: 'E',
+		speed: 48,
 		visible: false,
 		costume: {
 			colors: { shirt: '#6a6a50', shirtShade: '#50503a', pants: '#3a3a30', hair: '#2a2a2a', belt: '#8a3030' },
 			style: { top: 'robe' }
 		},
-		look: g => g.say('napoleon.veryTallManInDressing'), //A very tall man in a dressing gown, peering through the crack of the door.
+		look: g => g.say('napoleon.veryTallManInDressing'), //A very tall man in a dressing gown, out on his own doorstep.
 		interact: async g => {
 			faceMarinel(g, 'napoleon');
 			await talkToNapoleon(g);

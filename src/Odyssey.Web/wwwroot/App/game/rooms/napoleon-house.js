@@ -1,7 +1,8 @@
+import { clamp } from '../../engine/canvas.js';
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded } from '../../engine/paint.js';
 import { hotlineBooth, paintBoothBox } from '../brno.js';
 import { paintPerson, strolled } from '../people.js';
-import { area, camera, paintBox, paintChimneySmoke, paintDuskCloud, paintInFront, paintOn, paintShadows, shadeOn } from '../view.js';
+import { area, camera, outline, paintBox, paintChimneySmoke, paintDuskCloud, paintInFront, paintOn, paintShadows, shadeOn } from '../view.js';
 
 //The street is seen along its length from the tram rails: the house stands on the left with its door near the camera, and its front,
 //the pavement, the kerb and the rails all run away to one point off the right edge, at the height of a head.
@@ -13,7 +14,14 @@ const view = camera([400, 110], 60, 260),
 	roof = (away, up = 0) => view.spot(wall + 8 - 78 * up, 165 + 50 * up, away),
 	treeFoot = view.spot(-153, 0, 250).map(Math.round),
 	booth = [-152, 330], //how far to the left the booth stands and how far away
-	windows = [262, 340, 430];
+	windows = [262, 340, 430],
+	inHall = { x: 72, y: 188 }, //where Napoleon stands in the hall, hidden by the wall
+	onStep = { x: 140, y: 185 },
+	swingTime = 450,
+	openTime = 1900; //long enough for Napoleon to walk through
+
+//when the door last started to open; it shuts by itself and only the picture depends on it, so it is not kept in the saved game
+let doorOpened = -Infinity;
 
 //Napoleon's house in Brno: he talks through the door, which is also where Marinel learns talking, the map and the hotline booth
 export default {
@@ -76,6 +84,22 @@ export default {
 			id: 'life',
 			baseline: 1,
 			draw: paintLife
+		},
+		{
+			id: 'openDoor',
+			baseline: 2,
+			draw: paintOpenDoor
+		},
+		{
+			//the wall beside the door, which hides Napoleon while he is in the hall
+			id: 'jamb',
+			x: 0,
+			y: 0,
+			width: 320,
+			height: 200,
+			baseline: g => g.actor('napoleon').y + 1,
+			visible: g => g.actor('napoleon').visible && g.actor('napoleon').x < 108,
+			picture: (context, width, height) => paintInFront(context, width, height, [[40, 60, 92, 60, 92, 200, 40, 200]], paintBackground)
 		}
 	]
 };
@@ -90,11 +114,26 @@ async function ring(g) {
 	if (!napoleon.visible) {
 		g.sound('doorbell');
 		await g.say('napoleonHouse.ring'); //(ring)
-		napoleon.visible = true;
+		await g.cutscene(() => walkThroughDoor(g, inHall, onStep));
 		napoleon.face(g.player);
 		await g.say('napoleon', 'napoleonHouse.yesIAmNotBuying'); //Yes? I am not buying anything.
 	}
 	await talkToNapoleon(g);
+}
+
+//the door opens, Napoleon walks out of the hall or back into it, and the door shuts behind him
+async function walkThroughDoor(g, from, to) {
+	const napoleon = g.actor('napoleon');
+	doorOpened = g.time;
+	g.sound('door');
+	await g.wait(swingTime);
+	Object.assign(napoleon, from, { visible: true });
+	napoleon.walk([to]); //not g.walk, as the hall is outside the walk area
+	while (napoleon.walking)
+		await g.wait(50);
+
+	await g.wait(Math.max(0, doorOpened + openTime - g.time));
+	g.sound('door');
 }
 
 //once Napoleon says he sleeps badly, he goes to bed and Marinel feels the jet lag
@@ -105,6 +144,7 @@ export async function talkToNapoleon(g) {
 
 	await g.say('napoleon', 'napoleonHouse.goodNightOrGoodDay'); //Good night. Or good day. I lose track.
 	await g.say('napoleon', 'napoleonHouse.thereIsPhoneBooth'); //There is a phone booth by my house, if you need to get home. Your kind always has a hotline.
+	await g.cutscene(() => walkThroughDoor(g, onStep, inHall));
 	g.actor('napoleon').visible = false;
 	await g.say('napoleonHouse.macrosporeHotlineHomeIsOne'); //A Macrospore hotline. Home is one call away. And I could sleep for a week. Jet lag, they call it.
 }
@@ -304,6 +344,41 @@ function paintBackground(context, width, height) {
 	paintBoothBox(context, view, ...booth);
 
 	finish(context, width, height, { light: '#f8d8a8', shade: '#221e3a', tone: 0.18, vignette: 0.38, colors: 192 });
+}
+
+//the near leaf of the door swinging into the hall and back, with the hall behind it: a tiled floor, a panelled wall and a warm lamp
+function paintOpenDoor(context, time) {
+	const since = time - doorOpened,
+		open = clamp(Math.min(since, openTime + swingTime - since) / swingTime, 0, 1);
+
+	if (!open)
+		return;
+
+	const angle = open * 1.5,
+		hall = (away, up = 0) => view.spot(-300, up, away),
+		leaf = (away, up = 0) => view.spot(wall - 6 - (away - 191) * Math.sin(angle), up, 191 + (away - 191) * Math.cos(angle)),
+		opening = outline(recess, 191, 209.6, 0, 66);
+
+	context.save();
+	context.beginPath();
+	for (let i = 0; i < opening.length; i += 2)
+		context.lineTo(opening[i], opening[i + 1]);
+
+	context.clip();
+	shadeOn(context, hall, 245, 285, 0, 74, ['#6a4030', '#8a5a3a', '#6a4030'], 8);
+	glow(context, ...hall(268, 58).map(Math.round), 14, 14, '#f8c870', 0.6, 12);
+	paintOn(context, hall, 245, 285, 0, 24, '#4a2c1e');
+	paintOn(context, hall, 245, 285, 24, 25.4, '#8a6040');
+	polygon(context, view.flat(-300, wall - 6, 0, 290, 180), '#7a6a5c');
+	for (const away of [192, 212, 232, 252, 272])
+		polygon(context, view.flat(-300, wall - 6, 0, away + 10, away), '#4a3c38');
+
+	shadeOn(context, leaf, 191, 209.6, 0, 66, ['#6e4830', '#54341f', '#3c2416'], 10, true);
+	for (const [low, high] of [[35, 59], [6, 29]])
+		paintOn(context, leaf, 194.5, 207.5, low, high, fade('#1e0e04', 0.25));
+
+	paintOn(context, leaf, 196, 206, 31, 33.5, '#c8a04c');
+	context.restore();
 }
 
 //the trunk of the tree from its foot up to a height of the screen, as a flat list
