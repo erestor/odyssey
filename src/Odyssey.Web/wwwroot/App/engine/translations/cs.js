@@ -12,7 +12,7 @@ export default {
 	'engine.back': 'Zpět',
 	'engine.gameOver': 'Konec hry',
 	'engine.tryAgain': 'Zkusit znovu',
-	'engine.autosave': 'Autouložení',
+	'engine.autosave': 'Autosave',
 	'engine.textSpeed': 'Rychlost textu',
 	'engine.slow': 'Pomalá',
 	'engine.normal': { text: 'Normální', plural: 'Normální' },
