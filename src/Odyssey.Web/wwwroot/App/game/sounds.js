@@ -715,9 +715,9 @@ export default {
 		layers: [
 			{ wave: 'square', pitch: 370, length: 0.7, attack: 0.08, gain: 0.13, hold: true, lowpass: 1500 },
 			{ wave: 'square', pitch: 466, length: 0.7, attack: 0.08, gain: 0.13, hold: true, lowpass: 1500 },
-			{ noise: 'lowpass', pitch: [500, 150], at: 0.8, length: 0.12, gain: 1.4, times: 5, every: 0.6 },
-			{ noise: 'lowpass', pitch: [450, 130], at: 0.95, length: 0.12, gain: 1.1, times: 5, every: 0.6 },
-			{ noise: 'lowpass', pitch: 220, at: 0.6, length: 3.2, attack: 0.5, gain: 0.5, hold: true }
+			{ noise: 'lowpass', pitch: [500, 150], at: 0.8, length: 0.12, gain: 1.4, times: 10, every: 0.6 },
+			{ noise: 'lowpass', pitch: [450, 130], at: 0.95, length: 0.12, gain: 1.1, times: 10, every: 0.6 },
+			{ noise: 'lowpass', pitch: 220, at: 0.6, length: 6.2, attack: 0.5, gain: 0.5, hold: true }
 		]
 	},
 	takeOff: {

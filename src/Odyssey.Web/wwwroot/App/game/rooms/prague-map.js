@@ -1,4 +1,3 @@
-import { readLetter } from '../items.js';
 import { ellipse, fade, finish, glow, polygon, rect, track } from '../../engine/paint.js';
 import { paintShaded } from '../view.js';
 import {
@@ -72,7 +71,7 @@ const map = {
 			y: 86,
 			picture: paintStation,
 			look: 'pragueMap.mainStationTrainsToBrno', //The main station. Trains to Brno leave all the time.
-			interact: takeTrain
+			exit: { room: 'trainMap' }
 		}),
 		place({
 			id: 'airport',
@@ -243,18 +242,6 @@ const map = {
 export default map;
 
 const places = map.objects.filter(place => place.label);
-
-async function takeTrain(g) {
-	await g.cutscene(async () => {
-		g.sound('train');
-		await g.narrate('pragueMap.byTrainToBrno'); //By train to Brno...
-		if (!g.flag('readLetter')) {
-			await g.say('pragueMap.plentyOfTimeToRead'); //Plenty of time to read that letter at last.
-			await readLetter(g);
-		}
-	});
-	await g.goTo('brnoMap');
-}
 
 //a destination, which is a house unless it has a picture of its own
 function place(definition) {
@@ -495,7 +482,7 @@ function paintLife(context, time, g) {
 		tram = pointAt(embankment, Math.abs(time / 12000 % 2 - 1)),
 		train = pointAt(lines[Math.floor(time / 8000) % lines.length].stations, time % 8000 / 8000),
 		from = g.flag('pragueFrom'),
-		here = map.objects.find(place => from === 'brnoMap' ? place.id === 'station' : from && place.exit?.room === from);
+		here = map.objects.find(place => from && place.exit?.room === from);
 
 	rect(context, Math.round(boat[0]) - 2, Math.round(boat[1]) - 1, 4, 2, '#f0f0f0');
 	rect(context, Math.round(boat[0]) - 1, Math.round(boat[1]) - 2, 2, 1, '#c02020');

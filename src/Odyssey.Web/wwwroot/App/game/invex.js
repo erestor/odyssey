@@ -17,6 +17,7 @@ export function sideExit(id, name, side, room, entry) {
 	return {
 		id,
 		name,
+		side,
 		polygon: [x, hallFloor, x + 14, hallFloor, x + 14, 199, x, 199],
 		walkTo: { x: left ? 10 : 310, y: 180, dir: left ? 'W' : 'E' },
 		exit: { room, entry }

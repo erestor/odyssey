@@ -40,6 +40,7 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | Screen | File | Viewpoint | Camera and reason |
 | --- | --- | --- | --- |
 | Brno map | `brno-map.js` | Map | |
+| Train between the cities | `train-map.js` | Map | |
 | Napoleon's house | `napoleon-house.js` | Along | From the pavement along the house fronts, so Napoleon's door is near and large and the street runs away past the hotline booth. A wall lantern and a tree stand near the camera. |
 | Street | `street.js` | Corner | A light angle along the shop fronts from below sign height, so signs, cornices and window rows slope down to the right: shop, pawnshop, newsstand and booth as boxes, passers-by shrinking along the pavement. A street lamp stands near the camera. |
 | Shop | `shop.js` | Frontal | From the door: the counters across the back, the carnival masks on the wall above them. |

@@ -68,4 +68,21 @@ describe('Room', () => {
 		expect(room.objectAt(55, 25, api).id).toBe('key');
 		expect(room.objectAt(55, 25, { ...api, state: { taken: { 'hall.key': true } } }).id).toBe('wall');
 	});
+
+	it('objectAt at a side with an exit finds it wherever there is nothing else', () => {
+		const yard = new Room('yard', {
+			width: 400,
+			objects: [
+				{ id: 'map', name: 'Map', side: 'left', x: 0, y: 180, width: 10, height: 20 },
+				{ id: 'street', name: 'Street', side: 'right', visible: g => g.flag('street') },
+				{ id: 'tree', name: 'Tree', x: 0, y: 50, width: 30, height: 40 }
+			]
+		});
+
+		expect(yard.objectAt(15, 10, api).id).toBe('map');
+		expect(yard.objectAt(15, 60, api).id).toBe('tree');
+		expect(yard.objectAt(25, 10, api)).toBeNull();
+		expect(yard.objectAt(395, 10, api)).toBeNull();
+		expect(yard.objectAt(395, 10, { ...api, flag: () => true }).id).toBe('street');
+	});
 });

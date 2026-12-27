@@ -33,6 +33,7 @@ export default {
 		{
 			id: 'map',
 			name: 'napoleonHouse.map',
+			side: 'bottom',
 			polygon: [134, 189, 319, 189, 319, 199, 96, 199],
 			walkTo: { x: 200, y: 198, dir: 'S' },
 			exit: { room: 'brnoMap' }

@@ -240,9 +240,10 @@ export function passers(walkers, lane) {
 			.map(([walker, x]) => [walker, ...place(x)]);
 
 	return {
-		x: 0,
+		//the sides of the screen are left to the exits
+		x: 20,
 		y: top,
-		width: 320,
+		width: 280,
 		height: bottom - top,
 		//on a lane that runs away the one nearest to the player in x counts, the only one who can be in his way
 		baseline: level ? lane : g => {

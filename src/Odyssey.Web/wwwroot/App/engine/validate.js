@@ -86,6 +86,9 @@ export function validateGame(definition) {
 			if (object.polygon && toPoints(object.polygon).length < 3)
 				report(objectWhere, 'polygon needs at least 3 points');
 
+			if (object.side && !['left', 'right', 'bottom'].includes(object.side))
+				report(objectWhere, `unknown side '${object.side}'`);
+
 			if (object.item)
 				checkItem(objectWhere, object.item);
 

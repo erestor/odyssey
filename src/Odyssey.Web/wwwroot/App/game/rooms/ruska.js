@@ -81,6 +81,7 @@ export default {
 		{
 			id: 'map',
 			name: 'ruska.map',
+			side: 'left',
 			polygon: [0, 178, 14, 172, 14, 199, 0, 199],
 			walkTo: { x: 8, y: 188, dir: 'W' },
 			exit: { room: 'brnoMap' }

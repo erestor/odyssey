@@ -63,6 +63,7 @@ export default {
 		{
 			id: 'map',
 			name: 'dolphineHouse.map',
+			side: 'left',
 			polygon: [0, 150, 14, 150, 14, 199, 0, 199],
 			walkTo: { x: 12, y: 184, dir: 'W' },
 			exit: { room: 'brnoMap' }

@@ -107,6 +107,7 @@ import square from './rooms/square.js';
 import station from './rooms/station.js';
 import street from './rooms/street.js';
 import sunset from './rooms/sunset.js';
+import trainMap from './rooms/train-map.js';
 import videoBoss from './rooms/video-boss.js';
 import videoBossOutside from './rooms/video-boss-outside.js';
 import vision from './rooms/vision.js';
@@ -180,6 +181,7 @@ export default {
 		house,
 		pragueMap,
 		brnoMap,
+		trainMap,
 		napoleonHouse,
 		elbaStudy,
 		elbaTerrace,

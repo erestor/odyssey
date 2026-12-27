@@ -79,6 +79,7 @@ export default {
 		{
 			id: 'map',
 			name: 'uvulaCave.map',
+			side: 'bottom',
 			polygon: [72, 190, 226, 190, 226, 199, 72, 199],
 			walkTo: { x: 140, y: 195, dir: 'S' },
 			exit: { room: 'pragueMap' }

@@ -51,6 +51,7 @@ export default {
 		{
 			id: 'map',
 			name: 'silverBlock.map',
+			side: 'left',
 			polygon: [0, 172, 14, 172, 14, 199, 0, 199],
 			walkTo: { x: 10, y: 182, dir: 'W' },
 			exit: { room: 'brnoMap' }

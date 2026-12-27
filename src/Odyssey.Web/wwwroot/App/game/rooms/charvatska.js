@@ -83,6 +83,7 @@ export default {
 		{
 			id: 'map',
 			name: 'charvatska.map',
+			side: 'left',
 			polygon: [0, 174, 14, 174, 14, 199, 0, 199],
 			walkTo: { x: 10, y: 190, dir: 'W' },
 			exit: { room: 'brnoMap' }

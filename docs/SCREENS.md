@@ -10,6 +10,8 @@ The screen list of `screens.txt` matched to the story. Quests are in [ACT1.md](A
 - **Cutscene** screens have no interactive objects.
 - **Houses** become available when Marinel has their address, in both acts.
 - The station is a destination on the Prague and Brno maps, not a screen. The same goes for the bus to the airport.
+- **The train** between the two cities is a short cutscene: a red line creeps along the railway on an old map of the country while a train
+  rolls over the bottom of it. A click hurries it up.
 
 ## Prologue
 

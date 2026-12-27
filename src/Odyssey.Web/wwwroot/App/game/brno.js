@@ -22,6 +22,7 @@ export function sideExit(id, name, side, room = 'brnoMap', entry = undefined) {
 	return {
 		id,
 		name,
+		side,
 		polygon: [x, streetFloor, x + 14, streetFloor, x + 14, 199, x, 199],
 		walkTo: { x: left ? 10 : 310, y: 182, dir: left ? 'W' : 'E' },
 		exit: entry ? { room, entry } : { room }

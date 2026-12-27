@@ -52,9 +52,20 @@ describe('Act 1 walkthrough', () => {
 			const w = await Walkthrough.at('arrival');
 			await w.goTo('pragueMap');
 			await w.interact('station');
-			expect(w.said).toContain('pragueMap.plentyOfTimeToRead');
+			expect(w.said).toContain('trainMap.plentyOfTimeToRead');
 			expect(w.flag('readLetter')).toBeTrue();
 			await w.look('napoleon');
+		});
+
+		it('the train goes to the other city and back', async () => {
+			const w = await Walkthrough.at('napoleon');
+			await w.goTo('brnoMap');
+			await w.interact('station');
+			expect(w.said).toEqual(['trainMap.byTrainToPrague']);
+			expect(w.room.id).toBe('pragueMap');
+			await w.interact('station');
+			expect(w.said).toEqual(['trainMap.byTrainToBrno']);
+			expect(w.room.id).toBe('brnoMap');
 		});
 	});
 

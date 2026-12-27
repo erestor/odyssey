@@ -2,7 +2,9 @@ import { logicalHeight, logicalWidth } from './config.js';
 import { pointInPolygon, rectContains, toPoints } from './geometry.js';
 import { WalkArea } from './pathfinding.js';
 
-const usualDepth = 3.5; //the depth of a room whose scaling gives none, that of a camera at the height of a man's eyes or a little above
+const sideDepth = 20, //how far from the side of the room an exit at that side reaches
+	bottomDepth = 12, //and from its bottom, where the floor to walk on is
+	usualDepth = 3.5; //the depth of a room whose scaling gives none, that of a camera at the height of a man's eyes or a little above
 
 //a loaded room: its definition plus the pictures and walk area built from it.
 //rooms hold no game state; everything that changes lives in the game state (flags, inventory, actors).
@@ -50,14 +52,19 @@ export class Room {
 		return entries[name] ?? Object.values(entries)[0] ?? { x: this.width / 2, y: this.height - 10, dir: 'S' };
 	}
 
-	//topmost visible interactive object at the room coordinates
+	//topmost visible interactive object at the room coordinates; where there is none, the exit that takes up that side of the room
 	objectAt(x, y, api) {
 		for (let i = this.objects.length - 1; i >= 0; i--) {
 			const object = this.objects[i];
 			if (object.interactive && object.isVisible(api) && object.contains(x, y))
 				return object;
 		}
-		return null;
+		return this.objects.find(object => object.interactive && object.isVisible(api) && this._isAtSide(object.definition.side, x, y)) ?? null;
+	}
+
+	_isAtSide(side, x, y) {
+		return side === 'left' && x < sideDepth || side === 'right' && x >= this.width - sideDepth ||
+			side === 'bottom' && y >= this.height - bottomDepth;
 	}
 }
 

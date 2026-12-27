@@ -58,11 +58,7 @@ const map = {
 			y: 150,
 			picture: paintStation,
 			look: 'brnoMap.brnoMainStationTrains', //Brno main station. Trains to Prague leave all the time.
-			interact: async g => {
-				g.sound('train');
-				await g.cutscene(() => g.narrate('brnoMap.byTrainToPrague')); //By train to Prague...
-				await g.goTo('pragueMap');
-			}
+			exit: { room: 'trainMap' }
 		}),
 		place({
 			id: 'napoleon',
@@ -349,5 +345,5 @@ function paintLife(context, time, g) {
 	rect(context, Math.round(train[0]) - 3, Math.round(train[1]) - 1, 7, 3, '#2a2a34');
 	rect(context, Math.round(train[0]) - 3, Math.round(train[1]) - 1, 2, 3, '#c02020');
 	paintLabels(context, g, places);
-	paintHere(context, time, map.objects.find(place => from === 'pragueMap' ? place.id === 'station' : from && place.exit?.room === from));
+	paintHere(context, time, map.objects.find(place => from && place.exit?.room === from));
 }

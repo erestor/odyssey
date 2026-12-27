@@ -69,6 +69,7 @@ Objects are everything in a room that can be seen or used. An object with a `nam
 	name: 'beach.campfire',                //hover label; omit for scenery such as walk-behind layers
 	x: 186, y: 148, width: 28, height: 22, //hit rectangle and picture position
 	polygon: [...],                        //hit area instead of the rectangle
+	side: 'left',                          //for an exit: also takes up this side of the room (left, right or bottom) where nothing else is
 	picture: 'rooms/beach/fire.png',       //static picture drawn at x, y (painter or image path)
 	draw: (context, time, g) => {},        //animated drawing every frame, in room coordinates
 	baseline: 168,                         //actors standing above this y are drawn behind the object; g => y for one that moves
@@ -118,7 +119,8 @@ export default {
 ```
 
 The first screen of a location leads back with an object such as `exit: { room: 'map' }` (no entry is needed),
-and any script can return to the map with `await g.goTo('map')`. Use `visible` to reveal destinations as the story goes on.
+with a `side`, so that it is easy to find: the whole side of the screen leads to the map, except where another object or a character is.
+Any script can return to the map with `await g.goTo('map')`. Use `visible` to reveal destinations as the story goes on.
 Several maps are just several map rooms.
 
 ## Actors (`actors.js`)
