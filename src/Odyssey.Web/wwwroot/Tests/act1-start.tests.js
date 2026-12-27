@@ -323,7 +323,9 @@ describe('Act 1 walkthrough', () => {
 			await w.use('ticket', 'aquarium');
 			expect(w.flag('drawStarted')).toBeTrue();
 			await w.interact('lostWallet');
+			expect(w.canClick('crowd')).toBeTrue();
 			await w.use('idCard', 'host');
+			expect(w.canClick('crowd')).toBeFalse();
 			expect(w.said).toContain('invexEscom.youveLostWeight');
 			expect(w.has('deed')).toBeTrue();
 

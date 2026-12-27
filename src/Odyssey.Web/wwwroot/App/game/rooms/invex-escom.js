@@ -1,7 +1,7 @@
 import { getGlyph } from '../../engine/font.js';
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { sideExit, visitorLooks } from '../invex.js';
-import { paintPerson } from '../people.js';
+import { paintPerson, strolled, walked } from '../people.js';
 import { area, camera, lettering, outline, paintBox, paintInFront, paintOn, paintShaded, paintShadows, shadeOn } from '../view.js';
 
 //The stand is seen from the back of the crowd by a camera turned to the right: the front of the stage runs away to the right and its
@@ -22,15 +22,24 @@ const view = camera([160, 88], 80, 260, 0.55),
 	roof = 200,
 	wide = 1700, //as far to the right as anything is painted
 	lamps = [[40, '#ffe060'], [95, '#ff60a0'], [150, '#60c0ff'], [205, '#80ff80'], [260, '#ffe060']],
-	//those at the very back, nearest to the camera: where the head is, how high its top is, and what they wear
+	//those at the very back, nearest to the camera: where the head is, how high its top is, what they wear, how long they stay after the
+	//draw, and what they look like when they walk away
 	onlookers = [
-		{ x: 204, top: 157, coat: ['#c8584a', '#a03c30', '#74281e'], collar: '#e8d8c0', hair: ['#7a5230', '#5a3a1e'] },
+		{ x: 204, top: 157, coat: ['#c8584a', '#a03c30', '#74281e'], collar: '#e8d8c0', hair: ['#7a5230', '#5a3a1e'],
+			stays: 900, look: { coat: '#a03c30', hair: '#5a3a1e', top: 'sweater' } },
 		{ x: 254, top: 162, coat: ['#6a8ac0', '#4a6aa0', '#34507e'], collar: '#8aa8d8', hair: ['#e8c870', '#c09a48'], tail: '#e04060',
-			leaflet: true },
-		{ x: 302, top: 155, coat: ['#6a9a5a', '#4a7a40', '#345a2c'], collar: '#3a3a44', hair: ['#a8a8a8', '#7a7a7a'], cap: ['#4a5cb0', '#28347a'] }
+			leaflet: true, stays: 1500, look: { coat: '#4a6aa0', hair: '#c09a48', cut: 'long', build: 'woman', top: 'sweater' } },
+		{ x: 302, top: 155, coat: ['#6a9a5a', '#4a7a40', '#345a2c'], collar: '#3a3a44', hair: ['#a8a8a8', '#7a7a7a'], cap: ['#4a5cb0', '#28347a'],
+			stays: 300, look: { coat: '#4a7a40', hair: '#7a7a7a', cap: '#4a5cb0', top: 'sweater' } }
 	],
+	onlookerTall = 136,
+	aside = 340, //where those who walk away are out of the picture
 	crowd = gatherCrowd(),
 	shouldered = { build: 'child', top: 'sweater', coat: '#e0c040', hair: '#8a5a30', cut: 'tousled' };
+
+//when the impatient left during the draw and everybody else after it; only the picture depends on it, so it is not kept in the saved game
+let impatientLeft = -Infinity,
+	everybodyLeft = -Infinity;
 
 //pavilion B: the ESCOM stand, where the prize draw waits for the thousandth survey ticket
 
@@ -90,6 +99,7 @@ export default {
 			id: 'crowd',
 			name: 'invexEscom.crowd',
 			polygon: [216, 114, 320, 96, 320, 199, 184, 199, 184, 160, 216, 150],
+			visible: g => !g.flag('wonComputer'),
 			look: g => g.say('invexEscom.everybodyIsWaitingForDraw') //Everybody is waiting for the draw.
 		},
 		{
@@ -114,15 +124,23 @@ export default {
 				await g.say('invexEscom.emptyApartFromIdCard'); //Empty, apart from an ID card. Jiří Bezoš. The winner of the first prize.
 			}
 		},
-		{
-			//those at the very back of the crowd stand in front of everybody
-			id: 'near',
+		//those at the very back of the crowd stand in front of everybody
+		...onlookers.map((onlooker, index) => ({
+			id: `near${index}`,
 			x: 0,
 			y: 0,
 			width: 320,
 			height: 200,
 			baseline: 1000,
-			picture: (context, width, height) => paintInFront(context, width, height, onlookers.flatMap(outlines), paintBackground)
+			visible: g => !g.flag('wonComputer') || g.time - everybodyLeft < onlooker.stays,
+			picture: (context, width, height) => paintInFront(context, width, height, outlines(onlooker),
+				(...picture) => paintBackground(...picture, onlooker))
+		})),
+		{
+			id: 'nearLeaving',
+			baseline: 1001,
+			visible: g => g.flag('wonComputer'),
+			draw: paintNearLeaving
 		}
 	]
 };
@@ -130,12 +148,15 @@ export default {
 async function startDraw(g) {
 	g.take('ticket');
 	g.setFlag('drawStarted');
+	g.setFlag('crowdWaits');
 	await g.cutscene(async () => {
 		await g.say('invexEscom.ticketNumberOneThousandNot'); //Ticket number one thousand. Not that I can win. Macrospore staff.
 		g.sound('applause');
 		await g.say('host', 'invexEscom.oneThousandLadiesAndGentlemen'); //One thousand! Ladies and gentlemen, the draw begins!
 		await g.say('host', 'invexEscom.thisMayTakeWhile'); //This may take a while.
-		await g.narrate('invexEscom.somePeopleInCrowdLose'); //Some people in the crowd lose patience and leave.
+		g.setFlag('crowdWaits', false);
+		impatientLeft = g.time;
+		await g.narrate('invexEscom.somePeopleInCrowdLose', 3500); //Some people in the crowd lose patience and leave.
 		await g.say('host', ['invexEscom.tShirtForMrsDvorakova', 'invexEscom.floppyDisksForMrNovak', 'invexEscom.soundCardForPetr', //A T-shirt for Mrs. Dvořáková! | Floppy disks for Mr. Novák! | A sound card for Petr!
 			'invexEscom.andGameOdysseyForMr']); //And the game Odyssey for Mr. Svoboda!
 		await g.say('host', 'invexEscom.andFirstPrizeComputerGoes'); //And the first prize, a computer, goes to... Jiří Bezoš! Mr. Bezoš?
@@ -155,13 +176,15 @@ export async function claimPrize(g) {
 	await g.say('host', 'invexEscom.computerIsTooBig'); //The computer is too big to carry, so we'll deliver it. Here is the deed of gift.
 	g.give('deed');
 	g.setFlag('wonComputer');
+	everybodyLeft = g.time;
 	await g.say('invexEscom.iCantKeepItAnyway'); //I can't keep it anyway. Macrospore would call it a bribe. Now who would want a bribe...
 }
 
 //Daylight comes in through the slanted windows of the roof from the upper left, and lamps hang under the girders; the far wall with
 //the stands of others is pale with haze. The stage is the brightest place, its backdrop lit by the lamps on the rig and its light
-//spilling over the carpet in front. What stands on the floor casts its shadow to the right and towards the camera.
-function paintBackground(context, width, height) {
+//spilling over the carpet in front. What stands on the floor casts its shadow to the right and towards the camera. An onlooker is
+//painted in only for his own picture.
+function paintBackground(context, width, height, onlooker = null) {
 	paintHall(context, width);
 	paintFloor(context, width, height);
 	paintStands(context);
@@ -174,7 +197,7 @@ function paintBackground(context, width, height) {
 	paintRig(context);
 	paintAquarium(context);
 	paintTable(context);
-	for (const onlooker of onlookers)
+	if (onlooker)
 		paintOnlooker(context, onlooker);
 
 	finish(context, width, height, { light: '#f4f0e0', shade: '#1a1a30', tone: 0.18, vignette: 0.4, colors: 192 });
@@ -574,7 +597,7 @@ function paintLeaflet(context, x, top, coat) {
 	rect(context, x + 18, top - 9, 3, 5, '#e0b090');
 }
 
-//everybody before the stage, row after row; those who are impatient leave once the draw is on
+//everybody before the stage, row after row; those who are impatient leave during the draw
 function gatherCrowd() {
 	const random = seeded(19),
 		people = [];
@@ -608,9 +631,27 @@ function pool(aim) {
 	return Array.from({ length: 12 }, (_, at) => spot(aim + Math.cos(at * Math.PI / 6) * 24, stage[2], 42 + Math.sin(at * Math.PI / 6) * 16)).flat();
 }
 
-//what moves here: the lights over the stage, the number of tickets, the crowd with its cameras, and confetti once the draw is on
+//how far somebody so tall has walked in the time since he left, in pixels; nobody turns to go before his stay is over
+function gone(since, stays, tall, pace) {
+	return strolled(Math.max(0, since - stays), pace) * tall / 54;
+}
+
+//those from the very back turn and walk away past the side of the picture
+function paintNearLeaving(context, time) {
+	for (const { x, top, stays, look } of onlookers) {
+		const way = gone(time - everybodyLeft, stays, onlookerTall, 0.6);
+		if (way > 0 && x + way < aside + 20)
+			paintPerson(context, x + way, top + onlookerTall, onlookerTall, look, { dir: 'E', walk: walked(way, onlookerTall) });
+	}
+}
+
+//what moves here: the lights over the stage, the number of tickets, the crowd with its cameras, which walks away in the end, and
+//confetti while the draw is on
 function paintLife(context, time, g) {
 	const started = g.flag('drawStarted'),
+		sinceImpatient = started && !g.flag('crowdWaits') ? time - impatientLeft : 0,
+		sinceEnd = g.flag('wonComputer') ? time - everybodyLeft : 0,
+		standing = [],
 		[x, y] = place(started ? -103 : -98, 119, 137);
 
 	for (const [index, [right, color]] of lamps.entries()) {
@@ -625,39 +666,52 @@ function paintLife(context, time, g) {
 	if (started || time % 1400 < 1000)
 		lettering(context, started ? '1000' : '999', x, y, '#ff3828', 0, 2);
 
-	for (const { x, y, tall, look, impatient, child, hand, beat } of crowd) {
-		if (started && impatient)
+	for (const person of crowd) {
+		const { x, y, tall, look, impatient, child, hand, beat } = person,
+			way = gone(impatient ? sinceImpatient : sinceEnd, beat * 200, tall, 0.8 + beat / 20),
+			walks = way > 0;
+
+		if (x + way > aside)
 			continue;
 
-		const left = x + Math.round(Math.sin(time / 800 + beat) * 0.7),
-			raises = hand && !child && (time / 2600 + beat) % 3 < 1.4;
+		if (!walks)
+			standing.push(person);
+
+		const left = x + Math.round(walks ? way : Math.sin(time / 800 + beat) * 0.7),
+			dir = walks ? 'E' : 'N',
+			raises = !walks && hand && !child && (time / 2600 + beat) % 3 < 1.4;
 
 		ellipse(context, left, y, Math.round(tall / 6), 2, '#1a162250');
-		paintPerson(context, left, y, tall, look, { dir: 'N', pose: raises ? 'raises' : null });
+		paintPerson(context, left, y, tall, look, { dir, walk: walks ? walked(way, tall) : null, pose: raises ? 'raises' : null });
 		if (child) {
 			//on his shoulders
 			const seat = y - tall * 0.71;
-			paintPerson(context, left, seat + tall * 0.24, tall * 0.62, shouldered, { dir: 'N', low: seat + 2 });
+			paintPerson(context, left, seat + tall * 0.24, tall * 0.62, shouldered, { dir, low: seat + 2 });
 		}
 	}
 
 	const flash = time % (started ? 1700 : 4700);
-	if (flash < 130) {
-		const { x, y, tall } = crowd[Math.floor(time / (started ? 1700 : 4700)) * 7 % crowd.length];
+	if (flash < 130 && standing.length) {
+		const { x, y, tall } = standing[Math.floor(time / (started ? 1700 : 4700)) * 7 % standing.length];
 		ellipse(context, x, y - tall - 2, 8, 8, '#ffffff80');
 		ellipse(context, x, y - tall - 2, 3, 3, '#ffffff');
 	}
 
 	if (started)
-		paintConfetti(context, time);
+		paintConfetti(context, time, sinceEnd);
 }
 
-function paintConfetti(context, time) {
+//no more of it falls once the draw is over
+function paintConfetti(context, time, sinceEnd) {
 	const random = seeded(3);
 	for (let piece = 0; piece < 46; piece++) {
 		const x = 150 + random() * 168,
-			fall = (time * (0.012 + random() * 0.012) + random() * 120) % 120,
+			speed = 0.012 + random() * 0.012,
+			fall = (time * speed + random() * 120) % 120,
 			color = ['#f8e040', '#ff5080', '#50c0ff', '#70e070', '#ffffff'][piece % 5];
+
+		if (sinceEnd * speed > fall)
+			continue;
 
 		rect(context, Math.round(x + Math.sin(time / 400 + piece) * 3), 24 + Math.round(fall), 1 + Math.floor(time / 200 + piece) % 2, 1, color);
 	}

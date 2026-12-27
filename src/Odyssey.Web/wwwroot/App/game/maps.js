@@ -5,7 +5,8 @@ import en from './translations/en.js';
 import { lettering } from './view.js';
 
 //What the maps of the cities share: a picture map of the city in a display case, with the lines of its transport drawn on the glass.
-//A line is { color, stations }, the stations being points of the screen.
+//A line is { color, stations, path }, the stations being points of the screen and the path all the points it runs through with its ends at
+//the first and the last station; without a path it runs straight from station to station.
 //The lamp over the case shines from the upper left, so what stands up out of the map, and what is drawn on the glass, casts its shadow
 //down and to the right.
 
@@ -277,6 +278,11 @@ export function pointAt(points, part) {
 	return points[points.length - 1];
 }
 
+//the length of a line through the points
+export function lengthOf(points) {
+	return points.slice(1).reduce((sum, [x, y], index) => sum + Math.hypot(x - points[index][0], y - points[index][1]), 0);
+}
+
 //the glass of the case over the view: a light haze, the lamp mirrored in it and the reflections of the lights
 export function paintCase(context, width, height) {
 	rect(context, 0, 0, width, height, '#e8f0f814');
@@ -290,7 +296,7 @@ export function paintCase(context, width, height) {
 export function paintLines(context, lines, names, interchanges = []) {
 	paintGlassShadows(context, lines, interchanges);
 	for (const line of lines)
-		track(context, line.stations, line.color, 2);
+		track(context, line.path ?? line.stations, line.color, 2);
 
 	for (const line of lines) {
 		for (const [x, y] of line.stations) {
@@ -305,9 +311,9 @@ export function paintLines(context, lines, names, interchanges = []) {
 	}
 
 	for (let index = 0; index < lines.length; index++) {
-		const stations = lines[index].stations;
-		paintEnd(context, stations[0], stations[1], lines[index].color, names[index]);
-		paintEnd(context, stations[stations.length - 1], stations[stations.length - 2], lines[index].color, names[index]);
+		const path = lines[index].path ?? lines[index].stations;
+		paintEnd(context, path[0], path[1], lines[index].color, names[index]);
+		paintEnd(context, path[path.length - 1], path[path.length - 2], lines[index].color, names[index]);
 	}
 }
 
@@ -414,11 +420,6 @@ function paintGroundShadow(context, x, y, wide, deep) {
 		fade(ink, 0.35));
 }
 
-//the length of a line through the points
-function lengthOf(points) {
-	return points.slice(1).reduce((sum, [x, y], index) => sum + Math.hypot(x - points[index][0], y - points[index][1]), 0);
-}
-
 //how far a point is from a line through the points
 function distanceTo(points, x, y) {
 	let nearest = Infinity;
@@ -439,10 +440,13 @@ function distanceTo(points, x, y) {
 function paintGlassShadows(context, lines, interchanges) {
 	const add = (x, y, width, height) => context.rect(x + 2, y + 2, width, height);
 	context.beginPath();
-	for (const { stations } of lines) {
-		for (let i = 1; i < stations.length; i++) {
-			const [x1, y1] = stations[i - 1],
-				[x2, y2] = stations[i],
+	for (const line of lines) {
+		const stations = line.stations,
+			path = line.path ?? stations;
+
+		for (let i = 1; i < path.length; i++) {
+			const [x1, y1] = path[i - 1],
+				[x2, y2] = path[i],
 				steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
 
 			for (let step = 0; step <= steps; step++)
@@ -452,7 +456,7 @@ function paintGlassShadows(context, lines, interchanges) {
 		for (const [x, y] of stations)
 			add(x - 2, y - 2, 4, 4);
 
-		for (const [[x, y], [nextX, nextY]] of [[stations[0], stations[1]], stations.slice(-2).reverse()]) {
+		for (const [[x, y], [nextX, nextY]] of [[path[0], path[1]], path.slice(-2).reverse()]) {
 			const length = Math.hypot(x - nextX, y - nextY);
 			add(Math.round(x + (x - nextX) / length * 9) - 4, Math.round(y + (y - nextY) / length * 9) - 5, 8, 10);
 		}
