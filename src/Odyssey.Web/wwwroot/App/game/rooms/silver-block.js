@@ -42,6 +42,7 @@ export default {
 				await g.say('ted', 'silverBlock.silverWithLucasArtsGamesThis'); //Silver with LucasArts games. This I have to see.
 		}
 	},
+	onUpdate: walkAlong,
 	objects: [
 		{
 			id: 'life',
@@ -87,6 +88,25 @@ export default {
 		}
 	]
 };
+
+//Ted walks along with Marinel, a step behind, and makes room when Marinel stops where he stands
+function walkAlong(g) {
+	const ted = g.actor('ted'),
+		{ player } = g,
+		across = ted.x - player.x,
+		apart = Math.hypot(across, (ted.y - player.y) * 2);
+
+	if (ted.room !== 'silverBlock')
+		return;
+
+	if (apart > 38 || ted.walking && player.walking || !player.walking && !ted.walking && Math.abs(across) < 16) {
+		//on the side he is on, unless there is no room for him at the edge of the screen
+		const side = player.x < 40 ? 1 : player.x > 280 ? -1 : Math.sign(across) || 1;
+		g.walk(player.x + side * 26, player.y, 'ted');
+	}
+	else if (!ted.walking && !player.walking)
+		ted.face(player);
+}
 
 //The light: a clear autumn afternoon going to evening, with the sun low on the left behind the camera. It gilds the upper floors and
 //the roof of the block, while a block out of the picture on the left throws its shadow over the lower left corner of the front and the

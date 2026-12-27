@@ -280,6 +280,17 @@ describe('Act 1 walkthrough', () => {
 			expect(w.said).toEqual(['ted.notOneLucasArtsGame']);
 		});
 
+		it('Ted walks along with Marinel in front of the block', async () => {
+			const w = await Walkthrough.at('ted'),
+				ted = w.api.actor('ted');
+
+			for (const [x, y] of [[200, 185], [300, 190], [20, 182], [160, 166]]) {
+				await w.api.walk(x, y);
+				w.room.definition.onUpdate(w.api);
+				expect(Math.abs(ted.x - x)).toBe(26);
+			}
+		});
+
 		it('Silver does not open without Ted', async () => {
 			const w = await Walkthrough.at('silver');
 			await w.goTo('silverDoor');
