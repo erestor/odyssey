@@ -120,8 +120,8 @@ const map = {
 		place({
 			id: 'school',
 			name: 'brnoMap.school',
-			label: 'brnoMap.schoolLabel',
-			x: 70,
+			label: 'brnoMap.school',
+			x: 76,
 			y: 36,
 			picture: paintSchool,
 			look: 'brnoMap.slovanskeNamestiWithGrammarSchool', //Slovanské náměstí, with the grammar school and a park.
@@ -141,8 +141,8 @@ const map = {
 			id: 'ruska',
 			name: 'brnoMap.ruska',
 			label: 'brnoMap.ruska',
-			x: 156,
-			y: 26,
+			x: 44,
+			y: 20,
 			picture: paintStreet,
 			visible: g => inAct1(g) && knowsRuska(g),
 			look: 'brnoMap.ruskaWhereTedJohnsonWalks', //Ruská, where Ted Johnson walks around all day.

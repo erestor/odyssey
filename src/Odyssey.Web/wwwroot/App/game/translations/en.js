@@ -827,7 +827,6 @@ export default {
 	'brnoMap.invex': 'Invex',
 	'brnoMap.invexComputerFairAtBrno': 'Invex, the computer fair at the Brno exhibition centre.',
 	'brnoMap.school': 'Slovanské náměstí',
-	'brnoMap.schoolLabel': 'School',
 	'brnoMap.slovanskeNamestiWithGrammarSchool': 'Slovanské náměstí, with the grammar school and a park.',
 	'brnoMap.videoBoss': 'Video-Boss',
 	'brnoMap.videoBossVideoRental': 'The Video-Boss video rental, in the centre of Brno.',
