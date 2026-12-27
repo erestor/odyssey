@@ -1,4 +1,5 @@
-import { ellipse, fade, glow, polygon, rect, seeded, track } from '../engine/paint.js';
+import { logicalWidth } from '../engine/config.js';
+import { ellipse, fade, glow, paintDots, polygon, rect, seeded, track } from '../engine/paint.js';
 import { measureText } from '../engine/text.js';
 import en from './translations/en.js';
 import { lettering } from './view.js';
@@ -12,6 +13,18 @@ const ink = '#20180c', //the colour of those shadows
 	iconWide = 26,
 	iconTall = 20,
 	plateTall = 10,
+	arrow = [
+		'ooooooooo...',
+		'ollllllo....',
+		'olrrrro.....',
+		'olrrro......',
+		'olrrrro.....',
+		'olrorrro....',
+		'olo.orrro...',
+		'oo...orrdo..',
+		'o.....ordo..',
+		'.......oo...'
+	],
 	grounds = { old: '#bcae8e', town: '#bab092', works: '#aca48e', villas: '#a2ac6c', estate: '#aab274' },
 	fieldColors = ['#b4b070', '#a2ac66', '#c0b676', '#98a660', '#aca468', '#a8b06c'],
 	treeColors = ['#4e7a3a', '#5c8a40', '#6a9648', '#547e36'],
@@ -329,15 +342,18 @@ export function paintFrame(context, width, height) {
 	rect(context, 4, 6, 2, height - 10, fade(ink, 0.22));
 }
 
-//a blinking frame round the place of a map the player has come from; the place may be missing
+//a red arrow that nudges towards the place of a map the player has come from; the place may be missing. It points at the side of
+//the picture, over the label, or at the door of a place without one, and stays inside the frame.
 export function paintHere(context, time, place) {
-	if (!place || Math.floor(time / 400) % 2)
+	if (!place)
 		return;
 
-	rect(context, place.x - 3, place.y - 3, place.width + 6, 1, '#e02020');
-	rect(context, place.x - 3, place.y + place.height + 2, place.width + 6, 1, '#e02020');
-	rect(context, place.x - 3, place.y - 3, 1, place.height + 6, '#e02020');
-	rect(context, place.x + place.width + 2, place.y - 3, 1, place.height + 6, '#e02020');
+	const nudge = Math.round(1 + Math.sin(time / 250)),
+		x = Math.min(place.x + Math.round(place.width / 2) + (place.label ? 8 : 0), logicalWidth - 18) + nudge,
+		y = place.y + (place.label ? 6 : Math.round(place.height * 0.7)) + nudge;
+
+	paintDots(context, arrow, x + 1, y + 1, { o: fade(ink, 0.35), l: fade(ink, 0.35), r: fade(ink, 0.35), d: fade(ink, 0.35) });
+	paintDots(context, arrow, x, y, { o: '#3c0808', l: '#ff8870', r: '#e82020', d: '#a81018' });
 }
 
 //one house of a city, its foot at x, y: the roof lit from the left, the wall with its windows when it is tall enough, and its

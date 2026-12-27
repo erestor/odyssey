@@ -335,8 +335,8 @@ function paintBackground(context, width, height) {
 	finish(context, width, height, { light: '#f8e4b8', shade: '#2a2638', tone: 0.15, vignette: 0.4, colors: 192 });
 }
 
-//what moves on the map: a tram on one line after another, a train leaving the station, the labels of the places, and a blinking
-//frame round the place Marinel has come from
+//what moves on the map: a tram on one line after another, a train leaving the station, the labels of the places, and an arrow
+//at the place Marinel has come from
 function paintLife(context, time, g) {
 	const tram = pointAt(lines[Math.floor(time / 9000) % lines.length].stations, Math.abs(time % 9000 / 4500 - 1)),
 		train = pointAt(railway, 0.5 - time % 14000 / 14000 * 0.5),

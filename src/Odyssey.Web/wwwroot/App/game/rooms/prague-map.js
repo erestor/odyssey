@@ -489,7 +489,7 @@ function upright(context, x, y, width, height, color) {
 }
 
 //what moves on the map: a boat on the river, a tram along the embankment, a train on one line after another, the labels of the places,
-//and a blinking frame round the place Marinel has come from
+//and an arrow at the place Marinel has come from
 function paintLife(context, time, g) {
 	const boat = pointAt(river, time / 90000 % 1),
 		tram = pointAt(embankment, Math.abs(time / 12000 % 2 - 1)),
