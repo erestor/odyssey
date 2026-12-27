@@ -16,6 +16,19 @@ export function showSea(g) {
 	seaShown = g.time;
 }
 
+//the parts of the colonel's departure, by the time each of them ends: the boat rows to the shore and waits there, brings him to the ship,
+//the sails are set, the ship turns round, and it sails away for Italy
+export const departure = { ashore: 1600, waiting: 2400, aboard: 4800, sails: 6600, turned: 8800, gone: 19000 };
+
+//when the ship last left; only the picture depends on it, so it is not kept in the saved game
+let shipLeft = -Infinity;
+
+//how long the ship has been leaving, or null when it is not
+export function leavingFor(g) {
+	const since = g.time - shipLeft;
+	return g.flag('campbellGone') && since >= 0 && since < departure.gone ? since : null;
+}
+
 //the three messages in the lady's hand, in the order offered when forging the letter
 export const messages = ['elba.iAmTerriblyIllCome', 'elba.iHaveFoundYourOther', 'elba.myHusbandIsAway']; //I am terribly ill, come quickly. | I have found your other letters. | My husband is away.
 
@@ -70,10 +83,17 @@ export async function deliverLetter(g) {
 
 	await g.cutscene(async () => {
 		await g.say('campbell', 'elba.herHusbandIsAway'); //Her husband is away! I must sail for Italy at once!
+		const start = g.time,
+			until = moment => g.wait(Math.max(0, start + moment - g.time));
+
+		shipLeft = start;
+		g.setFlag('campbellGone');
 		await g.walk(310, 168, 'campbell');
 		g.actor('campbell').visible = false;
-		g.setFlag('campbellGone');
-		await g.wait(800);
+		g.face({ x: 252, y: g.player.y });
+		await until(departure.aboard);
+		g.sound('creak');
+		await until(departure.turned + 1000);
 		await g.say('elba.bonVoyageColonel'); //Bon voyage, Colonel.
 	});
 }

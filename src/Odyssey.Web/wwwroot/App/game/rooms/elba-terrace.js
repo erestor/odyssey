@@ -1,5 +1,8 @@
-import { forgeLetter, watchingSea } from '../elba.js';
+import { departure, forgeLetter, leavingFor, watchingSea } from '../elba.js';
+import { officerHat } from '../hats.js';
+import { paintPerson } from '../people.js';
 import { oval, paintInFront, paintShaded, paintShadows } from '../view.js';
+import { clamp } from '../../engine/canvas.js';
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 
 //the dream of Elba: the terrace where Colonel Campbell watches the door of the study, and now and then the sea
@@ -43,16 +46,22 @@ export default {
 			look: g => g.say('elbaTerrace.shipAtAnchorWaiting') //A ship at anchor, waiting for a reason to sail.
 		},
 		{
+			id: 'leavingShip',
+			baseline: 1,
+			visible: g => leavingFor(g) !== null,
+			draw: paintLeaving
+		},
+		{
 			id: 'spyglass',
 			x: 196,
 			y: 130,
 			width: 10,
 			height: 4,
 			draw: (context, time, g) => {
-				const colonel = g.actor('campbell');
+				const campbell = g.actor('campbell');
 
 				//on the rail beside him, unless he has it at his eye
-				if (g.flag('campbellGone') || colonel.atWork && !colonel.attending)
+				if (g.flag('campbellGone') || campbell.atWork && !campbell.attending)
 					return;
 
 				rect(context, 222, 113, 5, 2, '#d8b858');
@@ -303,39 +312,126 @@ function paintRimmed(context, flat, rim, body) {
 	polygon(context, flat.map((value, i) => i % 2 ? value + 1 : value), body);
 }
 
+const waves = { frames: 2, fps: 3, hands: index => [null, [index ? 17.4 : 14.6, -1]] },
+	colonel = { coat: '#b02020', pants: '#e8e8e0', hair: '#c08040', wear: officerHat, poses: { waves } },
+	sailor = { coat: '#e8e4d8', pants: '#30406c', hair: '#5a3818' };
+
 //the brig at anchor, rocking on the swell: three masts with furled sails, a flag at the stern and a rowing boat alongside
 function paintShip(context, time) {
-	const rock = Math.round(Math.sin(time / 900)),
-		x = 226,
-		y = 54 + rock,
-		flag = Math.floor(time / 250) % 2;
+	paintBrig(context, time, {});
+	paintBoat(context, time, 242);
+}
 
-	rect(context, x + 6, 101, 40, 3, '#1a3a704d');
-	for (const [mast, top] of [[12, 10], [26, 2], [40, 9]]) {
-		rect(context, x + mast, y + top, 1, 38 - top, '#3a2a1a');
-		track(context, [[x + mast, y + top], [x + mast - 9, y + 38]], '#5a4a3a', 1);
-		track(context, [[x + mast, y + top], [x + mast + 9, y + 38]], '#5a4a3a', 1);
-		for (const yard of [top + 6, top + 17]) {
-			rect(context, x + mast - 7, y + yard, 15, 1, '#3a2a1a');
-			rect(context, x + mast - 6, y + yard + 1, 13, 2, '#c8bcb0');
-			rect(context, x + mast - 6, y + yard + 1, 7, 1, '#f8ecd0');
+//the colonel leaves: the boat fetches him from the shore behind the urn, the sails are set, the ship turns round
+//and gets smaller towards the coast of the mainland, until the haze swallows it
+function paintLeaving(context, time, g) {
+	const since = leavingFor(g),
+		{ ashore, waiting, aboard, sails, turned, gone } = departure,
+		part = (from, to) => clamp((since - from) / (to - from), 0, 1),
+		away = part(turned - 600, gone),
+		size = 1 / (1 + away * 3.4),
+		turn = Math.cos(part(sails, turned) * Math.PI);
+
+	context.save();
+	context.globalAlpha = 1 - part(gone - 2500, gone);
+	paintBrig(context, time, {
+		x: 252 - 134 * away ** 0.8,
+		size,
+		turn: Math.abs(turn) < 0.22 ? (turn < 0 ? -0.22 : 0.22) : turn,
+		set: part(aboard, sails),
+		speed: part(sails, turned),
+		waving: since >= aboard
+	});
+	context.restore();
+
+	//once everybody is aboard the boat is hoisted on the far side
+	if (since < aboard)
+		paintBoat(context, time, 242 + 40 * (since < waiting ? part(0, ashore) : 1 - part(waiting, aboard - 300)), true, since >= waiting);
+}
+
+//The brig with its middle at x. Its size is 1 at anchor and less further out, nearer to the horizon; turn is 1 with the bow to the right,
+//-1 with the bow to the left and little while it is seen from its end; set is how far the sails are let down (0-1).
+function paintBrig(context, time, { x: middle = 252, size = 1, turn = 1, set = 0, speed = 0, waving = false }) {
+	const water = 70 + 31 * size,
+		rock = Math.round(Math.sin(time / 900) * size),
+		flag = Math.floor(time / 250) % 2,
+		//places in the picture of the ship at anchor: along the hull, off a mast across it, and down from the top
+		along = x => middle + (x - 26) * size * turn,
+		down = y => water + (y - 47) * size + rock,
+		block = (left, right, top, bottom, color) => {
+			const from = Math.round(Math.min(left, right)),
+				upper = Math.round(down(top));
+
+			rect(context, from, upper, Math.max(1, Math.round(Math.max(left, right)) - from), Math.max(1, Math.round(down(bottom)) - upper), color);
+		},
+		hull = (x, y, width, height, color) => block(along(x), along(x + width), y, y + height, color),
+		line = (points, color) => track(context, points.map(([x, y]) => [Math.round(x), Math.round(down(y))]), color, 1);
+
+	block(along(6), along(46), 47, 47 + 3 * size, '#1a3a704d');
+	if (speed) {
+		//the wake behind the stern and the wave at the bow
+		for (const [from, long, y] of [[-2, 12, 46], [-12, 9, 47], [-24, 8, 46], [47, 5, 45]]) {
+			if (Math.floor(time / 260 + from) % 3)
+				hull(from, y, long * speed, 1, '#d8ecf4');
 		}
 	}
 
-	track(context, [[x + 48, y + 38], [x + 58, y + 32]], '#3a2a1a', 1);
-	track(context, [[x + 58, y + 32], [x + 40, y + 9]], '#5a4a3a', 1);
-	polygon(context, [x + 2, y + 38, x + 50, y + 38, x + 46, y + 46, x + 6, y + 46], '#3a2418');
-	rect(context, x + 2, y + 38, 48, 1, '#8a5a38');
-	rect(context, x + 4, y + 40, 44, 1, '#d8ccb8');
-	for (let port = 10; port < 44; port += 7)
-		rect(context, x + port, y + 42, 2, 2, '#1a1410');
+	for (const [mast, top] of [[12, 10], [26, 2], [40, 9]]) {
+		const at = along(mast);
 
-	rect(context, x + 2, y + 28, 1, 10, '#3a2a1a');
-	rect(context, x - 5, y + 28 + flag, 7, 4, '#2a3a8a');
-	rect(context, x - 5, y + 29 + flag, 7, 1, '#f0f0f0');
-	rect(context, x - 2, y + 28 + flag, 1, 4, '#d03030');
-	rect(context, x + 16, 101 - rock, 10, 2, '#6a4a2a');
-	rect(context, x + 17, 100 - rock, 8, 1, '#e8d8b0');
+		block(at, at + size, top, 38, '#3a2a1a');
+		line([[at, top], [at - size * 9, 38]], '#5a4a3a');
+		line([[at, top], [at + size * 9, 38]], '#5a4a3a');
+		for (const [yard, drop] of [[top + 6, 10], [top + 17, 18 - top]]) {
+			const low = yard + 3 + (drop - 3) * set;
+			block(at - size * 7, at + size * 8, yard, yard + 1, '#3a2a1a');
+			block(at - size * 6, at + size * 7, yard + 1, low, set ? '#dccfbc' : '#c8bcb0');
+			block(at - size * 6, at + size, yard + 1, set ? low - 1 : yard + 2, '#f8ecd0');
+			if (set && size > 0.4) {
+				//the sail is wider and in shade where the wind fills it
+				block(at - size * 7, at + size * 8, yard + 1 + (low - yard) * 0.45, low - 1, '#e8dcc6');
+				block(at - size * 7, at - size * 3, yard + 1 + (low - yard) * 0.45, low - 1, '#fff6e0');
+				block(at - size * 6, at + size * 7, low - 1, low, '#a89c98');
+			}
+		}
+	}
+
+	line([[along(48), 38], [along(58), 32]], '#3a2a1a');
+	line([[along(58), 32], [along(40), 9]], '#5a4a3a');
+	if (waving && size > 0.45)
+		paintPerson(context, along(7), down(39), Math.round(13 * size), colonel, { pose: 'waves', time });
+
+	polygon(context, [[2, 38], [50, 38], [46, 46], [6, 46]].flatMap(([x, y]) => [along(x), down(y)]), '#3a2418');
+	hull(2, 38, 48, 1, '#8a5a38');
+	hull(4, 40, 44, 1, '#d8ccb8');
+	if (size > 0.5 && Math.abs(turn) > 0.5) {
+		for (let port = 10; port < 44; port += 7)
+			hull(port, 42, 2, 2, '#1a1410');
+	}
+
+	hull(2, 28, 1, 10, '#3a2a1a');
+	hull(-5, 28 + flag, 7, 4, '#2a3a8a');
+	hull(-5, 29 + flag, 7, 1, '#f0f0f0');
+	hull(-2, 28 + flag, 1, 4, '#d03030');
+}
+
+//the rowing boat, empty at the side of the ship, or with a sailor at the oars and maybe the colonel
+function paintBoat(context, time, left, rowed = false, fetched = false) {
+	const x = Math.round(left),
+		oar = Math.floor(time / 350) % 2;
+
+	if (rowed)
+		paintPerson(context, x + 3, 106, 12, sailor, { dir: 'E', low: 101 });
+
+	if (fetched)
+		paintPerson(context, x + 8, 106, 12, colonel, { dir: 'W', low: 101 });
+
+	rect(context, x, 101, 10, 2, '#6a4a2a');
+	rect(context, x + 1, 100, 8, 1, '#e8d8b0');
+	if (rowed) {
+		track(context, [[x + 4, 100], [x + (oar ? 1 : 7), 104]], '#c8a878', 1);
+		rect(context, x + (oar ? -1 : 6), 104, 4, 1, '#d8ecf4');
+	}
 }
 
 //the garden table of iron with a carafe and a glass, and its chair; the diary lies on it
