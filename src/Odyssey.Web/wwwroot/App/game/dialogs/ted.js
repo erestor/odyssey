@@ -63,7 +63,13 @@ export default {
 						await g.say('ted', 'ted.lucasArtsAndSierraOnOne'); //LucasArts and Sierra on one shelf? This I have to see.
 						await g.say('ted', 'ted.somebodyHasToTellHim'); //Somebody has to tell him which one is better. Let's go.
 						g.setFlag('tedComing');
-						g.actor('ted').room = null;
+						const ted = g.actor('ted');
+						g.face('W');
+						ted.walk([{ x: -20, y: 188 }]); //not g.walk, as he goes on past the side of the screen
+						while (ted.walking)
+							await g.wait(50);
+
+						ted.room = null;
 					}
 				}
 			]

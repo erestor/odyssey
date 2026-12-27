@@ -1,5 +1,6 @@
+import { clamp } from '../../engine/canvas.js';
 import { ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { area, boxFaces, camera, paintBox, paintInFront, paintShaded, paintShadows } from '../view.js';
+import { area, boxFaces, camera, outline, paintBox, paintInFront, paintOn, paintShaded, paintShadows, shadeOn } from '../view.js';
 
 //The flat is seen from a corner by a camera turned to the right: the wall with the door, the TV, the 486 and the sofa runs away to
 //the left of the corner, the one with the Sierra shelf and the bookcase towards the camera on its right. A place in the room is given
@@ -26,7 +27,12 @@ const view = camera([160, 44], 70, 260, 0.42),
 	magazines = { left: 27, right: 44, high: 6, far: 141, near: 124 },
 	games = [['#c03030', '#3060c0'], ['#30a050', '#c0a030']], //the colours of the boxes on the Sierra shelf and in the bookcase
 	faces = box => Object.values(boxFaces(view, box)).filter(Boolean),
-	tableFoot = Math.round(view.spot(table.left, 0, table.near)[1]);
+	tableFoot = Math.round(view.spot(table.left, 0, table.near)[1]),
+	swingTime = 400,
+	shutsAt = 1300; //when the door starts to shut again
+
+//when the door was last opened for Ted; only the picture depends on it, so it is not kept in the saved game
+let doorOpened = -Infinity;
 
 //Silver's flat, where Ted finds the Sierra shelf and the great flame war of the time breaks out
 export default {
@@ -71,6 +77,19 @@ export default {
 			...area(back, door[0], door[1], 0, door[2]),
 			walkTo: { x: 30, y: 148, dir: 'N' },
 			exit: { room: 'silverBlock', entry: 'door' }
+		},
+		{
+			id: 'stairwell',
+			baseline: 2,
+			visible: g => doorOpen(g.time) > 0,
+			draw: paintStairwell
+		},
+		{
+			//the door swings out to the stairs and shuts behind Ted, in front of him as seen from the room
+			id: 'doorLeaf',
+			baseline: g => g.time - doorOpened < shutsAt ? 3 : g.actor('ted').y + 1,
+			visible: g => doorOpen(g.time) > 0,
+			draw: paintDoorLeaf
 		},
 		{
 			id: 'sierraShelf',
@@ -176,6 +195,54 @@ async function takeSierraGame(g) {
 		await g.say('silver', 'silverFlat.heShouldHaveSavedFirst'); //He should have saved first.
 		await g.gameOver('silverFlat.killedByFortyOneSierra'); //Killed by forty-one Sierra games. In a LucasArts game this would never have happened.
 	});
+}
+
+//Ted goes to the door and out to the stairs, and the door shuts behind him
+export async function leaveFlat(g, ted) {
+	const [x, y] = view.spot(-10, 0, backZ + 16).map(Math.round);
+	await g.walk(30, 148, 'ted');
+	ted.face('N');
+	doorOpened = g.time;
+	g.sound('door');
+	await g.wait(swingTime);
+	ted.walk([{ x, y }]); //not g.walk, as the stairs are outside the walk area
+	await g.wait(shutsAt);
+}
+
+//how far the door is open (0-1)
+function doorOpen(time) {
+	const since = time - doorOpened;
+	return clamp(Math.min(since, shutsAt + swingTime - since) / swingTime, 0, 1);
+}
+
+//the wall of the stairwell under its light, with the painted dado and the floor before the door
+function paintStairwell(context) {
+	const wall = (right, up = 0) => view.spot(right, up, backZ + 60),
+		opening = outline(back, door[0], door[1], 0, door[2]);
+
+	context.save();
+	context.beginPath();
+	for (let i = 0; i < opening.length; i += 2)
+		context.lineTo(opening[i], opening[i + 1]);
+
+	context.clip();
+	shadeOn(context, wall, -60, 40, 0, 90, ['#b8a878', '#948660', '#7a6e50'], 10);
+	shadeOn(context, wall, -60, 40, 0, 34, ['#6a7a5c', '#4e5c46'], 6);
+	paintOn(context, wall, -60, 40, 34, 35.4, '#3a4434');
+	polygon(context, view.flat(-60, 40, 0, backZ + 60, backZ), '#6e6452');
+	polygon(context, view.flat(-60, 40, 0, backZ + 12, backZ), '#544a3c');
+	context.restore();
+}
+
+//the leaf of the door on its hinges at the side of the TV, narrower the more it is open
+function paintDoorLeaf(context, time) {
+	const angle = doorOpen(time) * 1.4,
+		leaf = (right, up = 0) => view.spot(door[1] - (door[1] - right) * Math.cos(angle), up, backZ + (door[1] - right) * Math.sin(angle));
+
+	paintOn(context, leaf, door[0], door[1], 0, door[2], '#4a3422');
+	paintOn(context, leaf, door[0] + 4, door[1] - 4, 32, 55, '#3e2b1c');
+	paintOn(context, leaf, door[0] + 4, door[1] - 4, 4, 26, '#3e2b1c');
+	paintOn(context, leaf, door[0] + 2, door[0] + 4, 27, 30, '#a08040');
 }
 
 //the low table with its legs, and the carton with the boxes that stick out of it beside the pile of magazines, as shapes

@@ -1,3 +1,5 @@
+import { leaveFlat } from '../rooms/silver-flat.js';
+
 //the quarrel at Silver's: taking sides only makes it worse, until Silver lets Dolphine's name slip.
 async function worse(g) {
 	const sides = (g.flag('quarrelSides') ?? 0) + 1;
@@ -57,10 +59,11 @@ export default {
 						await g.say('ted', 'quarrel.imGoingHomeSierraUnbelievable'); //I'm going home. Sierra. Unbelievable.
 						g.setFlag('knowsDolphine');
 						const ted = g.actor('ted');
-						await g.walk(24, 176, 'ted');
+						await leaveFlat(g, ted);
 						ted.room = 'ruska';
 						ted.x = 108;
 						ted.y = 176;
+						ted.dir = 'W';
 					}
 				},
 				{
