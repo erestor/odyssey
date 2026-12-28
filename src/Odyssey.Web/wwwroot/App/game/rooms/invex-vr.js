@@ -1,7 +1,8 @@
 import { blend, clipped, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
-import { hallRoom, sideExit, visitorLooks } from '../invex.js';
+import { hallFloor, hallRoom, paintWaySign, sideExit, visitorLooks } from '../invex.js';
 import { paintPerson, strolled, walked } from '../people.js';
 import { lettering, paintOn, paintShaded, plane, shadeOn } from '../view.js';
+import { paintSolid } from './invex-sgi.js';
 
 //the hall is seen along the queue: the arches of pavilion A run away to the stand at the far end, where the man in the goggles gropes about.
 //everything gets smaller towards this point; what is as near as the front of the hall has a size of 1
@@ -9,6 +10,7 @@ const far = { x: 160, y: 98 },
 	arches = [1.5, 1.15, 0.88, 0.68, 0.53, 0.41, 0.32, 0.26],
 	player = { x: 138, y: 121 }, //the man in the goggles
 	monitor = { x: 173, y: 65, width: 36, height: 22 }, //of the monitor
+	machine = plane(285, 141, 80, 329, 156, 105), //the front of the Silicon Graphics computer by the right wall
 	//those who wait, from the stand to us: the place, the look and what they do
 	queue = [
 		[106, 125, 0], [95, 128, 3], [84, 131, 5, 'reads'], [72, 134, 2], [59, 137, 7], [45, 141, 4, 'sits'], [30, 145, 1], [14, 149, 6], [-3, 153, 3]
@@ -19,6 +21,8 @@ export default {
 	name: 'rooms.invexVr',
 	music: 'invex',
 	...hallRoom,
+	//those who stare at the teapot stand in the right corner
+	walkArea: [0, hallFloor, 284, hallFloor, 288, 166, 320, 168, 320, 199, 0, 199],
 	background: paintBackground,
 	entries: {
 		map: { x: 160, y: 194, dir: 'N' },
@@ -43,7 +47,11 @@ export default {
 			walkTo: { x: 160, y: 198, dir: 'S' },
 			exit: { room: 'invexMap' }
 		},
-		sideExit('sgi', 'invexVr.siliconGraphics', 'right', 'invexSgi', 'vr'),
+		{
+			//the edge of the stand and the sign over it
+			...sideExit('sgi', 'invexVr.siliconGraphics', 'right', 'invexSgi', 'vr'),
+			polygon: [250, 13, 319, 13, 319, 199, 306, 199, 306, 166, 286, 150, 286, 40, 250, 40]
+		},
 		{
 			id: 'goggles',
 			name: 'invexVr.goggles',
@@ -124,6 +132,7 @@ function paintBackground(context, width, height) {
 
 	paintCarpet(context, height);
 	paintNeighbours(context);
+	paintSiliconGraphics(context);
 	paintStage(context);
 	finish(context, width, height, { light: '#e8f0f8', shade: '#1c1830', tone: 0.18, vignette: 0.4, colors: 192 });
 }
@@ -185,7 +194,7 @@ function paintCarpet(context, height) {
 
 //stands along the right wall, paler the further they are, their monitors glowing
 function paintNeighbours(context) {
-	const stands = [[0.6, 0.44, '#3a8a6a', '#60c0a0'], [0.84, 0.64, '#c06030', '#f0c060'], [1.25, 0.9, '#7040a0', '#80c0f0']];
+	const stands = [[0.6, 0.44, '#3a8a6a', '#60c0a0'], [0.84, 0.64, '#c06030', '#f0c060']];
 	for (const [near, back, color, light] of stands) {
 		const side = plane(far.x + 152 * back, far.y + 52 * back, 62 * back, far.x + 152 * near, far.y + 52 * near, 62 * near),
 			haze = fade('#e0e8f0', 0.4 - near * 0.3);
@@ -205,6 +214,45 @@ function paintNeighbours(context) {
 
 		paintOn(context, side, 0, 1, 0, 1, haze);
 	}
+}
+
+//the edge of the Silicon Graphics stand: its purple carpet, and the computer taller than anybody, turned to the aisle, with the golden teapot
+function paintSiliconGraphics(context) {
+	paintShaded(context, [245, 145, 297, 145, 320, 153, 320, 186], ['#8a70ac', '#644a86', '#46305e'], 12);
+	track(context, [[245, 145], [320, 186]], '#a68ccc', 1);
+	polygon(context, [276, 145, 286, 141, 320, 153, 320, 162], fade('#140c20', 0.4));
+
+	//the cabinet, lit by the glass behind it along its edge, with slots for cooling under the screen
+	glow(context, 304, 100, 34, 54, '#b090f0', 0.35, 14);
+	shadeOn(context, machine, 0, 1, 0, 1, ['#a470d4', '#7440a0', '#44206a'], 16);
+	shadeOn(context, machine, 0, 0.07, 0, 1, ['#dcc0f8', '#a878d8', '#62388c'], 12);
+	paintOn(context, machine, 0, 1, 0.985, 1, '#e8d8fc');
+	paintOn(context, machine, 0.12, 1, 0.86, 0.95, '#1c1228');
+	for (let slot = 0.06; slot < 0.3; slot += 0.05) {
+		paintOn(context, machine, 0.12, 1, slot, slot + 0.022, '#34184e');
+		paintOn(context, machine, 0.12, 1, slot + 0.022, slot + 0.034, '#8a54b8');
+	}
+
+	paintOn(context, machine, 0.1, 0.8, 0.38, 0.82, '#26262e');
+	shadeOn(context, machine, 0.13, 0.77, 0.4, 0.8, ['#0c0c24', '#24245a'], 8);
+
+	//the floor of every render of its time, and the teapot on it
+	for (let row = 0; row < 3; row++) {
+		for (let field = 0; field < 6; field++)
+			paintOn(context, machine, 0.13 + field * 0.1067, 0.13 + (field + 1) * 0.1067, 0.51 - row * 0.037, 0.547 - row * 0.037,
+				(field + row) % 2 ? '#c8c8d8' : '#3a3a68');
+	}
+
+	const [x, y] = machine(0.44, 0.59).map(Math.round),
+		gold = ['#6a4818', '#a87828', '#d8b048', '#f8e090', '#ffffff'];
+
+	glow(context, x, y, 17, 14, '#ffd870', 0.3, 12);
+	track(context, [[x - 6, y - 3], [x - 10, y - 2], [x - 9, y + 2], [x - 6, y + 4]], '#c89038', 1);
+	track(context, [[x + 6, y + 3], [x + 9, y], [x + 11, y - 4]], '#d8b048', 2);
+	paintSolid(context, x, y + 1, 8, 6, gold);
+	paintSolid(context, x, y - 5, 4, 2, gold);
+	rect(context, x, y - 8, 1, 1, '#f8e090');
+	paintWaySign(context, 250, 14, 68, ['SILICON', 'GRAPHICS'], ['#8a54b8', '#5a2c80'], '#d8b8f8');
 }
 
 //the dark stand with its stage, the ring for the player and the monitor
@@ -332,8 +380,21 @@ function paintLife(context, time) {
 	paintPlayer(context, time);
 	paintBlocks(context, time);
 	paintQueue(context, time);
+	paintSpectators(context, time);
 	for (const [index, x] of [176, 189, 202].entries())
 		rect(context, x, 107, 2, 1, Math.floor(time / (170 + index * 60)) % 3 ? '#40e070' : '#205030');
+}
+
+//the lights of the Silicon Graphics computer, and two who cannot take their eyes off the teapot
+function paintSpectators(context, time) {
+	const random = seeded(Math.floor(time / 180));
+	for (let light = 0; light < 14; light++) {
+		const [x, y] = machine(0.17 + light % 7 * 0.09, light < 7 ? 0.92 : 0.88).map(Math.round);
+		rect(context, x, y, 2, 2, random() > 0.45 ? ['#40f080', '#f0c040', '#50c0ff'][light % 3] : '#3a2a50');
+	}
+
+	paintPerson(context, 297, 158, 46, visitorLooks[5], { dir: 'N' });
+	paintPerson(context, 314, 162, 50, visitorLooks[3], { dir: 'N' });
 }
 
 function paintPassing(context, time) {

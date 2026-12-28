@@ -108,7 +108,7 @@ export default {
 	'actors.keeper': 'Správce stánku',
 	'actors.guide': 'Průvodce',
 	'actors.diskSeller': { text: 'Prodavač disket', acc: 'Prodavače disket' },
-	'actors.saleswoman': { text: 'Prodavačka', acc: 'Prodavačku' },
+	'actors.saleswoman': { text: 'Hosteska', acc: 'Hostesku' },
 	'actors.host': { text: 'Moderátor', acc: 'Moderátora' },
 	'actors.gang': 'Pouliční gang',
 	'actors.sheriff': { text: 'Černý šerif', acc: 'Černého šerifa' },
@@ -722,10 +722,13 @@ export default {
 
 	'invexMap.pressITellGirl': '"Tisk," řeknu slečně u brány. Mávne, ať jdu. Macrospore je teď tisk.',
 	'invexMap.pavilionSigma': 'Pavilon Sigma',
+	'invexMap.whatIsInSigma': 'Pavilon Sigma: stánek Score, historie počítačů',
 	'invexMap.scoreMagazineStandAndExhibition': 'Stánek časopisu Score a výstava o historii počítačů.',
 	'invexMap.pavilion': 'Pavilon A',
+	'invexMap.whatIsInA': 'Pavilon A: virtuální realita, Silicon Graphics',
 	'invexMap.virtualRealityAndSiliconGraphics': 'Virtuální realita a Silicon Graphics.',
 	'invexMap.pavilionB': 'Pavilon B',
+	'invexMap.whatIsInB': 'Pavilon B: ESCOM',
 	'invexMap.escomWithPrizeDraw': 'ESCOM se slosováním o ceny.',
 	'invexMap.brno': 'Brno',
 
@@ -2180,7 +2183,7 @@ export default {
 
 	'diskSeller.manSellingFloppyDisksBusiness': 'Muž, který prodává diskety. Obchod jde dobře.',
 
-	'saleswoman.saleswomanSheHasNeverSold': 'Prodavačka. Podle všeho ještě nikdy žádný neprodala.',
+	'saleswoman.saleswomanSheHasNeverSold': 'Hosteska. Superpočítač podle všeho ještě nikdy žádný neprodala.',
 	'saleswoman.sirAboutForms': 'Pane! Kvůli těm formulářům...',
 	'saleswoman.canIHelpYouSir': 'Můžu vám pomoct, pane?',
 

@@ -1,5 +1,5 @@
 import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
-import { hallFloor, hallRoom, paintDome, paintHaze, sideExit, visitorLooks } from '../invex.js';
+import { hallFloor, hallRoom, paintDome, paintHaze, paintWaySign, sideExit, visitorLooks } from '../invex.js';
 import { paintPerson, walked } from '../people.js';
 import { area, lettering, paintOn, paintShaded, paintShadows, plane, shadeOn } from '../view.js';
 
@@ -20,7 +20,7 @@ export default {
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 180, dir: 'E' },
-		exhibition: { x: 290, y: 180, dir: 'W' }
+		exhibition: { x: 312, y: 172, dir: 'S' }
 	},
 	objects: [
 		{
@@ -29,7 +29,12 @@ export default {
 			draw: paintLife
 		},
 		sideExit('map', 'invexScore.invex', 'left', 'invexMap'),
-		sideExit('exhibition', 'invexScore.historyOfComputers', 'right', 'invexHistory', 'score'),
+		{
+			//the doorway behind the counter and the sign over it
+			...sideExit('exhibition', 'invexScore.historyOfComputers', 'right', 'invexHistory', 'score'),
+			polygon: [255, 27, 319, 27, 319, 199, 309, 199, 309, 133, 264, 133, 264, 64, 255, 64],
+			walkTo: { x: 313, y: 152, dir: 'N' }
+		},
 		{
 			id: 'consoles',
 			name: 'invexScore.consoles',
@@ -56,10 +61,10 @@ export default {
 		{
 			id: 'crowd',
 			name: 'invexScore.crowd',
-			x: 264,
-			y: 84,
-			width: 56,
-			height: 46,
+			x: 20,
+			y: 92,
+			width: 14,
+			height: 48,
 			look: g => g.say('invexScore.halfOfBrnoCame') //Half of Brno came to look at a magazine stand.
 		}
 	]
@@ -77,12 +82,11 @@ function paintBackground(context, width, height) {
 	for (let y = 108; y < height; y += 6 + (y - 100) / 5)
 		rect(context, 0, Math.round(y), width, 1, fade('#3a3228', 0.3));
 
-	//the neighbours, each with a name and a product nobody understands
+	//the neighbour, with a name and a product nobody understands
 	paintNeighbour(context, -6, 'RAM', '#3060c0');
-	paintNeighbour(context, 262, 'FAX', '#c06030');
-	paintNeighbour(context, 294, 'CAD', '#3a8a6a');
 	paintCrowd(context);
 	paintHaze(context, width, 60, 132, '#b8bcc8', 0.35);
+	paintExhibition(context, width);
 	paintStand(context);
 	paintShadows(context, width, height, shadows(), '#200808', 0.4);
 	paintConsoles(context);
@@ -114,7 +118,7 @@ function shadows() {
 //banners hanging from the ribs, lit from the skylights above
 function paintBanners(context) {
 	for (const [x, light, color, shade] of [[14, '#e05058', '#c03040', '#902030'], [72, '#5080d0', '#3060b0', '#204888'],
-		[228, '#f0b050', '#d09030', '#a06c20'], [288, '#5aaa78', '#3a8a5a', '#2a6a44']]) {
+		[228, '#f0b050', '#d09030', '#a06c20']]) {
 		rect(context, x + 8, 0, 1, 12, '#d0d4d8');
 		rect(context, x, 12, 18, 2, '#f4f4f0');
 		paintShaded(context, [x, 14, x + 18, 14, x + 18, 50, x, 50], [light, color, shade], 10);
@@ -142,16 +146,48 @@ function paintNeighbour(context, x, name, color) {
 	rect(context, x + 1, 92, 26, 1, '#c8c8d0');
 }
 
-//visitors between the stands, the further the smaller
+//the way into the history of computers: a dark doorway in the bright hall, and the first of its glass cases in the light of a lamp,
+//with the line of years that begins over it
+function paintExhibition(context, width) {
+	paintShaded(context, [260, 66, width, 66, width, 136, 260, 136], ['#343a5a', '#262a46', '#1a1c32'], 12);
+	rect(context, 260, 66, width - 260, 2, '#6a74a0');
+	rect(context, 266, 76, width - 266, 60, '#e0a030');
+	blend(context, 268, 78, width - 268, 58, ['#0c0e1c', '#141830', '#1e2240'], 12);
+
+	//the lamp, its light, and the year on the line that runs on to the right
+	glow(context, 291, 108, 22, 26, '#ffe8b8', 0.4, 12);
+	polygon(context, [289, 80, 293, 80, 307, 130, 275, 130], '#fff0c028');
+	rect(context, 288, 78, 6, 3, '#4a5068');
+	rect(context, 289, 81, 4, 1, '#fffbe0');
+	lettering(context, '1971', 279, 84, '#f4f0e0');
+	rect(context, 291, 95, width - 291, 2, '#e0a030');
+	ellipse(context, 291, 96, 3, 3, '#f4f0e0');
+	ellipse(context, 291, 96, 2, 2, '#e0a030');
+
+	//the case: a chip under a magnifying glass on a plinth
+	paintShaded(context, [277, 122, 305, 122, 305, 136, 277, 136], ['#8c6c50', '#54402e'], 6);
+	rect(context, 277, 121, 28, 1, '#c09870');
+	polygon(context, [282, 102, 288, 102, 281, 121, 277, 121, 277, 115], '#ffffff24');
+	for (const [x, y, wide, high] of [[277, 101, 28, 1], [277, 101, 1, 20], [304, 101, 1, 20]])
+		rect(context, x, y, wide, high, '#b0c0e0');
+
+	track(context, [[290, 113], [294, 119]], '#8a8e98', 1);
+	ellipse(context, 287, 110, 6, 6, '#e0b040');
+	ellipse(context, 287, 110, 4, 4, '#c0dcec');
+	rect(context, 285, 109, 4, 2, '#3a3a44');
+	paintWaySign(context, 255, 28, 64, ['HISTORY OF', 'COMPUTERS'], ['#343c6c', '#1c2044'], '#e0a030', true);
+}
+
+//visitors on the way to the next stand, the further the smaller
 function paintCrowd(context) {
 	const random = seeded(14),
 		people = [];
 	for (let x = -2; x < 320; x += 7) {
-		if (x < 34 || x > 256)
+		if (x < 34)
 			people.push([x + random() * 4, 106 + random() * 20]);
 	}
 
-	for (const [index, [x, y]] of [...people, [6, 140], [24, 136], [270, 132], [308, 134]].sort((a, b) => a[1] - b[1]).entries())
+	for (const [index, [x, y]] of [...people, [6, 140], [24, 136]].sort((a, b) => a[1] - b[1]).entries())
 		paintPerson(context, x, y, 14 + (y - 106) * 0.7, visitorLooks[index * 5 % visitorLooks.length], { dir: 'EWNS'[index % 4] });
 }
 
@@ -357,15 +393,15 @@ function paintLife(context, time) {
 
 	const flash = time % 5300;
 	if (flash < 140) {
-		const [x, y] = [[276, 104], [12, 108], [312, 110]][Math.floor(time / 5300) % 3];
+		const [x, y] = [[24, 104], [12, 108], [6, 112]][Math.floor(time / 5300) % 3];
 		ellipse(context, x, y, 9, 9, '#ffffff80');
 		ellipse(context, x, y, 4, 4, '#ffffff');
 	}
 }
 
-//visitors walking along the aisle, seen on both sides of the stand
+//visitors walking along the aisle, seen beside the stand until they pass behind it
 function paintPassing(context, time) {
-	clipped(context, [[0, 0, 32, 140], [264, 0, 56, 113]], () => {
+	clipped(context, [[0, 0, 32, 140]], () => {
 		for (const [index, look] of visitorLooks.entries()) {
 			const dir = index % 2 ? 1 : -1,
 				way = (time * (0.016 + index * 0.0015) + index * 71) % 380 - 30;

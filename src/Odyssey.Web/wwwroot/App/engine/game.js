@@ -1049,7 +1049,7 @@ export class Game {
 		if (this.busy)
 			return;
 
-		const label = this.heldItem ? this.useLabel(this.heldItem, this.hover?.name) : this.hover && this.t(this.hover.name);
+		const label = this.heldItem ? this.useLabel(this.heldItem, this.hover?.name) : this.hover && this.t(this.hover.definition.label ?? this.hover.name);
 		if (label)
 			this.text.draw(context, label, logicalWidth / 2, logicalHeight - 13, { color: colors.label });
 	}

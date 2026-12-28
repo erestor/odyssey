@@ -1,5 +1,5 @@
-import { blend, fade, glow, rect, track } from '../engine/paint.js';
-import { paintShaded } from './view.js';
+import { blend, fade, glow, polygon, rect, track } from '../engine/paint.js';
+import { lettering, paintShaded } from './view.js';
 
 //shared parts of the Invex halls: the floor, the dome, the visitors and the exits at the sides
 export const hallFloor = 150;
@@ -22,6 +22,30 @@ export function sideExit(id, name, side, room, entry) {
 		walkTo: { x: left ? 10 : 310, y: 180, dir: left ? 'W' : 'E' },
 		exit: { room, entry }
 	};
+}
+
+//a sign that hangs from the roof and shows the way to the next stand, with an arrow to the right, or down under the lines
+export function paintWaySign(context, x, y, width, lines, face, edge, down = false) {
+	const height = lines.length * 10 + (down ? 13 : 5),
+		[tipX, tipY] = down ? [x + width / 2, y + height - 3] : [x + width - 4, y + height / 2];
+
+	for (const wire of [x + 5, x + width - 6])
+		rect(context, wire, 0, 1, y, '#3a3e48');
+
+	rect(context, x + 2, y + 2, width, height, fade('#101018', 0.35));
+	rect(context, x, y, width, height, edge);
+	paintShaded(context, [x + 1, y + 1, x + width - 1, y + 1, x + width - 1, y + height - 1, x + 1, y + height - 1], face, 8);
+	for (const [index, line] of lines.entries())
+		lettering(context, line, x + 4, y + 4 + index * 10, '#ffffff');
+
+	if (down) {
+		rect(context, tipX - 2, tipY - 8, 4, 4, '#f8e060');
+		polygon(context, [tipX - 6, tipY - 5, tipX + 6, tipY - 5, tipX, tipY + 1], '#f8e060');
+	}
+	else {
+		rect(context, tipX - 10, tipY - 2, 5, 4, '#f8e060');
+		polygon(context, [tipX - 6, tipY - 6, tipX, tipY, tipX - 6, tipY + 6], '#f8e060');
+	}
 }
 
 //the inside of Sigma's dome: ribs that run together far above the middle, rings across them, and skylights in every other field.

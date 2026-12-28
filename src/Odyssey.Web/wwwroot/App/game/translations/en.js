@@ -722,10 +722,13 @@ export default {
 
 	'invexMap.pressITellGirl': '"Press," I tell the girl at the gate. She waves me through. Macrospore is press now.',
 	'invexMap.pavilionSigma': 'Pavilion Sigma',
+	'invexMap.whatIsInSigma': 'Pavilion Sigma: the Score stand, history of computers',
 	'invexMap.scoreMagazineStandAndExhibition': 'The Score magazine stand and an exhibition on the history of computers.',
 	'invexMap.pavilion': 'Pavilion A',
+	'invexMap.whatIsInA': 'Pavilion A: virtual reality, Silicon Graphics',
 	'invexMap.virtualRealityAndSiliconGraphics': 'Virtual reality and Silicon Graphics.',
 	'invexMap.pavilionB': 'Pavilion B',
+	'invexMap.whatIsInB': 'Pavilion B: ESCOM',
 	'invexMap.escomWithPrizeDraw': 'ESCOM, with a prize draw.',
 	'invexMap.brno': 'Brno',
 

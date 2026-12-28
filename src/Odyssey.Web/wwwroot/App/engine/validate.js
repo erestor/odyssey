@@ -181,6 +181,7 @@ function staticTexts(definition) {
 		add(room.name);
 		(room.objects ?? []).forEach(object => {
 			add(object.name);
+			add(object.label);
 			add(object.pickUpText);
 		});
 	}

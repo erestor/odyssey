@@ -142,13 +142,13 @@ Built on the layout of the dropped Francouz's cave.
 - **Get:** addresses of Ludwig and Kleinert.
 
 ### Map of Invex
-Pavilions Sigma, A and B. Entrance to the fair is free for "the press".
+Pavilions Sigma, A and B; pointing at one names what is in it. Entrance to the fair is free for "the press".
 
 ### Sigma: *Score* stand
 - **When:** open in both acts.
 - **People:** stand keeper, who knows Irena's address; a big crowd of visitors.
 - **Scenery:** Sega consoles, PC with a CD drive, a pile of *Score* issues.
-- **Exits:** exhibition, map of Invex.
+- **Exits:** exhibition (a dark doorway on the right with the first glass case in it, under a sign), map of Invex.
 
 ### Sigma: history of computers (optional)
 Elaborate and interactive, but only milestones, from the 1970s until just after the time of the story. No effect on the game. Open in both acts.
@@ -161,7 +161,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **Objects:** disk stand, queue (joining it is hopeless).
 - **Get:** floppy disks, on expenses.
 - **Scenery:** monitor showing what the man sees.
-- **Exits:** Silicon Graphics stand (right), map of Invex (the bottom of the screen).
+- **Exits:** Silicon Graphics stand (right, where the edge of it is seen, with the teapot on its screen, under a sign), map of Invex (the bottom of the screen).
 
 ### A: Silicon Graphics stand
 - **People:** saleswoman.

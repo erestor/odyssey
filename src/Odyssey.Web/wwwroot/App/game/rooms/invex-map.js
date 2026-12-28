@@ -43,10 +43,10 @@ export default {
 			baseline: 1000,
 			draw: paintLife
 		},
-		pavilion('sigma', 'invexMap.pavilionSigma', [18, 20, 92, 68], 'invexMap.scoreMagazineStandAndExhibition', //The Score magazine stand and an exhibition on the history of computers.
+		pavilion('sigma', 'invexMap.pavilionSigma', 'invexMap.whatIsInSigma', [18, 20, 92, 68], 'invexMap.scoreMagazineStandAndExhibition', //The Score magazine stand and an exhibition on the history of computers.
 			{ room: 'invexScore', entry: 'map' }),
-		pavilion('a', 'invexMap.pavilion', [168, 20, 126, 70], 'invexMap.virtualRealityAndSiliconGraphics', { room: 'invexVr', entry: 'map' }), //Virtual reality and Silicon Graphics.
-		pavilion('b', 'invexMap.pavilionB', [150, 120, 92, 46], 'invexMap.escomWithPrizeDraw', { room: 'invexEscom', entry: 'map' }), //ESCOM, with a prize draw.
+		pavilion('a', 'invexMap.pavilion', 'invexMap.whatIsInA', [168, 20, 126, 70], 'invexMap.virtualRealityAndSiliconGraphics', { room: 'invexVr', entry: 'map' }), //Virtual reality and Silicon Graphics.
+		pavilion('b', 'invexMap.pavilionB', 'invexMap.whatIsInB', [150, 120, 92, 46], 'invexMap.escomWithPrizeDraw', { room: 'invexEscom', entry: 'map' }), //ESCOM, with a prize draw.
 		{
 			id: 'brno',
 			name: 'invexMap.brno',
@@ -60,10 +60,11 @@ export default {
 };
 
 //a pavilion takes up a rectangle of the map: left, top, width, height
-function pavilion(id, name, [x, y, width, height], description, exit) {
+function pavilion(id, name, label, [x, y, width, height], description, exit) {
 	return {
 		id,
 		name,
+		label,
 		x,
 		y,
 		width,

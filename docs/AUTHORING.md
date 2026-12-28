@@ -70,6 +70,7 @@ Objects are everything in a room that can be seen or used. An object with a `nam
 {
 	id: 'campfire',                        //needed by objects with an item and by useOn of items
 	name: 'beach.campfire',                //hover label; omit for scenery such as walk-behind layers
+	label: 'beach.campfireStillWarm',      //optional: a longer hover label, shown instead of the name while no item is held
 	x: 186, y: 148, width: 28, height: 22, //hit rectangle and picture position
 	polygon: [...],                        //hit area instead of the rectangle
 	side: 'left',                          //for an exit: also takes up this side of the room (left, right or bottom) where nothing else is

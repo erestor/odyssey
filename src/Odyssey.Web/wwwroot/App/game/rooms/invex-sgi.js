@@ -308,7 +308,7 @@ function paintMachine(context) {
 }
 
 //paints the ellipse of a solid with light from the upper left, from the darkest of the colours to the lightest, as a render of 1994 would
-function paintSolid(context, x, y, radiusX, radiusY, colors, within = null) {
+export function paintSolid(context, x, y, radiusX, radiusY, colors, within = null) {
 	for (let row = -Math.floor(radiusY); row <= radiusY; row++) {
 		for (let column = -Math.floor(radiusX); column <= radiusX; column++) {
 			const across = column / radiusX,
