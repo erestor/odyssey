@@ -20,6 +20,7 @@ import peterLee from './dialogs/peter-lee.js';
 import pirate from './dialogs/pirate.js';
 import quarrel from './dialogs/quarrel.js';
 import receptionist from './dialogs/receptionist.js';
+import saleswoman from './dialogs/saleswoman.js';
 import shadow from './dialogs/shadow.js';
 import taxi from './dialogs/taxi.js';
 import uvula from './dialogs/uvula.js';
@@ -146,6 +147,7 @@ export default {
 	idle,
 	dialogs: {
 		campbell,
+		saleswoman,
 		napoleon,
 		ted,
 		quarrel,

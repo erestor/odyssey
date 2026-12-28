@@ -302,7 +302,13 @@ export default {
 		look: g => g.say('saleswoman.saleswomanSheHasNeverSold'), //A saleswoman. She has never sold one of these, by the look of her.
 		interact: async g => {
 			faceMarinel(g, 'saleswoman');
-			await g.say('saleswoman', g.flag('copiedRender') ? 'saleswoman.sirAboutForms' : 'saleswoman.canIHelpYouSir'); //Sir! About the forms... | Can I help you, sir?
+			if (g.flag('copiedRender')) {
+				await g.say('saleswoman', 'saleswoman.sirAboutForms'); //Sir! About the forms...
+				return;
+			}
+
+			await g.say('saleswoman', 'saleswoman.canIHelpYouSir'); //Can I help you, sir?
+			await g.dialog('saleswoman');
 		}
 	},
 	host: {

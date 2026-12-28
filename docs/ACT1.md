@@ -152,8 +152,8 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   5. In pavilion A, get floppy disks on expenses, sit down at the Silicon Graphics supercomputer and browse the pictures, among them a
      showcase 3D render of a heroine. The floppy disk from the house will not do: it is almost full of the previous agent's files, which Marinel
      will not delete, as they might be evidence. A review still fits, the render does not.
-  6. A saleswoman asks whether Marinel wants to buy it. Say yes. She is stunned, since nobody has ever wanted the million-dollar machine, and he
-     copies the picture to a disk.
+  6. The picture is for customers only, as the saleswoman says when asked. When Marinel tries to copy it, she asks whether he wants to buy the
+     computer. Say yes. She is stunned, since nobody has ever wanted the million-dollar machine, and he copies the picture to a disk.
   7. She recovers and Marinel flees. On the way the disk brushes against a magnet, which he does not notice.
   8. Give Dolphine the disk. He expects the woman, but the corrupted data has turned into an SVGA dungeon game that credits him as the author
      everywhere. Even better: he forgets the woman at once.

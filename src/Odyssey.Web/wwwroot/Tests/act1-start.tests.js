@@ -379,11 +379,17 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('sgi');
 			await w.look('render');
 			expect(w.said).toEqual(['invexSgi.picturesOneAfterAnother']);
-			await w.interact('saleswoman');
-			expect(w.said).toEqual(['saleswoman.canIHelpYouSir']);
+			await w.answer('saleswoman.howMuchDoesItCost', 'saleswoman.imJustLooking').interact('saleswoman');
+			expect(w.choices[0]).toEqual(['saleswoman.howMuchDoesItCost', 'saleswoman.howManyHaveYouSold', 'saleswoman.imJustLooking']);
+			expect(w.choices[1]).toEqual(['saleswoman.howManyHaveYouSold', 'saleswoman.imJustLooking']);
 			await w.interact('supercomputer');
 			await w.look('render');
 			expect(w.said).toEqual(['invexSgi.renderOfHeroineAllBrno']);
+
+			//the picture asks for a customer, and that question stays
+			await w.answer('saleswoman.canICopyThatPicture', 'saleswoman.imJustLooking').interact('saleswoman');
+			expect(w.said).toContain('saleswoman.customersOnlySir');
+			expect(w.choices[1]).toContain('saleswoman.canICopyThatPicture');
 
 			await w.answer('invexSgi.yes').use('floppies', 'supercomputer');
 			await w.interact('sgi');
