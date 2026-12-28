@@ -4,6 +4,7 @@ Everything that makes up the story lives in `src/Odyssey.Web/wwwroot/App/game`. 
 and anything that happens in the game is an `async` script that receives the script api as `g`.
 
 All coordinates are logical pixels: the screen is 320x200, rooms may be wider (or taller) and scroll.
+A wide room starts to scroll when the player comes near a side of the screen, and goes on until he is near the other one.
 Polygons are flat coordinate lists `[x1, y1, x2, y2, ...]`.
 
 References between content (rooms, entries, items, object ids, dialog nodes) are checked by `engine/validate.js`.

@@ -23,7 +23,9 @@ export const timing = {
 	maxFrame: 250,
 	fade: 800,
 	cameraSpeed: 160,
-	cameraMargin: 100,
+	//how near to a side of the screen the player starts a scroll, and how far from the other side it leaves him
+	cameraMargin: 80,
+	cameraTrail: 110,
 	pickup: 1000,
 	chatterLine: 400,
 	chatterTopic: 4000,

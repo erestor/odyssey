@@ -1,4 +1,4 @@
-import { availableOptions, choiceOrder, findCombination, nextIdleAction, resolveInteraction, textShift } from '../App/engine/rules.js';
+import { availableOptions, choiceOrder, findCombination, moveCamera, nextIdleAction, resolveInteraction, textShift } from '../App/engine/rules.js';
 
 describe('rules', () => {
 	const look = () => {},
@@ -73,6 +73,31 @@ describe('rules', () => {
 	it('nextIdleAction starts over when all are done, but not with the last one', () => {
 		expect(nextIdleAction(['a', 'b'], ['b', 'a'], () => 0)).toEqual(['a', 'b']);
 		expect(nextIdleAction(['a'], ['a'], () => 0)).toEqual(['a']);
+	});
+
+	it('moveCamera stands still while the player is away from the sides of the screen', () => {
+		for (const playerX of [180, 260, 340])
+			expect(moveCamera({ x: 100, scroll: 0 }, playerX, 640, 5)).toEqual({ x: 100, scroll: 0 });
+	});
+
+	it('moveCamera scrolls until the player is near the other side', () => {
+		const scrolled = (camera, playerX) => {
+			camera = moveCamera(camera, playerX, 640, 5);
+			expect(camera.scroll).not.toBe(0);
+			while (camera.scroll)
+				camera = moveCamera(camera, playerX, 640, 5);
+
+			return camera.x;
+		};
+
+		expect(scrolled({ x: 0, scroll: 0 }, 250)).toBe(140);
+		expect(scrolled({ x: 320, scroll: 0 }, 390)).toBe(180);
+	});
+
+	it('moveCamera stops at the ends of the room', () => {
+		expect(moveCamera({ x: 318, scroll: 1 }, 600, 640, 5)).toEqual({ x: 320, scroll: 0 });
+		expect(moveCamera({ x: 2, scroll: -1 }, 40, 640, 5)).toEqual({ x: 0, scroll: 0 });
+		expect(moveCamera({ x: 0, scroll: 0 }, 310, 320, 5)).toEqual({ x: 0, scroll: 0 });
 	});
 
 	it('textShift leaves a text that covers nothing where it is', () => {

@@ -1,4 +1,6 @@
 //rules of the interface that do not need a screen, kept apart from game.js so they can be tested
+import { clamp } from './canvas.js';
+import { logicalWidth, timing } from './config.js';
 
 //decides what happens when the player uses a verb ('look', 'interact' or 'useItem' with item) on a target.
 //returns { script }, { pickUp: item }, { exit } or { reply } naming the list of default messages to pick from.
@@ -71,4 +73,22 @@ export function textShift(box, others) {
 		above = free(box.y, true);
 
 	return (above >= 0 ? above : free(box.y, false)) - box.y;
+}
+
+//one step of the camera of a wide room: a scroll starts when the player comes near a side of the screen and goes on until he is near the
+//other one, so that most of the screen lies ahead of him. scroll is -1 or 1 while the camera moves to the left or right, otherwise 0.
+export function moveCamera({ x, scroll }, playerX, roomWidth, step) {
+	const { cameraMargin, cameraTrail } = timing;
+	if (playerX - x < cameraMargin)
+		scroll = -1;
+	else if (playerX - x > logicalWidth - cameraMargin)
+		scroll = 1;
+
+	if (!scroll)
+		return { x, scroll };
+
+	const target = clamp(playerX - (scroll < 0 ? logicalWidth - cameraTrail : cameraTrail), 0, Math.max(0, roomWidth - logicalWidth)),
+		next = x + clamp(target - x, -step, step);
+
+	return { x: next, scroll: next === target ? 0 : scroll };
 }

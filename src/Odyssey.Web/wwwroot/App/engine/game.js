@@ -11,7 +11,7 @@ import { IdleAction } from './idle.js';
 import { Input } from './input.js';
 import { MusicPlayer } from './music.js';
 import { Room } from './room.js';
-import { availableOptions, choiceOrder, findCombination, nextIdleAction, resolveInteraction, textShift } from './rules.js';
+import { availableOptions, choiceOrder, findCombination, moveCamera, nextIdleAction, resolveInteraction, textShift } from './rules.js';
 import { SoundPlayer } from './sound.js';
 import { GameState } from './state.js';
 import { Storage } from './storage.js';
@@ -76,6 +76,7 @@ export class Game {
 		this.pickups = [];
 		this.hover = null;
 		this.cameraX = 0;
+		this.cameraScroll = 0;
 		this.time = 0;
 		this.fade = { level: 0, target: 0, resolve: null };
 		this._renderScale = 0;
@@ -815,22 +816,18 @@ export class Game {
 	}
 
 	_updateCamera(dt, snap = false) {
-		const maxX = Math.max(0, this.room.width - logicalWidth),
+		const { width } = this.room,
 			playerX = this.player.x;
 
 		if (snap) {
-			this.cameraX = clamp(playerX - logicalWidth / 2, 0, maxX);
+			this.cameraX = clamp(playerX - logicalWidth / 2, 0, Math.max(0, width - logicalWidth));
+			this.cameraScroll = 0;
 			return;
 		}
 
-		let target = this.cameraX;
-		if (playerX - target < timing.cameraMargin)
-			target = playerX - timing.cameraMargin;
-		else if (playerX - target > logicalWidth - timing.cameraMargin)
-			target = playerX - logicalWidth + timing.cameraMargin;
-
-		const step = timing.cameraSpeed * dt / 1000;
-		this.cameraX = clamp(this.cameraX + clamp(clamp(target, 0, maxX) - this.cameraX, -step, step), 0, maxX);
+		const camera = moveCamera({ x: this.cameraX, scroll: this.cameraScroll }, playerX, width, timing.cameraSpeed * dt / 1000);
+		this.cameraX = camera.x;
+		this.cameraScroll = camera.scroll;
 	}
 
 	_fadeTo(level) {
