@@ -2710,7 +2710,6 @@ export default {
 	'professor.no': 'No.',
 
 	'guard.guardAwakeUnfortunately': 'The guard. Awake, unfortunately.',
-	'guard.moveAlongThisIsPrivate': 'Move along. This is a private camp.',
 
 	'dundy.dundyTiedUpAndReading': 'Dundy, tied up and reading by a lamp. He doesn\'t look in a hurry.',
 
@@ -2793,7 +2792,6 @@ export default {
 	'camp.pit': 'Pit',
 	'camp.jaguarTrapGuardForgotAbout': 'A jaguar trap. The guard forgot about it. Now he remembers.',
 	'camp.getMeOutOfHere': 'Get me out of here!',
-	'camp.heyNobodyGoesNearPrisoner': 'Hey! Nobody goes near the prisoner.',
 	'camp.ohHelloHaveYouCome': 'Oh, hello. Have you come to rescue me? Splendid. One moment, I\'ll finish the chapter.',
 	'camp.youreTiedUp': 'You\'re tied up.',
 	'camp.yesItMakesTurningPages': 'Yes, it makes turning the pages a nuisance.',

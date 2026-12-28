@@ -3,7 +3,7 @@ import { deliverLetter, endDream, watchingSea } from './elba.js';
 import { board, buyTicket } from './rooms/airport.js';
 import { drinks, drunk, payBill } from './rooms/bar.js';
 import { giveInvitation } from './rooms/bob-inside.js';
-import { cutFree, takeApart, talkToDundy } from './rooms/camp.js';
+import { cutFree, stayHidden, takeApart, talkToDundy } from './rooms/camp.js';
 import { brawlPoses, gasGang, raisesTruncheon, smokerCostume, swingsTruncheon, tosserCostume } from './rooms/cejl.js';
 import { giveCassette, giveFilm, rebuildReceiver } from './rooms/fuk-inside.js';
 import * as poses from './poses.js';
@@ -754,7 +754,7 @@ export default {
 			hat: guardGear
 		},
 		look: g => g.say('guard.guardAwakeUnfortunately'), //The guard. Awake, unfortunately.
-		interact: g => g.say('guard', 'guard.moveAlongThisIsPrivate') //Move along. This is a private camp.
+		interact: stayHidden
 	},
 	dundy: {
 		name: 'actors.dundy',

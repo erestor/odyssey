@@ -1,5 +1,5 @@
 import { createCanvas } from '../../engine/canvas.js';
-import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { jungleExit, paintEarth, paintForest, paintLeaf, paintTufts } from '../brazil.js';
 import { guardGear } from '../hats.js';
 import { moment } from '../moments.js';
@@ -8,7 +8,7 @@ import { paintShaded } from '../view.js';
 import { ink, paintFlames, paintSmoke, reed } from './village.js';
 
 //the terrorist camp: bullets thrown from a hiding place into the bush at the back send the guard all the way there to look, and he falls
-//into his own jaguar trap.
+//into his own jaguar trap. Until then Marinel does not leave the big leaves in the corner.
 //Dundy sits tied up and unguarded in the lit hut, reading by a lamp, and the bayonet of the launcher cuts him free.
 const guarded = g => !g.flag('guardInPit'),
 	//the far edge of the clearing
@@ -17,6 +17,10 @@ const guarded = g => !g.flag('guardInPit'),
 	//the bush at the back of the camp, and the trap in front of it
 	bushAt = [188, 110],
 	trapAt = [186, 127],
+	//behind the big leaves in the corner, where the guard cannot see him
+	hiding = [42, 198],
+	//the left and the right side of the open door of the lit hut
+	litDoor = [228, 268],
 	night = ['#10241c', '#1c3c28', '#34603c'],
 	bush = {
 		name: 'camp.bush',
@@ -54,8 +58,9 @@ export default {
 	scaling: { top: 137, topScale: 0.8, bottom: 199, bottomScale: 1.05 },
 	background: paintBackground,
 	entries: {
-		map: { x: 30, y: 182, dir: 'E' }
+		map: { x: hiding[0], y: hiding[1], dir: 'E' }
 	},
+	stay: g => guarded(g) ? stayHidden : null,
 	onEnter: g => {
 		shotAt = -Infinity;
 		fallAt = Infinity;
@@ -125,9 +130,7 @@ export default {
 			...bush,
 			id: 'bush',
 			visible: guarded,
-			//behind the big leaves in the corner, where the guard cannot see him
-			walkTo: { x: 42, y: 198, dir: 'E' },
-			interact: g => g.say('camp.itsRightOutInOpen'), //It's right out in the open. The guard would see me.
+			interact: stayHidden,
 			useItem: {
 				loadedLauncher: throwBullets,
 				launcher: g => g.say('camp.launcherIsEmpty') //The launcher is empty.
@@ -157,9 +160,13 @@ export default {
 	]
 };
 
+export async function stayHidden(g) {
+	await g.say('camp.itsRightOutInOpen'); //It's right out in the open. The guard would see me.
+}
+
 export async function talkToDundy(g) {
 	if (guarded(g)) {
-		await g.say('guard', 'camp.heyNobodyGoesNearPrisoner'); //Hey! Nobody goes near the prisoner.
+		await stayHidden(g);
 		return;
 	}
 
@@ -171,7 +178,7 @@ export async function talkToDundy(g) {
 //the launcher comes apart for the bayonet
 export async function takeApart(g) {
 	if (guarded(g)) {
-		await g.say('guard', 'camp.heyNobodyGoesNearPrisoner'); //Hey! Nobody goes near the prisoner.
+		await stayHidden(g);
 		return;
 	}
 
@@ -209,6 +216,8 @@ export async function cutFree(g) {
 async function throwBullets(g) {
 	const guard = g.actor('guard');
 	await g.cutscene(async () => {
+		await g.walk(...hiding);
+		g.face('E');
 		await g.say('camp.behindTheseLeavesHeCant'); //Behind these leaves he can't see me.
 		g.pose('aiming');
 		await g.wait(700);
@@ -260,7 +269,7 @@ function paintBackground(context, width, height) {
 	paintTufts(scene, random, width, 80, () => far + 1 + random() * 12);
 	paintHut(scene, 52, 148, 27, 1);
 	paintHut(scene, 118, 148, 27, -1);
-	paintHut(scene, 250, 154, 35, -1);
+	paintHut(scene, 250, 154, 38, -1);
 	paintBelongings(scene);
 	scene.globalCompositeOperation = 'source-atop';
 	rect(scene, 0, 0, width, height, '#1c144878');
@@ -412,18 +421,20 @@ function paintBelongings(context) {
 	}
 }
 
-//the third hut is open at the front: a lamp, a chair and the books Dundy never travels without
+//the door of the third hut stands wide open: a lamp, a chair and the books Dundy never travels without
 function paintLitHut(context) {
-	rect(context, 220, 113, 60, 42, '#3c2818');
-	blend(context, 222, 115, 56, 39, ['#6c3c20', '#8c5428', '#7c4824'], 12);
-	glow(context, 234, 126, 54, 38, '#f8b450', 1, 16);
-	glow(context, 234, 126, 18, 15, '#fff0b0', 0.8, 12);
-	for (let x = 222; x < 278; x += 4)
-		rect(context, x, 115, 1, 36, fade('#4c2810', 0.4));
-	paintShaded(context, [222, 154, 226, 149, 274, 149, 278, 154], ['#d49c58', '#a06c38'], 6);
-	rect(context, 222, 115, 56, 2, fade('#2c180c', 0.5));
-	rect(context, 221, 115, 1, 39, fade('#f8c070', 0.5));
-	rect(context, 278, 115, 1, 39, fade('#f8c070', 0.25));
+	const [left, right] = litDoor;
+
+	//the room behind the door: the back wall, the two side walls and the floor
+	rect(context, left, 115, right - left, 40, '#5c3418');
+	blend(context, left + 4, 115, right - left - 8, 31, ['#6c3c20', '#8c5428', '#7c4824'], 12);
+	for (let x = left + 7; x < right - 4; x += 4)
+		rect(context, x, 115, 1, 31, fade('#4c2810', 0.4));
+	paintShaded(context, [left, 155, left + 4, 146, right - 4, 146, right, 155], ['#a06c38', '#d49c58'], 6);
+	clipped(context, [[left, 115, right - left, 40]], () => {
+		glow(context, 234, 126, 54, 38, '#f8b450', 1, 16);
+		glow(context, 234, 126, 18, 15, '#fff0b0', 0.8, 12);
+	});
 
 	//the lamp
 	rect(context, 234, 113, 1, 7, ink);
@@ -434,11 +445,11 @@ function paintLitHut(context) {
 
 	//guides to all the countries he has been rescued from
 	for (const y of [125, 137]) {
-		for (const [index, color] of ['#b03c34', '#3c6c94', '#e0c060', '#4c7c44', '#8c4c7c', '#e8dcc0'].entries()) {
+		for (const [index, color] of ['#b03c34', '#3c6c94', '#e0c060'].entries()) {
 			const tall = 6 + index * 5 % 4;
-			rect(context, 262 + index * 2 + (index > 3 ? 1 : 0), y - tall, 2, tall, color);
+			rect(context, 262 + index * 2, y - tall, 2, tall, color);
 		}
-		rect(context, 261, y, 16, 2, '#5c3c1c');
+		rect(context, 261, y, right - 261, 2, '#5c3c1c');
 	}
 
 	//the chair he is tied to
@@ -448,16 +459,49 @@ function paintLitHut(context) {
 		rect(context, 241, y, 18, 2, '#7c5428');
 	rect(context, 240, 144, 20, 3, '#7c5428');
 
-	//its light falls out of the hut, and catches the crates beside it
+	paintOpenDoor(context);
+
+	//its light falls out of the door, and catches the crates beside it
 	context.save();
 	context.beginPath();
-	for (const [x, y] of [[220, 155], [280, 155], [306, 186], [194, 186]])
+	for (const [x, y] of [[left, 155], [right, 155], [right + 24, 186], [left - 24, 186]])
 		context.lineTo(x, y);
 	context.clip();
 	glow(context, 250, 153, 66, 36, '#f8b450', 0.75, 16);
 	context.restore();
 	for (const [x, y, tall] of [[288, 146, 13], [292, 134, 12]])
 		rect(context, x + 1, y + 1, 1, tall - 2, fade('#f8b450', 0.35));
+}
+
+//the frame of the door, the light that gets out between the canes beside it, and the door itself, swung out to the left
+function paintOpenDoor(context) {
+	const [left, right] = litDoor;
+	for (const x of [212, 215, 218, 221, 224, 272, 275, 278, 281, 284]) {
+		const near = 1 - Math.max(left - x, x - right) / 24;
+		rect(context, x, 119, 2, 34, fade('#c88848', near * 0.4));
+		rect(context, x + 2, 121, 1, 31, fade('#f8b450', near * near * 0.6));
+	}
+
+	for (const [x, lit] of [[left - 2, 1], [right, 0]]) {
+		rect(context, x, 113, 2, 42, '#4c3018');
+		rect(context, x + lit, 116, 1, 39, '#c08440');
+	}
+	rect(context, left - 2, 113, right - left + 4, 3, '#4c3018');
+	rect(context, left, 115, right - left, 1, '#a06c34');
+
+	const hinge = left - 2,
+		wide = 8;
+
+	for (let column = 0; column < wide; column++) {
+		const x = hinge - 1 - column,
+			top = 116 + Math.round(column * 0.1),
+			foot = 154 + Math.round(column * 0.5);
+
+		rect(context, x, top, 1, foot - top, column % 3 === 2 ? '#4c3018' : ['#a87440', '#94643c', '#805434'][Math.floor(column / 3)]);
+		for (const part of [0.15, 0.8])
+			rect(context, x, Math.round(top + (foot - top) * part), 1, 2, '#5c3c1c');
+	}
+	rect(context, hinge - wide - 1, 117, 1, 42, ink);
 }
 
 //what hides whoever looks on: leaves and lianas close by, already black against the sky
@@ -629,11 +673,11 @@ function paintBullets(context, time) {
 	}
 }
 
-//something is always rustling in it, and more so under fire
+//it is still until the bullets hit it
 function paintBush(context, time) {
 	const hit = time - shotAt - flight,
 		shaken = hit >= 0 && hit < (bullets - 1) * bulletPause + shaking,
-		rustle = shaken ? Math.floor(time / 50) % 3 - 1 : time % 3900 < 500 ? Math.floor(time / 70) % 2 : 0,
+		rustle = shaken ? Math.floor(time / 50) % 3 - 1 : 0,
 		random = seeded(12),
 		[x, y] = [bushAt[0] + rustle, bushAt[1]];
 

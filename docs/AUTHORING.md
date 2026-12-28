@@ -51,6 +51,7 @@ export default {
 	onEnter: async (g, { firstVisit, entry, from }) => {},   //from is the room the player came from
 	onLeave: async g => {},
 	onUpdate: g => {},                                      //every step while no script runs, for actors who react to the player
+	stay: g => g.flag('watched') ? g => g.say('...') : null,   //while it gives a script the player does not walk, see below
 	chatter: g => [[['kleinert', '...'], ['urbanek', '...']], ...],   //talk among the actors while the player is free, a null actor for a narrated line; null for none
 	objects: [...]
 };
@@ -58,6 +59,9 @@ export default {
 
 The `chatter` goes on while the player looks at something. Any other script stops it, and the line it cut comes again afterwards. When a script
 changes what `chatter` returns, the new conversation starts from its beginning.
+
+While `stay` returns a script, the player stays where he is: a click on the floor runs that script instead, and the handlers of objects and actors
+run without walking to them. Only an exit still makes him walk. The terrorist camp (`camp.js`) keeps him hidden this way while the guard is up.
 
 Actors walk at one speed across the floor, so on the screen they are slower towards the camera and away from it than sideways, and the slower the
 farther away they are. `scaling` may have a `depth`: how many pixels across the floor one pixel down the screen is for an actor at scale 1. It is

@@ -580,24 +580,31 @@ export class Game {
 		}
 		else if (target)
 			this._interact(target, this.heldItem ? 'useItem' : 'interact', point);
-		else if (!this.room.isMap)
-			this.walkActor(this.player, point);
+		else if (!this.room.isMap) {
+			const stay = this.room.definition.stay?.(this.api);
+			if (stay)
+				this.run(stay);
+			else
+				this.walkActor(this.player, point);
+		}
 	}
 
-	//walks the player to the target (except when just looking, on a map or when its walkTo is false) and runs the matching handler of its
-	//definition, which also gets the clicked point
+	//walks the player to the target (except when just looking, on a map, when its walkTo is false or while the room makes him stay) and runs
+	//the matching handler of its definition, which also gets the clicked point
 	async _interact(target, verb, point) {
 		const player = this.player,
 			definition = target.definition,
 			item = this.heldItem,
-			partner = verb === 'look' ? null : target.actor;
+			//he may still leave the room
+			stays = !definition.exit && !!this.room.definition.stay?.(this.api),
+			partner = verb === 'look' || stays ? null : target.actor;
 
 		if (verb === 'useItem')
 			this.heldItem = null;
 
 		if (verb === 'look')
 			player.face(target.point);
-		else if (!this.room.isMap && definition.walkTo !== false) {
+		else if (!this.room.isMap && definition.walkTo !== false && !stays) {
 			const arrived = await this.walkActor(player, this._walkDestination(target, point));
 			if (!arrived)
 				return;

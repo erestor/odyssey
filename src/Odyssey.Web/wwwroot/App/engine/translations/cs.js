@@ -36,7 +36,7 @@ export default {
 	'engine.turnDevice': 'Otoč zařízení na šířku, obraz bude větší.',
 
 	'engine.nothingSpecial': 'Nic zvláštního.',
-	'engine.justWhatItLooksLike': 'Je to přesně to, co to je.',
+	'engine.justWhatItLooksLike': 'Je to přesně to, na co to vypadá.',
 	'engine.interestingNotReally': 'Hmm. Zajímavé. Vlastně ne.',
 	'engine.cantDoAnything': 'S tím nic udělat nemůžu.',
 	'engine.wontWork': 'To nepůjde.',

@@ -424,8 +424,13 @@ describe('Act 1 walkthrough', () => {
 			expect(w.said).toContain('river.neverStartWhatYouCant');
 			await w.interact('follow');
 			expect(w.room.id).toBe('camp');
-			await w.interact('litHut');
-			expect(w.said).toEqual(['camp.heyNobodyGoesNearPrisoner']);
+			for (const target of ['litHut', 'dundy', 'guard', 'bush']) {
+				await w.interact(target);
+				expect(w.said).toEqual(['camp.itsRightOutInOpen']);
+			}
+			await w.walk(200, 170);
+			expect(w.said).toEqual(['camp.itsRightOutInOpen']);
+			expect(w.player.x).toBe(42);
 
 			await w.interact('map');
 			await w.interact('village');
@@ -453,6 +458,8 @@ describe('Act 1 walkthrough', () => {
 			await w.combine('magazine', 'launcher');
 			await w.use('loadedLauncher', 'bush');
 			expect(w.flag('guardInPit')).toBeTrue();
+			await w.walk(200, 170);
+			expect(w.player.x).toBe(200);
 			await w.use('launcher', 'dundy');
 			expect(w.has('bayonet')).toBeTrue();
 			expect(w.has('launcher')).toBeTrue();
@@ -546,7 +553,7 @@ describe('Act 1 walkthrough', () => {
 			await w.use('rareWood', 'engineer');
 			await w.goTo('camp', 'map');
 			await w.use('launcher', 'dundy');
-			expect(w.said).toEqual(['camp.heyNobodyGoesNearPrisoner']);
+			expect(w.said).toEqual(['camp.itsRightOutInOpen']);
 			expect(w.has('bayonet')).toBeFalse();
 			expect(w.flag('dundyFree')).toBeFalsy();
 		});

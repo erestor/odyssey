@@ -323,6 +323,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 ### Terrorist camp
 - **People:** guard, sleeping terrorists, Dundy reading by a lamp.
 - **Objects:** three huts (one lit), bush, pit (a jaguar trap). The ropes are cut by using the bayonet on Dundy.
+- **Hiding:** until the guard is in the pit, Marinel stays behind the big leaves in the corner and can only look, throw the bullets or leave.
 - **Get:** bayonet (take the launcher apart).
 
 ## Act 2: Prague

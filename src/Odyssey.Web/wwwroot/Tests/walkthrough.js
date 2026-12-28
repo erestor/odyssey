@@ -85,6 +85,14 @@ export class Walkthrough {
 		return this._act('useItem', targetId, item);
 	}
 
+	//a click on the floor, where the player walks unless the room makes him stay
+	walk(x, y) {
+		return this._perform(() => {
+			const stay = this.room.definition.stay?.(this.api);
+			return stay ? stay(this.api) : this.walkActor(this.player, { x, y });
+		});
+	}
+
 	lookAtItem(item) {
 		return this._perform(() => {
 			this._checkHas(item);
