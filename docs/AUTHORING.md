@@ -244,6 +244,7 @@ export default {
 
 Register dialogs under `dialogs` in `index.js` and start one from a script with `await g.dialog('hermit')`.
 Option ids must be unique within a dialog, because the progress of `once` options is saved by id.
+Small talk is asked `once`. A question stays only while its answer helps to solve a puzzle, so that the player can hear the hint again.
 
 ## Idle actions (`idle.js`)
 

@@ -31,6 +31,7 @@ export default {
 				{
 					id: 'more',
 					text: 'barman.oneMoreForHim', //One more for him?
+					once: true,
 					when: drunk,
 					run: g => g.say('barman', 'barman.thatWasLastBottleNobody') //That was the last bottle. Nobody has ever got to the end of the shelf before.
 				},

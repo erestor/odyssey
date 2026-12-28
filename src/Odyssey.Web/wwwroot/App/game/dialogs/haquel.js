@@ -14,12 +14,14 @@ export default {
 				{
 					id: 'hello',
 					text: 'haquel.hello', //Hello?
+					once: true,
 					when: g => !talks(g),
 					run: g => g.say('haquel', 'haquel.theresNobodyHere') //There's nobody here.
 				},
 				{
 					id: 'leaves',
 					text: 'haquel.nicePileOfLeaves', //Nice pile of leaves.
+					once: true,
 					when: g => !talks(g),
 					run: g => g.say('haquel', 'haquel.theresNobodyHereGoAway') //There's nobody here. Go away.
 				},

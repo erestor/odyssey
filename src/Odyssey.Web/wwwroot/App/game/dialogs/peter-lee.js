@@ -9,6 +9,7 @@ export default {
 				{
 					id: 'olda',
 					text: 'peterLee.whereDoesMrOldaLive', //Where does Mr. Olda live?
+					once: true,
 					run: g => g.say('peterLee', 'peterLee.oldaNeverHeardOfHim') //Olda? Never heard of him. He's my boss. Never heard of him.
 				},
 				{

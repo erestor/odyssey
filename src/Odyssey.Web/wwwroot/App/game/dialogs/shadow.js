@@ -35,6 +35,7 @@ export default {
 				{
 					id: 'liar',
 					text: 'shadow.charvatskaWasGrandmotherWithTea', //Charvatská was a grandmother with tea.
+					once: true,
 					when: g => g.flag('shadowLied') && g.flag('visitedCharvatska') && stage(g) === 'confirmed',
 					run: g => g.say('shadow', 'shadow.wasTeaGoodAtLeast') //Was the tea good, at least?
 				},

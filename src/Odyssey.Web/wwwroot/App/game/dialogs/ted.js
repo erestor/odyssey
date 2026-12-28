@@ -9,6 +9,7 @@ export default {
 				{
 					id: 'excalibur',
 					text: 'ted.idLikeToAskYou', //I'd like to ask you about Excalibur.
+					once: true,
 					run: g => g.say('ted', ['ted.excaliburNapoleonNeverHeard', 'ted.ofEitherOfThem']) //Excalibur? Napoleon? Never heard of him. | Of either of them.
 				},
 				{
