@@ -10,7 +10,7 @@ const ink = '#2c2420',
 	//where the masks hang; the dolphin a little apart
 	hooks = { cat: 199, devil: 225, pig: 251, dolphin: 286 };
 
-//the shop on the Street: groceries, batteries, and carnival masks; the dolphin mask costs Haquel's cash
+//the shop on Minská: groceries, batteries, and carnival masks; the dolphin mask costs Haquel's cash
 export default {
 	name: 'rooms.shop',
 	music: 'indoors',

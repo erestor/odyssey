@@ -1,8 +1,9 @@
 import { getGlyph } from '../../engine/font.js';
 import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
-import { hotlineBooth, paintBoothBox, paintPuddles, rain, sideExit } from '../brno.js';
+import { hotlineBooth, paintBoothBox, paintPuddles, rainOver, sideExit } from '../brno.js';
 import { paintPerson } from '../people.js';
 import { buyPaper, lookUpPirate, pawnPistol, pawnshop, phone } from '../pirate.js';
+import { isRentalOpen, paintBicycle, paintBoy, paintClosedNote, paintRental, paintRentalLife } from '../rental.js';
 import {
 	area, boxFaces, camera, lettering, outline, paintBox, paintDuskCloud, paintInFront, paintOn, paintShaded, paintShadows, partPainter, passers,
 	plane, shadeOn
@@ -10,35 +11,77 @@ import {
 
 //the passers-by who walk along the pavement now and then: speed in pixels per millisecond, the time of one round and when it starts
 const walkers = [
-		{ speed: 0.052, period: 16000, offset: 0, dir: 1, coat: '#6a4a3a', top: 'coat', hat: '#2a2a2a' },
-		{ speed: 0.046, period: 23000, offset: 7000, dir: -1, coat: '#3a5a4a', top: 'jacket', hat: '#8a6a3a' },
-		{ speed: 0.058, period: 31000, offset: 15000, dir: 1, coat: '#7a3a4a', top: 'coat', build: 'woman', cut: 'bob', skirt: true, hat: '#c8c0b0' }
+		{ speed: 0.052, period: 34000, offset: 6000, dir: 1, coat: '#6a4a3a', top: 'coat', hat: '#2a2a2a' },
+		{ speed: 0.046, period: 47000, offset: 7000, dir: -1, coat: '#3a5a4a', top: 'jacket', hat: '#8a6a3a' },
+		{ speed: 0.058, period: 61000, offset: 31000, dir: 1, coat: '#7a3a4a', top: 'coat', build: 'woman', cut: 'bob', skirt: true, hat: '#c8c0b0' },
+		{ speed: 0.045, period: 73000, offset: 51000, dir: -1, coat: '#8c4c3c', hair: '#c8a050', basket: '#d8c040' }
 	],
+	roomWidth = 640,
+	bend = 320, //how far from the left side of the room the part of the street with the shop and the pawnshop starts
 	//The row of shop fronts is seen from the pavement at a light angle, from little above the height of a man: the camera looks a little
 	//to the right, so the cornices, the signs, the rows of windows and of the paving and the kerb run away gently to one point far off
 	//the right edge, towards the corner with Shadow's house, and what stands on the pavement shows its left side.
-	view = camera([100, 112], 58, 294, 0.315),
+	//At its left end the street bends: the wing with the Video-Boss rental runs away to the left, seen by the same camera turned to the left.
+	turns = [0.315, 0.25],
+	view = camera([bend + 100, 112], 58, 294, turns[0]),
+	wing = camera([bend + 100, 112], 58, 294, -turns[1]),
 	wall = 310, //how far away the fronts stand
-	kerb = 168,
+	wingWall = 253.2, //and how far those of the wing, whose near end is so far to the right
+	wingEnd = -179.6,
+	//the roofs: from the eaves, which jut out over the pavement, up to the ridge, so high over the walls and so far behind the fronts
+	ridge = 32,
+	ridgeBack = 36,
+	eavesOut = 4,
+	kerbOut = 142, //and how far out of them the kerb is
 	tall = 150, //the height of the first house
 	houses = [
-		{ from: -10, to: 88, top: 1, lit: '#f8c888', wall: '#e4b070', shade: '#bc8c66', trim: '#f8e8c4', windows: 5, gable: true },
-		{ from: 88, to: 158, top: 0.93, lit: '#bcd094', wall: '#94ac80', shade: '#788c74', trim: '#e8e8cc', windows: 3 },
-		{ from: 158, to: 224, top: 1.06, lit: '#f8aa88', wall: '#d48a76', shade: '#a8706c', trim: '#f4dcc4', windows: 3 },
-		{ from: 224, to: 262, top: 0.96, lit: '#ccc4cc', wall: '#a0a2b8', shade: '#82869c', trim: '#e8e4e4', windows: 2 }
+		{ from: -430, to: -268, top: 1, lit: '#e8a888', wall: '#c88468', shade: '#9c6458', trim: '#f0dcc4', windows: 6, chimneys: [-318] },
+		{ from: -268, to: -190, top: 0.92, lit: '#d4d8b0', wall: '#b4bc9c', shade: '#8c947c', trim: '#ececd4', windows: 3, chimneys: [-206] },
+		{ from: -190, to: -10, top: 0.94, lit: '#f4e4b4', wall: '#dcc898', shade: '#b09c78', trim: '#f8ecd0', windows: 6, ground: 0.68, floors: 1,
+			dormers: [-167, -107, -47], chimneys: [-128] },
+		{ from: -10, to: 88, top: 0.98, lit: '#f8c888', wall: '#e4b070', shade: '#bc8c66', trim: '#f8e8c4', windows: 5, gable: true, chimneys: [76] },
+		{ from: 88, to: 158, top: 0.92, lit: '#bcd094', wall: '#94ac80', shade: '#788c74', trim: '#e8e8cc', windows: 3 },
+		{ from: 158, to: 224, top: 1.04, lit: '#f8aa88', wall: '#d48a76', shade: '#a8706c', trim: '#f4dcc4', windows: 3, chimneys: [172] },
+		{ from: 224, to: 262, top: 0.95, lit: '#ccc4cc', wall: '#a0a2b8', shade: '#82869c', trim: '#e8e4e4', windows: 2 }
 	],
 	along = x => (x + 10) / 340,
-	//places along the row are given by their x in a flat layout of it, 340 wide: how far to the right of the camera such a place is
+	//places along the row are given by their x in a flat layout of it, 340 wide, and those on the wing by an x left of its end at -10:
+	//how far to the right of the camera such a place is
 	place = x => -16.1 + along(x) * 412.9,
-	front = (part, up = 0) => view.spot(-16.1 + part * 412.9, up * tall, wall),
-	//a point so far out of the fronts over the pavement and so high, a box that stands on the pavement between two x,
-	//from so far out of the fronts to so far, and where somebody stands on the pavement
-	out = (x, depth, up = 0) => view.spot(place(x), up, wall - depth),
+	wingPlace = x => wingEnd + along(x) * 412.9,
+	front = (part, up = 0) => part < 0 ? wing.spot(wingEnd + part * 412.9, up * tall, wingWall) : view.spot(-16.1 + part * 412.9, up * tall, wall),
+	//a point so far out of the fronts over the pavement and so high, how big things are there, a box that stands on the pavement between
+	//two x, from so far out of the fronts to so far, and where somebody stands on the pavement
+	out = (x, depth, up = 0) => x < -10 ? wing.spot(wingPlace(x), up, wingWall - depth) : view.spot(place(x), up, wall - depth),
+	sizeAt = (x, depth) => x < -10 ? wing.scale(wingWall - depth, wingPlace(x)) : view.scale(wall - depth, place(x)),
 	standing = (from, to, far, near, high, low = 0) => ({ left: place(from), right: place(to), low, high, far: wall - far, near: wall - near }),
+	wingStanding = (from, to, far, near, high, low = 0) =>
+		({ left: wingPlace(from), right: wingPlace(to), low, high, far: wingWall - far, near: wingWall - near }),
 	stand = (x, depth, dir) => ({ x: Math.round(out(x, depth)[0]), y: Math.round(out(x, depth)[1]), dir }),
-	//the lane of the passers-by, so far out of the fronts: its two ends beyond the edges of the screen, each with the size of somebody
-	//as big there as Marinel is, who is 54 tall where they are 50
-	lane = [-22, 322].map(x => [...out(x, 66), view.scale(wall - 66, place(x)) * 54 / 50]),
+	//where what is so far out of the fronts goes round the bend, as how far to the right of the camera
+	bendAt = depth => place(-10) - Math.tan((turns[0] + turns[1]) / 2) * depth,
+	atBend = depth => view.spot(bendAt(depth), 0, wall - depth),
+	//the front of the rental, with its sign as its top; the wall with the door of its house is between it and the bend
+	onRental = part => -182 + part * 137,
+	rental = {
+		front: (part, up = 0) => front(along(onRental(part)), up * 0.68),
+		out: (part, depth, up = 0) => out(onRental(part), depth, up),
+		size: (part, depth) => sizeAt(onRental(part), depth)
+	},
+	//the lane of the passers-by, so far out of the fronts, from beyond one side of the room round the bend and out at the other;
+	//somebody there is as big as Marinel is, who is 54 tall where they are 50
+	laneOut = 66,
+	laneStart = wingPlace(-374),
+	laneBend = wingEnd + Math.tan((turns[0] + turns[1]) / 2) * laneOut,
+	laneLength = laneBend - laneStart + place(330) - bendAt(laneOut),
+	lane = part => {
+		const right = laneStart + part * laneLength,
+			[camera, at, away] = right < laneBend ? [wing, right, wingWall - laneOut] : [view, bendAt(laneOut) + right - laneBend, wall - laneOut];
+
+		return [...camera.spot(at, 0, away), camera.scale(away, at) * 54 / 50];
+	},
+	walking = passers(walkers, lane, laneLength - 40),
+	strip = 40, //how wide the pieces are in which the passers-by can be pointed at
 	crates = [53, 64, 75].map(x => standing(x, x + 10, 0, 10, 8)),
 	rack = standing(141, 150, 2, 16, 28),
 	kiosk = standing(155, 193, 2, 32, 60),
@@ -53,25 +96,34 @@ const walkers = [
 	lampFoot = out(17.5, 53.5).map(Math.round),
 	hatch = { from: 117, to: 136, low: 0.21, high: 0.4 }, //the opening in the bars of the pawnshop
 	//the pigeons: where each walks about, and its size
-	pigeons = [[104, 176, 1], [122, 181, 1], [262, 170, 0.9], [84, 193, 1.3], [118, 195, 1.3]];
+	pigeons = [[104, 176, 1], [122, 181, 1], [262, 170, 0.9], [84, 193, 1.3], [118, 195, 1.3], [-150, 178, 1], [-134, 183, 1]]
+		.map(([home, ...rest]) => [bend + home, ...rest]),
+	//on the wing: the tree in its grate and the tram stop, each by its x and how far out it stands
+	tree = [-276, 36],
+	stop = [-164, 84],
+	trunk = wing.facing(wingPlace(tree[0]) - 3, wingPlace(tree[0]) + 3, 0, 84, wingWall - tree[1]),
+	pole = wing.facing(wingPlace(stop[0]) - 1, wingPlace(stop[0]) + 1, 0, 96, wingWall - stop[1]);
 
-//the shopping street in Brno: the shop, the pawnshop window, the newsstand, a phone booth and the phone directory.
+//Minská, the shopping street in Brno: the Video-Boss rental, the shop, the pawnshop window, the newsstand, a phone booth and the phone
+//directory. In Act 2 Marinel comes back only for the rental; the booth is out of order then, as the train is the only way to Brno and back.
 //Shadow's and the Pirate's houses are round the corner, once Marinel has Shadow's address.
 export default {
 	name: 'rooms.street',
 	music: 'brno',
+	width: roomWidth,
 	background: paintBackground,
 	walkArea: {
-		outer: [0, 174, ...out(129, 15).map(Math.round), ...out(129, 41).map(Math.round), 320, 157, 320, 182, 196, 196, 0, 196],
-		holes: [[lampFoot[0] - 7, lampFoot[1] - 4, lampFoot[0] + 7, lampFoot[1] - 4, lampFoot[0] + 7, lampFoot[1] + 2,
-			lampFoot[0] - 7, lampFoot[1] + 2]]
+		outer: [0, 162, ...atBend(16).map(Math.round), ...out(129, 15).map(Math.round), ...out(129, 41).map(Math.round), roomWidth, 157,
+			roomWidth, 182, bend + 196, 196, 130, 196, 0, 180],
+		holes: [around(lampFoot, 7), around(out(...tree).map(Math.round), 8), around(out(...stop).map(Math.round), 4)]
 	},
 	scaling: view.scaling(155, 199),
 	entries: {
-		map: { x: 46, y: 190, dir: 'E' },
+		map: { x: 34, y: 174, dir: 'E' },
+		videoBoss: { ...stand(onRental(0.5), 22, 'S'), sound: 'shopDoor' },
 		booth: stand(279, 47, 'S'),
 		shop: { ...stand(40, 20, 'S'), sound: 'shopDoor' },
-		houses: { x: 302, y: 170, dir: 'W' }
+		houses: { x: bend + 302, y: 170, dir: 'W' }
 	},
 	objects: [
 		{
@@ -94,29 +146,84 @@ export default {
 			id: 'lamp',
 			x: 0,
 			y: 0,
-			width: 320,
+			width: roomWidth,
 			height: 200,
 			baseline: lampFoot[1],
 			picture: (context, width, height) => paintInFront(context, width, height,
 				[lampPost(...lamps[0]), ...Object.values(boxFaces(view, lampBase(...lamps[0]))).filter(Boolean)], paintBackground)
 		},
+		...[[tree, trunk, 'tree'], [stop, pole, 'stop']].map(([place, shape, id]) => ({
+			//so do the tree and the tram stop
+			id,
+			x: 0,
+			y: 0,
+			width: roomWidth,
+			height: 200,
+			baseline: Math.round(out(...place)[1]),
+			picture: (context, width, height) => paintInFront(context, width, height, [shape], paintBackground)
+		})),
 		{
-			id: 'passersBy',
-			name: 'street.passersBy',
-			...passers(walkers, lane),
-			look: g => g.say('street.brnoGoingAboutItsBusiness'), //Brno, going about its business.
-			interact: g => g.say('street.theyreInHurryEverybody') //They're in a hurry. Everybody in Brno is, except Ted.
+			id: 'boy',
+			baseline: Math.round(rental.out(0.2, 8)[1]),
+			draw: (context, time) => paintBoy(context, time, rental)
 		},
 		{
+			id: 'walkers',
+			baseline: walking.baseline,
+			visible: walking.visible,
+			draw: walking.draw
+		},
+		//they can be pointed at only where somebody is, so that they leave the pavement free to walk on
+		...Array.from({ length: roomWidth / strip }, (_, index) => ({
+			id: `passersBy${index}`,
+			name: 'street.passersBy',
+			x: index * strip,
+			y: 114,
+			width: strip,
+			height: 76,
+			visible: g => walking.near(g, index * strip, (index + 1) * strip),
+			look: g => g.say('street.brnoGoingAboutItsBusiness'), //Brno, going about its business.
+			interact: g => g.say('street.theyreInHurryEverybody') //They're in a hurry. Everybody in Brno is, except Ted.
+		})),
+		{
 			...sideExit('map', 'street.brno', 'left'),
-			polygon: [0, 172, 12, 171, 12, 199, 0, 199],
-			walkTo: { x: 7, y: 190, dir: 'W' }
+			polygon: [0, 158, 12, 158, 12, 199, 0, 199],
+			walkTo: { x: 7, y: 172, dir: 'W' }
+		},
+		{
+			id: 'sign',
+			name: 'street.sign',
+			...area(rental.front, 0.03, 0.97, 0.77, 0.96),
+			look: g => g.say('street.videoBossOIsFilm') //"VIDEO-BOSS". The O is a film reel. Somebody was proud of that.
+		},
+		{
+			id: 'posters',
+			name: 'street.posters',
+			...area(rental.front, 0.64, 0.94, 0.16, 0.62),
+			look: g => g.say('street.postersInWindowExplosionsSpaceships') //Posters in the window. Explosions, spaceships, and a man in sunglasses standing in the rain.
+		},
+		{
+			id: 'videoBoss',
+			name: 'street.videoBoss',
+			...area(rental.front, 0.43, 0.57, 0, 0.62),
+			walkTo: stand(onRental(0.5), 20, 'N'),
+			draw: (context, time, g) => isRentalOpen(g) || paintClosedNote(context, rental),
+			look: g => g.say(isRentalOpen(g) ? 'street.doorOfRentalRewindBefore' : 'street.backInMinutePaperHas'), //The door of the rental. "Rewind before returning." | "Back in a minute." The paper has gone yellow.
+			interact: async g => {
+				if (isRentalOpen(g)) {
+					await g.goTo('videoBoss', 'door');
+					return;
+				}
+
+				g.sound('locked');
+				await g.say('street.lockedJustAsWellMacrospore'); //Locked. Just as well. Macrospore doesn't pay me to watch films.
+			}
 		},
 		{
 			...sideExit('houses', 'street.shadowsHouse', 'right', 'houses', 'street'),
-			polygon: [308, 150, 320, 149, 320, 186, 308, 187],
-			walkTo: { x: 313, y: 169, dir: 'E' },
-			visible: g => g.flag('knowsShadow')
+			polygon: [roomWidth - 12, 150, roomWidth, 149, roomWidth, 186, roomWidth - 12, 187],
+			walkTo: { x: roomWidth - 7, y: 169, dir: 'E' },
+			visible: g => g.flag('knowsShadow') && !g.flag('act2')
 		},
 		{
 			id: 'shop',
@@ -155,11 +262,18 @@ export default {
 			...hotlineBooth(0),
 			...area((across, up) => view.spot(booth[0] + across, up, booth[1]), -14, 26, 0, 70),
 			walkTo: stand(279, 46, 'N'),
-			interact: phone
+			draw: (context, time, g) => g.flag('act2') && paintOutOfOrder(context),
+			look: g => g.say(g.flag('act2') ? 'street.outOfOrderAndDolphinMask' : 'brno.macrosporeHotlineBoothItCalls'), //"Out of order." And the dolphin mask is gone. Somebody is having a nice carnival. | A Macrospore hotline booth. It calls straight to the safe house.
+			interact: g => g.flag('act2') ? g.say('street.outOfOrderAndDolphinMask') : phone(g) //"Out of order." And the dolphin mask is gone. Somebody is having a nice carnival.
 		},
-		rain
+		rainOver(roomWidth)
 	]
 };
+
+//the corners of the foot of something thin that stands in the way, for a hole in the walk area
+function around([x, y], half) {
+	return [x - half, y - 4, x + half, y - 4, x + half, y + 2, x - half, y + 2];
+}
 
 async function lookUp(g) {
 	if (g.flag('readPirateBell') && !g.flag('knowsPirateNumber')) {
@@ -184,26 +298,38 @@ async function lookUp(g) {
 
 //The light: the clear autumn afternoon of Napoleon's street, with the sun low on the left behind the camera. It lights the row of houses
 //warmly, the upper floors and the near end most, and the left sides of what stands on the pavement, throws the shadows of the crates,
-//the kiosk, the bench, the booth and the lamps to the right and up the fronts, and leaves the square round the corner and the cathedral
-//over it hazy against the warm sky. The lamps have just come on.
+//the kiosk, the bench, the booth, the tree and the lamps to the right and up the fronts, and leaves the square round the corner and the
+//cathedral over it hazy against the warm sky. The lamps have just come on.
 function paintBackground(context, width, height) {
 	blend(context, 0, 0, width, 128, ['#4a5c8c', '#7a8cb4', '#b4b4c4', '#e8c8a4', '#f4d8b0'], 40);
-	glow(context, 296, 102, 90, 40, '#f8e0b8', 0.6, 12);
-	for (const [x, y, length] of [[124, 4, 56], [196, 10, 76], [252, 22, 44], [288, 38, 36]])
-		paintDuskCloud(context, x, y, length, -60);
+	glow(context, bend + 296, 102, 90, 40, '#f8e0b8', 0.6, 12);
+	for (const [x, y, length] of [[-306, 12, 64], [-196, 6, 50], [-70, 3, 44], [124, 4, 56], [196, 10, 76], [252, 22, 44], [288, 38, 36]])
+		paintDuskCloud(context, bend + x, y, length, bend - 60);
 
 	blend(context, 0, 116, width, height - 116, ['#c8bcac', '#b4a89c', '#98908c', '#7c7478', '#62606e', '#56546a'], 16);
-	paintCorner(context, width);
-	paintPaving(context);
-	houses.forEach(house => paintHouse(context, house));
-	shadeFrontage(context, 16, 19, 0.02, 1, ['#9c8c7c', '#5c5048'], 4, true);
-	paintFrontage(context, 19, 20.5, 0.02, 1, fade('#3a2838', 0.2));
-	glow(context, 20, 30, 170, 110, '#f8d8a0', 0.2, 12);
+	paintCorner(context);
+	paintPaving(context, width, view, wall, place(256));
+	paintPaving(context, 0, wing, wingWall);
+	//from both ends towards the bend, so that a nearer house covers the side of the one behind it
+	[...houses.filter(house => house.from < -10), ...houses.filter(house => house.from >= -10).reverse()].forEach(house => {
+		paintRoof(context, house);
+		paintHouse(context, house);
+	});
+	paintEntrances(context);
+	shadeFrontage(context, 16, 19, 0.02, 0.96, ['#9c8c7c', '#5c5048'], 4, true);
+	paintFrontage(context, 19, 20.5, 0.02, 0.96, fade('#3a2838', 0.2));
+	glow(context, bend + 20, 30, 170, 110, '#f8d8a0', 0.2, 12);
+	glow(context, bend - 220, 40, 150, 90, '#f8d8a0', 0.16, 12);
+	paintRental(context, rental);
+	paintWindow(context, 2, 0.22, 0.46, 0.26, 1, 0, '#f8e8c4');
+	paintBicycle(context, (part, up) => out(-3 + part * 20, 6, up), sizeAt(7, 6));
 	paintShop(context);
 	paintPawnshop(context);
 	paintPosters(context);
 	paintCastShadows(context, width, height);
 	paintStands(context);
+	paintTree(context);
+	paintStop(context);
 	for (const [x, depth, reach] of lamps) {
 		const size = view.scale(wall - depth, place(x));
 		glow(context, ...out(x + 1.5 + reach, depth, 122).map(Math.round), Math.round(24 * size), Math.round(18 * size), '#f8e0a0', 0.8, 12);
@@ -239,9 +365,11 @@ function paintSign(context, text, x, up, color) {
 
 //round the corner the street opens into a square: the houses at its far side, the cathedral on its hill over their roofs with its towers
 //lit on the side of the sun, all of it paler and cooler in the haze, and the paving of the square
-function paintCorner(context, width) {
+function paintCorner(context) {
+	const width = 320;
+
 	context.save();
-	context.translate(0, 24);
+	context.translate(bend, 24);
 	paintShaded(context, [244, 96, 270, 82, width, 86, width, 104, 244, 104], ['#a4aca8', '#98a09c', '#a8a8a4'], 8);
 	for (const [x, y, wide] of [[252, 92, 8], [264, 86, 9], [300, 87, 10], [314, 88, 8]]) {
 		ellipse(context, x, y, wide, 5, '#949e9a');
@@ -283,10 +411,78 @@ function paintCorner(context, width) {
 		polygon(context, view.flat(place(256), 1400, 0, wall + away + 3, wall + away), fade('#5a5468', 0.14));
 }
 
-//a house of the row: its plaster, two floors of windows with ledges, a cornice and a strip of its roof
-function paintHouse(context, { from, to, top, lit, wall, shade, trim, windows, gable }) {
-	shadeFrontage(context, from + 1, to - 1, top, top + 0.08, ['#c46a4c', '#9a5040', '#7a3c34'], 6);
-	paintFrontage(context, from + 1, to - 1, top + 0.03, top + 0.035, fade('#3a1410', 0.4));
+//a point over the row of houses, so far behind the fronts and so high; at the bend the houses meet in the line that halves its angle
+function behind(x, back, up) {
+	const slant = x === -10 ? Math.tan((turns[0] + turns[1]) / 2) * back : 0;
+	return [view.spot(place(x) + slant, up, wall + back), wing.spot(wingPlace(x) - slant, up, wingWall + back)];
+}
+
+//The tiled roof of a house, which leans back from its eaves to the ridge, with its chimneys and dormers, and over a lower neighbour the
+//end wall on the side of the camera. The roofs run along the row like the fronts and meet at the bend.
+function paintRoof(context, { from, to, top, wall: plaster, shade, trim, chimneys = [], dormers = [] }) {
+	const part = from < -10 ? 1 : 0, //of the wing or of the other part of the street
+		eaves = top * tall + 2,
+		at = (x, back, up) => behind(x, back, up)[part],
+		slope = (x, up) => at(x, -eavesOut + up * (ridgeBack + eavesOut), eaves + up * ridge),
+		//how high the roof is so far behind the front
+		height = back => eaves + (back + eavesOut) / (ridgeBack + eavesOut) * ridge,
+		//between the two ends, which are not parallel at the bend
+		roof = (along, up) => {
+			const [left, right] = [slope(from, up), slope(to, up)];
+			return left.map((value, index) => value + (right[index] - value) * along);
+		},
+		end = part ? to : from;
+
+	polygon(context, [...at(end, 0, 0), ...at(end, 0, height(0)), ...at(end, ridgeBack, eaves + ridge), ...at(end, 2 * ridgeBack, eaves),
+		...at(end, 2 * ridgeBack, 0)], part ? shade : plaster);
+
+	shadeOn(context, roof, 0, 1, 0, 1, ['#8c4438', '#a8523e', '#c06a4a'], 10);
+	for (let row = 0.1; row < 0.95; row += 0.14) {
+		paintOn(context, roof, 0, 1, row, row + 0.05, fade('#3a1410', 0.35));
+		paintOn(context, roof, 0, 1, row + 0.05, row + 0.09, fade('#f8b888', 0.16));
+	}
+
+	//the ridge, the gutter, and the wall between two roofs
+	paintOn(context, roof, 0, 1, 0.94, 1, '#d08860');
+	polygon(context, [...slope(from, 0), ...slope(to, 0), ...at(to, -eavesOut, eaves - 2.5), ...at(from, -eavesOut, eaves - 2.5)], '#5c4844');
+	paintOn(context, roof, 0, 3 / (to - from), 0, 1, '#c8a890');
+	paintOn(context, roof, 1 - 2 / (to - from), 1, 0, 1, '#7c4a40');
+
+	const brick = (left, right, low, high, near, far) => paintBox(context, part ? wing : view, {
+		left: (part ? wingPlace : place)(left), right: (part ? wingPlace : place)(right), low, high,
+		near: (part ? wingWall : wall) + near, far: (part ? wingWall : wall) + far
+	}, { side: part ? '#7c4a40' : '#c8805c', front: '#a05c48' });
+
+	for (const x of chimneys) {
+		brick(x, x + 10, height(ridgeBack - 12), eaves + ridge + 7, ridgeBack - 12, ridgeBack - 3);
+		brick(x - 1, x + 11, eaves + ridge + 7, eaves + ridge + 9, ridgeBack - 13, ridgeBack - 2);
+	}
+
+	for (const x of dormers)
+		paintDormer(context, x, at, height, { plaster, shade, trim });
+}
+
+//a dormer that stands on a roof with its window towards the street, under a small roof of its own that runs back into the big one
+function paintDormer(context, x, at, height, { plaster, shade, trim }) {
+	const near = 5,
+		low = height(near),
+		high = low + 15,
+		back = near + 15 / ridge * (ridgeBack + eavesOut),
+		face = (from, to, bottom, top, color) =>
+			polygon(context, [...at(from, near, bottom), ...at(to, near, bottom), ...at(to, near, top), ...at(from, near, top)], color);
+
+	polygon(context, [...at(x + 14, near, low), ...at(x + 14, near, high), ...at(x + 14, back, high)], shade);
+	polygon(context, [...at(x - 1.5, near - 2, high), ...at(x + 7, near - 2, high + 6), ...at(x + 7, back + 7, high + 6),
+		...at(x + 15.5, back, high), ...at(x + 15.5, near - 2, high)], '#a04c3a');
+	face(x, x + 14, low, high, plaster);
+	polygon(context, [...at(x, near, high), ...at(x + 7, near, high + 5), ...at(x + 14, near, high)], trim);
+	face(x + 2, x + 12, low + 1.5, high - 1, trim);
+	face(x + 3.2, x + 10.8, low + 3, high - 2, '#5e6e94');
+	face(x + 6.5, x + 7.5, low + 3, high - 2, trim);
+}
+
+//a house of the row: its plaster, the floors of windows with ledges, and a cornice
+function paintHouse(context, { from, to, top, lit, wall, shade, trim, windows, gable, ground = 0.6, floors = 2 }) {
 	shadeFrontage(context, from, to, 0, top, [lit, wall, shade], 14);
 	paintFrontage(context, to - 2, to, 0, top, fade('#2a2234', 0.18));
 	shadeFrontage(context, from, to, 0, 0.09, ['#a49888', '#7c7468'], 6);
@@ -294,18 +490,20 @@ function paintHouse(context, { from, to, top, lit, wall, shade, trim, windows, g
 	paintFrontage(context, from, to, top - 0.02, top + 0.015, trim);
 	paintFrontage(context, from, to, top - 0.045, top - 0.02, shade);
 	paintFrontage(context, from, to, top - 0.08, top - 0.045, fade('#3a2838', 0.14));
-	paintFrontage(context, from, to, 0.6, 0.615, trim);
-	paintFrontage(context, from, to, 0.575, 0.6, fade('#3a2838', 0.16));
+	paintFrontage(context, from, to, ground, ground + 0.015, trim);
+	paintFrontage(context, from, to, ground - 0.025, ground, fade('#3a2838', 0.16));
 	for (let x = from + 3; x < to - 3; x += 6)
 		paintFrontage(context, x, x + 3, top - 0.045, top - 0.02, trim);
 
 	const gap = (to - from) / windows;
 	for (let window = 0; window < windows; window++) {
 		const x = from + gap * (window + 0.5) - 5,
-			step = (top - 0.65) / 2;
+			step = (top - ground - 0.05) / floors;
 
-		for (const [floor, low] of [0.65, 0.65 + step].entries())
-			paintWindow(context, x, low, low + step * 0.68, step, (window + floor + from) % 3, floor, trim);
+		for (let floor = 0; floor < floors; floor++) {
+			const low = ground + 0.05 + floor * step;
+			paintWindow(context, x, low, low + step * 0.68, step, Math.abs(window + floor + from) % 3, floor, trim);
+		}
 	}
 
 	//a round gable over the middle of the first house
@@ -335,6 +533,85 @@ function paintWindow(context, x, low, high, step, curtain, floor, trim) {
 	paintFrontage(context, x - 3, x + 13, low - 0.045, low - 0.03, fade('#3a2838', 0.18));
 	if (!floor)
 		paintFrontage(context, x - 2, x + 12, high + 0.02, high + 0.035, trim);
+}
+
+//the door of the house of the rental, the doors and the ground floor windows of the two houses next to it, and a plate with the number over
+//each door
+function paintEntrances(context) {
+	for (const [door, color, light, ...windows] of [[-37, '#5c3c2c', '#7c543c'], [-232, '#6c4430', '#8c5c40', -258, -207],
+		[-332, '#3c5446', '#54705c', -402, -379, -356, -308, -287]]) {
+		paintFrontage(context, door - 2, door + 20, 0, 0.47, '#d8ccb4');
+		paintFrontage(context, door, door + 18, 0, 0.45, '#241c1c');
+		paintFrontage(context, door + 0.5, door + 17.5, 0.01, 0.38, color);
+		for (const leaf of [door + 2, door + 10.5]) {
+			paintFrontage(context, leaf, leaf + 5.5, 0.05, 0.16, light);
+			paintFrontage(context, leaf, leaf + 5.5, 0.19, 0.35, '#5e6e94');
+		}
+		paintFrontage(context, door + 8.6, door + 9.4, 0.01, 0.38, '#241c1c');
+		paintFrontage(context, door + 1, door + 17, 0.395, 0.44, '#8494b4');
+		paintFrontage(context, door + 6, door + 12, 0.49, 0.53, '#b02828');
+		paintFrontage(context, door + 7.5, door + 10.5, 0.5, 0.52, '#f0e8e0');
+		for (const x of windows)
+			paintWindow(context, x, 0.2, 0.44, 0.26, 1, 0, '#e4dcc8');
+	}
+}
+
+//a tree in its iron grate, its leaves turning with the autumn, lit from the left
+function paintTree(context) {
+	const [x, depth] = tree,
+		size = sizeAt(x, depth),
+		[footX, footY] = out(x, depth);
+
+	polygon(context, wing.flat(wingPlace(x) - 13, wingPlace(x) + 13, 0, wingWall - depth + 11, wingWall - depth - 11), '#3c3a40');
+	polygon(context, wing.flat(wingPlace(x) - 9, wingPlace(x) + 9, 0, wingWall - depth + 7, wingWall - depth - 7), '#5c4a3c');
+	polygon(context, trunk, '#54402e');
+	polygon(context, wing.facing(wingPlace(x) - 3, wingPlace(x) - 1, 0, 84, wingWall - depth), '#8c6c4a');
+	for (const [reach, up] of [[-16, 104], [14, 108]])
+		track(context, [out(x, depth, 76), [footX + reach * size, footY - up * size]], '#54402e', 3);
+
+	for (const [across, up, wide, high, color] of [[0, 118, 27, 22, '#7c6430'], [-17, 104, 17, 12, '#8c6c2c'], [18, 108, 16, 13, '#6c5c30'],
+		[-6, 128, 19, 13, '#b08434'], [-20, 110, 10, 7, '#c89c40'], [8, 116, 11, 7, '#a07830'], [-12, 134, 10, 6, '#d8b050']])
+		ellipse(context, Math.round(footX + across * size), Math.round(footY - up * size), Math.round(wide * size), Math.round(high * size), color);
+
+	const random = seeded(23);
+	for (let leaf = 0; leaf < 70; leaf++) {
+		const turn = random() * Math.PI * 2,
+			far = Math.sqrt(random());
+
+		rect(context, Math.round(footX + Math.cos(turn) * far * 30 * size), Math.round(footY - (116 + Math.sin(turn) * far * 24) * size), 2, 1,
+			['#e0bc60', '#5c4c28', '#c07830'][leaf % 3]);
+	}
+	for (let leaf = 0; leaf < 16; leaf++)
+		rect(context, ...out(x - 26 + random() * 60, depth - 22 + random() * 50).map(Math.round), 2, 1, ['#c89c40', '#a07830'][leaf % 2]);
+}
+
+//the tram stop: its pole with the sign and the timetable
+function paintStop(context) {
+	const [x, depth] = stop,
+		at = wingPlace(x),
+		plate = (left, right, low, high, color) => polygon(context, wing.facing(at + left, at + right, low, high, wingWall - depth), color);
+
+	polygon(context, wing.flat(at - 5, at + 5, 0, wingWall - depth + 4, wingWall - depth - 4), '#4c4a52');
+	polygon(context, pole, '#70787c');
+	plate(-1, 0, 0, 96, '#a8b0b4');
+	plate(-8, 8, 84, 101, '#a82420');
+	plate(-6.5, 6.5, 85.5, 99.5, '#f0ece0');
+	plate(-4.5, 4.5, 89, 96, '#c03028');
+	plate(-3.5, 3.5, 92, 95, '#f0ece0');
+	plate(-3.5, -1.5, 87.5, 89, '#202020');
+	plate(1.5, 3.5, 87.5, 89, '#202020');
+	plate(-5, 5, 48, 64, '#70787c');
+	plate(-4, 4, 49, 63, '#f0ece0');
+	for (const up of [51, 54, 57, 60])
+		plate(-3, 3, up, up + 1, '#5c6468');
+}
+
+//the paper on the glass of the booth in Act 2
+function paintOutOfOrder(context) {
+	const paper = (from, to, low, high, color) => polygon(context, view.facing(booth[0] + from, booth[0] + to, low, high, booth[1]), color);
+	paper(7, 19, 44, 56, '#f0e8d0');
+	paper(9, 17, 52, 53.5, '#a02820');
+	paper(9, 17, 48, 49.5, '#a02820');
 }
 
 //groceries: the door at the left, the window beside it, a striped awning and crates of fruit
@@ -451,18 +728,29 @@ function paintPosters(context) {
 
 //Small paving stones in two colours with a pattern of bigger squares, in rows that run along the fronts; they go on over the square
 //round the corner. The stones are warm where the sun falls on them far off and darker and cooler nearer the camera. The kerb and
-//the road show in the corner.
-function paintPaving(context) {
+//the road show in the corners. Each part of the street has rows of its own, which meet at the bend; the side is the x of the edge of the
+//room its part reaches to, and past the end of the fronts, if any, the paving goes on away from the camera.
+function paintPaving(context, side, view, wall, end = null) {
 	const random = seeded(17),
 		pale = ramp(['#d4c4a4', '#b8aa98', '#9a9290'], 12),
 		dark = ramp(['#b0a498', '#948a8a', '#767080'], 12),
 		size = 6,
-		deep = wall - kerb;
+		deep = kerbOut,
+		near = wall - deep;
 
-	for (let depth = -240, row = 0; depth < deep - 7; depth += size, row++) {
-		for (let right = (depth < 0 ? place(256) : -72) + row % 2 * size / 2; right < 800; right += size) {
+	context.save();
+	context.beginPath();
+	for (const [x, y] of [atBend(0), atBend(110), [side, 260], [side, 0], [atBend(0)[0], 0]])
+		context.lineTo(x, y);
+
+	context.clip();
+	for (let depth = end === null ? 0 : -240, row = depth / size; depth < deep - 7; depth += size, row++) {
+		for (let right = (depth < 0 ? end : -698) + (row & 1) * size / 2; right < 800; right += size) {
+			if (view.scale(wall - depth, right) < 0 || view.scale(wall - depth - size, right) < 0)
+				continue;
+
 			const [x, y] = view.spot(right, 0, wall - depth);
-			if (x < -12 || x > 330 || y > 204)
+			if (x < -12 || x > roomWidth + 12 || y > 204)
 				continue;
 
 			const light = Math.abs((right % 56 + 56) % 56 - 28) + Math.abs(depth - 66) < 24,
@@ -472,24 +760,26 @@ function paintPaving(context) {
 		}
 	}
 
-	polygon(context, view.flat(-200, 600, 0, kerb, kerb - 7), '#dcd0b8');
-	polygon(context, view.facing(-200, 600, -4, 0, kerb - 7), '#8a8478');
-	paintShaded(context, view.flat(-200, 600, -4, kerb - 7, 120), ['#5a5664', '#46445a'], 6);
+	const [from, to] = side ? [-200, 600] : [-700, 60];
+	polygon(context, view.flat(from, to, 0, near, near - 7), '#dcd0b8');
+	polygon(context, view.facing(from, to, -4, 0, near - 7), '#8a8478');
+	paintShaded(context, view.flat(from, to, -4, near - 7, near - 48), ['#5a5664', '#46445a'], 6);
 	for (let cobble = 0; cobble < 40; cobble++) {
-		const [x, y] = view.spot(150 + random() * 130, -4, kerb - 9 - random() * 24).map(Math.round);
+		const [x, y] = view.spot(side ? 150 + random() * 130 : -430 - random() * 160, -4, near - 9 - random() * 24).map(Math.round);
 		rect(context, x, y, 3, 1, fade('#d8c4a8', 0.25));
 		rect(context, x, y + 1, 3, 1, fade('#1a1828', 0.3));
 	}
+	context.restore();
 }
 
-//where the low sun, on the left behind the camera, throws the shadow of a point: on the pavement, or on the fronts when it reaches them
-function shade(right, up, away) {
-	const reach = up ? Math.min(1, (wall - away) / (up * 0.4)) : 1;
-	return view.spot(right + up * 1.1 * reach, up * (1 - reach), away + up * 0.4 * reach);
-}
+//The shadow of a box that stands on the pavement, as a flat list. The low sun, on the left behind the camera, throws the shadow of a point
+//on the pavement, or on the fronts when it reaches them; for each unit up it falls so far to the right and so far away.
+function shadowOf({ left, right, high, far, near }, view, wall, [across, back]) {
+	const shade = (right, up, away) => {
+		const reach = up ? Math.min(1, (wall - away) / (up * back)) : 1;
+		return view.spot(right + up * across * reach, up * (1 - reach), away + up * back * reach);
+	};
 
-//the shadow of a box that stands on the pavement, as a flat list
-function shadowOf({ left, right, high, far, near }) {
 	return [...view.spot(left, 0, near), ...view.spot(right, 0, near), ...shade(right, high, near), ...shade(right, high, far),
 		...shade(left, high, far), ...view.spot(left, 0, far)];
 }
@@ -501,7 +791,11 @@ function paintCastShadows(context, width, height) {
 		...crates, rack, kiosk, { ...bench, high: 31 }, desk, bin,
 		{ left: booth[0], right: booth[0] + 26, high: 70, far: booth[1] + 26, near: booth[1] },
 		...lamps.map(([x, depth]) => standing(x, x + 3, depth, depth + 3, 124))
-	].map(shadowOf), '#2a2440', 0.4);
+	].map(box => shadowOf(box, view, wall, [1.1, 0.4])).concat([
+		wingStanding(tree[0] - 2.5, tree[0] + 2.5, tree[1] - 3, tree[1] + 3, 100),
+		wingStanding(stop[0] - 1, stop[0] + 1, stop[1] - 1, stop[1] + 1, 98),
+		wingStanding(onRental(0.635), onRental(0.695), 2, 12, 32)
+	].map(box => shadowOf(box, wing, wingWall, [0.72, 0.92]))), '#2a2440', 0.4);
 }
 
 //what stands on the pavement before the houses, each thing lit on its left side by the low sun
@@ -717,11 +1011,13 @@ function paintDirectory(context) {
 function paintFront(context, time, g) {
 	paintNewsagent(context, time);
 	if (g.flag('raining'))
-		paintPuddles(context, time, [[70, 188, 22], [150, 179, 16], [236, 178, 26], [200, 169, 10]]);
+		paintPuddles(context, time, [[70, 188, 22], [150, 179, 16], [236, 178, 26], [200, 169, 10], [-90, 186, 24], [-190, 176, 18]]
+			.map(([x, y, wide]) => [bend + x, y, wide]));
 }
 
-//what moves here: the pawnbroker polishing and his sign in the wind
+//what moves here: the film and the neon of the rental, the pawnbroker polishing and his sign in the wind
 function paintLife(context, time, g) {
+	paintRentalLife(context, time, g, rental);
 	paintPawnbroker(context, time, g);
 
 	//the three balls hang from a bar at the end of a bracket that comes out of the wall

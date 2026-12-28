@@ -520,7 +520,7 @@ export default {
 			style: { top: 'open', hair: 'tousled' }
 		},
 		look: g => g.say('haquel.haquelPTickwaOut'), //Haquel P. Tickwa, out of the leaves at last. A few are still in his hair.
-		interact: g => g.say('haquel', 'haquel.shadowOfBeastByStreet') //Shadow of the Beast, by the Street. Go on. I'll keep the leaves warm, just in case.
+		interact: g => g.say('haquel', 'haquel.shadowOfBeastOffMinska') //Shadow of the Beast, off Minská. Go on. I'll keep the leaves warm, just in case.
 	},
 
 	//Brazil
@@ -850,7 +850,7 @@ export default {
 		name: 'actors.pawnbroker',
 		talkColor: '#d0c080',
 		room: 'street',
-		x: 137,
+		x: 457,
 		y: 165,
 		visible: false
 	},
@@ -858,7 +858,7 @@ export default {
 		name: 'actors.newsagent',
 		talkColor: '#c0d0a0',
 		room: 'street',
-		x: 192,
+		x: 512,
 		y: 166,
 		visible: false
 	},

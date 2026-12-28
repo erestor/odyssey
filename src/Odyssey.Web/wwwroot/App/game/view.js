@@ -3,8 +3,7 @@ import { createCanvas } from '../engine/canvas.js';
 import { getGlyph } from '../engine/font.js';
 import { paintPerson, paintSuitcase, walked } from './people.js';
 
-const lastSteps = new Map(), //of those who step aside, see stepAside
-	crossing = 360; //how far those who pass go from one side of the screen to the other, see passers
+const lastSteps = new Map(); //of those who step aside, see stepAside
 
 //Helpers for screens that are not seen flat from the side. A surface (a wall, a house front) is a function that turns a place on it,
 //given by how far along it is (0-1) and how high up it is (0-1), into a point of the screen.
@@ -231,20 +230,22 @@ export function paintChimneySmoke(context, time, x, y, color, { period = 3600, a
 //Where the screen is seen at an angle the lane is given instead of the height: either by its two ends, [x, y, size] each, where one
 //who walks to the right comes in and where he leaves, or as a function that turns how far along the lane he is (0-1) into
 //such a place. The size is that of the figure there, 1 for 50 pixels; between two ends it changes as it does in perspective.
-export function passers(walkers, lane) {
+//In a room wider than the screen the length says how far they go. The area is then wide too, and near tells whether anybody is between two x.
+export function passers(walkers, lane, length = 320) {
 	const level = typeof lane === 'number',
-		place = level ? x => [Math.round(x), lane, 1] : lanePlace(lane),
+		crossing = length + 40,
+		place = level ? x => [Math.round(x), lane, 1] : lanePlace(lane, crossing),
 		ends = [-20, crossing / 2 - 20, crossing - 20].map(place),
 		top = Math.round(Math.min(...ends.map(([, y, size]) => y - 50 * size))),
 		bottom = Math.round(Math.max(...ends.map(([, y]) => y))),
-		places = time => walkers.map(walker => [walker, walkerX(walker, time)]).filter(([, x]) => x !== null)
+		places = time => walkers.map(walker => [walker, walkerX(walker, time, crossing)]).filter(([, x]) => x !== null)
 			.map(([walker, x]) => [walker, ...place(x)]);
 
 	return {
 		//the sides of the screen are left to the exits
 		x: 20,
 		y: top,
-		width: 280,
+		width: length - 40,
 		height: bottom - top,
 		//on a lane that runs away the one nearest to the player in x counts, the only one who can be in his way
 		baseline: level ? lane : g => {
@@ -252,6 +253,7 @@ export function passers(walkers, lane) {
 			return nearest ? Math.round(nearest[2]) + (lastSteps.get(nearest[0])?.aside ?? 0) : 0;
 		},
 		visible: g => places(g.time).length > 0,
+		near: (g, from, to) => places(g.time).some(([, x]) => x > from && x < to),
 		draw: (context, time, g) => {
 			for (const [walker, x, y, size] of places(time)) {
 				const feet = Math.round(y);
@@ -262,7 +264,7 @@ export function passers(walkers, lane) {
 }
 
 //where on a lane somebody is who would be at the given x on a level one
-function lanePlace(lane) {
+function lanePlace(lane, crossing) {
 	if (typeof lane === 'function')
 		return flat => lane((flat + 20) / crossing);
 
@@ -292,7 +294,7 @@ export function stepAside(key, g, x, feet) {
 }
 
 //where a walker is at the time on a level lane, or null while he is off the screen between his rounds
-function walkerX(walker, time) {
+function walkerX(walker, time, crossing) {
 	const distance = (time + walker.offset) % walker.period * walker.speed;
 	if (distance > crossing)
 		return null;

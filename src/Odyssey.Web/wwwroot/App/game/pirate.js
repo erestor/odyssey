@@ -97,7 +97,7 @@ export async function lookUpPirate(g) {
 	g.setFlag('knowsPirateNumber');
 }
 
-//the booth on the Street calls the safe house, and the Pirate and the Software Police once Marinel has their numbers
+//the booth on Minská calls the safe house, and the Pirate and the Software Police once Marinel has their numbers
 export async function phone(g) {
 	const calls = [
 		{ text: 'pirate.callSafeHouse', run: callHome }, //Call the safe house.

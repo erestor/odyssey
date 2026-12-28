@@ -212,7 +212,7 @@ It replaces Francouz's cave from the screen notes, which was based on the French
      Pirate, who rules through it. The "Tick... Tick..." sounds like a heart ticking its last, but it is Tickwa. He clutches his heart, reels and
      falls on his back, and a chip card flies out of his pocket. Two ambulance men carry him out on a stretcher, and the card stays on the floor
      until Marinel picks it up.
-  5. Look the name up in the phone directory on the shopping street to get the address of the villa of Haquel P. Tickwa.
+  5. Look the name up in the phone directory on Minská, the shopping street, to get the address of the villa of Haquel P. Tickwa.
 - **The truth:** he fakes his death, theatrically, to escape the Pirate's grip. The player learns
   this only in the credits, where someone offers him a new game at his funeral and he sits up.
 
@@ -303,7 +303,7 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
   5. The computer wants a password. Rub a pencil over the notepad to reveal its imprint. **To detail later:** the password. The game
      uses PLUMAGE for now.
   6. At the DOS prompt, type `format c:`. The format follows real DOS.
-  7. It starts raining at 16:00, on the Street and in the park too, and Shadow comes back dripping for his forgotten umbrella.
+  7. It starts raining at 16:00, on Minská and in the park too, and Shadow comes back dripping for his forgotten umbrella.
      Threaten to press Enter unless he says where the Pirate is. He refuses.
   8. Press Enter. DOS only asks: "ALL DATA ON NON-REMOVABLE DISK DRIVE C: WILL BE LOST! Proceed with Format (Y/N)?" Type `Y` and repeat
      the threat. He gives in, but lies, and names a house on Charvatská street.
@@ -359,9 +359,9 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 - **Invex**, at the Brno exhibition centre.
 - **The grammar school** on Slovanské náměstí.
 - **Napoleon's house**, the first contact, as soon as Marinel has read the letter.
-- **The Street** with the phone booth, the directory, the shop, the pawnshop window and the newsstand.
+- **Minská**, the shopping street with the phone booth, the directory, the shop, the pawnshop window, the newsstand and the Video-Boss video
+  rental, which is still closed in Act 1.
 - **The station.**
-- **Video-Boss**, the video rental, which is still closed in Act 1. The place is not greyed out on the map, as it opens in Act 2.
 
 ## Optional flavor
 

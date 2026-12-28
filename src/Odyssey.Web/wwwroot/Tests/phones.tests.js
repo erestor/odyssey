@@ -29,6 +29,14 @@ describe('Hotline phones', () => {
 		expect(w.room.id).toBe('airport');
 	});
 
+	it('the booth on Minská is out of order in Act 2', async () => {
+		const w = await Walkthrough.at('act2');
+		await w.goTo('street', 'booth');
+		await w.interact('booth');
+		expect(w.said).toEqual(['street.outOfOrderAndDolphinMask']);
+		expect(w.room.id).toBe('street');
+	});
+
 	it('the booth by Napoleon\'s house calls home', async () => {
 		const w = await Walkthrough.at('napoleon');
 		await w.interact('booth');
@@ -36,7 +44,7 @@ describe('Hotline phones', () => {
 		expect(w.room.id).toBe('house');
 	});
 
-	it('the Street booth calls home at once until there is somebody else to call', async () => {
+	it('the booth on Minská calls home at once until there is somebody else to call', async () => {
 		const w = await Walkthrough.at('feather');
 		await w.goTo('street', 'booth');
 		await w.interact('booth');
@@ -52,7 +60,7 @@ describe('Hotline phones', () => {
 		expect(later.room.id).toBe('house');
 	});
 
-	it('the Street booth calls home at once when both calls are made', async () => {
+	it('the booth on Minská calls home at once when both calls are made', async () => {
 		const w = await Walkthrough.at('meeting');
 		await w.interact('booth');
 		expect(w.choices).toEqual([]);

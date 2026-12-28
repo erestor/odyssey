@@ -336,14 +336,16 @@ describe('Act 2 walkthrough', () => {
 			await w.interact('door');
 			await w.interact('map');
 			await w.interact('station');
+			await w.interact('street');
 			await w.interact('videoBoss');
-			await w.interact('door');
 			await w.interact('scifi');
 			expect(w.said).toEqual(['videoBoss.notThisOneFuk']);
 			await w.interact('cyberpunk');
 			expect(w.has('film')).toBeTrue();
 			await w.interact('door');
+			expect(w.room.id).toBe('street');
 			await w.interact('map');
+			expect(w.isDone('street')).toBeTrue();
 			await w.interact('station');
 
 			await w.interact('house');
@@ -387,14 +389,14 @@ describe('Act 2 walkthrough', () => {
 			for (const checkpoint of ['pirate', 'act2']) {
 				const w = await Walkthrough.at(checkpoint);
 				await w.goTo('brnoMap');
+				await w.interact('street');
+				await w.look('videoBoss');
+				expect(w.said).toEqual(['street.backInMinutePaperHas']);
 				await w.interact('videoBoss');
-				await w.look('door');
-				expect(w.said).toEqual(['videoBossOutside.backInMinutePaperHas']);
-				await w.interact('door');
-				expect(w.said).toEqual(['videoBossOutside.lockedJustAsWellMacrospore']);
-				expect(w.room.id).toBe('videoBossOutside');
+				expect(w.said).toEqual(['street.lockedJustAsWellMacrospore']);
+				expect(w.room.id).toBe('street');
 				await w.interact('map');
-				expect(w.isDone('videoBoss')).toBeFalse();
+				expect(w.isDone('street')).toBeFalse();
 			}
 		});
 	});
@@ -493,8 +495,8 @@ describe('Act 2 walkthrough', () => {
 			await w.interact('door');
 			await w.interact('map');
 			await w.interact('station');
+			await w.interact('street');
 			await w.interact('videoBoss');
-			await w.interact('door');
 			await w.interact('videoClerk');
 			expect(w.said).toEqual(['videoClerk.sciFiCyberpunkHorrorAction']);
 			await w.interact('cyberpunk');

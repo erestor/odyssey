@@ -1,6 +1,6 @@
 import { buyMask } from '../rooms/shop.js';
 
-//the assistant in the shop on the Street, who sells the dolphin mask for cash and approves of nothing
+//the assistant in the shop on Minská, who sells the dolphin mask for cash and approves of nothing
 export default {
 	id: 'shopAssistant',
 	nodes: {

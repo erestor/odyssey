@@ -172,7 +172,7 @@ async function comeOut(g) {
 	await g.say('haquel', 'square.dundyIsHomeThen'); //Dundy is home? Then I can come out.
 	g.sound('rustle');
 	await g.narrate('square.haquelClimbsOutOfLeaves'); //Haquel climbs out of the leaves and brushes himself off.
-	await g.say('haquel', 'square.shadowOfBeastDundySays'); //Shadow of the Beast, Dundy says. He lives in a house by the Street. Here, I wrote down the address.
+	await g.say('haquel', 'square.shadowOfBeastDundySays'); //Shadow of the Beast, Dundy says. He lives in a house off Minská. Here, I wrote down the address.
 	await g.say('square.shadowOfBeastNextStop'); //Shadow of the Beast. Next stop.
 }
 

@@ -110,7 +110,6 @@ import street from './rooms/street.js';
 import sunset from './rooms/sunset.js';
 import trainMap from './rooms/train-map.js';
 import videoBoss from './rooms/video-boss.js';
-import videoBossOutside from './rooms/video-boss-outside.js';
 import vision from './rooms/vision.js';
 import visionOutside from './rooms/vision-outside.js';
 import uvulaCave from './rooms/uvula-cave.js';
@@ -236,7 +235,6 @@ export default {
 		bobShack,
 		bobInside,
 		pizzaWindow,
-		videoBossOutside,
 		videoBoss,
 		visionOutside,
 		vision,

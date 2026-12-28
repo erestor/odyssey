@@ -5,7 +5,7 @@ import { marketNews } from './exchange.js';
 //the hotline booths Marinel can call from the house, once he has been to their places; the Brno ones are closed in Act 2
 const booths = [
 	{ room: 'napoleonHouse', name: 'house.napoleonsHouseBrno', brno: true },
-	{ room: 'street', name: 'house.streetBrno', brno: true },
+	{ room: 'street', name: 'house.minskaBrno', brno: true },
 	{ room: 'airport', name: 'house.pragueAirport' }
 ];
 

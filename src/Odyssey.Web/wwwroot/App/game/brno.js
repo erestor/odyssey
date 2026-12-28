@@ -91,17 +91,21 @@ export function paintBoothBox(context, view, left, near) {
 }
 
 //the rain that starts at four o'clock, drawn over everything on the open-air screens until Shadow's disk is wiped.
-//It takes the colours away from all that is under it.
-export const rain = {
-	id: 'rain',
-	baseline: 1000,
-	visible: g => g.flag('raining'),
-	draw: (context, time) => {
-		rect(context, 0, 0, 320, 200, '#38405870');
-		for (let i = 0; i < 90; i++)
-			rect(context, Math.floor(i * 37 + time / 30) % 320, Math.floor(i * 53 + time / 6) % 200, 1, 4, '#a0b0d0');
-	}
-};
+//It takes the colours away from all that is under it. A room wider than the screen gives its width.
+export const rain = rainOver(320);
+
+export function rainOver(width) {
+	return {
+		id: 'rain',
+		baseline: 1000,
+		visible: g => g.flag('raining'),
+		draw: (context, time) => {
+			rect(context, 0, 0, width, 200, '#38405870');
+			for (let i = 0; i < width * 90 / 320; i++)
+				rect(context, Math.floor(i * 37 + time / 30) % width, Math.floor(i * 53 + time / 6) % 200, 1, 4, '#a0b0d0');
+		}
+	};
+}
 
 //puddles with rings of raindrops, each given by its middle and half its width
 export function paintPuddles(context, time, puddles) {

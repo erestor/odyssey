@@ -1,7 +1,7 @@
 import { ellipse, fade, finish, glow, polygon, rect } from '../../engine/paint.js';
 import {
-	destination, lengthOf, paintCase, paintCity, paintFrame, paintGabled, paintHere, paintLabels, paintLegend, paintLines, paintShop,
-	paintSolid, paintStation, paintTree, paintWindows, plotOf, pointAt, ringRoad
+	destination, lengthOf, paintCase, paintCity, paintFrame, paintGabled, paintHere, paintLabels, paintLegend, paintLines, paintSolid,
+	paintStation, paintTree, paintWindows, plotOf, pointAt, ringRoad
 } from '../maps.js';
 import invexMap from './invex-map.js';
 
@@ -59,10 +59,10 @@ const svratka = [[0, 26], [12, 34], [20, 36], [27, 48], [38, 51], [41, 62], [47,
 //the lamp over the case shines from the upper left; the shadows on the map are of this ink
 const ink = '#2a2418';
 
-//the map of Brno, by docs/ACT1.md and docs/SCREENS.md: the station, the Street, Invex, the school and Video-Boss are open from the start,
+//the map of Brno, by docs/ACT1.md and docs/SCREENS.md: the station, Minská, Invex and the school are open from the start,
 //Napoleon's house once the letter is read, and the other places once the story names them.
-//Act 2 keeps only the station, Invex, the school and Video-Boss.
-//a place is done only once the story needs nothing more from it in the act; the station and the Street are needed until the end of Act 1.
+//Act 2 keeps only those four, of Minská for the sake of its Video-Boss rental.
+//a place is done only once the story needs nothing more from it in the act; the station and Minská are needed until the end of Act 1.
 const map = {
 	name: 'rooms.brnoMap',
 	music: 'brno',
@@ -103,11 +103,11 @@ const map = {
 			id: 'street',
 			name: 'brnoMap.street',
 			label: 'brnoMap.street',
-			x: 190,
-			y: 56,
+			x: 100,
+			y: 70,
 			picture: paintStreet,
-			visible: inAct1,
-			look: 'brnoMap.shoppingStreetWithPhoneBooth', //The shopping street, with a phone booth, a directory, a shop, a pawnshop and a newsstand.
+			look: 'brnoMap.minskaShoppingStreetWithVideoBoss', //Minská, the shopping street, with the Video-Boss rental, a phone booth, a directory, a shop, a pawnshop and a newsstand.
+			done: g => !inAct1(g) && g.flag('rentedFilm'), //in Act 2 there is only the film to rent
 			exit: { room: 'street', entry: 'map' }
 		}),
 		place({
@@ -131,17 +131,6 @@ const map = {
 			look: 'brnoMap.slovanskeNamestiWithGrammarSchool', //Slovanské náměstí, with the grammar school and a park.
 			done: g => g.flag(inAct1(g) ? 'leftNote' : 'madeBattery'), //the leaf for the Pirate, and the lesson on the battery
 			exit: { room: 'square', entry: 'map' }
-		}),
-		place({
-			id: 'videoBoss',
-			name: 'brnoMap.videoBoss',
-			label: 'brnoMap.videoBoss',
-			x: 134,
-			y: 68,
-			picture: context => paintShop(context, '#c03030'),
-			look: 'brnoMap.videoBossVideoRental', //The Video-Boss video rental, in the centre of Brno.
-			done: g => g.flag('rentedFilm'), //closed until there is something to rent
-			exit: { room: 'videoBossOutside', entry: 'map' }
 		}),
 		place({
 			id: 'ruska',

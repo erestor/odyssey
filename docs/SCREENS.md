@@ -77,7 +77,8 @@ In the cellar of the house, down the stairs from the cellar door.
 Places appear as they become known, sharp on a typical view of Prague, blurred as if seen through glass, by the metro lines in [ACT2.md](ACT2.md).
 In Act 1 only the house, the station and, after Haquel pays the trip, the airport. The public places listed in ACT2 appear at the start of Act 2.
 On this map, and on those of Brno, Invex and the jungle, a place where nothing more is needed in the act is greyed out, but it can still be visited.
-The stations, the house, the Street, Mr. Olda's building, the airfield and the terrorist camp never are.
+The stations, the house, Mr. Olda's building, the airfield and the terrorist camp never are; Minská is only in Act 2,
+once the film is rented.
 
 ## Prague airport (both acts)
 
@@ -94,10 +95,10 @@ The stations, the house, the Street, Mr. Olda's building, the airfield and the t
 ## Act 1: Brno
 
 ### Map of Brno
-Same style as the map of Prague. Places appear as they become known. Open from the start: station, Napoleon's house (once the letter is read), Street, Invex, Slovanské náměstí (school), Video-Boss.
+Same style as the map of Prague. Places appear as they become known. Open from the start: station, Napoleon's house (once the letter is read), Minská, Invex, Slovanské náměstí (school).
 The others appear in story order: Ruská once Napoleon names it (Marinel goes there only after the dream), Silver's block once Ted comes along, Dolphine's house once Silver gives the address,
 Cejl once Dolphine names Ludwig, Haquel's villa once the directory gives the address, and Charvatská once Shadow names it.
-In Act 2 only the station, Invex, Slovanské náměstí (school) and Video-Boss remain.
+In Act 2 only the station, Invex, Slovanské náměstí (school) and Minská (Video-Boss) remain.
 
 ### Napoleon's house
 Missing in the notes.
@@ -233,12 +234,14 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **Objects:** gate with a card reader (opened by Kleinert's chip card), bell, door, note on the door: "I'm in the park, with the leaves." It sends
   the player to Slovanské náměstí.
 
-### Street
+### Minská (both acts)
+The shopping street, a wide screen that scrolls.
 - **People:** newsagent, pawnbroker behind bars with an opening to talk and deal through, passers-by.
-- **Objects:** shop, pawnshop window (tear gas on credit once the player gives the water pistol as a pledge, badge), newsstand (newspaper), phone booth, phone directory.
+- **Objects:** Video-Boss rental with its sign and posters (closed, with the neon off, until Bob names Fuk in Act 2), shop, pawnshop window (tear gas on credit once the player gives the water pistol as a pledge, badge), newsstand (newspaper), phone booth (out of order in Act 2), phone directory.
 - **Get:** tear gas, police badge, newspaper.
 - **Directory:** gives Haquel's address (after Kleinert's last word) and the numbers of the Pirate (the name is on his bell) and of the Software Police.
-- **Exits:** shop, Shadow's and the Pirate's houses, Brno map.
+- **Exits:** Video-Boss, shop, Shadow's and the Pirate's houses (Act 1 only), Brno map.
+- **Merged:** the street in front of Video-Boss, which was a screen of its own.
 - **Changed from the notes:** tear gas and badge move from the shop to the pawnshop, as the quest says. A window saves an interior.
 
 ### Shop
@@ -250,7 +253,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **People:** Shadow and the Pirate at their doors, two Software Police officers. The Pirate keeps his hood up until the arrest.
 - **Objects:** Shadow's door with a calendar on a shelf behind him (the appointment at 16:00), the Pirate's door and bell. The leaf is stuck on the Pirate's door.
 - **Rule:** the meeting at 14:00 starts when Marinel comes here with both calls made and the newspaper bought. Nobody waits in front of the house before.
-- **Exits:** Shadow's hall, Street; the lair after the arrest.
+- **Exits:** Shadow's hall, Minská; the lair after the arrest.
 - **When:** the screen opens with Shadow's address. The Pirate's door does not react until Marinel has his address too.
 - **Joke:** the Pirate lives next door to Shadow. Marinel has been standing in front of it all the time.
 
@@ -407,9 +410,6 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 - **People:** salesman.
 - **Objects:** counter, a Dark Force pre-order poster (1,990 Kč), shelves with originals and their prices: adventures (Castle of the
   Seven Keys, 1,490 Kč), simulators (Zephyr 3.0, 1,690 Kč) and sequels (Space Courier 2, 1,290 Kč). The wallet is for pizza and films only.
-
-### Video-Boss, outside (Brno)
-- **Objects:** entrance. On the map of Brno in both acts; closed, with the neon off, until Bob names Fuk in Act 2.
 
 ### Video-Boss rental
 - **People:** shop assistant, who looks like Big Boss, the frontman of Root: shaved head, long dark beard, all in black.

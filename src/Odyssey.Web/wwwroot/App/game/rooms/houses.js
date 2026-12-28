@@ -5,7 +5,7 @@ import {
 	area, camera, outline, paintBox, paintDuskCloud, paintInFront, paintOn, paintShaded, paintShadows, shadeOn, smallLettering
 } from '../view.js';
 
-//Shadow's and the Pirate's houses, round the corner from the Street. Shadow ignores everybody except Dolphine, who minds his house at four.
+//Shadow's and the Pirate's houses, round the corner from Minská. Shadow ignores everybody except Dolphine, who minds his house at four.
 //the joke: the Pirate lives next door, and Marinel has been standing in front of his house all the time
 //The row is seen from the other side of the road by a camera that stands opposite Shadow's door and is turned to the right: the fronts
 //run away to the right, so Shadow's house is the nearest and the Pirate's stands behind it. A place is given as for camera in view.js:

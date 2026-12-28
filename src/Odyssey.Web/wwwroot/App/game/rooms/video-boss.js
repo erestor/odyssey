@@ -84,10 +84,10 @@ export default {
 			picture: (context, width, height) => paintInFront(context, width, height, rackShapes(rack), paintBackground)
 		})),
 		{
-			...nearExit('door', 'videoBoss.door', { room: 'videoBossOutside', entry: 'door' }),
+			...nearExit('door', 'videoBoss.door', { room: 'street', entry: 'videoBoss' }),
 			polygon: [108, 190, 320, 190, 320, 199, 108, 199],
 			walkTo: { x: 170, y: 194, dir: 'S' },
-			look: g => g.say('videoBoss.wayOutToCentre') //The way out, to the centre of Brno.
+			look: g => g.say('videoBoss.wayOutToMinska') //The way out, to Minská.
 		},
 		...shelves.map(shelf => ({
 			id: shelf.id,
