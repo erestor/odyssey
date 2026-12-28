@@ -319,8 +319,17 @@ describe('Act 2 walkthrough', () => {
 			await w.goTo('physics', 'door');
 			await w.look('blackboard');
 			expect(w.said).toEqual(['physics.fMaUnderneathSomebodyHas']);
+			const lesson = () => w.room.definition.chatter(w.api).flat();
+			expect(lesson()).not.toContain(['houskova', 'physics.thisPencilAndThisDiamond']);
 			await w.interact('houskova');
-			expect(w.said).toContain('physics.quietPleaseThisPencil');
+			expect(w.said).toContain('physics.studentPsstItsSchoolInspector');
+			expect(lesson()).toContain(['houskova', 'physics.thisPencilAndThisDiamond']);
+			await w.interact('houskova');
+			expect(w.said).toEqual(['physics.notNowInspectorTheyHave']);
+			await w.look('houskova');
+			expect(w.said).toEqual(['houskova.professorHouskovaSheIsEnjoying']);
+			await w.look('students');
+			expect(w.said).toEqual(['physics.studentsSittingStraightAsRulers']);
 			await w.lookAtItem('pencils');
 			expect(w.said).toEqual(['items.fourPencilsFromHouseSharpened']);
 		});
@@ -581,8 +590,7 @@ describe('Act 2 walkthrough', () => {
 			expect(w.has('ammoniumChloride')).toBeFalse();
 
 			await w.goTo('chemistry', 'door');
-			await w.interact('jarosova');
-			expect(w.said).toContain('chemistry.wirePolesLastAnyOther');
+			expect(w.room.definition.chatter(w.api).flat()).toContain(['jarosova', 'chemistry.wirePolesLastAnyOther']);
 			await w.goTo('lab', 'house');
 			await w.interact('ammoniumChloride');
 			await w.use('zinc', 'burner');

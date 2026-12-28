@@ -237,8 +237,11 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('school');
 			await w.interact('entrance');
 			await w.interact('chemistry');
+			const lesson = w.room.definition.chatter(w.api).flat();
+			expect(lesson).toContain(['jarosova', 'chemistry.lithiumCarmineRed']);
 			await w.interact('jarosova');
-			expect(w.said).toContain('chemistry.lithiumCarmineRed');
+			expect(w.said).toEqual(['chemistry.youngManLessonIsInProgress', 'chemistry.doorIsBehindYou']);
+			expect(w.room.id).toBe('schoolCorridor');
 
 			await w.goTo('pragueMap');
 			await w.interact('airport');
@@ -275,6 +278,13 @@ describe('Act 1 walkthrough', () => {
 			await w.goTo('physics', 'door');
 			await w.look('blackboard');
 			expect(w.said).toEqual(['physics.fMaUnderneathSomebodyHas']);
+			await w.interact('houskova');
+			expect(w.room.definition.chatter(w.api)[0][0]).toEqual(['houskova', 'physics.pendulumSwingsSameTime']);
+			w.api.setFlag('act2');
+			expect(w.room.definition.chatter(w.api)[0][0]).toEqual(['houskova', 'physics.quietPleaseQuiet']);
+			await w.interact('houskova');
+			expect(w.said).toContain('physics.studentPsstHeIsHere');
+			w.api.setFlag('act2', false);
 
 			await w.goTo('airport', 'map');
 			await w.interact('counter');

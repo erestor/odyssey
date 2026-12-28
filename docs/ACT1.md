@@ -273,7 +273,7 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 - **Hint, step 1:** Haquel shows Dundy's last postcard: the people there only trust a man whose fire burns red, and Dundy wishes he had paid
   attention in chemistry.
 - **Hint, step 2:** in the chemistry classroom Professor Jarošová teaches flame tests: lithium burns carmine red, copper green, table salt
-  yellow, potassium violet.
+  yellow, potassium violet. The lesson goes on by itself; talking to her only gets Marinel sent out of the room.
 - Marinel takes only one of the four chemicals at a time: "One jar is suspicious enough at customs." He can swap it in the lab. A wrong one burns
   in the wrong colour, the villagers shrug, and he has to fly again.
 - Before boarding without any of the chemicals, Marinel thinks twice and voices his doubts. The player can still go.

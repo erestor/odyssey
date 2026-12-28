@@ -15,7 +15,7 @@ import { arrest } from './rooms/ny-airport.js';
 import { takePepsi } from './rooms/basketball-court.js';
 import { serve } from './rooms/vlada-hall.js';
 import { advise, openBriefcase } from './rooms/olda-office.js';
-import { flameTests } from './rooms/chemistry.js';
+import { sendAway } from './rooms/chemistry.js';
 import { showReceipt, talkToKleinert } from './rooms/informatics.js';
 import { claimPrize } from './rooms/invex-escom.js';
 import { buyDisks } from './rooms/invex-vr.js';
@@ -25,7 +25,7 @@ import { talkToLudwig } from './rooms/ludwig-house.js';
 import { talkToNapoleon } from './rooms/napoleon-house.js';
 import { showSequel } from './rooms/penguin-inside.js';
 import { orderPizza } from './rooms/pizza-window.js';
-import { lecture } from './rooms/physics.js';
+import { lookAtHouskova, talkToHouskova } from './rooms/physics.js';
 import { wearMask } from './rooms/houses.js';
 import { bluff, briefOfficer } from './pirate.js';
 import { leaveForBeer } from './rooms/river.js';
@@ -439,7 +439,10 @@ export default {
 			style: { build: 'woman', hair: 'bun', top: 'coat' }
 		},
 		look: g => g.say('jarosova.professorJarosovaInLabCoat'), //Professor Jarošová, in a lab coat with a few burns.
-		interact: flameTests
+		interact: sendAway,
+		useItem: {
+			default: sendAway
+		}
 	},
 	houskova: {
 		name: 'actors.houskova',
@@ -452,8 +455,8 @@ export default {
 			colors: { shirt: '#3a6a8a', shirtShade: '#2a5a7a', pants: '#3a3a4a', hair: '#e0c070' },
 			style: { build: 'woman', hair: 'bob', top: 'blouse', skirt: true }
 		},
-		look: g => g.say('houskova.professorHouskovaSheIsLosing'), //Professor Houšková. She is losing the battle against the chatter.
-		interact: lecture
+		look: lookAtHouskova,
+		interact: talkToHouskova
 	},
 	haquel: {
 		name: 'actors.haquel',

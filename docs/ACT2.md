@@ -258,7 +258,8 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
     dead end. Before the soar, the pillow money buys only "a gold tooth".
   - The gold is left on a flat stone in front of the cave. Uvula comes out the morning after the next sleep, purring on the pile, and
     says that gold only glows, so a real treasure needs something that sparkles. That opens the kiln.
-  - The kiln stands in the lab in the cellar of the house. Houšková gives her hint in every Act 2 lecture, and the student's line is narrated.
+  - The kiln stands in the lab in the cellar of the house. Houšková gives her hint over and over in Act 2, once Marinel, whom
+    the class takes for the school inspector, has calmed the uproar by talking to her. The student's line is narrated.
   - Uvula is painted on the screen rather than drawn as a figure, and his lines come from the top of the screen, as from the dark.
   - Uvula gives Ice's address ("the ugliest block in Jižní Město, by Háje") and names Ice and Andrew as the two at the top. Ice's block
     appears on the map once Uvula and Cpt. Vlada have both talked.
@@ -389,7 +390,7 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
     the rest is in, so it can never be lost. The battery goes into the receiver as an item combination.
   - **The hint:** Fuk says "The rest is school chemistry", and the first chemical taken makes Marinel wonder about the order he slept
     through. In Act 2 Professor Jarošová at the Brno school teaches the dry cell instead of flame tests, in the order above, and her
-    blackboard shows a drawing of it. After the lesson, Marinel's line on a wrong order names her.
+    blackboard shows a drawing of it. Once he has been in her lesson, Marinel's line on a wrong order names her.
   - The broadcast plays when Marinel sleeps with the working receiver. The house goes dark with the receiver glowing on the bed, and the
     whole show is one cutscene, after which comes the morning. Without the receiver the night passes as before.
   - The station is RJ-99. The show opens with a filler dedication (for Jarmila in Kladno, "Ring Me Never" by the Wet Pavements), so it sounds

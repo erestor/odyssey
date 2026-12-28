@@ -29,12 +29,15 @@ const ceiling = 20,
 	sun = '#f8d8a8';
 
 //what differs between the subjects: entry is the door in the corridor, paint adds to the walls, chalk writes on the blackboard,
-//desk puts things on the desk of a student and bench on the teacher's. All but paint are drawn again and again, with the time. In a noisy class every other student whispers,
-//and one who copies leans over to the desk in front.
-export function classroom({ name, entry, blackboard, students, paint, chalk, desk, bench, pupils = quiet, noisy = false }) {
+//desk puts things on the desk of a student and bench on the teacher's. All but paint are drawn again and again, with the time.
+//While noisy(g) is true the students shout, stand up and throw paper at each other, otherwise one who copies leans over to the desk in front.
+//A lesson that goes on by itself is the chatter of the room.
+export function classroom({ name, entry, blackboard, students, paint, chalk, desk, bench, pupils = quiet, noisy = () => false, chatter, onEnter }) {
 	return {
 		name,
 		music: 'school',
+		chatter,
+		onEnter,
 		background: (context, width, height) => {
 			paintBackground(context, width, height, pupils);
 			paint(context);
@@ -79,11 +82,14 @@ export function classroom({ name, entry, blackboard, students, paint, chalk, des
 					paintRain(context, time, g);
 					for (const [index, pupil] of pupils.entries()) {
 						const [x, y] = seat(index);
-						paintStudent(context, x, y, pupil, index, time, noisy);
+						paintStudent(context, x, y, pupil, index, time, noisy(g));
 						desk(context, x, y, index, time);
 					}
+
+					if (noisy(g))
+						paintPaperBalls(context, time);
 				},
-				look: g => g.say(students)
+				look: g => g.say(typeof students === 'function' ? students(g) : students)
 			},
 			{
 				id: 'bench',
@@ -278,8 +284,16 @@ const pencil = ({ line }, x) => line([[x + 1.4, 17.4], [x + 0.4, 21.8]], '#2848a
 			paint: (brush, index) => pencil(brush, 18.4 + index % 3 * 0.7)
 		},
 		copies: { side: true, lean: 0.42, hands: [[18, 13.6], [16.4, 14.6]] },
-		whispers: { side: true, turned: true, hands: [[16.4, 21], [17, 21]] }
+		whispers: { side: true, turned: true, hands: [[16.4, 21], [17, 21]] },
+		//the arm drawn back, and after the throw
+		throws: { frames: 2, side: true, hands: index => [index ? [20, 9] : [4.6, 5], [15, 19]] },
+		cheers: { frames: 2, fps: 5, side: true, hands: index => [[17 + index, 1 + index * 2], [8 - index, 2 + index * 2]] }
 	},
+	//who throws paper at whom in a noisy class, and when in the round
+	throwers = [[0, 5, 0], [6, 2, 900], [5, 3, 1700], [2, 7, 2500]],
+	throwRound = 3400,
+	drawBack = 500, //how long the arm is drawn back
+	throwFlight = 700,
 	dressed = new Map();
 
 //the whole look of a student, made once
@@ -297,9 +311,10 @@ function lookOf(student, stripe) {
 }
 
 //a student from the side, sitting on a chair at a desk with a notebook; the feet are at y. Some write, some whisper to the one behind.
+//In a noisy class nobody writes
 function paintStudent(context, x, y, student, index, time, noisy) {
 	const { stripe, copies } = student,
-		whispers = !copies && (noisy ? index % 2 === 1 && (time + index * 1900) % 8000 < 5500 : index % 4 === 1 && time % 9000 < 3500),
+		whispers = !copies && index % 4 === 1 && time % 9000 < 3500,
 		writes = Math.sin(time / 1700 + index) > -0.3;
 
 	rect(context, x - 3, y - 23, 2, 23, '#8c6038');
@@ -314,6 +329,11 @@ function paintStudent(context, x, y, student, index, time, noisy) {
 	rect(context, x + 11, y - 15, 29, 2, '#94683c');
 	polygon(context, [x + 17, y - 18, x + 25, y - 18, x + 24, y - 15, x + 15, y - 15], '#f8f6ec');
 
+	if (noisy) {
+		paintPerson(context, x + 4, y, 50, lookOf(student, stripe), rowdy(index, time));
+		return;
+	}
+
 	paintPerson(context, x + 4, y, 50, lookOf(student, stripe), {
 		dir: 'E',
 		sitting: true,
@@ -321,6 +341,40 @@ function paintStudent(context, x, y, student, index, time, noisy) {
 		pose: whispers ? 'whispers' : copies && time % 7000 < 4500 ? 'copies' : 'writes',
 		time: writes ? time + index * 430 : index * 430
 	});
+}
+
+//what a student does in a noisy class: two are on their feet, those who throw do it in turns, and the rest shout across the room
+function rowdy(index, time) {
+	const [, whom, from] = throwers.find(([who]) => who === index) ?? [],
+		moment = from === undefined ? Infinity : (time - from + throwRound) % throwRound;
+
+	if (moment < drawBack + 350)
+		return { dir: isBehind(index, whom) ? 'W' : 'E', pose: 'throws', index: moment < drawBack ? 0 : 1, talking: true, time };
+
+	const standing = index === 4 || index === 7 && time % 9000 < 6000;
+	return { dir: 'E', sitting: !standing, pose: standing ? 'cheers' : 'whispers', talking: (time + index * 1300) % 3100 < 2300, time: time + index * 430 };
+}
+
+function isBehind(index, whom) {
+	return seat(whom)[0] < seat(index)[0];
+}
+
+//the balls of paper in the air
+function paintPaperBalls(context, time) {
+	for (const [who, whom, from] of throwers) {
+		const flight = ((time - from + throwRound) % throwRound - drawBack) / throwFlight;
+		if (flight < 0 || flight > 1)
+			continue;
+
+		const [startX, startY] = seat(who),
+			[endX, endY] = seat(whom),
+			hand = isBehind(who, whom) ? -4 : 12,
+			x = Math.round(startX + hand + (endX + 6 - startX - hand) * flight),
+			y = Math.round(startY - 44 + (endY - startY + 6) * flight - Math.sin(flight * Math.PI) * 16);
+
+		rect(context, x - 1, y - 1, 3, 3, '#f8f6ec');
+		rect(context, x, y + 1, 2, 1, '#b8b8ac');
+	}
 }
 
 //the teacher's bench between the blackboard and the class, with its top at the height of the hands

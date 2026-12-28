@@ -11,7 +11,7 @@ import { IdleAction } from './idle.js';
 import { Input } from './input.js';
 import { MusicPlayer } from './music.js';
 import { Room } from './room.js';
-import { availableOptions, choiceOrder, findCombination, nextIdleAction, resolveInteraction } from './rules.js';
+import { availableOptions, choiceOrder, findCombination, nextIdleAction, resolveInteraction, textShift } from './rules.js';
 import { SoundPlayer } from './sound.js';
 import { GameState } from './state.js';
 import { Storage } from './storage.js';
@@ -70,6 +70,7 @@ export class Game {
 		this.overlays = [];
 		this.texts = [];
 		this.busy = 0;
+		this._looks = 0;
 		this.cutscenes = 0;
 		this.heldItem = null;
 		this.pickups = [];
@@ -388,7 +389,7 @@ export class Game {
 	}
 
 	lookAtItem(id) {
-		this.run(this.items[id]?.look ?? this._defaultReply('look'));
+		this._look(this.items[id]?.look ?? this._defaultReply('look'));
 	}
 
 	combineItems(held, other) {
@@ -540,7 +541,7 @@ export class Game {
 
 	_handleKey(key) {
 		if (key === '.' || key === ' ')
-			this.skipTexts();
+			this._skipLines();
 		else if ((key === 'i' || key === 'I') && !this.busy) {
 			this._stopIdle();
 			this.openInventory();
@@ -551,7 +552,7 @@ export class Game {
 
 	_handleClick({ x, y, button }) {
 		if (this.busy) {
-			this.skipTexts();
+			this._skipLines();
 			return;
 		}
 
@@ -602,8 +603,16 @@ export class Game {
 			player.face(definition.walkTo?.dir ?? target.point);
 		}
 		partner?.attend(player);
-		await this.run(this._script(target, verb, item), definition, point);
+		const script = this._script(target, verb, item);
+		await (verb === 'look' ? this._look(script, definition, point) : this.run(script, definition, point));
 		partner?.attend(null);
+	}
+
+	//the talk among the actors of the room goes on while the player looks at something, see chatter
+	async _look(script, ...args) {
+		this._looks++;
+		await this.run(script, ...args);
+		this._looks--;
 	}
 
 	_script(target, verb, item) {
@@ -695,13 +704,22 @@ export class Game {
 		line.resolve();
 	}
 
+	//skips what the player is being told, and the chatter only when it is the only thing said
+	_skipLines() {
+		const lines = this.texts.filter(line => !line.chatter);
+		(lines.length ? lines : this.texts).forEach(line => this._finishText(line));
+	}
+
 	//chatter is the talk among the actors of a room while the player is free: the room's chatter(g) gives conversations, lists
-	//of [actorId, text], said line after line without stopping the game. Any script cuts it short, and the cut line comes again later
+	//of [actorId, text], said line after line without stopping the game. It goes on while the player looks at something,
+	//any other script cuts it short, and the cut line comes again later.
+	//In a room just entered, or when a script has changed what is talked about, it starts from the beginning and as soon as a script would
 	_updateChatter(dt) {
 		const chatter = this._chatter,
-			conversations = this.room.definition.chatter?.(this.api);
+			conversations = this.room.definition.chatter?.(this.api),
+			looking = this._looks && !this.cutscenes;
 
-		if (this.busy || !conversations?.length) {
+		if (this.busy && !looking || !conversations?.length) {
 			const showing = chatter.showing;
 			chatter.showing = null;
 			chatter.wait = timing.chatterTopic;
@@ -717,19 +735,31 @@ export class Game {
 			chatter.wait = timing.chatterLine;
 		}
 
+		//a conversation is known by its first text, as chatter(g) may put it together anew each time
+		const opening = () => conversations[chatter.topic % conversations.length][0][1];
+		if (chatter.opening !== opening())
+			Object.assign(chatter, { opening: opening(), line: 0, wait: textTiming.pauseMs });
+
 		chatter.wait -= dt;
-		if (this.texts.length || chatter.wait > 0)
+		if (chatter.showing || this.texts.length && !looking || chatter.wait > 0)
 			return;
 
 		const conversation = conversations[chatter.topic % conversations.length];
 		if (chatter.line >= conversation.length) {
 			chatter.topic++;
+			chatter.opening = opening();
 			chatter.line = 0;
 			chatter.wait = timing.chatterTopic;
 			return;
 		}
 
-		const [actorId, text] = conversation[chatter.line];
+		const [actorId, text] = conversation[chatter.line],
+			actor = actorId ? this.actors.get(actorId) : null;
+
+		//he may be answering the player's look just now
+		if (this.texts.some(line => line.actor === actor))
+			return;
+
 		this.say(actorId, text);
 		chatter.showing = Object.assign(this.texts.at(-1), { chatter: true });
 	}
@@ -861,6 +891,7 @@ export class Game {
 		this.pickups = [];
 		this.hover = null;
 		this.busy = 0;
+		this._looks = 0;
 		this.cutscenes = 0;
 		this.fade.level = 1;
 		this.fade.resolve = null;
@@ -878,7 +909,7 @@ export class Game {
 		if (!this._chatters.has(room.id))
 			this._chatters.set(room.id, { topic: 0 });
 
-		this._chatter = Object.assign(this._chatters.get(room.id), { line: 0, wait: timing.chatterTopic, showing: null });
+		this._chatter = Object.assign(this._chatters.get(room.id), { opening: null, line: 0, wait: timing.chatterTopic, showing: null });
 		this._actorsInRoom().forEach(actor => {
 			actor.scale = room.scaleAt(actor.y);
 		});
@@ -980,6 +1011,7 @@ export class Game {
 	}
 
 	_renderTexts(context, camera) {
+		const placed = [];
 		for (const line of this.texts) {
 			const actor = line.actor,
 				anchored = actor && actor.room === this.room.id && actor.visible,
@@ -992,7 +1024,12 @@ export class Game {
 			}
 			x = clamp(x, picture.width / 2 + 1, logicalWidth - picture.width / 2 - 1);
 			y = clamp(y, 1, logicalHeight - picture.height - 1);
-			context.drawImage(picture.source, Math.round(x - picture.width / 2), Math.round(y), picture.width, picture.height);
+			const box = { x: Math.round(x - picture.width / 2), y: Math.round(y), width: picture.width, height: picture.height };
+			//it stays where it was first shown, also when the other line is over
+			line.shift = line.shift ?? textShift(box, placed);
+			box.y += line.shift;
+			placed.push(box);
+			context.drawImage(picture.source, box.x, box.y, box.width, box.height);
 		}
 	}
 

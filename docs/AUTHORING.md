@@ -49,10 +49,13 @@ export default {
 	onEnter: async (g, { firstVisit, entry, from }) => {},   //from is the room the player came from
 	onLeave: async g => {},
 	onUpdate: g => {},                                      //every step while no script runs, for actors who react to the player
-	chatter: g => [[['kleinert', '...'], ['urbanek', '...']], ...],   //talk among the actors while the player is free; null for none
+	chatter: g => [[['kleinert', '...'], ['urbanek', '...']], ...],   //talk among the actors while the player is free, a null actor for a narrated line; null for none
 	objects: [...]
 };
 ```
+
+The `chatter` goes on while the player looks at something. Any other script stops it, and the line it cut comes again afterwards. When a script
+changes what `chatter` returns, the new conversation starts from its beginning.
 
 Actors walk at one speed across the floor, so on the screen they are slower towards the camera and away from it than sideways, and the slower the
 farther away they are. `scaling` may have a `depth`: how many pixels across the floor one pixel down the screen is for an actor at scale 1. It is

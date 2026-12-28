@@ -217,9 +217,13 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **People:** Professor Jarošová, students.
 - **Objects:** blackboard with the flame colours. In Act 2 she teaches the dry cell instead, the hint for the battery, and the
   blackboard shows a drawing of it.
+- **Talk:** the lesson goes on by itself, over and over. She does not want her class disturbed: when Marinel talks to her, she sends him out to
+  the corridor.
 
 ### Physics
-- **People:** Professor Houšková, students, who chatter.
+- **People:** Professor Houšková, students.
+- **Talk:** the class is in uproar and nobody can hear her. When Marinel talks to her, the students take him for the school inspector and fall
+  silent, and the lesson starts and goes on by itself. In Act 2 they have to be calmed again.
 - **Objects:** none. The pencil and the diamond are only in her lesson, given in Act 2; before that she lectures about something else.
 
 ### Haquel's villa

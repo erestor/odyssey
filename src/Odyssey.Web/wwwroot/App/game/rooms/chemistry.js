@@ -7,10 +7,33 @@ const flames = [['LI', '#e83850', '#ff98a0'], ['CU', '#38c060', '#a8f8b0'], ['NA
 	columns = [0, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 0],
 	groups = ['#e07060', '#e8a850', '#78a8d0', '#88c078', '#c898d0'];
 
+//the lessons go on over and over while Marinel is in the room
+const flameTests = [
+		['jarosova', 'chemistry.flameTestsEveryElementBurns'], //Flame tests! Every element burns in its own colour.
+		['jarosova', 'chemistry.lithiumCarmineRed'], //Lithium: carmine red.
+		['jarosova', 'chemistry.copperGreen'], //Copper: green.
+		['jarosova', 'chemistry.tableSaltSodiumYellow'], //Table salt, sodium: yellow.
+		['jarosova', 'chemistry.potassiumViolet'], //Potassium: violet.
+		['jarosova', 'chemistry.writeThatDownItWill'] //Write that down. It will be in the test. And in life.
+	],
+	//the order of the battery in the lab
+	dryCell = [
+		['jarosova', 'chemistry.dryCellMonsieurLeclanche1866'], //The dry cell! Monsieur Leclanché, 1866.
+		['jarosova', 'chemistry.firstCupOfZincMinus'], //First a cup of zinc: the minus pole. Clean it with a drop of sulphuric acid.
+		['jarosova', 'chemistry.fillItWithPaste'], //Fill it with a paste of ammonium chloride.
+		['jarosova', 'chemistry.standCarbonRodInMiddle'], //Stand a carbon rod in the middle: the plus pole. Pack manganese dioxide round it.
+		['jarosova', 'chemistry.wirePolesLastAnyOther'] //Wire the poles last. Any other order, and you get a green cloud and a detention.
+	];
+
 //chemistry: Professor Jarošová teaches flame tests, the hint for the fire in Brazil, and in Act 2 the dry cell, the hint for the battery
 export default classroom({
 	name: 'chemistry.chemistry',
 	entry: 'chemistry',
+	chatter: g => [g.flag('act2') ? dryCell : flameTests],
+	onEnter: g => {
+		if (g.flag('act2'))
+			g.setFlag('heardCell');
+	},
 	blackboard: g => g.flag('act2') ?
 		'chemistry.drawingOfBatteryZincCup' : //A drawing of a battery: a zinc cup, minus. Paste. A carbon rod in the middle, plus, in black powder. "Leclanché, 1866."
 		'chemistry.flameColoursLithiumCarmineRed', //Flame colours: lithium carmine red, copper green, sodium yellow, potassium violet.
@@ -21,25 +44,11 @@ export default classroom({
 	bench: paintBench
 });
 
-export async function flameTests(g) {
-	if (g.flag('act2'))
-		return dryCell(g);
-
-	await g.say('jarosova', 'chemistry.flameTestsEveryElementBurns'); //Flame tests! Every element burns in its own colour.
-	await g.say('jarosova', ['chemistry.lithiumCarmineRed', 'chemistry.copperGreen', 'chemistry.tableSaltSodiumYellow', 'chemistry.potassiumViolet']); //Lithium: carmine red. | Copper: green. | Table salt, sodium: yellow. | Potassium: violet.
-	await g.say('jarosova', 'chemistry.writeThatDownItWill'); //Write that down. It will be in the test. And in life.
-}
-
-//the order of the battery in the lab
-async function dryCell(g) {
-	await g.say('jarosova', [
-		'chemistry.dryCellMonsieurLeclanche1866', //The dry cell! Monsieur Leclanché, 1866.
-		'chemistry.firstCupOfZincMinus', //First a cup of zinc: the minus pole. Clean it with a drop of sulphuric acid.
-		'chemistry.fillItWithPaste', //Fill it with a paste of ammonium chloride.
-		'chemistry.standCarbonRodInMiddle', //Stand a carbon rod in the middle: the plus pole. Pack manganese dioxide round it.
-		'chemistry.wirePolesLastAnyOther' //Wire the poles last. Any other order, and you get a green cloud and a detention.
-	]);
-	g.setFlag('heardCell');
+//Marinel comes to the teacher during the lesson
+export async function sendAway(g) {
+	await g.say('jarosova', ['chemistry.youngManLessonIsInProgress', 'chemistry.doorIsBehindYou']); //Young man! A lesson is in progress, and nobody disturbs my class. | The door is behind you.
+	await g.walk(160, 194);
+	await g.goTo('schoolCorridor', 'chemistry');
 }
 
 //the periodic table between the windows, the fume hood and the cupboard with the chemicals

@@ -130,17 +130,13 @@ export class Actor {
 
 	update(dt) {
 		this._time += dt;
-		let step = this.speed * this.scale * dt / 1000,
-			across = 1; //the part of the step that goes sideways on the screen
-
+		this._walkTime += dt; //the steps keep their pace in every direction, also on the way into the depth of the room
+		let step = this.speed * this.scale * dt / 1000;
 		while (step > 0 && this._path.length) {
 			const target = this._path[0],
 				remaining = Math.hypot(target.x - this.x, (target.y - this.y) * this.depth);
 
 			this.face(target);
-			if (remaining && (this.dir === 'E' || this.dir === 'W'))
-				across = Math.abs(target.x - this.x) / remaining;
-
 			if (remaining <= step) {
 				this.x = target.x;
 				this.y = target.y;
@@ -154,8 +150,6 @@ export class Actor {
 			}
 		}
 
-		//seen from the side the feet stay where they step, also on the way into the depth of the room, but never slower than at half the pace
-		this._walkTime += dt * Math.max(0.5, across);
 		if (!this._path.length && this._arrived)
 			this._settle(true);
 	}

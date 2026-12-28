@@ -11,17 +11,40 @@ const planets = [
 	[26, 3, '#d8a878', 34000]
 ];
 
+//what goes on in the room over and over: the uproar, and the lesson once the class is calm
+const uproar = [
+		['houskova', 'physics.quietPleaseQuiet'], //Quiet, please! Quiet!
+		[null, 'physics.studentNovakGiveMeBack'], //A student: "Novák, give me back my shoe!"
+		['houskova', 'physics.todayWeWillPlease'], //Today we will... please put that chair down.
+		[null, 'physics.anotherItFliesIToldYou'], //Another: "It flies! I told you it would fly!"
+		['houskova', 'physics.doesAnybodyWantToHear'] //Does anybody want to hear about physics? Anybody?
+	],
+	pendulum = [
+		['houskova', 'physics.pendulumSwingsSameTime'], //A pendulum swings the same time, however far it swings. Galileo saw it in a cathedral.
+		['houskova', 'physics.galileoNovakNotYourNeighbours'] //Galileo, Novák! Not your neighbour's homework!
+	],
+	//she holds up a pencil and a picture of a diamond: the hint for the kiln
+	carbon = [
+		['houskova', 'physics.thisPencilAndThisDiamond'], //This pencil and this diamond: the same element. Carbon.
+		['houskova', 'physics.differenceIsBadDay'], //The difference is a bad day in a very hot place.
+		[null, 'physics.studentAndEnormousPressureProfessor'], //A student: "And enormous pressure, Professor."
+		['houskova', 'physics.inThisSchoolTheresPlenty'] //In this school there's plenty of that.
+	];
+
 //physics: Professor Houšková. Her hint for Uvula's diamond comes in Act 2; until then she lectures about something else.
 export default classroom({
 	name: 'physics.physics',
 	entry: 'physics',
 	blackboard: 'physics.fMaUnderneathSomebodyHas', //F = ma. Underneath, somebody has drawn a pendulum. Or a very sad apple.
-	students: 'physics.studentsChatteringNobodyIsListening', //Students, chattering. Nobody is listening to Newton.
+	students: g => isCalm(g) ?
+		'physics.studentsSittingStraightAsRulers' : //Students, sitting straight as rulers. They are watching me, not the blackboard.
+		'physics.studentsChatteringNobodyIsListening', //Students, chattering. Nobody is listening to Newton.
 	paint: paintCabinet,
 	chalk: paintChalk,
 	desk: paintDesk,
 	bench: paintBench,
-	noisy: true,
+	noisy: g => !isCalm(g),
+	chatter: g => [!isCalm(g) ? uproar : g.flag('act2') ? carbon : pendulum],
 	pupils: [
 		{ coat: '#c85038', pants: '#3c4c70', hair: '#c8a048' },
 		{ coat: '#3c8058', pants: '#505058', hair: '#3a2010', stripe: '#f0e8d0' },
@@ -35,20 +58,47 @@ export default classroom({
 	]
 });
 
-//in Act 2 she holds up a pencil and a picture of a diamond: the hint for the kiln
-export async function lecture(g) {
-	if (g.flag('act2')) {
-		await g.say('houskova', [
-			'physics.quietPleaseThisPencil', //Quiet, please! This pencil and this diamond: the same element. Carbon.
-			'physics.differenceIsBadDay' //The difference is a bad day in a very hot place.
-		]);
-		await g.narrate('physics.studentAndEnormousPressureProfessor'); //A student: "And enormous pressure, Professor."
-		await g.say('houskova', 'physics.inThisSchoolTheresPlenty'); //In this school there's plenty of that.
+//the class calms down once for each act, by taking Marinel for the school inspector
+function isCalm(g) {
+	return g.flag('physicsCalm') === act(g);
+}
+
+function act(g) {
+	return g.flag('act2') ? 2 : 1;
+}
+
+export function lookAtHouskova(g) {
+	return g.say(isCalm(g) ?
+		'houskova.professorHouskovaSheIsEnjoying' : //Professor Houšková. She is enjoying the silence.
+		'houskova.professorHouskovaSheIsLosing'); //Professor Houšková. She is losing the battle against the chatter.
+}
+
+//nobody can hear the teacher before Marinel talks to her, then the lesson starts by itself
+export async function talkToHouskova(g) {
+	if (isCalm(g)) {
+		await g.say('houskova', 'physics.notNowInspectorTheyHave'); //Not now, Inspector! They have been quiet for two whole minutes. It's a school record.
 		return;
 	}
 
-	await g.say('houskova', 'physics.quietPleasePendulumSwingsSame'); //Quiet, please! A pendulum swings the same time, however far it swings. Galileo saw it in a cathedral.
-	await g.say('houskova', 'physics.galileoNovakNotYourNeighbours'); //Galileo, Novák! Not your neighbour's homework!
+	if (g.flag('physicsCalm')) {
+		await g.say('houskova', 'physics.inspectorYouAreBackCould'); //Inspector! You are back! Could you please look at them again?
+		await g.narrate('physics.studentPsstHeIsHere'); //A student: "Psst! He is here again!"
+		g.setFlag('physicsCalm', act(g));
+		await g.wait(1200);
+		await g.say('houskova', 'physics.thankYouItWorksEvery'); //Thank you. It works every time.
+		return;
+	}
+
+	await g.say('physics.excuseMeProfessorIsThis'); //Excuse me, Professor. Is this a bad time?
+	await g.say('houskova', 'physics.whatYouMustSpeakUp'); //What? You must speak up!
+	await g.say('physics.iSaidMayISit'); //I said, MAY I SIT IN ON YOUR LESSON?
+	await g.narrate('physics.studentPsstItsSchoolInspector'); //A student: "Psst! It's the school inspector!"
+	g.setFlag('physicsCalm', act(g));
+	await g.wait(1500);
+	await g.say('houskova', [
+		'physics.theyAreQuietTheyHave', //They are quiet. They have never been quiet.
+		'physics.stayWhereYouAreInspector' //Stay where you are, Inspector. And whatever you do, don't smile.
+	]);
 }
 
 //Newton, Galileo and Einstein between the windows, and the cupboard with the apparatus
@@ -227,8 +277,8 @@ function paintBench(context, time, g) {
 		rect(context, 226, 134, 2, 2, '#202020');
 	}
 
-	//it comes from the second row and ends on the floor before the bench
-	const flight = Math.min(1, time % 15000 / 3600),
+	//it comes from the second row and ends on the floor before the bench, where it stays when the class is calm
+	const flight = isCalm(g) ? 1 : Math.min(1, time % 7000 / 3600),
 		planeX = Math.round(44 + flight * 142),
 		planeY = Math.round(112 - Math.sin(flight * Math.PI * 0.9) * 46 + flight * flight * 54),
 		tilt = flight < 0.5 ? -2 : flight < 1 ? 2 : 0;

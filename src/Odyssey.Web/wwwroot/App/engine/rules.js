@@ -56,3 +56,19 @@ export function nextIdleAction(ids, done, random = Math.random) {
 	const left = ids.filter(id => !done.includes(id));
 	return [...done, left[Math.floor(random() * left.length)]];
 }
+
+//how far down the screen a text has to move, or up when negative, so it does not cover the others: over all of them where there is room
+//for it, otherwise below them
+export function textShift(box, others) {
+	const beside = others.filter(other => box.x < other.x + other.width && other.x < box.x + box.width),
+		free = (y, up) => {
+			const other = beside.find(candidate => y < candidate.y + candidate.height && candidate.y < y + box.height);
+			if (!other)
+				return y;
+
+			return free(up ? other.y - box.height : other.y + other.height, up);
+		},
+		above = free(box.y, true);
+
+	return (above >= 0 ? above : free(box.y, false)) - box.y;
+}

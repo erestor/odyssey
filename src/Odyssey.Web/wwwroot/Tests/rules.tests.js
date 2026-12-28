@@ -1,4 +1,4 @@
-import { availableOptions, choiceOrder, findCombination, nextIdleAction, resolveInteraction } from '../App/engine/rules.js';
+import { availableOptions, choiceOrder, findCombination, nextIdleAction, resolveInteraction, textShift } from '../App/engine/rules.js';
 
 describe('rules', () => {
 	const look = () => {},
@@ -73,5 +73,18 @@ describe('rules', () => {
 	it('nextIdleAction starts over when all are done, but not with the last one', () => {
 		expect(nextIdleAction(['a', 'b'], ['b', 'a'], () => 0)).toEqual(['a', 'b']);
 		expect(nextIdleAction(['a'], ['a'], () => 0)).toEqual(['a']);
+	});
+
+	it('textShift leaves a text that covers nothing where it is', () => {
+		const others = [{ x: 60, y: 40, width: 50, height: 10 }];
+		expect(textShift({ x: 0, y: 40, width: 60, height: 10 }, others)).toBe(0);
+		expect(textShift({ x: 60, y: 50, width: 60, height: 10 }, others)).toBe(0);
+	});
+
+	it('textShift moves a text over the others, or below them at the top of the screen', () => {
+		const others = [{ x: 0, y: 40, width: 50, height: 10 }, { x: 20, y: 25, width: 50, height: 10 }];
+		expect(textShift({ x: 30, y: 45, width: 60, height: 10 }, others)).toBe(-30);
+		expect(textShift({ x: 30, y: 45, width: 60, height: 20 }, others)).toBe(-40);
+		expect(textShift({ x: 30, y: 45, width: 60, height: 30 }, others)).toBe(5);
 	});
 });

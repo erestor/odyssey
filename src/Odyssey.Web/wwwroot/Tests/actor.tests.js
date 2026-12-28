@@ -152,14 +152,14 @@ describe('Actor', () => {
 		expect(actor.y).toBe(120);
 	});
 
-	it('update at an angle steps as slowly as the actor moves sideways', () => {
+	it('update at an angle into the depth of the room keeps the pace of the steps', () => {
 		const actor = create();
 		actor.depth = 3;
 		actor.walk([{ x: 400, y: 200 }]);
 		actor.update(1000);
 		expect(actor.x).toBeCloseTo(48);
 		expect(actor.y).toBeCloseTo(112);
-		expect(actor._walkTime).toBeCloseTo(800);
+		expect(actor._walkTime).toBe(1000);
 	});
 
 	it('face turns towards the larger difference of a point', () => {
