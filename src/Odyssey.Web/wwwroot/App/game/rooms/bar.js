@@ -92,6 +92,10 @@ export default {
 		holes: [floor([-60, 228], [28, 228], [28, 192], [-60, 192])]
 	},
 	scaling: { top: 108, topScale: 0.9, bottom: 199, bottomScale: 1.6 },
+	beforeEnter: g => {
+		if (g.flag('peterLeeAsleep'))
+			Object.assign(g.actor('peterLee'), { dir: 'W', pose: 'sleeps' });
+	},
 	entries: {
 		door: { ...at(211, 318, 'S'), sound: 'door' }
 	},

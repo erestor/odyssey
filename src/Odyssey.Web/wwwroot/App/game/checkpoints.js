@@ -141,7 +141,6 @@ export default [
 			g.setFlag('readNote');
 			g.setFlag('haquelTalks');
 			g.setFlag('haquelPaid');
-			g.give('brazilTicket');
 			g.give('cash');
 			g.give('coin');
 		}
@@ -154,7 +153,6 @@ export default [
 		done: g => g.flag('landedBrazil'),
 		apply: g => {
 			g.give('lithiumSulphate');
-			g.take('brazilTicket');
 			g.setFlag('landedBrazil');
 		}
 	},

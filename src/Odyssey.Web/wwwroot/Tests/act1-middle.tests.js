@@ -240,7 +240,7 @@ describe('Act 1 walkthrough', () => {
 			await w.answer('haquel.hello', 'haquel.kleinertNamedDarkForce', 'haquel.howCanIHelpDundy', 'haquel.goodbye').interact('pile');
 			expect(w.said).toContain('haquel.theresNobodyHere');
 			expect(w.said).toContain('haquel.peopleHereOnlyTrustMan');
-			expect(w.has('brazilTicket')).toBeTrue();
+			expect(w.has('brazilTicket')).toBeFalse();
 			expect(w.has('cash')).toBeTrue();
 			expect(w.has('coin')).toBeTrue();
 			expect(w.reached('haquel')).toBeTrue();
@@ -293,7 +293,7 @@ describe('Act 1 walkthrough', () => {
 	});
 
 	describe('Landing in Brazil', () => {
-		it('the flame test points at lithium, and Haquel\'s ticket flies it to Brazil', async () => {
+		it('the flame test points at lithium, and a ticket bought with Haquel\'s cash flies it to Brazil', async () => {
 			const w = await Walkthrough.at('haquel');
 			await w.interact('school');
 			await w.interact('entrance');
@@ -306,6 +306,13 @@ describe('Act 1 walkthrough', () => {
 
 			await w.goTo('pragueMap');
 			await w.interact('airport');
+			await w.interact('gate');
+			expect(w.said).toEqual(['airport.ticketPleaseNoTicketNo']);
+			await w.interact('forms');
+			expect(w.said).toEqual(['airport.nothingToFillInCash']);
+			await w.interact('clerk');
+			expect(w.said).toContain('airport.yourTicketAndYourChange');
+			expect(w.has('cash')).toBeTrue();
 			await w.answer('airport.notYet').interact('gate');
 			expect(w.said).toContain('airport.holdOnTheyOnlyTrust');
 			expect(w.room.id).toBe('airport');
@@ -327,6 +334,7 @@ describe('Act 1 walkthrough', () => {
 			await w.use('brazilTicket', 'gate');
 			expect(w.room.id).toBe('brazilAirfield');
 			expect(w.has('brazilTicket')).toBeFalse();
+			expect(w.said).toContain('flightMap.toBrazil');
 			expect(w.said).toContain('brazilAirfield.everyTime');
 			expect(w.reached('brazil')).toBeTrue();
 		});
@@ -348,6 +356,8 @@ describe('Act 1 walkthrough', () => {
 			w.api.setFlag('act2', false);
 
 			await w.goTo('airport', 'map');
+			await w.use('cash', 'counter');
+			expect(w.has('brazilTicket')).toBeTrue();
 			await w.interact('counter');
 			expect(w.said).toEqual(['airport.youHaveTicketAlreadySir']);
 			await w.goTo('lab', 'house');
@@ -357,6 +367,23 @@ describe('Act 1 walkthrough', () => {
 			await w.use('lithiumSulphate', 'lithiumSulphate');
 			expect(w.said).toEqual(['lab.backOnShelf']);
 			expect(w.has('lithiumSulphate')).toBeFalse();
+		});
+
+		it('Haquel\'s cash buys no dolphin mask before the ticket, and what is left of it does', async () => {
+			const w = await Walkthrough.at('haquel');
+			await w.goTo('shop', 'street');
+			await w.use('cash', 'shopAssistant');
+			expect(w.said).toEqual(['shop.dolphinMaskNoFlightFirst']);
+			expect(w.has('cash')).toBeTrue();
+			expect(w.has('mask')).toBeFalse();
+
+			await w.goTo('airport', 'map');
+			await w.interact('counter');
+			await w.goTo('shop', 'street');
+			await w.interact('masks');
+			expect(w.has('mask')).toBeTrue();
+			expect(w.has('cash')).toBeFalse();
+			expect(w.has('brazilTicket')).toBeTrue();
 		});
 	});
 
@@ -436,6 +463,7 @@ describe('Act 1 walkthrough', () => {
 			await w.use('bayonet', 'dundy');
 			expect(w.flag('knowsShadow')).toBeTrue();
 			expect(w.room.id).toBe('square');
+			expect(w.said).toContain('flightMap.lovelyManPiratesMainContact');
 			expect(w.said).toContain('square.shadowOfBeastDundySays');
 			expect(w.reached('rescue')).toBeTrue();
 		});
@@ -533,6 +561,7 @@ describe('Act 1 walkthrough', () => {
 			await w.answer('brazilAirfield.notYet').interact('plane');
 			expect(w.room.id).toBe('brazilAirfield');
 			await w.answer('brazilAirfield.flyHome').interact('plane');
+			expect(w.said).toContain('flightMap.backToPrague');
 			expect(w.room.id).toBe('airport');
 			await w.interact('gate');
 			expect(w.said).toEqual(['airport.ticketPleaseNoTicketNo']);

@@ -1,5 +1,6 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { lettering, nearExit, paintShaded, paintShadows, smallLettering } from '../view.js';
+import { savedForFlight } from './airport.js';
 
 const ink = '#2c2420',
 	wood = ['#4c3020', '#7c5434', '#a87848'],
@@ -74,6 +75,11 @@ export async function buyMask(g) {
 
 	if (!g.has('cash')) {
 		await g.say('shop.dolphinMaskIHaveNo'); //The dolphin mask. I have no money for it.
+		return;
+	}
+
+	if (savedForFlight(g)) {
+		await g.say('shop.dolphinMaskNoFlightFirst'); //The dolphin mask... No. Haquel's money has to get me to Brazil first.
 		return;
 	}
 

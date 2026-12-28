@@ -1,17 +1,15 @@
-import { clamp, createSurface } from '../../engine/canvas.js';
-import { ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { createSurface } from '../../engine/canvas.js';
+import { ellipse, fade, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { nextIdleAction } from '../../engine/rules.js';
-import { measureText } from '../../engine/text.js';
 import { readLetter } from '../items.js';
+import { paintCompass, paintHill, paintPaper, paintRoute, paintTown, progressAt, ride, rolledAt, setOut, spaced } from '../journey.js';
 import { pointAt } from '../maps.js';
 import { lettering } from '../view.js';
 
 //The journey between Prague and Brno, as films show it: a red line creeps along the railway over an old map of the country,
 //and the train rolls over the bottom of the map as in a double exposure.
 //The map is true to scale, about a kilometre for each pixel, with 13.3 degrees east at its left edge and 50.42 degrees north at its top.
-const ink = '#3a2a1c',
-	red = '#d01818',
-	prague = [81, 38],
+const prague = [81, 38],
 	brno = [237, 137],
 	//through Kolín, Pardubice, Česká Třebová and Blansko
 	railway = [prague, [98, 34], [116, 38], [130, 32], [136, 43], [156, 44], [177, 42], [192, 50], [212, 51], [225, 58], [227, 74], [234, 88],
@@ -143,11 +141,8 @@ const delays = {
 	}
 };
 
-//the leg of the journey under way: how far along the line it starts and ends (0-1), when it started and how long it takes,
-//how it changes its speed (braking or pullingOut, nothing at full speed), and how long the train had been rolling before it.
-//It only places what is painted, so it is not kept in the saved game
-let leg = { from: 0, to: 0, since: 0, ms: 1, rolled: 0 },
-	toBrno = true,
+//they only place what is painted, so they are not kept in the saved game
+let toBrno = true,
 	ghost = null;
 
 //the journey runs by itself and leads to the map of the city at the other end; a click hurries it up
@@ -165,7 +160,7 @@ export default {
 	//the train is back at its start before the map fades in
 	beforeEnter: (g, { from }) => {
 		toBrno = from !== 'brnoMap';
-		leg = { from: 0, to: 0, since: g.time, ms: 1, rolled: 0 };
+		setOut(g);
 	},
 	onEnter: async g => {
 		await g.cutscene(async () => {
@@ -226,26 +221,6 @@ async function rideLate(g, byTrain, { at, lines: [stop, remark, goesOn] }) {
 	await g.narrate(goesOn, restTime);
 }
 
-//goes on from where the train is now
-function ride(g, to, ms, speed) {
-	leg = { from: progressAt(g.time), to, since: g.time, ms, speed, rolled: rolledAt(g.time) };
-}
-
-function legPart(time) {
-	return clamp((time - leg.since) / leg.ms, 0, 1);
-}
-
-function progressAt(time) {
-	const part = legPart(time);
-	return leg.from + (leg.to - leg.from) * (leg.speed?.(part) ?? part);
-}
-
-//how long the train would have been rolling at full speed to get where it is, for its wheels and what goes by; at full speed it rolls on
-//after the end of the leg too
-function rolledAt(time) {
-	return leg.rolled + (leg.speed ? leg.speed(legPart(time)) * leg.ms / 2 : time - leg.since);
-}
-
 function paintBackground(context, width, height) {
 	const random = seeded(1994);
 
@@ -299,25 +274,7 @@ function paintBackground(context, width, height) {
 	spaced(context, 'MORAVA', 250, 118, 9);
 	paintCompass(context, 24, 114);
 
-	//the folds of the paper, stains, and the printed edge with its degrees
-	for (const x of [107, 213]) {
-		rect(context, x, 0, 1, height, fade(ink, 0.16));
-		rect(context, x + 1, 0, 1, height, fade('#fff8e0', 0.35));
-	}
-
-	rect(context, 0, 100, width, 1, fade(ink, 0.16));
-	rect(context, 0, 101, width, 1, fade('#fff8e0', 0.35));
-	glow(context, 292, 60, 26, 20, '#a87c48', 0.3, 5);
-	glow(context, 40, 178, 40, 24, '#a87c48', 0.3, 5);
-	paintEdge(context, width, height);
-	finish(context, width, height, { light: '#fce8b8', shade: '#4a3020', tone: 0.15, vignette: 0.45, colors: 192 });
-}
-
-//a little hill as on old maps, lit from the left
-function paintHill(context, x, y, size) {
-	polygon(context, [x - size, y, x, y - size, x + size + 1, y], '#dcbc84');
-	polygon(context, [x, y - size, x + size + 1, y, x + 1, y], '#a47c50');
-	track(context, [[x - size, y], [x, y - size]], '#b48c5c', 1);
+	paintPaper(context, width, height);
 }
 
 //a line with its sleepers
@@ -329,82 +286,12 @@ function paintRailway(context, points) {
 	}
 }
 
-function paintTown(context, x, y, size) {
-	rect(context, x - size - 1, y - size - 1, size * 2 + 2, size * 2 + 2, ink);
-	rect(context, x - size, y - size, size * 2, size * 2, '#f8f0d8');
-}
-
-//the name of a land in letters far from each other
-function spaced(context, text, x, y, step) {
-	[...text].forEach((letter, index) => lettering(context, letter, x + index * step, y, '#a8885c'));
-}
-
-function paintCompass(context, x, y) {
-	ellipse(context, x, y, 12, 12, '#a8885c');
-	ellipse(context, x, y, 11, 11, '#ecdcae');
-	for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
-		polygon(context, [x + dx * 15, y + dy * 15, x + dy * 3, y + dx * 3, x, y], '#7a5838');
-		polygon(context, [x + dx * 15, y + dy * 15, x - dy * 3, y - dx * 3, x, y], '#f8ecc8');
-	}
-
-	lettering(context, 'N', x - 2, y - 24, '#7a5838');
-}
-
-function paintEdge(context, width, height) {
-	rect(context, 0, 0, width, 5, '#ecdcb4');
-	rect(context, 0, height - 5, width, 5, '#ecdcb4');
-	rect(context, 0, 0, 5, height, '#ecdcb4');
-	rect(context, width - 5, 0, 5, height, '#ecdcb4');
-	for (let x = 5; x < width - 5; x += 20) {
-		rect(context, x, 2, 10, 2, ink);
-		rect(context, x, height - 4, 10, 2, ink);
-	}
-
-	for (let y = 5; y < height - 5; y += 20) {
-		rect(context, 2, y, 2, 10, ink);
-		rect(context, width - 4, y, 2, 10, ink);
-	}
-
-	rect(context, 4, 4, width - 8, 1, ink);
-	rect(context, 4, height - 5, width - 8, 1, ink);
-	rect(context, 4, 4, 1, height - 8, ink);
-	rect(context, width - 5, 4, 1, height - 8, ink);
-}
-
 //what moves: the train over the bottom of the map, the red line with its shadow and its blinking head, and the names of both cities
 function paintJourney(context, time, g) {
-	const progress = progressAt(time),
-		along = part => pointAt(railway, toBrno ? part : 1 - part),
-		[headX, headY] = along(progress).map(Math.round);
-
+	const progress = progressAt(time);
 	paintGhost(context, rolledAt(time), progress);
-	for (const [shift, color] of [[1, fade(ink, 0.25)], [0, red]]) {
-		for (let part = 0; part <= progress; part += 0.004) {
-			const [x, y] = along(part);
-			rect(context, Math.round(x) - 1 + shift, Math.round(y) - 1 + shift, 2, 2, color);
-		}
-	}
-
-	paintTown(context, ...prague, 2);
-	paintTown(context, ...brno, 2);
-	paintCity(context, g.translate('rooms.pragueMap'), prague, -1);
-	paintCity(context, g.translate('rooms.brnoMap'), brno, 1);
-
-	const size = Math.floor(time / 200) % 2 + 2;
-	ellipse(context, headX, headY, size + 1, size + 1, '#5c0808');
-	ellipse(context, headX, headY, size, size, '#f03020');
-	rect(context, headX - 1, headY - 1, 1, 1, '#ffc0a0');
-}
-
-//the name of a city on a plate to the left (-1) or right (1) of it
-function paintCity(context, name, [x, y], side) {
-	const wide = measureText(name) + 5,
-		left = side < 0 ? x - 7 - wide : x + 7;
-
-	rect(context, left + 1, y - 4, wide, 10, fade(ink, 0.4));
-	rect(context, left, y - 5, wide, 10, '#f8f0d8');
-	rect(context, left, y + 4, wide, 1, '#b8a880');
-	lettering(context, name, left + 3, y - 4, ink);
+	paintRoute(context, time, part => pointAt(railway, toBrno ? part : 1 - part),
+		[[g.translate('rooms.pragueMap'), prague, -1], [g.translate('rooms.brnoMap'), brno, 1]]);
 }
 
 //The train with its track, painted apart so that the map shows evenly through all of it. It always runs to the right there and is

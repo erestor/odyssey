@@ -1,14 +1,15 @@
 import { distanceToSegment, pointInPolygon } from '../engine/geometry.js';
 import { ramp, rect, seeded, track } from '../engine/paint.js';
 
-//The world round the Atlantic on the monitor of the title screen, from real coordinates: every point is [longitude, latitude].
-//Europe is drawn larger than the rest, as the journey has most of its stops there, and the ocean narrower.
+//The world round the Atlantic on the monitor of the title screen, and its coasts, rivers and mountains also for the map of the flights,
+//from real coordinates: every point is [longitude, latitude].
+//On the title screen Europe is drawn larger than the rest, as the journey has most of its stops there, and the ocean narrower.
 
 //where the meridians and the parallels run on the screen, which is a straight line between each two of them
 const meridians = [[-98, 68], [-52, 120], [-10, 188], [26, 252], [60, 312]],
 	parallels = [[76, 8], [68, 22], [35, 88], [0, 126], [-30, 158]];
 
-const coasts = [
+export const coasts = [
 		//North and Central America with the Hudson Bay
 		[[-110, 74], [-94, 72], [-92, 69], [-82, 69], [-82, 67], [-87, 64.5], [-93, 62], [-94.5, 59], [-92.5, 57], [-87, 56], [-82.3, 55],
 			[-82, 53], [-80, 51.2], [-79, 52], [-79, 54.5], [-76.7, 56.5], [-78, 58.7], [-77.5, 62.5], [-73.5, 62.3], [-70, 61], [-69.5, 59],

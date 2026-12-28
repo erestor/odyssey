@@ -77,10 +77,27 @@ export default {
 
 async function signCheque(g) {
 	await g.say('peterLee', 'peterLee.oneStrokeOneStrokeWatch'); //One stroke? ONE stroke? Watch the master.
-	g.sound('pencil');
-	await g.narrate('peterLee.peterLeeSignsCheque'); //Peter Lee signs a cheque with a kung fu flourish...
-	g.give('cheque');
-	g.sound('snore');
-	await g.narrate('peterLee.andFallsAsleepOnBar'); //...and falls asleep on the bar.
+	await g.cutscene(async () => {
+		const flourish = g.narrate('peterLee.peterLeeSignsCheque'); //Peter Lee signs a cheque with a kung fu flourish...
+		g.pose('raisesPen', 'peterLee');
+		await g.wait(700);
+		g.sound('pencil');
+		g.pose('signs', 'peterLee');
+		await g.wait(500);
+		g.pose('presents', 'peterLee');
+		await g.wait(900);
+		await flourish;
+		g.give('cheque');
+		g.pose('sways', 'peterLee');
+		await g.wait(900);
+		g.face('W', 'peterLee');
+		g.pose('nods', 'peterLee');
+		await g.wait(300);
+		g.pose('sleeps', 'peterLee');
+		g.sound('thud');
+		await g.wait(400);
+		g.sound('snore');
+		await g.narrate('peterLee.andFallsAsleepOnBar'); //...and falls asleep on the bar.
+	});
 	g.setFlag('peterLeeAsleep');
 }

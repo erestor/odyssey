@@ -1,3 +1,4 @@
+import { createCanvas } from '../../engine/canvas.js';
 import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintTrolleybus, rain, sideExit, streetRoom, trolleybusComing, trolleybusDistance, trolleybusEvery } from '../brno.js';
 import { paintPerson, strolled } from '../people.js';
@@ -5,7 +6,7 @@ import { outline, oval, paintDuskCloud, paintInFront, paintOn, paintShaded, pain
 
 //Slovanské náměstí with the park and the primary school; the grammar school is past the right side of the screen. Haquel hides in a pile
 //of leaves once Marinel has read his note, and comes out when Marinel brings Dundy home.
-const hidden = g => g.flag('readNote') && !g.flag('dundyFree'),
+const hidden = g => g.flag('readNote') && !g.actor('haquel').visible,
 	ground = 96, //the park is seen from a first floor window, so most of the screen is its ground
 	road = 104;
 
@@ -16,7 +17,17 @@ const roadY = distance => ground + (200 - ground) / distance,
 	halfRoad = y => (y - ground) * 44 / (200 - ground),
 	//the houses along that street
 	houses = plane(0, 100, 58, 82, 96, 22),
-	autumn = ['#8a4a20', '#b0642a', '#c88830', '#d8a840', '#7a7a34'];
+	autumn = ['#8a4a20', '#b0642a', '#c88830', '#d8a840', '#7a7a34'],
+	climbTime = 1300, //how long Haquel takes to get up out of the leaves
+	leafTime = 2200, //and how long the last of them are in the air
+	gatherTime = 4500; //how long the clouds take to cover the sky
+
+//when Haquel began to climb out; only the picture depends on it, so it is not saved
+let climbAt = -Infinity;
+
+//when the clouds began to gather, the same, and what stands in front of them, painted once it is needed
+let gatherAt = -Infinity,
+	skyline = null;
 
 const shadow = '#2a2440', //what the shadows of the low sun lean to
 	//the shadow of an upright thing so wide, deep and tall that stands at x, y, thrown to the right and away from the camera
@@ -60,7 +71,7 @@ export default {
 		rescue: { x: 150, y: 180, dir: 'E' }
 	},
 	onEnter: async (g, { entry }) => {
-		g.actor('haquel').visible = g.flag('dundyFree');
+		g.actor('haquel').visible = g.flag('dundyFree') && entry !== 'rescue';
 		if (entry === 'rescue')
 			await g.cutscene(comeOut);
 	},
@@ -69,6 +80,16 @@ export default {
 			id: 'life',
 			baseline: 2,
 			draw: paintLife
+		},
+		{
+			id: 'clouds',
+			baseline: 1,
+			draw: paintClouds
+		},
+		{
+			id: 'gloom',
+			baseline: 999,
+			draw: (context, time, g) => rect(context, 0, 0, 320, 200, fade('#28304a', 0.3 * gathered(time, g)))
 		},
 		sideExit('map', 'square.brno', 'left'),
 		sideExit('school', 'square.school', 'right', 'school', 'square'),
@@ -130,6 +151,18 @@ export default {
 			look: g => g.say('square.pileOfLeavesWithEyes'), //A pile of leaves. With eyes.
 			interact: g => g.dialog('haquel')
 		},
+		{
+			//what is left of the pile, round his ankles
+			id: 'flatPile',
+			baseline: 171,
+			visible: g => g.flag('readNote') && !hidden(g),
+			draw: context => paintHeap(context, 240, 169, 20, 5, 8)
+		},
+		{
+			id: 'flyingLeaves',
+			baseline: 172,
+			draw: paintFlyingLeaves
+		},
 		...standing.map(({ id, foot, shapes }) => ({
 			id,
 			x: 0,
@@ -161,17 +194,32 @@ async function waitOnBench(g) {
 	}
 
 	await g.cutscene(async () => {
+		const { x, y } = g.player;
+		await g.walk(59, 151);
+		g.face('S');
+		Object.assign(g.player, { y: 147, sitting: true });
 		await g.narrate('square.marinelSitsOnBench'); //Marinel sits on the bench and waits until four o'clock.
-		await g.narrate('square.cloudsGatherOverBrno'); //Clouds gather over Brno.
+		gatherAt = g.time;
+		const caption = g.narrate('square.cloudsGatherOverBrno'); //Clouds gather over Brno.
+		await g.wait(gatherTime);
+		g.setFlag('afternoon');
+		await caption;
+		Object.assign(g.player, { y: 151, sitting: false });
+		await g.walk(x, y);
 	});
-	g.setFlag('afternoon');
 }
 
 //after the rescue Haquel comes out of the leaves, now willing to help, and gives Shadow's address
 async function comeOut(g) {
+	await g.narrate('square.backInBrno'); //Back in Brno.
 	await g.say('haquel', 'square.dundyIsHomeThen'); //Dundy is home? Then I can come out.
 	g.sound('rustle');
-	await g.narrate('square.haquelClimbsOutOfLeaves'); //Haquel climbs out of the leaves and brushes himself off.
+	climbAt = g.time;
+	await g.wait(climbTime);
+	g.actor('haquel').visible = true;
+	g.pose('brushes', 'haquel');
+	await g.wait(2000);
+	g.pose(null, 'haquel');
 	await g.say('haquel', 'square.shadowOfBeastDundySays'); //Shadow of the Beast, Dundy says. He lives in a house off Minská. Here, I wrote down the address.
 	await g.say('square.shadowOfBeastNextStop'); //Shadow of the Beast. Next stop.
 }
@@ -246,6 +294,58 @@ function paintBackground(context, width, height) {
 	}
 
 	finish(context, width, height, { light: '#f8d8a8', shade: '#221e3a', tone: 0.18, vignette: 0.32, colors: 192 });
+}
+
+//how much of the sky the clouds cover: from four o'clock until the rain is over
+function gathered(time, g) {
+	const part = Math.min(1, Math.max(0, time - gatherAt) / gatherTime);
+	return g.flag('afternoon') ? g.flag('raining') === false ? 0 : 1 : part < 1 ? part : 0;
+}
+
+//heavy clouds roll in from the left behind the roofs, the trees and the wires
+function paintClouds(context, time, g) {
+	const part = gathered(time, g);
+	if (!part)
+		return;
+
+	if (!skyline) {
+		skyline = createCanvas(320, 200);
+		const picture = skyline.getContext('2d');
+		paintHouses(picture, 320, 200);
+		paintSchool(picture);
+		for (const [x, tall] of [[286, 62], [300, 70], [314, 58]])
+			paintPoplar(picture, x, tall);
+
+		paintTree(picture, 24, 99, 54, 20, 23, 3);
+		paintTree(picture, 134, 99, 64, 11, 14, 9);
+		paintPoles(picture);
+		paintBareTree(picture);
+		rect(picture, 0, ground, 320, 200 - ground, '#000000');
+	}
+
+	const sky = createCanvas(320, ground),
+		layer = sky.getContext('2d'),
+		come = 1 - (1 - part) ** 2;
+
+	rect(layer, 0, 0, 320, ground, fade('#5a6480', 0.6 * part));
+	for (const [tone, color] of ['#4c546e', '#6a7288', '#868c9e'].entries()) {
+		for (let cloud = 0; cloud < 15; cloud++) {
+			const random = seeded(cloud + 5),
+				y = random() * 62 - 6,
+				x = cloud * 24 - 8 - (1 - come) * (380 + random() * 120) + Math.sin(time / 9000 + cloud) * 5,
+				wide = 20 + random() * 16;
+
+			//each lit a little on its top left
+			for (const [aside, up, part] of [[0, 0, 1], [-0.6, 0.2, 0.6], [0.6, 0.15, 0.7], [0.1, 0.5, 0.6]]) {
+				ellipse(layer, Math.round(x + aside * wide - tone * 2), Math.round(y - up * 11 - tone * 3), Math.round(wide * part - tone * 4),
+					Math.round(10 * part - tone * 2), color);
+			}
+		}
+	}
+
+	layer.globalCompositeOperation = 'destination-out';
+	layer.drawImage(skyline, 0, 0);
+	context.drawImage(sky, 0, 0);
 }
 
 //the old houses on the left side of the street that the road runs on into, each with a front of its own. Their fronts are turned
@@ -591,7 +691,13 @@ function paintHeap(context, x, y, wide, tall, seed) {
 }
 
 //Haquel in his pile: his eyes, which blink, and one shoe that does not fit in
-function paintPile(context, time) {
+function paintPile(context, time, g) {
+	const since = time - climbAt;
+	if (since >= 0 && since <= climbTime) {
+		paintClimb(context, since / climbTime, g.actor('haquel'));
+		return;
+	}
+
 	paintHeap(context, 240, 161, 18, 10, 8);
 	if (time % 3400 > 160) {
 		for (const x of [234, 243]) {
@@ -604,6 +710,38 @@ function paintPile(context, time) {
 	polygon(context, [256, 164, 262, 163, 264, 167, 264, 170, 254, 170], '#4a3020');
 	rect(context, 254, 169, 11, 2, '#e8e0d0');
 	rect(context, 254, 163, 4, 3, '#5a4a3a');
+}
+
+//he gets up behind the leaves, which sink under him as he does
+function paintClimb(context, way, haquel) {
+	const risen = 1 - (1 - way) ** 2,
+		shaken = way < 0.8 ? Math.round(Math.sin(way * 50)) : 0;
+
+	paintPerson(context, haquel.x + shaken, haquel.y + 40 * (1 - risen), 54 * haquel.scale, haquel.definition.costume, { pose: 'climbs', low: 166 });
+	paintHeap(context, 240, Math.round(161 + 8 * risen), Math.round(18 + 2 * risen), Math.round(10 - 5 * risen), 8);
+}
+
+//the leaves he throws up: each flies out of the pile and then sways down to the ground
+function paintFlyingLeaves(context, time) {
+	const since = time - climbAt;
+	if (since < 0 || since > leafTime)
+		return;
+
+	const random = seeded(5);
+	for (let leaf = 0; leaf < 46; leaf++) {
+		const from = random() * climbTime * 0.6,
+			aside = (random() - 0.5) * 70,
+			high = 16 + random() * 38,
+			low = 162 + random() * 14,
+			color = autumn[Math.floor(random() * 4)],
+			way = (since - from) / (leafTime - climbTime * 0.6);
+
+		if (way < 0 || way > 1)
+			continue;
+
+		rect(context, Math.round(240 + aside * Math.sqrt(way) + Math.sin(way * 9 + leaf) * 2),
+			Math.round(158 + (low - 158) * way - Math.sin(Math.sqrt(way) * Math.PI) * high), leaf % 3 ? 3 : 2, 2, color);
+	}
 }
 
 const pensioner = {

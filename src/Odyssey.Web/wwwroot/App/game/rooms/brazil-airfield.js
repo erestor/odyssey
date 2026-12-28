@@ -1,7 +1,8 @@
+import { clamp, createCanvas } from '../../engine/canvas.js';
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { groundRoom, jungleExit, lightForest, paintForest, paintHotSky, paintPalm, paintPalms } from '../brazil.js';
 import { paintPerson } from '../people.js';
-import { paintShaded, paintShadows, smallLettering } from '../view.js';
+import { paintInFront, paintShaded, paintShadows, smallLettering } from '../view.js';
 
 const far = 78,
 	//where the runway vanishes, and how far its edges move to the side with every row down the screen
@@ -10,7 +11,19 @@ const far = 78,
 	//the stones on the runway: where they lie, and how big they are
 	stones = [[40, 166, 6], [62, 171, 4], [84, 164, 5], [103, 170, 7], [128, 165, 5], [118, 180, 4], [74, 184, 6], [36, 188, 5],
 		[142, 186, 6], [98, 191, 4], [126, 152, 3], [150, 148, 3], [114, 157, 3], [214, 101, 2], [196, 112, 2], [238, 93, 1],
-		[254, 88, 1], [176, 190, 4], [160, 174, 3], [20, 176, 4]];
+		[254, 88, 1], [176, 190, 4], [160, 174, 3], [20, 176, 4]],
+	light = { light: '#ffe0a0', shade: '#1c2448', tone: 0.18, vignette: 0.3, colors: 192 },
+	//the plane comes down for a while, touches the runway, and bumps over a stone at the times of the sound until it stands
+	soundAt = 1100,
+	touchAt = soundAt + 450,
+	bumpEvery = 340,
+	standsAt = soundAt + 2900;
+
+//the game in which the plane is still on its way, as another one may be loaded meanwhile, and since when;
+//only the picture depends on them, so they are not saved
+let flyingIn = null,
+	comesAt = Infinity,
+	flyingPlane = null; //its picture with the door shut, painted once it is needed
 
 //the dusty jungle airfield: the plane lands bumping over the stones, and the pilot flies Marinel home for nothing
 export default {
@@ -24,18 +37,63 @@ export default {
 		map: { x: 30, y: 182, dir: 'E' },
 		market: { x: 290, y: 182, dir: 'W' }
 	},
+	beforeEnter: (g, { from }) => {
+		flyingIn = from === 'flightMap' ? g.state : null;
+		comesAt = Infinity;
+		if (flyingIn)
+			g.player.visible = g.actor('pilot').visible = false;
+	},
 	onEnter: async (g, { entry }) => {
 		if (entry !== 'plane')
 			return;
 
 		await g.cutscene(async () => {
+			const { x, y } = g.player,
+				pilot = g.actor('pilot'),
+				stands = { x: pilot.x, y: pilot.y },
+				caption = g.narrate('brazilAirfield.planeLandsBumpingOverStones'); //The plane lands, bumping over the stones on the runway.
+
+			flyingIn = g.state;
+			comesAt = g.time;
+			g.player.visible = pilot.visible = false;
+			await g.wait(soundAt);
 			g.sound('landing');
-			await g.narrate('brazilAirfield.planeLandsBumpingOverStones'); //The plane lands, bumping over the stones on the runway.
+			await g.wait(standsAt - soundAt + 400);
+
+			//the door opens, and they come down the steps
+			g.sound('door');
+			flyingIn = null;
+			await g.wait(500);
+			Object.assign(pilot, { x: 229, y: 168, visible: true });
+			await g.walk(stands.x, stands.y, 'pilot');
+			g.face('W', 'pilot');
+			Object.assign(g.player, { x: 229, y: 168, visible: true });
+			await g.walk(x, y);
+			g.face('E');
+			await caption;
 			await g.say('pilot', 'brazilAirfield.everyTime'); //Every time.
 		});
 		g.setFlag('landedBrazil');
 	},
 	objects: [
+		{
+			//the runway while the plane is still in the air
+			id: 'emptyRunway',
+			x: 0,
+			y: 0,
+			width: 320,
+			height: 200,
+			baseline: 0,
+			visible: g => flyingIn === g.state,
+			picture: (context, width, height) => paintInFront(context, width, height, [[134, 74, 319, 74, 319, 172, 134, 172]],
+				(...picture) => paintBackground(...picture, true))
+		},
+		{
+			id: 'landing',
+			baseline: 2,
+			visible: g => flyingIn === g.state,
+			draw: paintLanding
+		},
 		{
 			id: 'life',
 			baseline: 1,
@@ -81,12 +139,10 @@ async function flyHome(g) {
 	if (await g.choose(['brazilAirfield.flyHome', 'brazilAirfield.notYet']) === 1) //Fly home. | Not yet.
 		return;
 
-	g.sound('propeller');
-	await g.cutscene(() => g.narrate('brazilAirfield.backToPrague')); //Back to Prague...
-	await g.goTo('airport', 'plane');
+	await g.goTo('flightMap');
 }
 
-function paintBackground(context, width, height) {
+function paintBackground(context, width, height, empty = false) {
 	//seen from above: the runway runs from under our feet into the jungle, the plane stands at its edge.
 	//The credits show the background alone, so everything that does not move is here.
 	//A hot late afternoon: the sun hangs low on the left over the jungle, the haze is golden, and everything casts a long shadow
@@ -97,15 +153,86 @@ function paintBackground(context, width, height) {
 	paintPalms(context, far);
 	paintGround(context, width, height);
 	paintRunway(context, height);
-	paintCastShadows(context, width, height);
+	paintCastShadows(context, width, height, empty);
 	paintEdges(context, width);
 	paintHut(context);
 	paintClutter(context);
-	paintPlane(context);
+	if (!empty)
+		paintPlane(context);
+
 	paintSigns(context);
 	for (const [x, y, size] of stones)
 		paintStone(context, x, y, size);
-	finish(context, width, height, { light: '#ffe0a0', shade: '#1c2448', tone: 0.18, vignette: 0.3, colors: 192 });
+	finish(context, width, height, light);
+}
+
+//The plane comes down the line of the runway, so it only grows out of the point where the runway vanishes. Every stone throws it up,
+//and dust and splinters fly from under its wheels.
+function paintLanding(context, time) {
+	const since = time - comesAt;
+	if (since < 0)
+		return;
+
+	if (!flyingPlane) {
+		flyingPlane = createCanvas(320, 200);
+		paintPlane(flyingPlane.getContext('2d'), true);
+		finish(flyingPlane.getContext('2d'), 320, 200, light);
+	}
+
+	const { x, y } = vanishing,
+		air = clamp(since / touchAt, 0, 1),
+		roll = clamp((since - touchAt) / (standsAt - touchAt), 0, 1),
+		size = 0.07 + 0.19 * air * air + 0.74 * (1 - (1 - roll) ** 2),
+		bumps = since - soundAt - 500,
+		bump = bumps > 0 && bumps < bumpEvery * 6 ? bumps % bumpEvery / bumpEvery : 0,
+		up = 130 * (1 - air) ** 1.3 + Math.sin(bump * Math.PI) * 7,
+		tilt = bump ? Math.sin(bump * Math.PI * 2) * 0.025 * (Math.floor(bumps / bumpEvery) % 2 ? 1 : -1) : air < 1 ? 0.05 : 0,
+		on = (atX, atY) => [Math.round(x + (atX - x) * size), Math.round(y + (atY - y) * size)];
+
+	if (y + 106 * size > far)
+		ellipse(context, ...on(206, 158), Math.round(64 * size), Math.max(1, Math.round(6 * size)), fade('#241c40', 0.4));
+
+	context.save();
+	context.imageSmoothingEnabled = false;
+	context.translate(x, y - up * size);
+	context.scale(size, size);
+	context.translate(190 - x, 150 - y);
+	context.rotate(tilt);
+	context.drawImage(flyingPlane, -190, -150);
+
+	//the propellers slow down only when it stands
+	for (const [propX, propY, tall] of [[-25, -6, 16], [-5, -46, 12]]) {
+		ellipse(context, propX, propY, 3, tall, fade('#e8e0d0', 0.35));
+		rect(context, propX - 1, propY - tall * Math.abs(Math.cos(time / 37)), 2, tall * 2 * Math.abs(Math.cos(time / 37)), '#504438');
+	}
+
+	context.restore();
+	for (let hit = 0; hit < 6; hit++) {
+		const age = (bumps - hit * bumpEvery) / 900;
+		if (age < 0 || age > 1)
+			continue;
+
+		//where the wheels were then
+		const rolled = clamp((soundAt + 500 + hit * bumpEvery - touchAt) / (standsAt - touchAt), 0, 1),
+			then = 0.26 + 0.74 * (1 - (1 - rolled) ** 2),
+			atX = x + (188 - x) * then,
+			atY = y + (162 - y) * then;
+
+		for (let puff = 0; puff < 5; puff++) {
+			ellipse(context, Math.round(atX + (puff * 9 - 12 + age * 14) * then), Math.round(atY - (age * (8 + puff * 3 % 9)) * then),
+				Math.round((4 + age * 9) * then), Math.round((3 + age * 6) * then), fade('#d8b080', 0.5 * (1 - age)));
+		}
+
+		for (let stone = 0; stone < 4; stone++) {
+			const fly = age * 1.5,
+				high = Math.sin(fly * Math.PI) * (12 + stone * 7 % 15);
+
+			if (fly < 1) {
+				rect(context, Math.round(atX + (stone * 16 - 26) * fly * then), Math.round(atY - high * then), 2, 2,
+					stone % 2 ? '#8c8478' : '#b8b0a0');
+			}
+		}
+	}
 }
 
 //red dust with dry grass, pale in the haze far off and deeper near us
@@ -188,15 +315,17 @@ function paintRunway(context, height) {
 
 //the long shadows of the low sun, all to the right: the jungle at the left edge, the hut with
 //the sleeping man in its shade, the pole of the windsock, the crates, the drums and the plane with its wings
-function paintCastShadows(context, width, height) {
+function paintCastShadows(context, width, height, empty) {
 	paintShadows(context, width, height, [
 		[0, 74, 20, 80, 34, 102, 36, 130, 32, 150, 20, 162, 0, 166],
 		[40, 146, 80, 140, 130, 141, 136, 155, 80, 154],
 		[120, 109, 140, 104, 162, 106, 158, 111, 124, 112],
 		[92, 151, 168, 158, 168, 160, 92, 154],
 		[12, 152, 36, 146, 52, 150, 44, 156, 20, 158],
-		[146, 154, 172, 150, 232, 150, 290, 146, 316, 150, 300, 158, 244, 162, 204, 166, 164, 162],
-		[176, 160, 214, 158, 236, 166, 196, 168]
+		...empty ? [] : [
+			[146, 154, 172, 150, 232, 150, 290, 146, 316, 150, 300, 158, 244, 162, 204, 166, 164, 162],
+			[176, 160, 214, 158, 236, 166, 196, 168]
+		]
 	], '#241c40', 0.42);
 }
 
@@ -328,14 +457,17 @@ function paintClutter(context) {
 }
 
 //the plane from Gate 2, nose to the left: its patch, its stripe and all of its dents. The steps at its door stand ready.
-function paintPlane(context) {
-	ellipse(context, 206, 157, 64, 6, '#5c442c50');
-	ellipse(context, 186, 162, 22, 4, '#5c442c50');
+function paintPlane(context, inFlight = false) {
+	if (!inFlight) {
+		ellipse(context, 206, 157, 64, 6, '#5c442c50');
+		ellipse(context, 186, 162, 22, 4, '#5c442c50');
+	}
 
 	//the far wing with its engine
 	polygon(context, [172, 114, 206, 114, 228, 94, 212, 93], '#a8a8a0');
 	polygon(context, [186, 102, 208, 100, 210, 106, 188, 109], '#b8b8b0');
-	rect(context, 184, 92, 2, 24, '#504438');
+	if (!inFlight)
+		rect(context, 184, 92, 2, 24, '#504438');
 
 	paintShaded(context, [252, 114, 268, 78, 284, 77, 284, 110], ['#e0d8c8', '#b8bcc0', '#9ca4b4'], 10, true);
 	polygon(context, [252, 114, 268, 78, 271, 78, 258, 113], '#fff0d8');
@@ -371,19 +503,10 @@ function paintPlane(context) {
 		rect(context, x, y + 1, 3, 1, '#f8f8f0');
 	}
 
-	//the open door with the steps
-	rect(context, 221, 115, 14, 23, '#a8a8a0');
-	rect(context, 222, 116, 12, 22, '#2c2820');
-	rect(context, 224, 120, 5, 8, '#504838');
-	polygon(context, [221, 138, 235, 138, 240, 161, 218, 161], '#606460');
-	for (let step = 0; step < 5; step++) {
-		const y = 138 + step * 5;
-		rect(context, 221 - step * 0.7, y, 14 + step * 1.6, 3, '#d8d8d0');
-		rect(context, 221 - step * 0.7, y + 3, 14 + step * 1.6, 1, '#34383a');
-	}
-
-	track(context, [[220, 126], [216, 148]], '#888c88', 1);
-	track(context, [[236, 126], [242, 148]], '#888c88', 1);
+	if (inFlight)
+		rect(context, 221, 115, 14, 23, fade('#8c90a0', 0.4));
+	else
+		paintSteps(context);
 
 	//the near wing with its engine, and the wheels
 	for (const [x, top, foot] of [[153, 138, 152], [188, 150, 162]]) {
@@ -401,11 +524,30 @@ function paintPlane(context) {
 	polygon(context, [164, 141, 172, 138, 200, 139, 201, 141, 170, 141], '#fff4e0');
 	rect(context, 176, 146, 14, 2, '#504840');
 	track(context, [[192, 148], [206, 152]], '#504840', 1);
-	polygon(context, [164, 129, 166, 129, 165, 144, 163, 144], '#504438');
-	polygon(context, [163, 144, 165, 144, 167, 159, 165, 159], '#403428');
-	rect(context, 163, 130, 2, 3, '#e8c030');
-	rect(context, 165, 155, 2, 3, '#e8c030');
+	if (!inFlight) {
+		polygon(context, [164, 129, 166, 129, 165, 144, 163, 144], '#504438');
+		polygon(context, [163, 144, 165, 144, 167, 159, 165, 159], '#403428');
+		rect(context, 163, 130, 2, 3, '#e8c030');
+		rect(context, 165, 155, 2, 3, '#e8c030');
+	}
+
 	ellipse(context, 163, 144, 3, 3, '#c03830');
+}
+
+//the open door with the steps
+function paintSteps(context) {
+	rect(context, 221, 115, 14, 23, '#a8a8a0');
+	rect(context, 222, 116, 12, 22, '#2c2820');
+	rect(context, 224, 120, 5, 8, '#504838');
+	polygon(context, [221, 138, 235, 138, 240, 161, 218, 161], '#606460');
+	for (let step = 0; step < 5; step++) {
+		const y = 138 + step * 5;
+		rect(context, 221 - step * 0.7, y, 14 + step * 1.6, 3, '#d8d8d0');
+		rect(context, 221 - step * 0.7, y + 3, 14 + step * 1.6, 1, '#34383a');
+	}
+
+	track(context, [[220, 126], [216, 148]], '#888c88', 1);
+	track(context, [[236, 126], [242, 148]], '#888c88', 1);
 }
 
 //boards nailed to a pole, with the jungle to the left and the market to the right

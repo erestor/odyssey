@@ -225,8 +225,9 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   dark force and died. Then he only speaks about his captured friend Dundy, who wanted to expose the Pirate and fled to Brazil to write in
   safety. The Pirate's hired "terrorists" found him anyway, which sets up his career as a travel writer in the credits.
 - Haquel shows Dundy's last postcard, the first hint for the chemistry.
-- He pays for the rescue from inside the pile: the ticket to Brazil, some cash, which later buys the carnival mask, and a coin "for
-  emergencies", which the fisherman takes. "Do you keep a bank in there?"
+- He pays for the rescue from inside the pile: cash, and a coin "for emergencies", which the fisherman takes. "Do you keep a bank in there?"
+- **The ticket:** Marinel buys it from the airport clerk with the cash, simply by talking to her, and keeps the change, which later buys the
+  carnival mask. Until the ticket is bought he refuses to spend the cash on the mask, so the player cannot get stuck without a flight.
 - **After the rescue:** Dundy has named the Pirate's main contact on the way home, Shadow of the Beast. Haquel comes out of the leaves, now
   willing to help, gives the address and brushes himself off.
 
@@ -280,7 +281,7 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
   in the wrong colour, the villagers shrug, and he has to fly again.
 - Before boarding without any of the chemicals, Marinel thinks twice and voices his doubts. The player can still go.
 - Marinel can fly home and back again, but another ticket costs more than his wallet ever holds, so it takes a side quest.
-  The reviews are needed for nothing else. Haquel pays only for the first trip.
+  The reviews are needed for nothing else. Haquel's cash pays only for the first trip.
 - **Side quest: game reviews for Ludwig.** Marinel finishes a game on the computer in the house and saves a review on the floppy disk. Ludwig, still wary of the
   water pistol, pays by the page, and the miserable fee just covers another ticket. It echoes the game prices in the ending.
   - A game is finished through a short puzzle, such as finding a cheat or a password, so it needs no minigame.

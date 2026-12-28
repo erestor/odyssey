@@ -19,11 +19,17 @@ const front = plane(82, 118, 60, 200, 126, 82),
 	blows = ['gang', 'sheriff', 'gangTosser', 'gangSmoker', 'gang', 'gangSmoker', 'sheriff', 'gangTosser'], //who hits, one after another
 	blowTime = 330, //the pace of the sound of the punches, which has four of them
 	fallTime = 420,
-	dustTime = 700;
+	dustTime = 700,
+	sprayTime = 1500, //the length of the sound of the spray
+	gasTime = 2600, //how long a puff of the gas hangs in the air
+	scatter = seeded(7),
+	puffs = Array.from({ length: 48 }, () => ({ reach: 14 + scatter() * 62, rise: scatter() * 34 - 20, size: 4 + scatter() * 6 }));
 
-//when and where Marinel was last hit and when he fell; only the picture depends on them, so they are not kept in the saved game
+//when and where Marinel was last hit, when he fell, and when and where he sprayed the gas; only the picture depends on them,
+//so they are not kept in the saved game
 let blow = { at: -Infinity, x: 0, y: 0 },
-	fellAt = -Infinity;
+	fellAt = -Infinity,
+	spray = { at: -Infinity, x: 0, y: 0 };
 
 //Cejl, on the way to Ludwig: the gang mugs Marinel the first time, then only eyes him
 export default {
@@ -84,6 +90,11 @@ export default {
 			draw: paintBlows
 		},
 		{
+			id: 'gas',
+			baseline: 200,
+			draw: paintGas
+		},
+		{
 			id: 'pistol',
 			name: 'cejl.pistol',
 			x: 148,
@@ -101,15 +112,49 @@ export default {
 //the tear gas from the pawnshop: the gang cries, and Marinel searches them for his briefcase
 export async function gasGang(g) {
 	await g.cutscene(async () => {
+		await g.walk(144, 178);
+		g.face('E');
 		await g.say('cejl.smileBoys'); //Smile, boys.
-		g.sound('spray');
+		const gassed = sprayGas(g);
 		await g.narrate('cejl.marinelSpraysTearGasGang'); //Marinel sprays the tear gas. The gang weeps like a matinee audience at the Radost.
+		await gassed;
 		g.take('tearGas');
+		await g.walk(161, 179);
+		g.face('E');
+		g.pose('frisks');
 		await g.say('cejl.excuseMeJustLooking'); //Excuse me. Just looking for my things.
+		g.sound('item');
 		regainBriefcase(g);
 		g.setFlag('gassedGang');
+		await g.walk(146, 179);
+		g.face('E');
+		g.pose('hugging');
 		await g.say('cejl.myBriefcaseWithEverything'); //My wallet. And the briefcase, with everything in it. Even the price list is still sealed. The Black Sheriffs are off duty, I hope.
+		[undefined, 'gang', 'gangSmoker', 'gangTosser'].forEach(id => g.pose(null, id)); //from now on crying is the work of the gang
 	});
+}
+
+//the gas reaches the boss first and then those behind him, and hangs in the air for a while after the can is empty
+async function sprayGas(g) {
+	const { player } = g;
+	g.pose('sprays');
+	await g.wait(250);
+	g.sound('spray');
+	spray = { at: g.time, x: player.x + 17, y: player.y - 41 };
+	const crying = [weep(g, 'gang', 300), weep(g, 'gangSmoker', 700), weep(g, 'gangTosser', 950)];
+	await g.wait(sprayTime + 200);
+	g.pose(null);
+	await Promise.all(crying);
+	await g.wait(gasTime / 2);
+}
+
+//one of them throws up his hands when the gas gets to him, and then it is too late
+async function weep(g, id, after) {
+	await g.wait(after);
+	g.face('W', id);
+	g.pose('reels', id);
+	await g.wait(450);
+	g.pose('cries', id);
 }
 
 async function mugging(g) {
@@ -679,6 +724,8 @@ export const brawlPoses = {
 	windsUp: { side: true, lean: -0.1, hands: [[2.4, 17.6], [14.4, 17]] },
 	punches: { side: true, lean: 0.24, hands: [[20.8, 14.6], [12, 20]] },
 	grabs: { side: true, lean: 0.7, hands: [[16.6, 25.6], [15.4, 24.6]] },
+	reels: { side: true, lean: -0.3, hands: [[17.4, 7.6], [18.4, 10.4]] },
+	cries: cries(0),
 	carries: { side: true, hands: [[9.4, 28.6], null], paint: brush => paintHeld(brush, [9.4, 30.4], 'E', { briefcase: briefcaseColor }) }
 };
 
@@ -700,8 +747,7 @@ export const swingsTruncheon = {
 const friendPoses = {
 		...brawlPoses,
 		smokes: { side: true, lean: -0.08, hands: [[14.6, 12.4], null], paint: ({ line }) => line([[12.4, 10.2], [16, 9.8]], '#f0f0f0', 0.9) },
-		tosses: { side: true, lean: -0.08, hands: [[15, 22], null] },
-		cries: cries(0)
+		tosses: { side: true, lean: -0.08, hands: [[15, 22], null] }
 	};
 
 //the hands go up to the eyes, and tears run down; two who cry side by side sob in turns
@@ -809,6 +855,31 @@ function paintBlows(context, time) {
 	for (const [x, dir, size] of [[66, -1, 5], [78, -1, 4], [94, 1, 3], [112, 1, 4], [120, 1, 5]])
 		ellipse(context, Math.round(x + dir * dust * 9), Math.round(181 - dust * size), size + dust * 4, 2 + dust * 2,
 			fade('#b8a8a8', 0.5 * (1 - dust)));
+}
+
+//the jet out of the can, and the cloud of the gas that spreads over the gang and thins out
+function paintGas(context, time) {
+	const since = time - spray.at;
+	if (since < 0 || since >= sprayTime + gasTime)
+		return;
+
+	if (since < sprayTime) {
+		const wide = 3 + Math.floor(time / 60) % 2;
+		polygon(context, [spray.x, spray.y, spray.x + 16, spray.y - wide, spray.x + 16, spray.y + wide, spray.x, spray.y + 1], fade('#f4f4dc', 0.6));
+	}
+
+	for (const [index, { reach, rise, size }] of puffs.entries()) {
+		const age = (since - index * sprayTime / puffs.length) / gasTime;
+		if (age < 0 || age >= 1)
+			continue;
+
+		//fast out of the can and slower and slower
+		const spread = 1 - (1 - age) ** 4,
+			radius = Math.round(1 + spread * size);
+
+		ellipse(context, Math.round(spray.x + spread * reach), Math.round(spray.y + spread * rise - age * 8), radius + 1, radius,
+			fade('#e4e8c8', 0.36 * (1 - age)));
+	}
 }
 
 //a star with eight points

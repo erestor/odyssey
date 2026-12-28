@@ -189,16 +189,10 @@ export async function cutFree(g) {
 		g.sound('ropes');
 		await g.narrate('camp.marinelCutsRopes'); //Marinel cuts the ropes.
 		await g.say('dundy', 'camp.freeHaquelSentYou'); //Free! Haquel sent you? Of course he did. Did I ever tell you about the time in Lima...
-		await g.narrate('camp.onFlightHomeDundyTalks'); //On the flight home Dundy talks without stopping.
-		await g.say('dundy', 'camp.andLlamaAteMap'); //...and the llama ate the map, so we went by the stars, and the stars were wrong...
-		await g.say('dundy', 'camp.lovelyManPiratesMainContact'); //...a lovely man, the Pirate's main contact, Shadow of the Beast. He has feathers. Anyway, in Quito...
-		await g.say('camp.waitWho'); //Wait. Who?
-		await g.say('dundy', 'camp.shadowOfBeastNow'); //Shadow of the Beast. Now, in Quito...
-		await g.narrate('camp.backInBrno'); //Back in Brno.
 	});
 	g.setFlag('dundyFree');
 	g.setFlag('knowsShadow');
-	await g.goTo('square', 'rescue');
+	await g.goTo('flightMap');
 }
 
 async function throwBullets(g) {

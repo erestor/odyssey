@@ -1,10 +1,19 @@
-import { blend, ellipse, fade, finish, glow, rect, speckle, track } from '../../engine/paint.js';
+import { blend, ellipse, fade, finish, glow, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { paintPerson } from '../people.js';
 import { paintShaded, paintShadows, smallLettering } from '../view.js';
 import { andrewOut } from './andrew-street.js';
 
 const electricianStanding = g => g.flag('electricianCalled') && !g.flag('electricianDown'),
-	electricianLying = g => g.flag('electricianDown') && !g.flag('andrewDone');
+	electricianLying = g => g.flag('electricianDown') && !g.flag('andrewDone'),
+	//the water reaches the electrician, he conducts it, and he falls, at the times of the sound
+	wetAt = 420,
+	shockAt = 600,
+	fallAt = 1700,
+	downAt = 2150,
+	smokeTime = 5000;
+
+//when Marinel threw the water; only the picture depends on it, so it is not saved
+let thrownAt = -Infinity;
 
 //Andrew's door on the third floor, a close-up: the bell, the peephole, the doormat with the spare key under it, and later the electrician
 export default {
@@ -151,9 +160,15 @@ async function useKey(g) {
 //water and an electrician: he conducts it nicely
 async function douse(g) {
 	g.take('waterBottle');
-	g.setFlag('electricianDown');
-	g.sound('zap');
-	await g.narrate('andrewDoor.marinelThrowsWaterElectricianConducts'); //Marinel throws the water. The electrician conducts it nicely, and lies down for a rest.
+	await g.cutscene(async () => {
+		g.sound('zap');
+		thrownAt = g.time;
+		const caption = g.narrate('andrewDoor.marinelThrowsWaterElectricianConducts'); //Marinel throws the water. The electrician conducts it nicely, and lies down for a rest.
+		await g.wait(downAt);
+		g.setFlag('electricianDown');
+		await g.wait(700);
+		await caption;
+	});
 	await g.say('andrewDoor.sorryAndrewNeedsInterviewMore'); //Sorry. Andrew needs an interview more than he needs light.
 }
 
@@ -194,6 +209,9 @@ const electrician = {
 	skin: '#e0b890',
 	build: 'large',
 	moustache: true,
+	poses: {
+		conducts: { frames: 2, fps: 16, hands: index => index ? [[-3, 6], [19, 8]] : [[-4, 9], [20, 5]] }
+	},
 	wear: context => {
 		context.shape([[4.8, 16.4], [11.2, 16.4], [11.6, 22], [12.2, 32], [3.8, 32], [4.4, 22]], '#3a5a9a');
 		for (const strap of [4.8, 9.8])
@@ -205,7 +223,16 @@ const electrician = {
 };
 
 function paintElectrician(context, time, g) {
+	const since = time - thrownAt;
+	if (since >= 0 && since < smokeTime && !g.flag('electricianDown')) {
+		paintShock(context, since);
+		return;
+	}
+
 	if (electricianLying(g)) {
+		if (since < smokeTime)
+			paintSmoke(context, since);
+
 		ellipse(context, 254, 173, 26, 3, fade('#1a1a1a', 0.4));
 		paintPerson(context, 226, 173, 62, electrician, { lying: 'E' });
 		rect(context, 246, 156, 16, 8, '#c03020');
@@ -218,6 +245,79 @@ function paintElectrician(context, time, g) {
 	rect(context, 266, 140, 16, 12, '#c03020');
 	rect(context, 266, 140, 16, 2, '#e05040');
 	rect(context, 271, 136, 6, 4, '#8a8a8a');
+}
+
+//the water flies at him from the stairs, the current runs through him, and he tips over stiff as a board
+function paintShock(context, since) {
+	const shaking = since >= shockAt && since < fallAt,
+		falling = Math.min(1, Math.max(0, since - fallAt) / (downAt - fallAt)),
+		fallen = falling * falling,
+		lit = shaking && Math.floor(since / 170) % 2; //no faster, so that the flashes hurt nobody's eyes
+
+	if (lit)
+		glow(context, 256, 120, 110, 100, '#c8e4ff', 0.5, 12);
+
+	ellipse(context, 256, 175, 16, 2, fade('#1a1a1a', 0.4));
+	if (falling)
+		paintPerson(context, 256 - 30 * fallen, 176 - 3 * fallen, 104 - 42 * fallen, electrician, { lying: 'E', fallen });
+	else {
+		paintPerson(context, 256 + (shaking ? Math.round(Math.sin(since / 17) * 2) : 0), 176, 104, electrician,
+			{ time: since, pose: shaking ? 'conducts' : null, tint: lit ? '#d8f0ff' : null });
+	}
+
+	rect(context, 266 - 20 * fallen, 140 + 16 * fallen, 16, 12 - 4 * fallen, '#c03020');
+	rect(context, 266 - 20 * fallen, 140 + 16 * fallen, 16, 2, '#e05040');
+	if (since < shockAt + 200)
+		paintWater(context, since);
+
+	if (shaking)
+		paintSparks(context, Math.floor(since / 60));
+}
+
+function paintWater(context, since) {
+	for (let drop = 0; drop < 46; drop++) {
+		const part = (since - drop % 12 * 14) / wetAt,
+			aside = drop * 7 % 25 - 12;
+
+		if (part < 0)
+			continue;
+
+		if (part < 1) {
+			const size = Math.round(5 - part * 2 - drop % 3);
+			rect(context, Math.round(110 + (254 + aside * 0.7 - 110) * part), Math.round(206 - 90 * part - Math.sin(part * Math.PI) * 34 + aside * 1.3 * part), size + 2, size,
+				['#a8d4f0', '#e4f4ff', '#6ca8d8'][drop % 3]);
+		}
+		else {
+			//and runs down him
+			rect(context, 254 + aside * 1.3, Math.round(104 + drop * 11 % 50 + (part - 1) * 60), 2, 3, drop % 2 ? '#a8d4f0' : '#e4f4ff');
+		}
+	}
+}
+
+//bolts that jump round him, in a new place every moment
+function paintSparks(context, moment) {
+	const random = seeded(moment + 1);
+	for (let bolt = 0; bolt < 6; bolt++) {
+		const side = bolt % 2 ? 1 : -1,
+			points = [[256 + side * 12, 82 + random() * 80]];
+
+		for (let turn = 0; turn < 4; turn++) {
+			const [x, y] = points[points.length - 1];
+			points.push([x + side * (3 + random() * 9), y + (random() - 0.5) * 20]);
+		}
+
+		track(context, points, '#80b8ff', 2);
+		track(context, points, '#f4fcff', 1);
+	}
+}
+
+function paintSmoke(context, since) {
+	for (let puff = 0; puff < 5; puff++) {
+		const age = (since - puff * 500) % 2500 / 2500;
+		if (since > puff * 500)
+			ellipse(context, Math.round(284 + puff % 3 * 3 + Math.sin(age * 7 + puff) * 4), Math.round(158 - age * 60), 2 + age * 6, 2 + age * 5,
+				fade('#c8c8c8', 0.55 * (1 - age) * Math.min(1, (smokeTime - since) / 1200)));
+	}
 }
 
 //a stairwell with no window: one bare bulb at the upper left lights the landing, brightest round itself and on the floor under it,

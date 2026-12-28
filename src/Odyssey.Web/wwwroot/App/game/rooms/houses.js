@@ -1,6 +1,7 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintPuddles, rain, sideExit } from '../brno.js';
-import { leaveNote, startMeeting } from '../pirate.js';
+import { paintPerson, strolled } from '../people.js';
+import { leaveNote, pirateDoor, pirateDoorOpen, shutPirateDoor, startMeeting } from '../pirate.js';
 import {
 	area, camera, outline, paintBox, paintDuskCloud, paintInFront, paintOn, paintShaded, paintShadows, shadeOn, smallLettering
 } from '../view.js';
@@ -45,6 +46,7 @@ export default {
 		street: { x: 26, y: 194, dir: 'E' },
 		shadow: { x: 97, y: 183, dir: 'S', sound: 'door' }
 	},
+	beforeEnter: shutPirateDoor,
 	onEnter: async g => {
 		const shadow = g.actor('shadow');
 		if (!letIn(g)) {
@@ -134,6 +136,13 @@ export default {
 			}
 		},
 		{
+			//the same door while it is open, and whoever is in it
+			id: 'pirateDoorOpen',
+			baseline: 2,
+			visible: g => pirateDoorOpen(g) > 0,
+			draw: paintPirateInDoor
+		},
+		{
 			id: 'pirateBell',
 			name: 'houses.pirateBell',
 			...area(front, pirateLeft + doorAt + doorWide + 5.5, pirateLeft + doorAt + doorWide + 12.5, 37, 49),
@@ -145,7 +154,7 @@ export default {
 			id: 'leaf',
 			name: 'houses.leaf',
 			...area(recess, pirateLeft + doorAt + 8, pirateLeft + doorAt + 20, 38, 46),
-			visible: g => g.flag('leftNote') && !g.flag('pirateLocked'),
+			visible: g => g.flag('leftNote') && !g.flag('pirateLocked') && !pirateDoorOpen(g),
 			draw: context => {
 				const [x, y] = at(recess, pirateLeft + doorAt + 14, 42);
 				polygon(context, [x - 6, y + 2, x - 2, y - 3, x + 3, y - 3, x + 6, y, x + 2, y + 4, x - 3, y + 4], '#a85c24');
@@ -528,26 +537,64 @@ function paintBin(context) {
 }
 
 //a door of four panels with a letterbox, in the place both houses have for it, in the shade of its frame
-function paintDoor(context, left, color, light) {
+function paintDoor(context, left, color, light, surface = recess) {
 	const door = left + doorAt,
 		hole = opening(door, door + doorWide);
 
-	paintOn(context, recess, hole.from, hole.to, 3, lintel, color);
+	paintOn(context, surface, hole.from, hole.to, 3, lintel, color);
 	for (const across of [3, 15.5]) {
 		for (const [low, high] of [[36, 58], [8, 30]]) {
-			paintOn(context, recess, door + across, door + across + 9.5, low, high, light);
-			paintOn(context, recess, door + across + 1, door + across + 9.5, low, high - 1, '#00000038');
-			paintOn(context, recess, door + across + 1, door + across + 8.5, low + 1, high - 1, color);
+			paintOn(context, surface, door + across, door + across + 9.5, low, high, light);
+			paintOn(context, surface, door + across + 1, door + across + 9.5, low, high - 1, '#00000038');
+			paintOn(context, surface, door + across + 1, door + across + 8.5, low + 1, high - 1, color);
 		}
 	}
 
-	paintOn(context, recess, door + 9, door + 19, 31.5, 34.5, '#c8a848');
-	paintOn(context, recess, door + 9, door + 19, 33.6, 34.5, '#f0d880');
-	paintOn(context, recess, door + 10, door + 18, 32.4, 33.4, '#503c20');
-	paintOn(context, recess, door + 23.5, door + 25.5, 30, 35, '#e0c060');
-	paintOn(context, recess, hole.from, hole.from + 3, 3, lintel, '#1a142850');
-	paintOn(context, recess, hole.from, hole.to, lintel - 2, lintel, '#1a142850');
-	paintOn(context, recess, hole.from, hole.to, 3, 18, '#1a142820');
+	paintOn(context, surface, door + 9, door + 19, 31.5, 34.5, '#c8a848');
+	paintOn(context, surface, door + 9, door + 19, 33.6, 34.5, '#f0d880');
+	paintOn(context, surface, door + 10, door + 18, 32.4, 33.4, '#503c20');
+	paintOn(context, surface, door + 23.5, door + 25.5, 30, 35, '#e0c060');
+	paintOn(context, surface, hole.from, hole.from + 3, 3, lintel, '#1a142850');
+	paintOn(context, surface, hole.from, hole.to, lintel - 2, lintel, '#1a142850');
+	paintOn(context, surface, hole.from, hole.to, 3, 18, '#1a142820');
+}
+
+//the Pirate's door swings into his dark hall on the hinges at its left, and he stands in what it leaves open
+function paintPirateInDoor(context, time, g) {
+	const left = pirateLeft + doorAt,
+		angle = pirateDoorOpen(g) * 1.35,
+		{ deep, steps } = pirateDoor,
+		swung = (right, up = 0) => view.spot(left + (right - left) * Math.cos(angle), up, wall + 5 + (right - left) * Math.sin(angle)),
+		hole = outline(front, left, left + doorWide, 3, lintel);
+
+	context.save();
+	context.beginPath();
+	for (let corner = 0; corner < hole.length; corner += 2)
+		context.lineTo(hole[corner], hole[corner + 1]);
+
+	context.clip();
+	paintOn(context, front, left - 5, left + doorWide + 5, 0, lintel + 5, '#14121c');
+	polygon(context, view.flat(left, left + doorWide, 3, wall + 60, wall), '#3a2a24');
+	if (deep !== null && (!steps || steps.to > 0))
+		paintPirate(context, time, g);
+
+	paintDoor(context, pirateLeft, '#6c4828', '#a07040', swung);
+	paintOn(context, front, left, left + doorWide, lintel - 3, lintel, '#141a2850');
+	context.restore();
+	if (deep !== null && steps && steps.to <= 0)
+		paintPirate(context, time, g);
+}
+
+function paintPirate(context, time, g) {
+	const pirate = g.actor('hoodedPirate'),
+		{ deep, steps } = pirateDoor,
+		away = wall + (steps ? steps.from + (steps.to - steps.from) * Math.min(1, (time - steps.at) / steps.time) : deep),
+		//he looks out past the edge of the door, but goes through the middle
+		right = pirateLeft + doorAt + (steps ? 15 : 22),
+		[x, y] = view.spot(right, away > wall ? 3 : 0, away).map(Math.round);
+
+	paintPerson(context, x, y, 54 * view.scale(away, right), pirate.definition.costume,
+		{ dir: steps ? steps.to > 0 ? 'N' : 'S' : 'W', walk: steps ? strolled(time - steps.at) : null, talking: pirate.talking, time });
 }
 
 //Shadow's hall behind him, lit by the lamp of feathers: a shelf for the calendar, and the umbrella he is going to forget

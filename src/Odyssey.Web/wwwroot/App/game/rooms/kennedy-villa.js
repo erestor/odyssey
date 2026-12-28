@@ -153,9 +153,8 @@ async function flyHome(g) {
 	await g.cutscene(async () => {
 		g.sound('car');
 		await g.narrate('kennedyVilla.kennedysLimousineTakesMarinel'); //Kennedy's limousine takes Marinel to the airport, and Kennedy's money takes him home. First class.
-		await g.say('kennedyVilla.firstClassEvenSmoke'); //First class. Even the smoke is better here.
 	});
-	await g.goTo('airport', 'plane');
+	await g.goTo('flightMap');
 }
 
 //a long black car seen from its side: the bonnet on the left, six windows, chrome along the sill, and the little of its back that shows

@@ -2,7 +2,14 @@ import { fade, finish, glow, polygon, rect, speckle, track } from '../../engine/
 import { area, boxFaces, camera, oval, paintBox, paintInFront, paintOn, paintShaded, paintShadows, shadeOn } from '../view.js';
 import { rollCredits } from './credits.js';
 
-const playing = g => !g.flag('oldaCaught');
+const playing = g => !g.flag('oldaCaught'),
+	//he types IDDQD, the monster comes up to him and bites, at the times of the sound
+	comesAt = 1000,
+	bitesAt = 2350,
+	deadAt = 3000;
+
+//when he typed it; only the picture on his screen depends on it, so it is not saved
+let typedAt = -Infinity;
 
 //while he plays, Olda is as deaf as Andrew: only advice reaches him, and only the one he trusts
 const iddqd = 'oldaOffice.typeIddqd', //Type IDDQD.
@@ -167,6 +174,16 @@ export default {
 			picture: (context, width, height) => paintInFront(context, width, height, chair.flatMap(([box]) => faces(box)), paintBackground)
 		},
 		{
+			//his death lights up the room
+			id: 'flash',
+			baseline: 499,
+			draw: (context, time, g) => {
+				const since = time - typedAt - bitesAt;
+				if (since >= 0 && since < 900 && playing(g))
+					glow(context, ...tube(117, 38).map(Math.round), 90, 70, '#f02010', 0.6 * (1 - since / 900), 12);
+			}
+		},
+		{
 			id: 'near',
 			x: 0,
 			y: 0,
@@ -200,8 +217,12 @@ export async function advise(g) {
 	await g.cutscene(async () => {
 		await g.say('olda', 'oldaOffice.iddqdOfCourse'); //IDDQD. Of course!
 		g.sound('iddqd');
-		await g.narrate('oldaOffice.mrOldaStopsShooting'); //Mr. Olda stops shooting and types I, D, D, Q, D. Nothing happens. A monster walks up and kills him, his hands still on the keys.
+		typedAt = g.time;
+		const caption = g.narrate('oldaOffice.mrOldaStopsShooting'); //Mr. Olda stops shooting and types I, D, D, Q, D. Nothing happens. A monster walks up and kills him, his hands still on the keys.
+		await g.wait(deadAt);
 		g.setFlag('oldaCaught');
+		await g.wait(800);
+		await caption;
 		olda.face(g.player);
 		await g.say('olda', [
 			'oldaOffice.thatsDoomWhoAreYou', //That's Doom. Who are you, and why are you so bad at this?
@@ -211,6 +232,8 @@ export async function advise(g) {
 		await g.say('oldaOffice.darkForce'); //Dark Force...
 		await g.narrate('oldaOffice.mrOldaFollowsHisLook'); //Mr. Olda follows his look, and goes pale.
 		await g.say('olda', 'oldaOffice.macrosporeIKnewIt'); //Macrospore. I knew it.
+		olda.face(g.player.x < olda.x ? 'W' : 'E');
+		g.pose('surrenders', 'olda');
 		await g.narrate('oldaOffice.heHoldsOutHisWrists'); //He holds out his wrists for the handcuffs.
 	});
 }
@@ -224,6 +247,7 @@ export async function openBriefcase(g) {
 
 	await g.cutscene(async () => {
 		await g.narrate('oldaOffice.insteadOfHandcuffsMarinelOpens'); //Instead of handcuffs, Marinel opens the Macrospore briefcase and hands Mr. Olda the review copy. Dark Force, finished and sealed.
+		g.pose(null, 'olda');
 		await g.say('olda', 'oldaOffice.finishedGameWithLastLevel'); //The finished game? With the last level?
 		await g.say('oldaOffice.withLastLevel'); //With the last level.
 		await g.say('olda', 'oldaOffice.andHowMuchWill'); //And how much will it cost me?
@@ -265,13 +289,58 @@ function paintShooter(context, time, g) {
 		return;
 	}
 
-	const frame = time / 250 | 0;
+	const frame = time / 250 | 0,
+		since = time - typedAt;
+
+	if (since >= 0 && since < 2 * deadAt) {
+		paintDeath(show, since);
+		return;
+	}
+
 	show(0, 0, 1, 1, '#2a2018');
 	show(0.28, 0.17, 0.44, 0.66, '#4a3a2a');
 	show(0.33 + frame % 3 * 0.08, 0.33, 0.17, 0.33, '#60a040');
 	show(0.44, 0.75, 0.11, 0.25, '#8a8a8a');
 	if (frame % 4 === 0)
 		show(0.47, 0.58, 0.06, 0.13, '#f0e040');
+}
+
+//the gun is silent, five letters run along the bottom, and a green monster walks up until there is nothing else to see
+function paintDeath(show, since) {
+	const near = Math.min(1, Math.max(0, since - comesAt) / (bitesAt - comesAt)),
+		size = 0.24 + near * near * 0.9,
+		sway = near < 1 ? Math.sin(since / 110) * 0.05 : 0,
+		//a part of the monster, given in parts of its size from the middle of its head
+		part = (x, y, across, down, color) => {
+			const left = Math.max(0, 0.5 + sway + x * size),
+				top = Math.max(0, 0.42 + y * size),
+				right = Math.min(1, 0.5 + sway + (x + across) * size),
+				bottom = Math.min(1, 0.42 + (y + down) * size);
+
+			if (right > left && bottom > top)
+				show(left, top, right - left, bottom - top, color);
+		};
+
+	if (since > bitesAt) {
+		show(0, 0, 1, 1, '#c01810');
+		show(0, 0, 1, Math.min(1, (since - bitesAt) / (deadAt - bitesAt)), '#300000');
+		return;
+	}
+
+	show(0, 0, 1, 1, '#2a2018');
+	show(0.28, 0.17, 0.44, 0.66, '#4a3a2a');
+	part(-0.5, 0.25, 1, 1.2, '#3a7028');
+	part(-0.7, 0.3 + sway, 0.22, 0.6, '#60a040');
+	part(0.48, 0.3 - sway, 0.22, 0.6, '#60a040');
+	part(-0.35, -0.35, 0.7, 0.75, '#60a040');
+	part(-0.24, -0.16, 0.14, 0.14, '#f03020');
+	part(0.1, -0.16, 0.14, 0.14, '#f03020');
+	part(-0.24, 0.1, 0.48, 0.06 + near * 0.2, '#200808');
+	part(-0.2, 0.1, 0.1, 0.08, '#f0f0d8');
+	part(0.1, 0.1, 0.1, 0.08, '#f0f0d8');
+	show(0.44, 0.75, 0.11, 0.25, '#8a8a8a');
+	for (let letter = 0; letter < Math.min(5, 1 + Math.floor(since / 160)); letter++)
+		show(0.06 + letter * 0.09, 0.84, 0.06, 0.1, '#f0e040');
 }
 
 //The light: evening, the ceiling light off. The green desk lamp is the key light, warm, pooling on the desk and the wall above it;

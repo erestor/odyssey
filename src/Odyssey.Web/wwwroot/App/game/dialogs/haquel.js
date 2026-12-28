@@ -42,9 +42,8 @@ export default {
 					when: g => talks(g) && !g.flag('haquelPaid'),
 					run: async g => {
 						await postcard(g);
-						await g.say('haquel', 'haquel.bringHimBackIllPay'); //Bring him back. I'll pay. Here, a ticket to Brazil. Some cash for the way, and a coin for emergencies.
+						await g.say('haquel', 'haquel.bringHimBackIllPay'); //Bring him back. I'll pay. Here, cash for a ticket to Brazil, and some for the way. And a coin for emergencies.
 						g.sound('coins');
-						g.give('brazilTicket');
 						g.give('cash');
 						g.give('coin');
 						await g.say('haquel.doYouKeepBank'); //Do you keep a bank in there?

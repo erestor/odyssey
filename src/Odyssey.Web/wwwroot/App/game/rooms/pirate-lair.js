@@ -52,6 +52,9 @@ const view = camera([104, 46], 84, 350, 0.49),
 	reader = floor([217, 196]),
 	seatScale = scaling.topScale + (scaling.bottomScale - scaling.topScale) * (seat[1] - scaling.top) / (scaling.bottom - scaling.top);
 
+//where and when the officers began to search; only the disks they throw about depend on it, so it is not saved
+const searched = [];
+
 //the night shot of the prologue (lair.js) shows the same room from the same place
 export { view, ceiling, computers, monitor, desk, lamp };
 
@@ -102,6 +105,11 @@ export default {
 			id: 'life',
 			baseline: 3,
 			draw: paintLife
+		},
+		{
+			id: 'thrown',
+			baseline: seat[1] - 2,
+			draw: paintThrown
 		},
 		{
 			id: 'chair',
@@ -164,10 +172,51 @@ export default {
 };
 
 async function search(g) {
-	await g.narrate('pirateLair.officersSearchLair'); //The officers search the lair.
+	const caption = g.narrate('pirateLair.officersSearchLair'); //The officers search the lair.
+	await Promise.all([
+		rummage(g, 'officer', [[172, 266], [208, 266]], counter),
+		rummage(g, 'officer2', [[212, 262], [212, 158]], reader)
+	]);
+	await caption;
 	await g.say('officer2', 'pirateLair.disksHundredsOfThem'); //Disks. Hundreds of them.
 	await g.say('officer', 'pirateLair.andCustomerRecordsTake'); //And customer records. Take your time with him, agent. He isn't going anywhere.
 	g.setFlag('searched');
+}
+
+//an officer goes from one place to another, throws disks over his shoulder there, and ends where he stays
+async function rummage(g, id, places, [x, y]) {
+	for (const spot of places) {
+		await g.walk(...floor(spot), id);
+		g.face('N', id);
+		g.pose('searches', id);
+		g.sound('rustle');
+		searched.push({ x: g.actor(id).x, y: g.actor(id).y, at: g.time });
+		await g.wait(1700);
+	}
+
+	await g.walk(x, y, id);
+	g.face('W', id);
+}
+
+//the disks in the air, turning over, and then for a while on the floor
+function paintThrown(context, time) {
+	for (const { x, y, at } of searched) {
+		for (let disk = 0; disk < 3; disk++) {
+			const since = time - at - 700 - disk * 500,
+				part = Math.min(1, since / 520),
+				aside = 14 + disk * 9;
+
+			if (since < 0 || since > 5000)
+				continue;
+
+			const diskX = Math.round(x + 8 + aside * part),
+				diskY = Math.round(y - 72 + (76 + disk * 3) * part * part - Math.sin(part * Math.PI) * 14),
+				flat = part === 1 || Math.floor(since / 70) % 2;
+
+			rect(context, diskX, diskY, 5, flat ? 2 : 5, '#202028');
+			rect(context, diskX + 1, diskY, 3, flat ? 1 : 2, '#c02020');
+		}
+	}
 }
 
 //a rectangle that faces along the room, one that runs along it and one that lies flat, as for camera in view.js

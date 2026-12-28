@@ -23,6 +23,10 @@ const view = camera([168, 50], 104, 200),
 	players = [[-150, 325], [-95, 262], [-70, 292], [-20, 250], [40, 285]],
 	iceBox = { left: 74, right: 100, high: 17, far: 186, near: 170 },
 	iceBoxFoot = place(iceBox.left, iceBox.near)[1],
+	//the cans that jump out of the box when the nerd falls in: how far each flies to the side, where on the ground it comes down, how high
+	//it flies, and whether it is a dark one
+	flight = 750,
+	cans = [[-32, 183, 26, true], [-20, 176, 40, false], [-8, 188, 48, true], [6, 180, 36, false], [16, 190, 44, true], [-42, 175, 34, false]],
 	//by the far wire: a bench with a bag and a cassette player, and the score chalked on a board
 	farBench = { left: -290, right: -210, low: 12, high: 15, far: 392, near: 380 },
 	farBag = { left: -280, right: -256, low: 15, high: 27, far: 390, near: 383 },
@@ -38,11 +42,34 @@ const view = camera([168, 50], 104, 200),
 	post = { left: 74, right: 77.4, high: wireTall, far: 115.4, near: 112 },
 	mesh = view.facing(post.right, 90, 0, wireTall, post.near);
 
+//when the nerd fell into the ice box; only the flight of the cans depends on it, so it is not saved
+let fellAt = -Infinity;
+
+//Marinel in the game: he runs in, the ball bounces off his head into the basket at the times of the sound, he cheers and runs back
+const runTime = 900,
+	from = [-32, 200], //where he runs in from and where he plays, as the places of the players
+	plays = [-45, 238],
+	thrown = runTime + 1480,
+	header = runTime + 1680,
+	scores = runTime + 1900,
+	lands = runTime + 2500,
+	leaves = runTime + 3500,
+	gameTime = leaves + runTime;
+
+//when he joined, the same
+let joinedAt = -Infinity;
+
+const joined = time => time >= joinedAt && time < joinedAt + gameTime;
+
 //the basketball court by Invalidovna: five players at streetball and a nerd guarding the ice box of Pepsi
 export default {
 	name: 'rooms.basketballCourt',
 	music: 'prague',
 	background: paintBackground,
+	beforeEnter: g => {
+		if (g.flag('tookPepsi'))
+			sitInBox(g);
+	},
 	walkArea: [0, 150, 240, 150, 240, 177, 284, 177, 284, 199, 150, 199, 146, 187, 0, 187],
 	scaling: view.scaling(150, 199),
 	entries: {
@@ -78,6 +105,19 @@ export default {
 			look: g => g.say('basketballCourt.hoopWithoutNetNet') //A hoop without a net. The net was stolen, or scored through.
 		},
 		{
+			//behind the nerd once he sits in it
+			id: 'openBox',
+			baseline: 150,
+			visible: inBox,
+			draw: paintOpenBox
+		},
+		{
+			id: 'cans',
+			baseline: iceBoxFoot + 1,
+			visible: inBox,
+			draw: paintCans
+		},
+		{
 			id: 'icebox',
 			name: 'basketballCourt.icebox',
 			x: 246,
@@ -85,7 +125,7 @@ export default {
 			width: 42,
 			height: 40,
 			baseline: iceBoxFoot,
-			draw: paintIceBox,
+			draw: (context, time, g) => inBox(g) ? paintBoxFront(context, g.actor('nerd').x) : paintIceBox(context),
 			walkTo: { x: 236, y: 178, dir: 'E' },
 			look: g => g.say(g.flag('tookPepsi') ? 'basketballCourt.iceBoxWithNerdSitting' : 'basketballCourt.iceBoxFullOfCold'), //The ice box, with the nerd sitting in it. | An ice box full of cold Pepsi. Guarded.
 			interact: takePepsi
@@ -110,8 +150,16 @@ async function playBall(g) {
 	}
 
 	await g.cutscene(async () => {
+		await g.walk(136, 154);
+		const caption = g.narrate('basketballCourt.marinelJoinsGameHeScores'); //Marinel joins the game. He scores once, by accident, and sweats for both teams.
+		joinedAt = g.time;
+		g.player.visible = false;
+		await g.wait(runTime);
 		g.sound('basketball');
-		await g.narrate('basketballCourt.marinelJoinsGameHeScores'); //Marinel joins the game. He scores once, by accident, and sweats for both teams.
+		await g.wait(gameTime - runTime);
+		g.player.visible = true;
+		g.face('S');
+		await caption;
 		await g.say('basketballCourt.nowIveEarnedDrink'); //Now I've earned a drink.
 	});
 	g.setFlag('playedBall');
@@ -137,13 +185,41 @@ export async function takePepsi(g) {
 	}
 
 	await g.cutscene(async () => {
+		const nerd = g.actor('nerd');
+		await g.walk(239, 171);
+		g.face('E');
+		nerd.face('W');
+		const caption = g.narrate('basketballCourt.marinelGivesNerdLittleShove'); //Marinel gives the nerd a little shove. He sits down in the ice box, among the cans.
+		g.pose('shoves');
+		await g.wait(160);
+		g.pose('topples', 'nerd');
+		for (const [x, y] of [[263, 159], [266, 157], [268, 159]]) {
+			await g.wait(90);
+			Object.assign(nerd, { x, y });
+		}
+
+		await g.wait(90);
 		g.sound('iceBox');
-		await g.narrate('basketballCourt.marinelGivesNerdLittleShove'); //Marinel gives the nerd a little shove. He sits down in the ice box, among the cans.
+		sitInBox(g);
+		fellAt = g.time;
+		await g.wait(300);
+		g.pose(null);
+		await g.wait(flight);
+		await caption;
 		await g.say('nerd', 'basketballCourt.heyThatsCold'); //Hey! That's... cold.
 		await g.say('basketballCourt.sorryThirsty'); //Sorry. Thirsty.
 	});
 	g.setFlag('tookPepsi');
 	g.give('pepsi');
+}
+
+//he stays in the box for the rest of the game
+function sitInBox(g) {
+	Object.assign(g.actor('nerd'), { x: 268, y: 165, dir: 'S', sitting: true, pose: 'stuck' });
+}
+
+function inBox(g) {
+	return g.actor('nerd').sitting;
 }
 
 const jumps = { hands: [[4, -3], [13, -4]] },
@@ -156,7 +232,7 @@ const jumps = { hands: [[4, -3], [13, -4]] },
 	].map(look => ({ ...look, top: 'tee', shorts: true, pants: '#2a2a3a', shoes: '#f0f0f0', poses: { jumps } }));
 
 //the players shuffle and jump where they stand, smaller the farther away, and the ball flies over their heads
-function paintPlayers(context, time) {
+function paintPlayers(context, time, g) {
 	const step = Math.floor(time / 200),
 		flight = Math.floor(time / 15) % 120,
 		ballX = 70 + flight,
@@ -174,26 +250,147 @@ function paintPlayers(context, time) {
 			pose: jumps ? 'jumps' : null
 		});
 	});
+	if (joined(time)) {
+		paintMarinel(context, time - joinedAt, g.player.definition.costume);
+		return;
+	}
+
 	ellipse(context, ballX + 6, 127, 3, 1, fade('#2a2448', 0.3));
 	ellipse(context, ballX, Math.round(ballY), 2, 2, '#e07020');
 	rect(context, ballX - 2, Math.round(ballY), 4, 1, '#8a3a10');
 }
 
+//he runs up and down with his back to the ball, which hits him on the head and goes in
+function paintMarinel(context, since, costume) {
+	const way = Math.min(1, since / runTime, (gameTime - since) / runTime),
+		cheers = since > scores + 150 && since < leaves,
+		chases = since > runTime && since < header,
+		away = from[1] + (plays[1] - from[1]) * way,
+		[x, feet] = place(from[0] + (plays[0] - from[0]) * way + (chases ? Math.sin((since - runTime) / 250) * 14 : 0), away),
+		size = view.scale(away) * 1.16,
+		head = feet - 52 * size,
+		up = cheers ? Math.round(Math.abs(Math.sin((since - scores) / 130)) * 5) : 0;
+
+	ellipse(context, x, feet + 1, Math.round(9 * size), 1, fade('#2a2448', 0.4));
+	paintPerson(context, x, feet - up, 54 * size, costume, {
+		dir: since < runTime ? 'N' : chases ? Math.cos((since - runTime) / 250) > 0 ? 'E' : 'W' : 'S',
+		walk: way < 1 || chases ? strolled(since, 1.5) : null,
+		pose: cheers ? 'falling' : null
+	});
+
+	//he sweats for both teams
+	if (since > header) {
+		for (let drop = 0; drop < 4; drop++) {
+			const age = (since / 500 + drop / 4) % 1;
+			rect(context, Math.round(x + (drop % 2 ? 1 : -1) * (5 + age * 7)), Math.round(head - up + 3 - Math.sin(age * Math.PI) * 5 + age * 4), 1, 2, '#c8e8ff');
+		}
+	}
+
+	const [ballX, ballY] = ballAt(since, [x, head]);
+	ellipse(context, ballX, Math.round(ballY), 2, 2, '#e07020');
+	rect(context, ballX - 2, Math.round(ballY), 4, 1, '#8a3a10');
+}
+
+//the ball: bounced by the player on the right, thrown at Marinel, off his head, through the hoop, and back to that player
+function ballAt(since, head) {
+	const hands = [190, 100],
+		hoop = [121, 56],
+		arc = ([fromX, fromY], [toX, toY], start, end, high) => {
+			const part = Math.min(1, (since - start) / (end - start));
+			return [Math.round(fromX + (toX - fromX) * part), fromY + (toY - fromY) * part - Math.sin(part * Math.PI) * high];
+		};
+
+	if (since < thrown)
+		return [hands[0], hands[1] + 22 * Math.abs(Math.cos((since - runTime) / 320 * Math.PI))];
+
+	if (since < header)
+		return arc(hands, head, thrown, header, 6);
+
+	if (since < scores)
+		return arc(head, hoop, header, scores, 22);
+
+	if (since < lands)
+		return [hoop[0], Math.min(112, hoop[1] + ((since - scores) / 70) ** 2)];
+
+	return arc([hoop[0], 112], hands, lands, lands + 900, 26);
+}
+
 //the ice box with a few cans on its lid, lit from the left, and its shadow
 function paintIceBox(context) {
+	const { left, right, high, far, near } = iceBox;
+	paintChest(context);
+	paintBox(context, view, { left: left - 1, right: right + 1, low: high, high: high + 3, far: far + 1, near: near - 1 },
+		{ top: '#5080e0', side: '#6a98f0', front: '#2050c0' });
+
+	paintSign(context);
+	for (const [can, away] of [[77, 181], [83, 176], [93, 182]]) {
+		paintBox(context, view, { left: can, right: can + 3, low: high + 3, high: high + 8, far: away + 3, near: away },
+			{ top: '#e8e8f0', side: can % 2 ? '#6a98f0' : '#f0f4ff', front: can % 2 ? '#2050c0' : '#c8d8f0' });
+	}
+}
+
+//the box under its lid
+function paintChest(context) {
 	const { left, right, high, far, near } = iceBox;
 	lay(context, left + 4, right + 22, 0, far + 3, near, fade('#2a2448', 0.35));
 	paintBox(context, view, iceBox, { side: '#f4f0e8', front: '#d4d4e4' });
 	face(context, right - 5, right, 0, high, near, '#b8b8d0');
-	paintBox(context, view, { left: left - 1, right: right + 1, low: high, high: high + 3, far: far + 1, near: near - 1 },
-		{ top: '#5080e0', side: '#6a98f0', front: '#2050c0' });
+}
 
+function paintSign(context) {
+	const { left, right, near } = iceBox;
 	face(context, left + 7, right - 7, 9, 13, near, '#c02020');
 	face(context, left + 7, right - 7, 6, 9, near, '#2050c0');
 	face(context, right + 1, right + 2.6, 9, 14, near, '#8a8a90');
-	for (const [can, away] of [[77, 181], [83, 176], [93, 182]]) {
-		paintBox(context, view, { left: can, right: can + 3, low: high + 3, high: high + 8, far: away + 3, near: away },
-			{ top: '#e8e8f0', side: can % 2 ? '#6a98f0' : '#f0f4ff', front: can % 2 ? '#2050c0' : '#c8d8f0' });
+}
+
+//the box with its lid up, and the ice and the cans in it
+function paintOpenBox(context) {
+	const { left, right, high, far, near } = iceBox;
+	paintChest(context);
+	face(context, left - 1, right + 1, high, high + 15, far + 1, '#2050c0');
+	face(context, left + 1, right - 1, high, high + 13, far + 1, '#6a98f0');
+	lay(context, left, right, high, far, near, '#f4f0e8');
+	lay(context, left + 1.4, right - 1.4, high, far - 1, near + 1.4, '#7890b8');
+	for (let lump = 0; lump < 16; lump++) {
+		const [x, y] = place(left + 2 + lump * 7 % 22, near + 3 + lump * 5 % 11, high);
+		rect(context, x, y, 3, 2, lump % 4 ? lump % 2 ? '#e8f4ff' : '#b8d0f0' : '#2050c0');
+	}
+}
+
+//what of the box is in front of him, and his legs over its edge
+function paintBoxFront(context, x) {
+	const { left, right, high, near } = iceBox,
+		[, edge] = place(left, near, high);
+
+	face(context, left, right, 0, high, near, '#d4d4e4');
+	face(context, right - 5, right, 0, high, near, '#b8b8d0');
+	face(context, left, right, high - 1.4, high, near, '#f4f0e8');
+	paintSign(context);
+	for (const [knee, foot, trousers] of [[x - 7, x - 9, '#6a5846'], [x + 2, x + 4, '#5a4a3a']]) {
+		polygon(context, [knee, edge - 4, knee + 5, edge - 4, knee + 6, edge - 1, foot + 5, edge + 12, foot + 1, edge + 12, knee - 1, edge - 1], trousers);
+		rect(context, knee, edge - 4, 5, 1, '#7c6854');
+		rect(context, foot, edge + 12, 6, 3, '#2a2420');
+		rect(context, foot, edge + 14, 6, 1, '#141010');
+	}
+}
+
+//the cans turn over in the air and then lie where they came down
+function paintCans(context, time) {
+	const since = time - fellAt,
+		way = since < 0 || since > flight ? 1 : since / flight;
+
+	for (const [aside, ground, high, dark] of cans) {
+		const x = Math.round(266 + aside * way),
+			y = Math.round(150 + (ground - 150) * way - Math.sin(way * Math.PI) * high),
+			[color, light] = dark ? ['#2050c0', '#6a98f0'] : ['#c8d8f0', '#f0f4ff'],
+			upright = way < 1 && Math.floor(way * 9 + aside) % 2;
+
+		if (way === 1)
+			rect(context, x, y + 1, 7, 2, fade('#2a2448', 0.35));
+
+		rect(context, x, y - (upright ? 3 : 0), upright ? 3 : 5, upright ? 5 : 3, color);
+		rect(context, x, y - (upright ? 3 : 0), upright ? 1 : 5, upright ? 5 : 1, light);
 	}
 }
 

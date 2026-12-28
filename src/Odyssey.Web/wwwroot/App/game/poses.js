@@ -423,13 +423,280 @@ export const hugging = {
 
 export const struck = { ...hugging, lean: -0.4 };
 
+//a can of tear gas held out at arm's length, the other hand over his nose
+export const sprays = {
+	side: true,
+	lean: -0.06,
+	hands: [[20, 14.4], [13.4, 9.4]],
+	paint: ({ dot }) => {
+		dot(21.4, 12.6, 2.6, 6, '#d83830');
+		dot(21.4, 14.6, 2.6, 1.8, '#f0d040');
+		dot(21.8, 11.2, 1.8, 1.4, '#a8b0bc');
+	}
+};
+
+//both hands in the pockets of somebody who stands in front of him
+export const frisks = {
+	side: true,
+	frames: 4,
+	fps: 5,
+	lean: 0.2,
+	hands: index => [[19, [22, 24, 26, 24][index]], [18, [25, 23, 21, 23][index]]]
+};
+
+//a box pulled off a high shelf, seen from behind
+export const takesDown = {
+	away: true,
+	hands: [[4.4, 2.6], [11.6, 2.6]],
+	paint: ({ dot }) => {
+		dot(4.2, -3.4, 7.6, 5.4, '#c03030');
+		dot(5.2, -2.4, 4, 1, '#e8e0d0');
+	}
+};
+
+//a sleeve over the nose, and a cough now and then
+export const chokes = {
+	side: true,
+	frames: 4,
+	fps: 5,
+	lean: index => [-0.1, -0.1, 0.12, 0.04][index],
+	hands: [[13.6, 9], [17.6, 12]],
+	paint: shutEye
+};
+
+//something small thrown high up: the arm back, and then after it
+export const throwsBack = {
+	side: true,
+	lean: -0.2,
+	hands: [[-1, 6], [16, 12]]
+};
+
+export const throwsUp = {
+	side: true,
+	lean: 0.12,
+	hands: [[17.6, 5], [6, 26]]
+};
+
+export const waves = {
+	frames: 2,
+	fps: 4,
+	hands: index => [null, [index ? 19 : 15.6, 3]]
+};
+
+//a fishing rod swung back and thrown out, and then something heavy on it; the river paints the rod
+export const castsBack = {
+	side: true,
+	lean: -0.16,
+	hands: [[7, 8], [10, 11]]
+};
+
+export const castsOut = {
+	side: true,
+	lean: 0.14,
+	hands: [[19.6, 16], [16.4, 19]]
+};
+
+export const reels = {
+	side: true,
+	frames: 2,
+	fps: 7,
+	lean: index => -0.2 - index * 0.06,
+	hands: [[17.4, 18], [14.6, 21]]
+};
+
+//what he has in both hands, he bites
+export const bites = {
+	side: true,
+	frames: 2,
+	fps: 8,
+	lean: index => 0.24 + index * 0.08,
+	hands: [[17.6, 9.4], [16.4, 12]]
+};
+
+//bursts from a submachine gun at the hip
+export const shoots = {
+	side: true,
+	frames: 2,
+	fps: 11,
+	lean: index => -0.06 - index * 0.04,
+	hands: [[19, 21], [13, 22.4]],
+	paint: ({ dot, fill }, index) => {
+		dot(9, 20, 13, 2.4, '#2a2c30');
+		dot(15.4, 22, 2, 4.4, '#1c1e22');
+		dot(21, 20.4, 4, 1.2, '#4a4e54');
+		if (index === 0)
+			fill([[24.6, 21], [27, 18.6], [27.6, 20], [31, 21], [27.6, 22], [27, 23.6]], '#f8e080', false);
+	}
+};
+
+//both hands against somebody who stands in the way
+export const shoves = {
+	side: true,
+	lean: 0.24,
+	hands: [[20, 14.6], [19.4, 17.6]]
+};
+
 //out cold, with his eyes shut
 export const stunned = {
 	side: true,
 	hands: [null, null],
-	paint: ({ dot, line }, index, colors) => {
-		dot(9.6, 6.2, 2.4, 1.8, colors.skin);
-		line([[9.8, 7.6], [11.6, 7.6]], colors.skinShade, 0.7);
+	paint: shutEye
+};
+
+//from the side, over an open eye
+function shutEye({ dot, line }, index, colors) {
+	dot(9.6, 6.2, 2.4, 1.8, colors.skin);
+	line([[9.8, 7.6], [11.6, 7.6]], colors.skinShade, 0.7);
+}
+
+//Peter Lee signs a cheque: the pen goes up like a blade and comes down in one stroke, and he holds out what is left of the cheque.
+//Then he sits less and less upright, and ends with his head on the bar, one arm still up in the crane stance
+export const signing = {
+	raisesPen: {
+		side: true,
+		lean: -0.14,
+		hands: [[10.4, 2.8], [17, 21]],
+		paint: brush => {
+			paintCheque(brush, 17.4, 18.4);
+			brush.line([[10.6, 1.4], [13.4, -3.4]], '#c8d0e0', 0.9);
+		}
+	},
+	signs: {
+		side: true,
+		lean: 0.2,
+		hands: [[20.6, 22.6], [15.6, 21.4]],
+		paint: brush => {
+			brush.line([[10, -3], [16, 0.4], [20.4, 7], [22.2, 14], [21.8, 21]], '#f8f8ff', 1.1);
+			paintCheque(brush, 16.4, 20);
+			brush.line([[20.8, 22.4], [18.4, 19]], '#c8d0e0', 0.9);
+		}
+	},
+	presents: {
+		side: true,
+		hands: [[20, 14.6], [11.4, 25]],
+		paint: brush => paintCheque(brush, 20, 11.6)
+	},
+	sways: {
+		side: true,
+		frames: 2,
+		fps: 3,
+		lean: index => -0.2 - index * 0.08,
+		hands: [[13, 26], [12, 27]],
+		paint: shutEye
+	},
+	nods: {
+		side: true,
+		lean: 0.42,
+		hands: [[13, 24], [12, 26]],
+		paint: shutEye
+	},
+	sleeps: {
+		side: true,
+		frames: 2,
+		fps: 0.8,
+		lean: index => 0.66 - index * 0.03,
+		hands: [[18, 6], [-3, 10]],
+		paint: shutEye
+	}
+};
+
+function paintCheque({ fill, line }, x, y) {
+	fill([[x, y], [x + 7, y - 0.8], [x + 7.2, y + 3], [x + 0.2, y + 3.8]], '#f0f0dc', false);
+	line([[x + 1.4, y + 2.4], [x + 5.8, y + 1.4]], '#3050a0', 0.7);
+}
+
+//Cpt. Vlada at the tasting, a pizza box in one hand: a slice stands at attention before it goes, and the can after it
+export const tasting = {
+	presents: {
+		side: true,
+		lean: -0.04,
+		hands: [[17.6, 13], [15, 23]],
+		paint: brush => {
+			paintPizzaBox(brush);
+			paintSlice(brush, 17.6, 11.4, 1);
+		}
+	},
+	bites: {
+		side: true,
+		frames: 2,
+		fps: 4,
+		lean: index => 0.02 + index * 0.05,
+		hands: [[15.4, 10.6], [15, 23]],
+		paint: (brush, index) => {
+			paintPizzaBox(brush);
+			paintSlice(brush, 15, 10, 0.7 - index * 0.2);
+		}
+	},
+	chews: {
+		side: true,
+		frames: 2,
+		fps: 4,
+		hands: [[14, 25], [15, 23]],
+		paint: (brush, index) => {
+			paintPizzaBox(brush);
+			brush.dot(11, 9 + index * 0.8, 2, 0.8, '#7a4a38');
+		}
+	},
+	drinks: {
+		side: true,
+		lean: -0.18,
+		hands: [[15.8, 8], [9, 28]],
+		paint: ({ fill }) => fill([[12.4, 7], [16.6, 3.4], [18.8, 6], [14.4, 9.4]], '#d02020', false)
+	},
+	pauses: {
+		side: true,
+		hands: [[16.8, 16], [9, 28]],
+		paint: ({ dot }) => {
+			dot(15.8, 10.6, 3.2, 5, '#d02020');
+			dot(15.8, 10.2, 3.2, 0.8, '#d8d8e0');
+		}
+	}
+};
+
+function paintPizzaBox({ fill }) {
+	fill([[10, 23.4], [23, 22.4], [23, 24.4], [10, 25.4]], '#e8dcc0', false);
+	fill([[10, 23], [23, 22], [23, 22.8], [10, 23.8]], '#c03020', false);
+}
+
+function paintSlice({ fill, dot }, x, y, size) {
+	fill([[x - 2.6 * size, y], [x + 2.6 * size, y], [x, y - 8 * size]], '#f0c040', false);
+	fill([[x - 2.8 * size, y - 0.4], [x + 2.8 * size, y - 0.4], [x + 2.8 * size, y + 1], [x - 2.8 * size, y + 1]], '#a86a30', false);
+	dot(x - 0.8, y - 3 * size, 1.4, 1.4, '#c02020');
+}
+
+//the nerd by the ice box: off his balance with his arms in the air, and stuck in the box, holding on to its edges and shivering
+export const topples = {
+	side: true,
+	lean: -0.42,
+	hands: [[17.4, 7], [16, 4.4]]
+};
+
+export const stuck = {
+	frames: 2,
+	fps: 9,
+	hands: index => [[-1.6 + index * 0.5, 29.6], [17.2 + index * 0.5, 29.6]]
+};
+
+//both wrists held out next to each other for the handcuffs
+export const surrenders = {
+	side: true,
+	lean: 0.08,
+	hands: [[20.4, 13.4], [20.8, 16]]
+};
+
+//Haquel gets up through the leaves with his arms out of them first, and then brushes them off his shirt, now with one hand and now the other
+export const climbs = { hands: [[0.4, 11], [15.6, 11]] };
+
+export const brushes = {
+	frames: 8,
+	fps: 8,
+	hands: index => {
+		const down = 17 + index % 4 * 2.6;
+		return index < 4 ? [[9.6, down], [16, 27]] : [[0, 27], [6.4, down]];
+	},
+	paint: ({ dot }, index) => {
+		for (const [leaf, color] of ['#c88830', '#b0642a', '#d8a840', '#8a4a20'].entries())
+			dot(1 + leaf * 4.6 + (index + leaf) % 2, 20 + (index * 4 + leaf * 9) % 32, 1.8, 1.3, color);
 	}
 };
 
@@ -535,6 +802,19 @@ export const smug = {
 };
 
 //an officer counts disks: one out of the pile in his hand, held up, and down into the box beside him
+//an officer searches a shelf or a bed with both hands and throws what he finds over his shoulder
+export const searches = {
+	away: true,
+	frames: 6,
+	fps: 6,
+	lean: index => [0, 0.06, 0, -0.06, 0, 0][index],
+	hands: index => [[[3, 12], [13, 18]], [[2, 17], [12, 11]], [[4, 14], [15, 16]], [[3, 11], [13, 17]], [[4, 18], [20, 4]], [[4, 15], [18, 8]]][index],
+	paint: ({ dot }, index) => {
+		if (index === 4)
+			dot(20, 0, 3, 3, '#202020');
+	}
+};
+
 export const counting = {
 	frames: 8,
 	fps: 4,

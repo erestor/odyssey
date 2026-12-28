@@ -38,6 +38,19 @@ const candle = [104, 110], //the flame on the skulls
 		context.restore();
 	};
 
+//Uvula's treasure on the move: he drags the chest in, puts the jewels into it one by one and the diamond on top, and shuts it
+const jewels = ['#e02040', '#20c040', '#4060e0', '#e0e040'],
+	slideTime = 900,
+	jewelTime = 620,
+	shutsAt = slideTime + jewelTime * (jewels.length + 1) + 200,
+	moveTime = shutsAt + 700;
+
+//when he began, and in which game, as another one may be loaded meanwhile; only the picture depends on them, so they are not saved
+let movedAt = -Infinity,
+	movedIn = null;
+
+const moving = g => movedIn === g.state && !g.flag('gaveDiamond');
+
 //Uvula's cave under Vyšehrad: skulls, a sign asking for gold, and Uvula, a human head on a spider's body
 export default {
 	name: 'rooms.uvulaCave',
@@ -153,13 +166,8 @@ export default {
 			width: 20,
 			height: 8,
 			baseline: stone[1] + 3,
-			visible: g => isOut(g) && !g.flag('gaveDiamond'),
-			draw: context => moved(context, stone[0] - 166, stone[1] - 154, () => {
-				rect(context, 206, 152, 20, 6, '#80c0e0');
-				rect(context, 206, 152, 20, 1, '#c0e4f4');
-				for (const [x, color] of [[208, '#e02040'], [212, '#20c040'], [216, '#4060e0'], [220, '#e0e040']])
-					rect(context, x, 153, 3, 3, color);
-			}),
+			visible: g => isOut(g) && !g.flag('gaveDiamond') && !moving(g),
+			draw: context => moved(context, stone[0] - 166, stone[1] - 154, () => paintTray(context)),
 			walkTo: { x: stone[0] + 50, y: 144, dir: 'N' },
 			look: g => g.say('uvulaCave.iceCubeTrayOneJewel'), //An ice cube tray, one jewel in each compartment. Uvula's treasury, sorted.
 			interact: g => g.say('uvula', 'uvulaCave.myTreasuryHandsOff') //My treasury! Hands off!
@@ -173,15 +181,16 @@ export default {
 			height: 18,
 			baseline: stone[1] + 3,
 			visible: g => g.flag('gaveDiamond'),
-			draw: context => moved(context, stone[0] - 166, stone[1] - 155, () => {
-				rect(context, 204, 144, 24, 14, '#6a3a1a');
-				rect(context, 204, 140, 24, 5, '#8a4a2a');
-				rect(context, 204, 140, 24, 1, '#b08a78');
-				rect(context, 224, 140, 4, 18, '#3a2018');
-				rect(context, 214, 146, 4, 4, '#e0c040');
-			}),
+			draw: context => moved(context, stone[0] - 166, stone[1] - 155, () => paintChest(context)),
 			walkTo: { x: stone[0] + 50, y: 144, dir: 'N' },
 			look: g => g.say('uvulaCave.properTreasureChestWithVelvet') //A proper treasure chest, with velvet and a lock. The diamond is on top.
+		},
+		{
+			//the chest comes from behind him
+			id: 'moving',
+			baseline: g => stone[1] + (g.time - movedAt < slideTime ? 1 : 4),
+			visible: moving,
+			draw: paintMoving
 		},
 		{
 			id: 'sign',
@@ -231,13 +240,24 @@ async function leaveGold(g) {
 async function giveDiamond(g) {
 	g.sound('sparkle');
 	g.take('diamond');
-	g.setFlag('gaveDiamond');
 	await g.say('uvula', [
 		'uvulaCave.diamondItSparklesItSparkles', //A diamond! It sparkles! It SPARKLES!
 		'uvulaCave.thisNeedsProperChestVelvet' //This needs a proper chest. Velvet. A lock.
 	]);
-	g.sound('gold');
-	await g.narrate('uvulaCave.uvulaMovesHisTreasureJewel'); //Uvula moves his treasure, jewel by jewel, from the ice cube tray into a chest.
+	await g.cutscene(async () => {
+		await g.walk(160, 148);
+		g.face('E');
+		movedAt = g.time;
+		movedIn = g.state;
+		const caption = g.narrate('uvulaCave.uvulaMovesHisTreasureJewel'); //Uvula moves his treasure, jewel by jewel, from the ice cube tray into a chest.
+		await g.wait(slideTime);
+		g.sound('gold');
+		await g.wait(jewelTime * (jewels.length + 0.5));
+		g.sound('sparkle');
+		await g.wait(moveTime - slideTime - jewelTime * (jewels.length + 0.5));
+		g.setFlag('gaveDiamond');
+		await caption;
+	});
 	await g.say('uvula', 'uvulaCave.trayWorthlessNowTake'); //The tray? Worthless now. Take it. And bring me another diamond some time.
 	g.give('iceTray');
 }
@@ -264,6 +284,72 @@ export async function uvulaOnVlada(g) {
 		'uvulaCave.vladaSoldierAndMiserEats', //Vlada? A soldier, and a miser. Eats like a soldier, drinks like an American one.
 		'uvulaCave.andHeNoticesEverything' //And he notices everything.
 	]);
+}
+
+//the ice cube tray with the jewels from the given one on
+function paintTray(context, first = 0) {
+	rect(context, 206, 152, 20, 6, '#80c0e0');
+	rect(context, 206, 152, 20, 1, '#c0e4f4');
+	for (const [index, color] of jewels.entries())
+		rect(context, 208 + index * 4, 153, 3, 3, index < first ? '#5a94b4' : color);
+}
+
+function paintChest(context, open = false) {
+	rect(context, 204, 144, 24, 14, '#6a3a1a');
+	if (open) {
+		rect(context, 204, 134, 24, 7, '#5a2c18');
+		rect(context, 206, 135, 20, 6, '#a02040');
+		rect(context, 204, 133, 24, 1, '#b08a78');
+		rect(context, 204, 141, 24, 3, '#601028');
+	}
+	else {
+		rect(context, 204, 140, 24, 5, '#8a4a2a');
+		rect(context, 204, 140, 24, 1, '#b08a78');
+	}
+
+	rect(context, 224, open ? 144 : 140, 4, open ? 14 : 18, '#3a2018');
+	rect(context, 214, 146, 4, 4, '#e0c040');
+}
+
+function paintMoving(context, time) {
+	const since = time - movedAt,
+		come = 1 - (1 - Math.min(1, since / slideTime)) ** 2,
+		step = Math.floor((since - slideTime) / jewelTime),
+		part = (since - slideTime) / jewelTime - step,
+		open = since > slideTime - 150 && since < shutsAt,
+		chestX = stone[0] + 50,
+		//the tray makes room for the chest
+		[trayX, trayY] = [stone[0] + 40, stone[1] - 2 + 9 * come];
+
+	moved(context, stone[0] - 166 - 50 * (1 - come), stone[1] - 155, () => paintChest(context, open));
+	moved(context, trayX - 206, trayY - 152, () => paintTray(context, since < slideTime ? 0 : step + 1));
+	if (open && step > 0) {
+		for (const [index, color] of jewels.slice(0, step).entries())
+			rect(context, chestX - 9 + index * 5, stone[1] - 13, 3, 2, color);
+	}
+
+	if (step < 0 || since > shutsAt)
+		return;
+
+	//one of his legs carries them, and the diamond comes from under him
+	const last = step >= jewels.length,
+		from = last ? [stone[0] + 14, stone[1] - 24] : [trayX + 3 + step * 4, trayY + 2],
+		to = [last ? chestX : chestX - 8 + step * 5, stone[1] - 13],
+		way = last ? Math.min(1, (since - slideTime) / jewelTime - jewels.length) : part,
+		x = Math.round(from[0] + (to[0] - from[0]) * way),
+		y = Math.round(from[1] + (to[1] - from[1]) * way - Math.sin(way * Math.PI) * 14);
+
+	track(context, [[stone[0] + 10, stone[1] - 27], [(stone[0] + 10 + x) / 2, Math.min(y, stone[1] - 27) - 9], [x, y - 1]], '#5a4a3a', 2);
+	if (!last) {
+		rect(context, x - 1, y, 3, 3, jewels[step]);
+		rect(context, x - 1, y, 1, 1, '#ffffff');
+		return;
+	}
+
+	polygon(context, [x - 3, y, x, y - 3, x + 4, y, x, y + 4], '#e0f8ff');
+	const ray = 3 + Math.floor(since / 90) % 3 * 2;
+	rect(context, x - ray, y, ray * 2 + 1, 1, '#ffffff');
+	rect(context, x, y - ray, 1, ray * 2 + 1, '#ffffff');
 }
 
 const uvulaFace = { coat: '#6a5040', skin: '#d8b090', hair: '#5a4a3a', cut: 'tousled', beard: '#5a4a3a' };

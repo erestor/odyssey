@@ -1,4 +1,4 @@
-import { clamp } from '../../engine/canvas.js';
+import { clamp, createCanvas } from '../../engine/canvas.js';
 import { ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { area, boxFaces, camera, outline, oval, paintBox, paintInFront, paintOn, paintShaded, paintShadows, shadeOn } from '../view.js';
 
@@ -37,10 +37,20 @@ const view = camera([160, 44], 70, 260, 0.42),
 	faces = box => Object.values(boxFaces(view, box)).filter(Boolean),
 	tableFoot = Math.round(view.spot(table.right, 0, table.near)[1]),
 	swingTime = 400,
-	shutsAt = 1300; //when the door starts to shut again
+	shutsAt = 1300, //when the door starts to shut again
+	//the Sierra shelf creaks round, lets go and lands on Marinel, at the times of the sound, and the dust settles
+	letsGoAt = 850,
+	landsAt = 1050,
+	dustTime = 1400;
 
 //when the door was last opened for Ted; only the picture depends on it, so it is not kept in the saved game
 let doorOpened = -Infinity;
+
+//when the nail of the Sierra shelf came out, the same
+let nailOut = -Infinity;
+
+//the Sierra shelf alone, painted once it is needed
+let shelfPicture = null;
 
 //Silver's flat, where Ted finds the Sierra shelf and the great flame war of the time breaks out
 export default {
@@ -118,9 +128,21 @@ export default {
 			width: 320,
 			height: 200,
 			baseline: 1,
-			visible: g => g.flag('shelfFell'),
+			visible: g => g.flag('shelfFell') || shelfFalling(g),
 			picture: (context, width, height) => paintInFront(context, width, height, [[196, 36, 244, 36, 244, 112, 196, 112]],
 				(...picture) => paintBackground(...picture, true))
+		},
+		{
+			//in front of Marinel, whom it lands on
+			id: 'fallingShelf',
+			baseline: 131,
+			visible: shelfFalling,
+			draw: paintFallingShelf
+		},
+		{
+			id: 'dust',
+			baseline: 133,
+			draw: paintDust
 		},
 		{
 			id: 'fallenShelf',
@@ -204,12 +226,20 @@ async function takeSierraGame(g) {
 
 		g.face('N');
 		await g.say('silverFlat.justOneBoxWhatCould'); //Just one box. What could happen?
+		g.pose('takesDown');
+		await g.wait(500);
 		g.sound('shelfFalls');
-		await g.narrate('silverFlat.boxComesOutSoDoes'); //The box comes out. So does the nail.
+		nailOut = g.time;
+		const caption = g.narrate('silverFlat.boxComesOutSoDoes'); //The box comes out. So does the nail.
+		await g.wait(300);
+		g.pose('falling');
+		await g.wait(landsAt - 300);
 		g.player.visible = false;
+		g.pose(null);
 		g.setFlag('shelfFell');
 		g.face('E', 'silver');
-		await g.wait(1200);
+		await g.wait(dustTime);
+		await caption;
 		if (tedHere)
 			await g.say('ted', 'silverFlat.youSeeOneWrongClick'); //You see? One wrong click and you're dead! Sierra!
 
@@ -279,6 +309,64 @@ function nearShapes() {
 function tableLegs() {
 	return [[table.left, table.near], [table.right - 2, table.near], [table.right - 2, table.far - 2]]
 		.map(([left, near]) => ({ left, right: left + 2, high: table.low, far: near + 2, near }));
+}
+
+function shelfFalling(g) {
+	return g.time >= nailOut && g.time < nailOut + landsAt + dustTime && !g.flag('shelfFell');
+}
+
+//the shelf hangs by its last corner, swings round it and comes down with everything on it, while the nail flies off
+function paintFallingShelf(context, time) {
+	const since = time - nailOut,
+		[pivotX, pivotY] = shelfFace(sierra.near, sierra.high).map(Math.round),
+		creak = Math.min(1, since / letsGoAt),
+		drop = clamp((since - letsGoAt) / (landsAt - letsGoAt), 0, 1),
+		angle = -0.5 * creak * creak - drop * 0.5 + Math.sin(since / 28) * 0.02,
+		[nailX, nailY] = side(189, 70);
+
+	if (!shelfPicture) {
+		shelfPicture = createCanvas(320, 200);
+		const picture = shelfPicture.getContext('2d');
+		paintBox(picture, view, sierra, { top: '#7a5230', side: '#5a3a20', front: '#3a2410' });
+		paintGames(picture, sierra, sierra.low, sierra.high, 4, games[0]);
+	}
+
+	context.save();
+	context.imageSmoothingEnabled = false;
+	context.translate(pivotX - 34 * drop, pivotY + 34 * drop * drop);
+	context.rotate(angle);
+	context.drawImage(shelfPicture, -pivotX, -pivotY);
+	context.restore();
+
+	rect(context, nailX, nailY, 2, 2, '#2a2a1a');
+	rect(context, Math.round(nailX - since * 0.09), Math.round(nailY - 14 * Math.sin(since / 130) + (since / 60) ** 2 * 0.5), 3, 1, '#e8e8e8');
+
+	//the first boxes slide off it on the way
+	for (let box = 0; box < 6; box++) {
+		const fall = (since - 350 - box * 90) / 420;
+		if (fall < 0 || fall > 1)
+			continue;
+
+		const boxX = Math.round(pivotX - 34 + box * 5 - fall * 8),
+			boxY = Math.round(pivotY + 20 + fall * fall * 66);
+
+		rect(context, boxX, boxY, 9, 6, '#1a1a1a');
+		rect(context, boxX, boxY, 8, 5, games[0][box % 2]);
+	}
+}
+
+function paintDust(context, time) {
+	const since = time - nailOut - landsAt;
+	if (since < 0 || since > dustTime)
+		return;
+
+	const [x, y] = view.spot(128, 0, 184),
+		way = 1 - (1 - since / dustTime) ** 3;
+
+	for (let puff = 0; puff < 14; puff++) {
+		const aside = Math.cos(puff * 2.4) * (14 + puff % 4 * 10);
+		ellipse(context, Math.round(x + 14 + aside * way), Math.round(y - (4 + puff % 5 * 5) * way), 4 + way * 9, 3 + way * 6, fade('#c8bc98', 0.5 * (1 - way)));
+	}
 }
 
 //the hole of the nail in the bare wall, and the shelf with its boxes on the floor, with Marinel's shoes sticking out

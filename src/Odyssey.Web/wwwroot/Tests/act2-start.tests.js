@@ -433,6 +433,7 @@ describe('Act 2 walkthrough', () => {
 			await w.answer('airport.imMacrosporeAgentOnMission').interact('gate');
 			expect(w.room.id).toBe('airport');
 			await w.answer('airport.lookAtThisJacketDoes').interact('gate');
+			expect(w.said).toContain('flightMap.toNewYork');
 			expect(w.room.id).toBe('nyAirport');
 			expect(w.has('nyTicket')).toBeFalse();
 			expect(w.has('waterPistol')).toBeTrue();
@@ -469,6 +470,7 @@ describe('Act 2 walkthrough', () => {
 			expect(w.said).toEqual(['kennedyVilla.somethingTellsMeIShouldnt']);
 			await w.interact('trash');
 			await w.interact('limousine');
+			expect(w.said).toContain('flightMap.firstClassEvenSmoke');
 			expect(w.room.id).toBe('airport');
 			expect(w.has('colaCan')).toBeTrue();
 			expect(w.reached('topEditors')).toBeTrue();

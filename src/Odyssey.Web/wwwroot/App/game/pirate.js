@@ -97,6 +97,47 @@ export async function lookUpPirate(g) {
 	g.setFlag('knowsPirateNumber');
 }
 
+//The Pirate's door in the street: how far open it is on its way from one place to another, and the Pirate in it, how deep he stands
+//behind the front of the house. Only the picture depends on it, and it is shut whenever Marinel comes, so it is not saved;
+//the state tells which game it is open in, as another one may be loaded meanwhile.
+const shut = { from: 0, to: 0, at: 0, time: 1, deep: null, steps: null, state: null },
+	peeks = 0.42, //how far it opens for a crack
+	hall = 13; //how deep he stands when he looks out
+
+export const pirateDoor = { ...shut };
+
+export function shutPirateDoor() {
+	Object.assign(pirateDoor, shut);
+}
+
+export function pirateDoorOpen(g) {
+	const { from, to, at, time, state } = pirateDoor;
+	return state === g.state ? from + (to - from) * Math.min(1, Math.max(0, g.time - at) / time) : 0;
+}
+
+function swingDoor(g, to, time) {
+	Object.assign(pirateDoor, { from: pirateDoorOpen(g), to, at: g.time, time, state: g.state });
+	return g.wait(time);
+}
+
+//the Pirate steps through his door, in or out
+async function stepThrough(g, from, to) {
+	const time = 450,
+		start = g.time;
+
+	g.actor('hoodedPirate').visible = false;
+	pirateDoor.steps = { from, to, at: start, time };
+	pirateDoor.deep = to;
+	await g.wait(time);
+	pirateDoor.steps = null;
+}
+
+async function slamDoor(g) {
+	await swingDoor(g, 0, 130);
+	pirateDoor.deep = null;
+	g.sound('doorBang');
+}
+
 //the booth on Minská calls the safe house, and the Pirate and the Software Police once Marinel has their numbers
 export async function phone(g) {
 	const calls = [
@@ -178,16 +219,19 @@ export async function bluff(g, item) {
 		return;
 	}
 
-	const pirate = g.actor('hoodedPirate');
 	await g.cutscene(async () => {
 		await g.say('pirate.softwarePoliceYourePirate'); //Software Police. You're a pirate, and you're coming with me.
 		await g.say('hoodedPirate', 'pirate.saysWhoYouHaveNo'); //Says who? You have no evidence. Not one disk.
 		await g.say('hoodedPirate', 'pirate.goodDayOfficer'); //Good day, officer.
-		pirate.visible = false;
-		g.sound('doorBang');
+		await g.walk(236, 165, 'hoodedPirate');
+		g.face('N', 'hoodedPirate');
+		g.sound('door');
+		await swingDoor(g, 1, 350);
+		await stepThrough(g, -6, hall);
+		await slamDoor(g);
+		g.setFlag('pirateLocked');
 		await g.narrate('pirate.heLocksHimselfIn'); //He locks himself in.
 	});
-	g.setFlag('pirateLocked');
 }
 
 //at two o'clock the next day, with both calls made and the paper bought, the officers come and the Pirate sees them first
@@ -208,10 +252,11 @@ export async function startMeeting(g) {
 		}
 		pirate.x = 246;
 		pirate.y = 170;
-		pirate.visible = true;
+		g.sound('creak');
+		pirateDoor.deep = hall;
+		await swingDoor(g, peeks, 900);
 		await g.say('hoodedPirate', 'pirate.customersPolice'); //Customers? ...Police!
-		pirate.visible = false;
-		g.sound('doorBang');
+		await slamDoor(g);
 		await g.narrate('pirate.piratePeeksOutSeesOfficers'); //The Pirate peeks out, sees the officers and slams the door.
 		await g.say('officer', 'pirate.heSawUsNowHe'); //He saw us. Now he won't open to anybody in a uniform. Or without one.
 	});
@@ -258,14 +303,22 @@ async function sting(g) {
 	await g.walk(226, 168, 'officer');
 	g.face('N', 'officer');
 	g.sound('doorbell');
-	await g.narrate('pirate.officerRingsDoorOpensCrack'); //The officer rings. The door opens a crack.
+	const caption = g.narrate('pirate.officerRingsDoorOpensCrack'); //The officer rings. The door opens a crack.
 	pirate.x = 246;
 	pirate.y = 170;
-	pirate.visible = true;
+	await g.wait(1200);
+	g.sound('creak');
+	pirateDoor.deep = hall;
+	await swingDoor(g, peeks, 900);
+	await caption;
 	await g.say('hoodedPirate', 'pirate.cashWhichOneDoYou'); //Cash? Which one do you want?
 	await g.say('officer', 'pirate.whateverIsNewest'); //Whatever is newest.
 	await g.say('hoodedPirate', 'pirate.darkForceNotEven'); //Dark Force. Not even in the shops yet.
 	await g.say('officer', 'pirate.softwarePoliceYouAreUnder'); //Software Police. You are under arrest.
+	await swingDoor(g, 1, 350);
+	await stepThrough(g, hall, -6);
+	Object.assign(pirate, { x: 236, y: 165, visible: true });
+	pirateDoor.deep = null;
 	await g.walk(200, 178, 'hoodedPirate');
 	g.setFlag('arrested');
 	await g.say('officer', 'pirate.illKeepChangeAndGame'); //I'll keep the change. And the game. Evidence.
@@ -289,14 +342,32 @@ function unmask(g, hooded) {
 //after the confession the officers drive the Pirate away; Marinel goes back to the original job, Mr. Olda, and Act 1 ends in Prague
 export async function endAct(g) {
 	await g.cutscene(async () => {
+		await leadAway(g);
 		g.sound('car');
 		await g.narrate('pirate.officersDrivePirateAway'); //The officers drive the Pirate away.
-		for (const id of ['pirate', 'officer', 'officer2'])
-			g.actor(id).visible = false;
-
 		await g.say('pirate.nowMrOlda'); //Now, Mr. Olda.
 		await g.narrate('pirate.endOfAct1'); //End of Act 1.
 	});
 	g.setFlag('act2');
 	await g.goTo('house', 'morning');
+}
+
+//he gets up from his chair and holds out his hands, and goes out of the door of the lair between the two officers
+async function leadAway(g) {
+	const pirate = g.actor('pirate'),
+		leaves = async (id, delay, x = 92, y = 143) => {
+			await g.wait(delay);
+			await g.walk(x, y, id);
+			g.actor(id).visible = false;
+		};
+
+	Object.assign(pirate, { x: 147, y: 172, sitting: false });
+	pirate.face('S');
+	g.pose('surrenders', 'pirate');
+	await Promise.all([g.walk(122, 172, 'officer'), g.walk(174, 172, 'officer2')]);
+	g.face('E', 'officer');
+	g.face('W', 'officer2');
+	await g.wait(700);
+	g.sound('door');
+	await Promise.all([leaves('officer', 0), leaves('pirate', 450), leaves('officer2', 1100)]);
 }

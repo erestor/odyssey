@@ -1,5 +1,6 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { sideExit } from '../brno.js';
+import { paintPerson } from '../people.js';
 import {
 	area, camera, oval, paintBox, paintDuskCloud, paintInFront, paintOn, paintShaded, paintShadows, shadeOn, smallLettering
 } from '../view.js';
@@ -48,7 +49,14 @@ const turn = -0.7,
 	//nearest to the camera: the birch at the left edge, and the post with the plates that show the way to the numbers of the houses
 	trunk = [15, 200, 29, 200, 27, 120, 25, 50, 24, 0, 17, 0, 17, 50, 16, 120],
 	post = [304, 14, 3, 186],
-	plates = [[270, 18, '1404'], [270, 31, '1410']];
+	plates = [[270, 18, '1404'], [270, 31, '1410']],
+	cubeTime = 850, //how long the ice cube flies up to the window
+	bounceTime = 600,
+	lookTime = 2600; //and how long the face looks out
+
+//when Marinel threw the cube and where from, and when the window opened; only the picture depends on them, so they are not saved
+let cube = { at: -Infinity, x: 0, y: 0 },
+	openedAt = -Infinity;
 
 //Ice's block of flats in Jižní Město: the ugliest block in Prague, three storeys, and things poured out of the windows
 export default {
@@ -95,6 +103,16 @@ export default {
 			}
 		},
 		{
+			id: 'face',
+			baseline: 3,
+			draw: paintFace
+		},
+		{
+			id: 'cube',
+			baseline: 199,
+			draw: paintCube
+		},
+		{
 			id: 'door',
 			name: 'iceBlock.door',
 			...area(front, ...door),
@@ -134,19 +152,34 @@ async function throwIce(g) {
 		return;
 	}
 
+	const caption = g.narrate('iceBlock.marinelThrowsIceCube'); //Marinel throws an ice cube. It flies up to the third floor, to the second window from the left. Tock.
 	g.sound('iceThrow');
-	await g.narrate('iceBlock.marinelThrowsIceCube'); //Marinel throws an ice cube. It flies up to the third floor, to the second window from the left. Tock.
+	g.face('W');
+	g.pose('throwsBack');
+	await g.wait(250);
+	g.pose('throwsUp');
+	cube = { at: g.time, x: g.player.x - 11, y: g.player.y - 50 };
+	await g.wait(cubeTime + bounceTime);
+	g.pose(null);
+	g.face('N');
+	await caption;
 	const choice = await g.choose(['iceBlock.hideBehindCorner', 'iceBlock.waveUpAtWindow', 'iceBlock.stayWhereIAm'], { timeout: 3000, shuffle: true }); //Hide behind the corner. | Wave up at the window. | Stay where I am.
 	if (choice !== 0) {
 		g.sound('window');
-		await g.narrate('iceBlock.windowOpensCoolFaceLooks'); //The window opens. A cool face looks out, sees a man with a Macrospore briefcase, and shuts the window.
+		openedAt = g.time;
+		if (choice === 1)
+			g.pose('waves');
+
+		await Promise.all([g.wait(lookTime), g.narrate('iceBlock.windowOpensCoolFaceLooks')]); //The window opens. A cool face looks out, sees a man with a Macrospore briefcase, and shuts the window.
+		g.pose(null);
 		await g.say('iceBlock.tooSlowAnotherCubeThen'); //Too slow. Another cube, then.
 		return;
 	}
 
 	await g.walk(244, 170);
 	g.sound('window');
-	await g.narrate('iceBlock.windowOpensCoolFaceLooksOut'); //The window opens. A cool face looks out, sees nobody at all, and disappears.
+	openedAt = g.time;
+	await Promise.all([g.wait(lookTime), g.narrate('iceBlock.windowOpensCoolFaceLooksOut')]); //The window opens. A cool face looks out, sees nobody at all, and disappears.
 	await g.wait(1500);
 	const ice = g.actor('ice');
 	ice.x = 160;
@@ -178,6 +211,66 @@ export async function goBackUp(g) {
 	g.actor('ice').visible = false;
 	g.sound('door');
 	await g.narrate('iceBlock.iceGoesBackInDoor'); //Ice goes back in. The door shuts with taste.
+}
+
+//the cube turns over on its way up, knocks on the pane and drops in pieces
+function paintCube(context, time) {
+	const since = time - cube.at;
+	if (since < 0 || since > cubeTime + bounceTime)
+		return;
+
+	const [toX, toY] = front(home[0] + pane.wide / 2, home[1] + pane.tall / 2),
+		part = Math.min(1, since / cubeTime);
+
+	if (part < 1) {
+		const x = Math.round(cube.x + (toX - cube.x) * part),
+			y = Math.round(cube.y + (toY - cube.y) * part - Math.sin(part * Math.PI) * 26),
+			size = Math.round(4 - part * 2);
+
+		rect(context, x, y, size, size, '#d8f0ff');
+		rect(context, x, y, Math.floor(since / 60) % 2 ? size : 1, 1, '#ffffff');
+		return;
+	}
+
+	const fall = (since - cubeTime) / bounceTime;
+	if (fall < 0.3) {
+		for (const [dx, dy] of [[-5, -3], [5, -4], [-4, 4], [5, 3]])
+			track(context, [[toX + dx * 0.6, toY + dy * 0.6], [toX + dx * 1.4, toY + dy * 1.4]], '#ffffff', 1);
+	}
+
+	for (const [aside, up] of [[-7, 6], [2, 10], [8, 4]])
+		rect(context, Math.round(toX + aside * fall), Math.round(toY - up * Math.sin(fall * Math.PI) + 60 * fall * fall), 2, 2, '#d8f0ff');
+}
+
+//Ice in his window: he looks one way and the other, and is gone again
+function paintFace(context, time, g) {
+	const since = time - openedAt;
+	if (since < 0 || since > lookTime)
+		return;
+
+	const [start, sill] = home,
+		open = Math.min(1, since / 250, (lookTime - since) / 250),
+		inside = Math.min(1, Math.max(0, since - 200) / 350, Math.max(0, lookTime - since - 200) / 350),
+		[x, y] = front(start + pane.wide / 2, sill),
+		left = start + pane.wide * (1 - open) / 2,
+		right = start + pane.wide * (1 + open) / 2,
+		look = Math.floor(since / 620) % 3;
+
+	paintOn(context, front, left, right, sill, sill + pane.tall, '#241c28');
+	if (inside > 0) {
+		context.save();
+		context.beginPath();
+		for (const point of [front(left, sill), front(left, sill + pane.tall + 6), front(right, sill + pane.tall + 6), front(right, sill)])
+			context.lineTo(...point);
+
+		context.clip();
+		paintPerson(context, x, y + 28 + 22 * (1 - inside), 48, g.actor('ice').definition.costume, { dir: ['S', 'W', 'E'][look] });
+		context.restore();
+	}
+
+	paintOn(context, front, start - 1, right + 1, sill - 2, sill, '#e8e0d0');
+	for (const at of [left - 3, right])
+		paintOn(context, front, at, at + 3, sill, sill + pane.tall, '#f0ece0');
 }
 
 function box([x, y, wide, tall]) {

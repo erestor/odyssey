@@ -53,6 +53,7 @@ import dolphineHouse from './rooms/dolphine-house.js';
 import elbaStudy from './rooms/elba-study.js';
 import elbaTerrace from './rooms/elba-terrace.js';
 import exchange from './rooms/exchange.js';
+import flightMap from './rooms/flight-map.js';
 import fukBunker from './rooms/fuk-bunker.js';
 import fukInside from './rooms/fuk-inside.js';
 import guardRoom from './rooms/guard-room.js';
@@ -184,6 +185,7 @@ export default {
 		pragueMap,
 		brnoMap,
 		trainMap,
+		flightMap,
 		napoleonHouse,
 		elbaStudy,
 		elbaTerrace,

@@ -114,9 +114,26 @@ export async function serve(g) {
 	g.take('pizza');
 	g.take('filledCan');
 	await g.cutscene(async () => {
-		await g.narrate('vladaHall.cptVladaEatsInMilitary'); //Cpt. Vlada eats in military silence. Every slice stands at attention before it goes.
-		g.sound('gulp');
-		await g.narrate('vladaHall.heDrinksHePausesHe'); //He drinks. He pauses. He drinks again.
+		const eating = g.narrate('vladaHall.cptVladaEatsInMilitary'); //Cpt. Vlada eats in military silence. Every slice stands at attention before it goes.
+		for (let slice = 0; slice < 3; slice++) {
+			for (const [pose, time] of [['presents', 700], ['bites', 500], ['chews', 600]]) {
+				g.pose(pose, 'vlada');
+				await g.wait(time);
+			}
+		}
+
+		await eating;
+		const drinking = g.narrate('vladaHall.heDrinksHePausesHe'); //He drinks. He pauses. He drinks again.
+		for (const [pose, time] of [['pauses', 400], ['drinks', 1000], ['pauses', 1300], ['drinks', 1000], ['pauses', 700]]) {
+			g.pose(pose, 'vlada');
+			if (pose === 'drinks')
+				g.sound('gulp');
+
+			await g.wait(time);
+		}
+
+		await drinking;
+		g.pose(null, 'vlada');
 		await g.say('vlada', 'vladaHall.acceptableAtEaseSoldierAsk'); //...Acceptable. At ease, soldier. Ask.
 	});
 	g.setFlag('vladaFed');

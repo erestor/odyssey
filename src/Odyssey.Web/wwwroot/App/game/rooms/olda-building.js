@@ -1,5 +1,6 @@
 import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, speckle, track } from '../../engine/paint.js';
 import { sideExit, streetFloor } from '../brno.js';
+import { paintPerson } from '../people.js';
 import { area, camera, leaning, paintBox, paintDuskCloud, paintOn, paintShadows, shadeOn } from '../view.js';
 
 //after six Olda's office door stands ajar; waiting on the bench brings the evening of that day only
@@ -22,6 +23,28 @@ const view = camera([160, 114], 56, 300),
 	bench = { left: 93, right: 147, low: 12, high: 17.5, far: 379, near: 365 };
 
 export const evening = g => g.flag('eveningDay') === (g.flag('days') || 0);
+
+//how long dusk takes to fall while Marinel waits, and from when to when the lit windows go out
+const duskTime = 2200,
+	outFrom = 2000,
+	outTo = 6600,
+	emptyAt = 7400,
+	//the windows of the tower by their row and column, in the order they go dark; Olda's stays lit
+	leaving = Array.from({ length: 60 }, (_, spot) => spot * 23 % 60)
+		.map(spot => [Math.floor(spot / 10), spot % 10])
+		.filter(([row, column]) => row !== 4 || column !== 8),
+	//who goes home: when, which way, and in what
+	workers = [
+		[1700, -1, { shirt: '#3a4a6a', shirtShade: '#2a3650', pants: '#2a2a3a', shoes: '#1a1a1a', hair: '#3a2a1a' }],
+		[2500, 1, { shirt: '#7a4a4a', shirtShade: '#5c3636', pants: '#3a3a44', shoes: '#1a1a1a', hair: '#8a6a3a' }],
+		[3300, -1, { shirt: '#5a6a4a', shirtShade: '#445238', pants: '#4a4038', shoes: '#1a1a1a', hair: '#1a1a1a' }],
+		[4000, 1, { shirt: '#8a8a92', shirtShade: '#6a6a74', pants: '#2a2a3a', shoes: '#1a1a1a', hair: '#a0a0a0' }]
+	].map(([at, way, colors]) => ({ at, way, look: { colors, style: { top: 'jacket' } } }));
+
+//when dusk began to fall; only the picture depends on it, the evening itself is in the flag
+let duskAt = -Infinity;
+
+const falling = g => !evening(g) && g.time >= duskAt && g.time < duskAt + 2 * emptyAt;
 
 //Mr. Olda's office building in Dejvice: a very computerised high-rise, with a bench to wait for six o'clock
 export default {
@@ -61,6 +84,8 @@ export default {
 			draw: (context, time, g) => {
 				if (evening(g))
 					paintEvening(context, time);
+				else if (falling(g))
+					paintDusk(context, time);
 			},
 			look: g => g.say(evening(g) ?
 				'oldaBuilding.windowsHaveGoneDarkOne' : //The windows have gone dark, one by one. All but one, on the top floor, flickering.
@@ -89,10 +114,16 @@ async function waitOnBench(g) {
 	}
 
 	await g.cutscene(async () => {
+		g.face('S');
+		Object.assign(g.player, { y: 162, sitting: true });
 		await g.narrate('oldaBuilding.marinelSitsOnBench'); //Marinel sits on the bench and waits until six o'clock.
-		await g.narrate('oldaBuilding.buildingEmptiesWindowsGoDark'); //The building empties. The windows go dark, one by one. All but one.
+		duskAt = g.time;
+		const caption = g.narrate('oldaBuilding.buildingEmptiesWindowsGoDark'); //The building empties. The windows go dark, one by one. All but one.
+		await g.wait(emptyAt);
+		g.setFlag('eveningDay', g.flag('days') || 0);
+		await caption;
+		Object.assign(g.player, { y: 168, sitting: false });
 	});
-	g.setFlag('eveningDay', g.flag('days') || 0);
 }
 
 //the bench in the low sun: a slab on two feet, its top and left end lit, its front in shade, and its shadow thrown to the right
@@ -383,12 +414,15 @@ function paintForecourt(context) {
 }
 
 //after six the sun is down: dusk over the street, the offices dark but for one on the top floor, the lobby, the sign and the lamp lit
-function paintEvening(context, time) {
+function paintEvening(context, time, part = 1) {
 	const flicker = (time / 200 | 0) % 3 ? '#80b0e0' : '#e08080',
 		[[footX, footY], [headX, headY]] = lamp;
 
-	rect(context, 0, 0, 320, 200, fade('#1a1840', 0.5));
-	paintOn(context, tower, 0, 1, 0.32, 1, fade('#080c20', 0.5));
+	rect(context, 0, 0, 320, 200, fade('#1a1840', 0.5 * part));
+	paintOn(context, tower, 0, 1, 0.32, 1, fade('#080c20', 0.5 * part));
+	if (part < 1)
+		return;
+
 	glow(context, ...tower(0.837, 0.815), 16, 10, flicker, 0.4, 10);
 	paintOn(context, tower, 0.802, 0.872, 0.78, 0.85, flicker);
 	paintOn(context, tower, 0.436, 0.564, 0, 0.26, fade('#f0d8a0', 0.45));
@@ -397,6 +431,31 @@ function paintEvening(context, time) {
 	glow(context, headX - 9, headY + 8, 16, 14, '#f8e8b0', 0.5, 10);
 	glow(context, footX - 6, footY + 2, 36, 8, '#f8e8b0', 0.25, 10);
 	rect(context, headX - 13, headY + 2, 8, 3, '#f8f0d0');
+}
+
+//dusk falls, the offices light up, and then one window after another goes dark while people hurry out of the door
+function paintDusk(context, time) {
+	const since = time - duskAt,
+		part = Math.min(1, since / duskTime);
+
+	paintEvening(context, time, part);
+	for (const [index, [row, column]] of leaving.entries()) {
+		const out = outFrom + (outTo - outFrom) * index / leaving.length,
+			lit = Math.min(1, Math.max(0, since - 500 - index * 13) / 300),
+			along = 0.05 + column * 0.094,
+			low = 0.36 + row * 0.105;
+
+		if (since < out && lit)
+			paintOn(context, tower, along, along + 0.07, low, low + 0.07, fade(index % 3 ? '#f8dc90' : '#e8ecc8', 0.85 * lit));
+	}
+
+	for (const { at, way, look } of workers) {
+		const walked = (since - at) / 3400;
+		if (walked > 0 && walked < 1) {
+			paintPerson(context, 160 + way * walked * 176, streetFloor + 4 + walked * 14, 40 + walked * 8, look,
+				{ dir: way > 0 ? 'E' : 'W', walk: walked * 14 % 1, tint: null });
+		}
+	}
 }
 
 //by day screens flicker behind the glass, a cloud crosses it and the doors' sensor blinks; the sign types, flags fly, a pigeon walks
@@ -416,7 +475,7 @@ function paintLife(context, time, g) {
 	paintOn(context, tower, 0.497, 0.503, 0.268, 0.277, Math.floor(time / 900) % 2 ? '#f03030' : '#601010');
 	rect(context, 240 + step * 2, 142 - (step === 2 ? 1 : 0), 5, 3, '#6a6a78');
 	rect(context, 244 + step * 2, 140, 2, 2, '#5a5a68');
-	if (evening(g))
+	if (evening(g) || falling(g))
 		return;
 
 	paintOn(context, tower, drift * 0.8, drift * 0.8 + 0.2, 0.6, 0.63, fade('#ffffff', 0.3));

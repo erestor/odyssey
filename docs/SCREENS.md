@@ -13,6 +13,8 @@ The screen list of `screens.txt` matched to the story. Quests are in [ACT1.md](A
 - **The train** between the two cities is a short cutscene: a red line creeps along the railway on an old map of the country while a train
   rolls over the bottom of it. A click hurries it up. About every third train is late and stops on the way: a cow, a red signal, an engine taken
   away in Kolín. Never two in a row, and no reason comes again until all of them have been there.
+- **The flights** to Brazil and New York and back are the same kind of cutscene: the red line crosses an old map of the Atlantic, the old
+  propeller plane or the jumbo flies over the bottom of it. Dundy talks all the way home on his. Only the flight of the prologue has screens of its own.
 
 ## Prologue
 
@@ -85,9 +87,9 @@ once the film is rented.
 ### Airport hall
 - **People:** clerk behind the counter with a name tag, attendant at the gate.
 - **Objects:** order forms, name tag (look for the phone number), ticket on the counter (while the clerk is away), back office door (where the clerk's direct line rings), phone booth opposite, gate, doors out.
-- **Scenery:** crowds, departures board, with Brazil in Act 1 and New York in Act 2.
+- **Scenery:** crowds, departures board, with Brazil in Act 1 and New York in Act 2. The hall is wide and scrolls.
 - **Gates:** Brazil is closed for good after Dundy's rescue. In Act 2 only the gate to New York is open, until the one trip there is made.
-- **Get:** Brazil ticket (Act 1), order form and stolen New York ticket (Act 2).
+- **Get:** Brazil ticket (Act 1, for Haquel's cash, later for a review fee), order form and stolen New York ticket (Act 2).
 - **Rules:** in Act 2 the clerk only takes a man in a jacket seriously, which gives the jacket its purpose. The attendant is persuaded in a dialog.
 - **Exits:** Prague map, plane (by ticket).
 - **Merged:** the airport exterior of the notes has nothing to do in it, so its planes landing and taking off are only an arrival animation.
@@ -198,7 +200,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **People:** Haquel, hidden in a pile of leaves, after Marinel has read the note on his door. Out of the pile after the rescue.
 - **Objects:** benches (wait for 16:00), leaves, the primary school (only to look at, with its inscription).
 - **Take:** leaf.
-- **Get:** Brazil ticket, cash, coin, look at the postcard (Haquel).
+- **Get:** cash, coin, look at the postcard (Haquel).
 - **Exits:** grammar school (the right side of the screen), Brno map.
 - **Rule:** waiting on the bench is offered only once Marinel has the mask. Otherwise he says what he still misses, in a hint.
 
@@ -246,7 +248,7 @@ The shopping street, a wide screen that scrolls.
 
 ### Shop
 - **People:** shop assistant.
-- **Get:** carnival mask of a dolphin, for Haquel's cash.
+- **Get:** carnival mask of a dolphin, for what is left of Haquel's cash once the ticket to Brazil is bought.
 - **Scenery:** counters, other masks.
 
 ### Shadow's and the Pirate's houses
@@ -518,8 +520,8 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Water pistol | Cejl | Ludwig, pawnshop pledge (taken back) | taken by the New York police |
 | Receipt | Ludwig | Kleinert | gone |
 | Chip card | Kleinert | Haquel's gate | gone |
-| Cash and coin | Haquel | mask, fisherman | gone |
-| Brazil ticket | Haquel, later a review fee | airport gate | gone |
+| Cash and coin | Haquel | Brazil ticket and mask, fisherman | gone |
+| Brazil ticket | airport clerk, for Haquel's cash, later a review fee | airport gate | gone |
 | Review fee | Ludwig | another Brazil ticket | gone |
 | Lithium sulphate (or a wrong salt) | lab | village fire | gone |
 | Potatoes, fish, both woods | Brazil | see ACT1 | gone |

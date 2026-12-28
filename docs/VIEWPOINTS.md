@@ -41,6 +41,7 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | --- | --- | --- | --- |
 | Brno map | `brno-map.js` | Map | |
 | Train between the cities | `train-map.js` | Map | |
+| Flights to Brazil and New York | `flight-map.js` | Map | |
 | Napoleon's house | `napoleon-house.js` | Along | From the pavement along the house fronts, so Napoleon's door is near and large and the street runs away past the hotline booth. A wall lantern and a tree stand near the camera. |
 | Minská | `street.js` | Corner, wide | A wide street that scrolls and bends in the middle, by the lamp near the camera. On the right a light angle along the shop fronts from below sign height, so signs, cornices and window rows slope down to the right: shop, pawnshop, newsstand and booth as boxes, passers-by shrinking along the pavement. On the left the wing with the Video-Boss rental runs away to the left, seen by the same camera turned that way, with a tram stop and an autumn tree on the pavement. |
 | Shop | `shop.js` | Frontal | From the door: the counters across the back, the carnival masks on the wall above them. |
@@ -95,7 +96,7 @@ High and Low are meant mildly. The costumes have only side, front and back views
 | Screen | File | Viewpoint | Camera and reason |
 | --- | --- | --- | --- |
 | Prague map | `prague-map.js` | Map | |
-| Airport | `airport.js` | Along | From the doors down the hall: the wall with the booth, the bench, the board, the ticket counter standing out as a box, the baggage belt and Gate 2 runs away to the right, travellers walking along it. A row of waiting seats and a luggage trolley are near the camera. |
+| Airport | `airport.js` | Along | From the doors down the hall, which is twice as long as the screen: the wall with the booth, the bench under the windows on the runway, the board, the ticket counter standing out as a box, the baggage belt and Gate 2 runs away to the right, travellers walking along it. Two rows of waiting seats and a luggage trolley are near the camera. |
 | Pizza window | `pizza-window.js` | Corner | The house front runs away to the left, the pizza window near with its tiled counter standing out as a box. A standing table with ketchup is in the near right. |
 | Orion Systems, outside | `orion-outside.js` | Corner | Two glass buildings along the street, one behind the other, with the Powder Tower and the Municipal House over their low roofs. |
 | Orion Systems | `orion.js` | Corner | From behind the round reception counter by the door: the staff door, the programmers' bench and the shelf of games beyond. The curve of the counter with the bell and the visitors' book is near the camera. |
@@ -188,7 +189,7 @@ The notes in `screens.txt` give some screens an animation. Each repainted screen
 | Fuk's bunker | (not in the notes) | Done | The film flickers in the gap of the door, the grass sways, the dish turns, swallows hunt, a far tram sparks on its wire. |
 | Fuk's bunker, inside | (not in the notes) | Done | Fuk watches the film and makes notes without looking at the pad; the television throws its colours into the room, the Spectrum loads, a tape turns, the arm on the piano twitches, the lamp hums. |
 | Stock exchange | People, the board | Done | The traders wave slips and the prices on the board change; the ticker runs under the board, slips float down over the pit, the clock goes, smoke rises from the ashtray. |
-| Airport | Planes landing and taking off (from the merged exterior) | Done | Planes land and take off in the windows beside the counter. |
+| Airport | Planes landing and taking off (from the merged exterior) | Done | Planes take off in the windows on the left of the counter and land in those on its right. |
 
 The Cessna and the New York airport entrance are dropped screens (see [SCREENS.md](SCREENS.md)).
 

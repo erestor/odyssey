@@ -748,10 +748,18 @@ export default {
 			{ wave: 'sawtooth', pitch: [110, 420], length: 3.2, attack: 1.4, gain: 0.12, lowpass: 900 }
 		]
 	},
+	//the jumbo and the propellers of the flights go on for as long as the red line creeps over the map
+	jumbo: {
+		gain: 0.5,
+		layers: [
+			{ noise: 'lowpass', pitch: [200, 1400, 700, 600, 500], length: 6.8, attack: 1.6, gain: 1.2 },
+			{ wave: 'sawtooth', pitch: [110, 420, 380, 360], length: 6.6, attack: 1.4, gain: 0.12, lowpass: 900 }
+		]
+	},
 	propeller: {
 		gain: 0.33,
 		layers: [
-			{ ...engine, pitch: [35, 110], length: 3, attack: 0.6, gain: 1, tremolo: { rate: 17, depth: 0.7 } }
+			{ ...engine, pitch: [35, 110, 104, 100], length: 6.6, attack: 0.6, gain: 1, tremolo: { rate: 17, depth: 0.7 } }
 		]
 	},
 	landing: {

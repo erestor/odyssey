@@ -26,6 +26,11 @@ const recipe = ['zinc', 'sulphuricAcid', 'ammoniumChloride', 'carbonRod', 'manga
 	//the colours of the steps: face, tread, panel, lit edge, side, nosing and riser, each step darker the further it is from the lamp
 	stairShades = ['#a06c3c', '#c48c54', '#8c5c34', '#d0a064', '#3c2010', '#6c4424', '#54321c'].map(color => ramp([color, '#1c1210'], 12));
 
+const cloudTime = 4200; //how long the green cloud over a ruined dish takes to thin out
+
+//when the dish was last ruined; only the picture depends on it, so it is not saved
+let ruinedAt = -Infinity;
+
 export default {
 	name: 'rooms.lab',
 	music: 'school',
@@ -113,6 +118,11 @@ export default {
 			look: lookAtDish,
 			interact: g => g.say('lab.idRatherNotFindOut'), //I'd rather not find out what is boiling.
 			useItem: Object.fromEntries(recipe.map(item => [item, g => addToDish(g, item)]))
+		},
+		{
+			id: 'cloud',
+			baseline: 1000,
+			draw: paintCloud
 		}
 	]
 };
@@ -151,9 +161,17 @@ async function addToDish(g, item) {
 
 	g.take(item);
 	if (item !== recipe[step]) {
-		g.setFlag('batteryStep', 0);
-		g.sound('fssst');
-		await g.narrate('lab.fssstGreenCloudSmell'); //Fssst. A green cloud, a smell of rotten eggs, and a dish of grey sludge.
+		await g.cutscene(async () => {
+			g.setFlag('batteryStep', 0);
+			g.sound('fssst');
+			ruinedAt = g.time;
+			const caption = g.narrate('lab.fssstGreenCloudSmell'); //Fssst. A green cloud, a smell of rotten eggs, and a dish of grey sludge.
+			await g.wait(350);
+			g.pose('chokes');
+			await g.wait(2600);
+			await caption;
+			g.pose(null);
+		});
 		await g.say(g.flag('heardCell') ?
 			'lab.notOrderProfessorJarosovaGave' : //Not the order Professor Jarošová gave. From the beginning.
 			'lab.wrongOrderIShouldHave'); //Wrong order. I should have listened in chemistry.
@@ -440,6 +458,33 @@ function paintBurner(context, time, g) {
 	rect(context, drop % 2 ? 317 : 314, 131 + drop * 2, 2, 2, '#58c868');
 	rect(context, 312, 154, 7, 8, '#d8e8e8');
 	rect(context, 313, 158, 5, 3, '#58b860');
+}
+
+//the dish boils over, and a green cloud rolls out of it, up and over Marinel
+function paintCloud(context, time) {
+	const since = time - ruinedAt;
+	if (since < 0 || since > cloudTime)
+		return;
+
+	if (since < 700) {
+		const high = Math.sin(since / 700 * Math.PI) * 22;
+		polygon(context, [283, 138, 286, 138 - high, 291, 138 - high * 0.8, 294, 138], '#a8e070');
+		for (let drop = 0; drop < 8; drop++)
+			rect(context, Math.round(288 + (drop * 5 % 9 - 4) * since / 120), Math.round(136 - Math.sin(since / 700 * Math.PI) * (12 + drop * 5 % 16)), 2, 2, '#c8f088');
+	}
+
+	for (let puff = 0; puff < 22; puff++) {
+		const age = (since - puff * 60) / (cloudTime - 22 * 60);
+		if (age < 0 || age >= 1)
+			continue;
+
+		const spread = 1 - (1 - age) ** 3,
+			aside = puff * 13 % 23 - 15,
+			size = 3 + spread * (9 + puff % 4 * 3);
+
+		ellipse(context, Math.round(288 + aside * spread * 2.6), Math.round(136 - spread * (12 + puff * 7 % 34) - age * 12), size + 2, size,
+			fade(puff % 3 ? '#88c848' : '#b8e070', 0.42 * (1 - age)));
+	}
 }
 
 //solid steps down along the left wall, with a rail

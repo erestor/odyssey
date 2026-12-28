@@ -356,6 +356,7 @@ export default {
 		x: 180,
 		y: 176,
 		dir: 'W',
+		work: g => g.flag('gassedGang') ? 'cries' : null,
 		costume: {
 			colors: { shirt: '#3a3a3a', shirtShade: '#2a2a2a', pants: '#2a2a4a', hair: '#1a1a1a', inner: '#8a2020', trim: '#e0e0e0' },
 			style: { build: 'large', top: 'open', hair: 'tousled' },
@@ -517,7 +518,8 @@ export default {
 		visible: false,
 		costume: {
 			colors: { shirt: '#8a6a3a', shirtShade: '#6a4a2a', pants: '#5a4a3a', hair: '#3a2a1a', inner: '#c8c0a0', trim: '#4a7a3a' },
-			style: { top: 'open', hair: 'tousled' }
+			style: { top: 'open', hair: 'tousled' },
+			poses: { climbs: poses.climbs, brushes: poses.brushes }
 		},
 		look: g => g.say('haquel.haquelPTickwaOut'), //Haquel P. Tickwa, out of the leaves at last. A few are still in his hair.
 		interact: g => g.say('haquel', 'haquel.shadowOfBeastOffMinska') //Shadow of the Beast, off Minská. Go on. I'll keep the leaves warm, just in case.
@@ -528,10 +530,10 @@ export default {
 		name: 'actors.clerk',
 		talkColor: '#c0c0ff',
 		room: 'airport',
-		x: 182,
-		y: 157,
+		x: 435,
+		y: 151,
 		dir: 'S',
-		walkTo: { x: 216, y: 175, dir: 'N' },
+		walkTo: { x: 467, y: 170, dir: 'N' },
 		costume: {
 			colors: { shirt: '#4a3a7a', shirtShade: '#3a2a6a', pants: '#2a2a4a', hair: '#c08040', tie: '#d0b050', trim: '#d0b050' },
 			style: { top: 'uniform' }
@@ -539,6 +541,7 @@ export default {
 		look: g => g.say('clerk.clerkBehindCounterWithName'), //The clerk behind the counter, with a name tag.
 		interact: buyTicket,
 		useItem: {
+			cash: buyTicket,
 			fee: buyTicket,
 			orderForm: buyTicket,
 			wallet: g => g.say('clerk', 'clerk.thatWouldNotCoverEven') //That would not cover even the airport tax, sir.
@@ -548,8 +551,8 @@ export default {
 		name: 'actors.attendant',
 		talkColor: '#ffc0e0',
 		room: 'airport',
-		x: 300,
-		y: 147,
+		x: 612,
+		y: 143,
 		dir: 'W',
 		costume: {
 			colors: { shirt: '#3a4a7a', shirtShade: '#2a3a6a', pants: '#3a4a7a', hair: '#1a1a1a', inner: '#f0f0f0', tie: '#e06080' },
@@ -928,7 +931,8 @@ export default {
 		visible: false,
 		costume: {
 			colors: { shirt: '#4a4a5a', shirtShade: '#34343e', pants: '#3a3a44', hair: '#4a3a2a', tie: '#a03040' },
-			style: { top: 'jacket' }
+			style: { top: 'jacket' },
+			poses: { surrenders: poses.surrenders }
 		},
 		look: g => g.say(g.flag('oldaCaught') ?
 			'olda.mrOldaHoldingOut' : //Mr. Olda, holding out his wrists. A publisher, caught red-handed with a pirated game.
@@ -986,7 +990,8 @@ export default {
 		walkTo: { x: 209, y: 148, dir: 'W' },
 		costume: {
 			colors: { shirt: '#e8c020', shirtShade: '#c8a010', pants: '#e8c020', hair: '#1a1a1a', shoes: '#1a1a1a', belt: '#1a1a1a' },
-			style: { top: 'robe' }
+			style: { top: 'robe' },
+			poses: poses.signing
 		},
 		look: g => g.say(g.flag('peterLeeAsleep') ? 'peterLee.peterLeeAsleepOnBar' //Peter Lee, asleep on the bar in the crane stance.
 			: drunk(g) ? 'peterLee.peterLeeConsiderablyLessStraight' : 'peterLee.peterLeeKungFuMaster'), //Peter Lee, considerably less straight than before. | Peter Lee, the kung fu master of Score. He sits very straight.
@@ -1323,7 +1328,8 @@ export default {
 		dir: 'E',
 		costume: {
 			colors: { shirt: '#5a6a3a', shirtShade: '#4a5a2a', pants: '#4a5a2a', shoes: '#1a1a1a', hair: '#8a8a8a', trim: '#c8a040' },
-			style: { top: 'uniform', hair: 'receding' }
+			style: { top: 'uniform', hair: 'receding' },
+			poses: poses.tasting
 		},
 		look: g => g.say('vlada.cptVladaExArmyCrew'), //Cpt. Vlada. Ex-army, crew cut, and a section of Score run like a barracks.
 		interact: g => {
@@ -1347,7 +1353,8 @@ export default {
 		walkTo: { x: 236, y: 174, dir: 'E' },
 		costume: {
 			colors: { shirt: '#e0e0a0', shirtShade: '#c0c080', pants: '#5a4a3a', hair: '#2a1a10', belt: '#2a1a10' },
-			style: { top: 'shirt' }
+			style: { top: 'shirt' },
+			poses: { topples: poses.topples, stuck: poses.stuck }
 		},
 		look: g => g.say('nerd.nerdInThickGlassesGuarding'), //A nerd in thick glasses, guarding the ice box like a treasury.
 		interact: takePepsi

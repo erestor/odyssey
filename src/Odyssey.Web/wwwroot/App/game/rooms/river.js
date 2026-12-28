@@ -12,7 +12,18 @@ const gone = g => g.flag('fishermanGone'),
 	edge = x => Math.round(152 - x * 0.112 + Math.sin(x * 0.21) * 1.5 + Math.sin(x * 0.07 + 1) * 2),
 	//the row of the water at part of the way from the far shore to the near one
 	onWater = (x, part) => Math.round(shore(x) + (edge(x) - shore(x)) * part),
-	floatAt = [136, 116];
+	floatAt = [136, 116],
+	//Marinel's own fishing: where he casts from and to, how long the float flies, and how long a catch does
+	caster = [160, 164],
+	castTo = [131, 109],
+	castTime = 600,
+	catchTime = 550,
+	splashTime = 1100;
+
+//what is happening on the water and since when: how far Marinel's fishing is, and the last splash; only the picture depends on them, so
+//they are not saved
+let fishing = { stage: null, at: 0, what: null, state: null },
+	splash = { at: -Infinity, x: 0, y: 0, size: 0 };
 
 export default {
 	name: 'rooms.river',
@@ -47,6 +58,17 @@ export default {
 			baseline: 3,
 			visible: g => !gone(g),
 			draw: paintRod
+		},
+		{
+			id: 'splash',
+			baseline: 4,
+			draw: paintSplash
+		},
+		{
+			id: 'cast',
+			baseline: caster[1] + 1,
+			visible: g => !!fishing.stage && fishing.state === g.state, //another game may be loaded meanwhile
+			draw: paintCast
 		},
 		jungleExit('map', 'river.jungle', 'left'),
 		{
@@ -108,13 +130,39 @@ export async function fishermanShoots(g) {
 		await g.say('fisherman', 'river.dundySo'); //Dundy. So. And it was such a nice day off.
 		await g.say('river.iMeantLovelyWeather'); //I meant... lovely weather for the time of year.
 		g.sound('shots');
-		g.player.visible = false;
-		await g.narrate('river.shortBurstLongSplash'); //A short burst. A long splash.
+		g.pose('shoots', 'fisherman');
+		const caption = g.narrate('river.shortBurstLongSplash'); //A short burst. A long splash.
+		await g.wait(120);
+		await flyIntoRiver(g);
+		await g.wait(splashTime);
+		await caption;
 		g.face('N', 'fisherman');
 		g.sound('piranha');
 		await g.say('fisherman', 'river.ohNowTheyBite'); //Oh. Now they bite.
 		await g.gameOver('river.marinelSmithWasBestBait'); //Marinel Smith was the best bait of the season. There are fish in the river after all.
 	});
+}
+
+//the burst throws him off the bank in a long arc
+async function flyIntoRiver(g) {
+	const { x, y } = g.player,
+		[toX, toY] = [270, onWater(270, 0.78)],
+		start = g.time,
+		flight = 950;
+
+	g.pose('falling');
+	for (let part = 0; part < 1; part = (g.time - start) / flight) {
+		if (part > 0.5)
+			g.pose(null, 'fisherman');
+
+		g.player.x = x + (toX - x) * part;
+		g.player.y = y + (toY - y) * part - Math.sin(part * Math.PI) * 34;
+		await g.wait(30);
+	}
+
+	g.player.visible = false;
+	g.pose(null);
+	splash = { at: g.time, x: toX, y: toY, size: 1.5 };
 }
 
 async function follow(g) {
@@ -128,9 +176,15 @@ async function follow(g) {
 
 async function fish(g) {
 	if (!g.flag('caughtFish')) {
-		g.sound('castRod');
-		await g.narrate('river.marinelCastsSomethingBites'); //Marinel casts. Something bites at once.
-		await g.say('river.smallFishNoFishHere'); //A small fish. No fish here, he said.
+		await g.cutscene(async () => {
+			const caption = g.narrate('river.marinelCastsSomethingBites'); //Marinel casts. Something bites at once.
+			await castRod(g);
+			await g.wait(500);
+			await pullOut(g, 'fish');
+			await caption;
+			await g.say('river.smallFishNoFishHere'); //A small fish. No fish here, he said.
+			putAway(g);
+		});
 		g.give('fish');
 		g.setFlag('caughtFish');
 		return;
@@ -142,16 +196,68 @@ async function fish(g) {
 	}
 
 	await g.cutscene(async () => {
-		g.sound('castRod');
-		await g.narrate('river.marinelCastsAgainSomethingHeavy'); //Marinel casts again. Something heavy...
+		const heavy = g.narrate('river.marinelCastsAgainSomethingHeavy'); //Marinel casts again. Something heavy...
+		await castRod(g);
+		await g.wait(500);
+		g.pose('reels');
+		setStage(g, 'pulls');
+		await g.wait(1300);
+		await heavy;
+		await pullOut(g, 'magazine');
 		await g.say('river.ammunitionMagazineSomebodysDayOff'); //An ammunition magazine! Somebody's day off went badly.
 		g.sound('piranha');
-		await g.narrate('river.piranhaSurfacesWithMagazine'); //A piranha surfaces with the magazine and snaps at his hand. Marinel bites it first.
+		const surfaces = g.narrate('river.piranhaSurfacesWithMagazine'); //A piranha surfaces with the magazine and snaps at his hand. Marinel bites it first.
+		splash = { at: g.time, x: castTo[0], y: castTo[1], size: 1 };
+		setStage(g, 'leaps');
+		await g.wait(1000);
+		g.pose('bites');
+		setStage(g, 'bitten');
+		await g.wait(500);
+		setStage(g, 'falls');
+		await g.wait(catchTime);
+		splash = { at: g.time, x: castTo[0], y: castTo[1], size: 0.7 };
+		setStage(g, 'floats');
+		await surfaces;
+		g.pose(null);
 		await g.narrate('river.piranhaGoesBellyUp'); //The piranha goes belly up from the shock.
 		await g.say('river.neverStartWhatYouCant'); //Never start what you can't finish.
 	});
 	g.give('magazine');
 	g.setFlag('caughtMagazine');
+	putAway(g);
+}
+
+function setStage(g, stage, what = fishing.what) {
+	fishing = { stage, what, at: g.time, state: g.state };
+}
+
+//swings the rod back, throws the float out and lets it lie on the water
+async function castRod(g) {
+	g.face('W');
+	g.sound('castRod');
+	g.pose('castsBack');
+	setStage(g, 'back', null);
+	await g.wait(300);
+	g.pose('castsOut');
+	setStage(g, 'out');
+	await g.wait(castTime);
+	splash = { at: g.time, x: castTo[0], y: castTo[1], size: 0.3 };
+	setStage(g, 'waits');
+}
+
+//what has bitten flies out of the water and hangs on the line
+async function pullOut(g, what) {
+	g.pose('reels');
+	splash = { at: g.time, x: castTo[0], y: castTo[1], size: 0.6 };
+	setStage(g, 'catches', what);
+	await g.wait(catchTime);
+	g.pose('castsOut');
+	setStage(g, 'hangs');
+}
+
+function putAway(g) {
+	g.pose(null);
+	setStage(g, null, null);
 }
 
 //seen from the high bank: the river comes down from the waterfall and crosses the screen at a slant, the path leaves to the right;
@@ -509,6 +615,163 @@ function paintRod(context, time) {
 	track(context, [[209, 138], [188, 125], [166, 108], [150, 97]], '#c49048', 1);
 	ellipse(context, 200, 136, 3, 3, ink);
 	rect(context, 199, 135, 2, 2, '#a8b0b4');
+}
+
+//drops thrown up in a ring, and the waves that run away from it
+function paintSplash(context, time) {
+	const { at, x, y, size } = splash,
+		since = time - at;
+
+	if (since < 0 || since > splashTime)
+		return;
+
+	const way = since / splashTime,
+		wide = (4 + way * 20) * size;
+
+	for (const [part, color] of [[1, '#a88c5c'], [0.6, '#d8ccac']])
+		paintRing(context, x, y + 1, wide * part, fade(color, 1 - way));
+
+	const column = Math.sin(Math.min(1, since / 450) * Math.PI) * 26 * size;
+	if (since < 450)
+		polygon(context, [x - 5 * size, y + 1, x - 2 * size, y - column, x + 2 * size, y - column * 0.8, x + 5 * size, y + 1], '#e8e0c8');
+
+	for (let drop = 0; drop < 16; drop++) {
+		const aside = Math.cos(drop * 2.4) * (8 + drop % 5 * 4) * size,
+			up = (22 + drop * 7 % 20) * size,
+			fall = Math.min(1, since / (500 + drop % 4 * 90));
+
+		if (fall < 1)
+			rect(context, Math.round(x + aside * fall), Math.round(y - Math.sin(fall * Math.PI) * up), 2, drop % 3 ? 2 : 3, drop % 2 ? '#f4ecd4' : '#c8b07c');
+	}
+}
+
+//a wave that runs away from something in the water, seen from the bank
+function paintRing(context, x, y, wide, color) {
+	const points = Array.from({ length: 17 }, (_, corner) => [x + Math.cos(corner * Math.PI / 8) * wide, y + Math.sin(corner * Math.PI / 8) * wide * 0.3]);
+	track(context, points, color, 1);
+}
+
+//the rod in Marinel's hands, the line, and whatever is on it. He faces the left; the places are in the picture, for where he casts from
+function paintCast(context, time, g) {
+	const { stage, at, what } = fishing,
+		since = time - at,
+		[x, y] = caster,
+		size = g.player.scale,
+		inHand = [x - 11 * size, y - 38 * size],
+		[toX, toY] = castTo,
+		strain = stage === 'pulls' ? Math.round(Math.sin(time / 45) * 2) : 0,
+		tip = stage === 'back' ? [x + 30, y - 78] : ['pulls', 'catches'].includes(stage) ? [x - 22, y - 66 + strain] : [x - 28, y - 68],
+		grip = stage === 'back' ? [x + 1, y - 46 * size] : inHand,
+		under = [tip[0], tip[1] + 24];
+
+	if (['back', 'out', 'waits', 'pulls', 'catches', 'hangs'].includes(stage))
+		paintHeldRod(context, grip, tip, stage === 'pulls' || stage === 'catches');
+
+	if (stage === 'back')
+		paintFloat(context, tip[0] + 3, tip[1] + 12, tip);
+	else if (stage === 'out') {
+		const part = Math.min(1, since / castTime);
+		paintFloat(context, tip[0] + (toX - tip[0]) * part, tip[1] + (toY - tip[1]) * part - Math.sin(part * Math.PI) * 16, tip);
+	}
+	else if (stage === 'waits')
+		paintFloat(context, toX, toY + Math.round(Math.sin(time / 200)), tip);
+	else if (stage === 'pulls') {
+		paintFloat(context, toX + strain, toY + 3, tip);
+		const wide = 5 + time / 60 % 8;
+		paintRing(context, toX, toY + 3, wide, '#d8ccac');
+	}
+	else if (stage === 'catches') {
+		const part = Math.min(1, since / catchTime);
+		paintCatch(context, what, toX + (under[0] - toX) * part, toY + (under[1] - toY) * part - Math.sin(part * Math.PI) * 14, tip, time);
+	}
+	else if (stage === 'hangs')
+		paintCatch(context, what, under[0] + Math.sin(time / 260) * 2, under[1], tip, time);
+	else if (stage === 'leaps') {
+		const part = Math.min(1, since / 520),
+			snap = since > 520 ? Math.sin(since / 57) * 3 : 0;
+
+		paintPiranha(context, toX + (inHand[0] - 5 - toX) * part + snap, toY + (inHand[1] - toY) * part - Math.sin(part * Math.PI) * 20,
+			{ open: since % 180 < 100, magazine: part < 1 });
+		if (part === 1)
+			paintMagazine(context, inHand[0] + 2, inHand[1] + 3);
+	}
+	else if (stage === 'bitten')
+		paintPiranha(context, x - 14 * size, y - 44 * size + since / 50 % 2, { open: true, scared: true });
+	else {
+		const part = stage === 'falls' ? Math.min(1, since / catchTime) : 1,
+			drift = stage === 'floats' ? since / 400 : 0;
+
+		paintPiranha(context, x - 14 * size + (toX - x + 14 * size) * part - 6 * part - drift,
+			y - 44 * size + (toY - y + 44 * size) * part - Math.sin(part * Math.PI) * 18 + (stage === 'floats' ? Math.round(Math.sin(time / 300)) : 0),
+			{ belly: part > 0.4, scared: true });
+		if (g.player.pose)
+			paintMagazine(context, inHand[0], inHand[1] - 6);
+	}
+}
+
+function paintHeldRod(context, [x, y], [tipX, tipY], bent) {
+	const line = [[x + (x - tipX) * 0.2, y + (y - tipY) * 0.2], [x, y], [(x + tipX) / 2, (y + tipY) / 2 - (bent ? 7 : 0)], [tipX, tipY]];
+	track(context, line.map(([right, down]) => [right, down + 1]), '#3c2814', 2);
+	track(context, line, '#c49048', 1);
+}
+
+function paintFloat(context, x, y, tip) {
+	track(context, [tip, [x, y - 2]], '#e8e4d490', 1);
+	rect(context, Math.round(x) - 1, Math.round(y) - 2, 3, 2, '#e03c2c');
+	rect(context, Math.round(x) - 1, Math.round(y), 3, 2, '#f4f0e4');
+}
+
+function paintCatch(context, what, x, y, tip, time) {
+	track(context, [tip, [x, y - 4]], '#e8e4d490', 1);
+	if (what === 'magazine')
+		paintMagazine(context, x, y);
+	else {
+		const flap = Math.round(Math.sin(time / 50) * 2);
+		track(context, [[x, y - 4], [x + 1, y], [x + flap, y + 4]], '#8c9ca4', 4);
+		track(context, [[x - 1, y - 4], [x, y + 2]], '#e4ecec', 1);
+		track(context, [[x + flap - 2, y + 7], [x + flap + 2, y + 7]], '#b04c3c', 2);
+		rect(context, Math.round(x), Math.round(y) - 4, 1, 1, ink);
+	}
+
+	for (let drop = 0; drop < 3; drop++)
+		rect(context, Math.round(x + drop * 2 - 2), Math.round(y + 7 + (time / 14 + drop * 9) % 26), 1, 2, '#e8e0c8');
+}
+
+function paintMagazine(context, x, y) {
+	polygon(context, [x - 3, y - 5, x + 2, y - 5, x + 3, y + 1, x + 5, y + 6, x, y + 7, x - 2, y + 2], '#3a3e44');
+	track(context, [[x - 2, y - 4], [x - 1, y + 2], [x + 1, y + 6]], '#7c848c', 1);
+	rect(context, Math.round(x) - 2, Math.round(y) - 7, 4, 2, '#d8a848');
+}
+
+//all jaw, with its head to the right; belly turns it over
+function paintPiranha(context, x, y, { open = false, belly = false, scared = false, magazine = false }) {
+	context.save();
+	context.translate(Math.round(x), Math.round(y));
+	if (belly)
+		context.scale(1, -1);
+
+	polygon(context, [-7, 0, -12, -5, -11, 0, -12, 5], '#7c3428');
+	polygon(context, [-3, -5, 1, -9, 4, -5], '#4c5c58');
+	ellipse(context, 0, 0, 8, 6, '#64787a');
+	ellipse(context, 0, 2, 7, 4, '#c84c30');
+	rect(context, -5, -4, 7, 1, '#a4b8b4');
+	if (open) {
+		polygon(context, [3, 0, 10, -4, 10, 5], '#5c1418');
+		for (const tooth of [5, 7, 9]) {
+			rect(context, tooth, -2 - (tooth - 5) / 2, 1, 2, '#f8f4e8');
+			rect(context, tooth, 1 + (tooth - 5) / 2, 1, 2, '#f8f4e8');
+		}
+	}
+	else {
+		for (const tooth of [4, 6])
+			rect(context, tooth, 0, 1, 2, '#f8f4e8');
+	}
+
+	rect(context, 2, -4, scared ? 3 : 2, scared ? 3 : 2, '#f8f0c0');
+	rect(context, 3, -3, 1, 1, ink);
+	context.restore();
+	if (magazine)
+		paintMagazine(context, x + 10, y);
 }
 
 function paintLife(context, time, g) {
