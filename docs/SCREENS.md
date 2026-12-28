@@ -203,8 +203,8 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **Exits:** corridor, Slovanské náměstí.
 
 ### School corridor
-- **Objects:** three doors in the back wall (chemistry, physics and geography, which is locked, with the name of Professor Gorodecká),
-  the door of informatics far right, stairs.
+- **Objects:** the doors of chemistry on the left, of physics and informatics on the right and of geography at the end (locked, with the name
+  of Professor Gorodecká), stairs.
 
 ### Informatics
 - **People:** Kleinert (a stranger until Dolphine names him, gone after his "death"), Professor Urbánek.
