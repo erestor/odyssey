@@ -1,6 +1,6 @@
 import { clamp } from '../../engine/canvas.js';
 import { ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { area, boxFaces, camera, outline, paintBox, paintInFront, paintOn, paintShaded, paintShadows, shadeOn } from '../view.js';
+import { area, boxFaces, camera, outline, oval, paintBox, paintInFront, paintOn, paintShaded, paintShadows, shadeOn } from '../view.js';
 
 //The flat is seen from a corner by a camera turned to the right: the wall with the door, the TV, the 486 and the sofa runs away to
 //the left of the corner, the one with the Sierra shelf and the bookcase towards the camera on its right. A place in the room is given
@@ -24,7 +24,15 @@ const view = camera([160, 44], 70, 260, 0.42),
 	sierra = { left: rightX - 9, right: rightX, low: 28, high: 66, far: 208, near: 170 },
 	bookcase = { left: rightX - 10, right: rightX, high: 62, far: 160, near: 110 },
 	carton = { left: -4, right: 22, high: 18, far: 146, near: 124 },
+	//the boxes of games that stick out of the carton
+	packed = Array.from({ length: 5 }, (_, box) => {
+		const left = carton.left + 1.5 + box * 4.8;
+		return { left, right: left + 4.2, top: 23 + box * 7 % 5, away: carton.near + 5 + box % 2 * 8 };
+	}),
 	magazines = { left: 27, right: 44, high: 6, far: 141, near: 124 },
+	joystick = { left: 31, right: 40, low: magazines.high, high: 8.4, far: 136, near: 128 },
+	stick = [34.8, 36.2, joystick.high, 14, 132],
+	ball = view.spot(35.5, 15, 132).map(Math.round),
 	games = [['#c03030', '#3060c0'], ['#30a050', '#c0a030']], //the colours of the boxes on the Sierra shelf and in the bookcase
 	faces = box => Object.values(boxFaces(view, box)).filter(Boolean),
 	tableFoot = Math.round(view.spot(table.right, 0, table.near)[1]),
@@ -264,7 +272,8 @@ function tableShapes() {
 }
 
 function nearShapes() {
-	return [...faces({ ...carton, high: carton.high + 12 }), ...faces({ ...magazines, high: magazines.high + 8 })];
+	return [...faces(carton), ...packed.map(({ left, right, top, away }) => view.facing(left, right, 12, top, away)),
+		...faces(magazines), ...faces(joystick), view.facing(...stick), oval(...ball, 2, 2)];
 }
 
 function tableLegs() {
@@ -518,17 +527,11 @@ function paintTable(context) {
 
 //nearest to the camera: a carton that the games no longer fit into, and a pile of magazines with a joystick on it
 function paintNear(context) {
-	const on = (from, to, low, high, away, color) => polygon(context, view.facing(from, to, low, high, away), color),
-		[ballX, ballY] = view.spot(35.5, 15, 132).map(Math.round);
-
+	const on = (from, to, low, high, away, color) => polygon(context, view.facing(from, to, low, high, away), color);
 	paintBox(context, view, carton, { top: '#2e2216' });
-	for (let box = 0; box < 5; box++) {
-		const left = carton.left + 1.5 + box * 4.8,
-			away = carton.near + 5 + box % 2 * 8,
-			top = 23 + box * 7 % 5;
-
-		on(left, left + 4.2, 12, top, away, games[box % 2][box % 3 ? 0 : 1]);
-		on(left, left + 4.2, top - 5, top - 3.4, away, '#e8e0d0');
+	for (const [box, { left, right, top, away }] of packed.entries()) {
+		on(left, right, 12, top, away, games[box % 2][box % 3 ? 0 : 1]);
+		on(left, right, top - 5, top - 3.4, away, '#e8e0d0');
 		on(left, left + 0.6, 12, top, away, fade('#ffffff', 0.25));
 	}
 
@@ -542,9 +545,9 @@ function paintNear(context) {
 		on(magazines.left, magazines.right, page, page + 0.4, magazines.near, '#8a8478');
 
 	polygon(context, view.flat(29, 42, magazines.high + 0.1, 139, 135), '#f0d040');
-	paintBox(context, view, { left: 31, right: 40, low: magazines.high, high: 8.4, far: 136, near: 128 }, { top: '#3a3a3a', front: '#1a1a1a' });
-	on(34.8, 36.2, 8.4, 14, 132, '#1a1a1a');
-	ellipse(context, ballX, ballY, 2, 2, '#c02020');
+	paintBox(context, view, joystick, { top: '#3a3a3a', front: '#1a1a1a' });
+	on(...stick, '#1a1a1a');
+	ellipse(context, ...ball, 2, 2, '#c02020');
 	on(32, 34, 6.6, 7.6, 128, '#c02020');
 }
 
