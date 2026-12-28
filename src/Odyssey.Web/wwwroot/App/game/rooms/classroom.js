@@ -53,12 +53,10 @@ export function classroom({ name, entry, blackboard, students, paint, chalk, des
 		},
 		objects: [
 			{
-				//the frame of the door the room is seen through, in front of everybody
+				//the way back through the door the room is seen from, along the bottom edge
 				id: 'door',
 				name: 'classroom.door',
 				polygon: [0, 188, 320, 188, 320, 199, 0, 199],
-				baseline: 1000,
-				draw: paintFrame,
 				walkTo: { x: 160, y: 194, dir: 'S' },
 				exit: { room: 'schoolCorridor', entry }
 			},
@@ -101,18 +99,6 @@ export function classroom({ name, entry, blackboard, students, paint, chalk, des
 			}
 		]
 	};
-}
-
-function paintFrame(context) {
-	for (const [x, y, width, height] of [[0, 0, 320, 5], [0, 0, 8, 200], [312, 0, 8, 200]])
-		rect(context, x, y, width, height, '#4c2e18');
-	rect(context, 2, 2, 1, 198, '#7c4c28');
-	rect(context, 317, 2, 1, 198, '#7c4c28');
-	rect(context, 7, 5, 1, 191, '#2c180c');
-	rect(context, 312, 5, 1, 191, '#2c180c');
-	rect(context, 8, 4, 304, 1, '#2c180c');
-	rect(context, 8, 196, 304, 4, '#6c5040');
-	rect(context, 8, 196, 304, 1, '#a08464');
 }
 
 //The light: a clear autumn afternoon going to evening, with the sun low on the left beyond the windows, and the room seen against it.

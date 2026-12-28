@@ -38,6 +38,14 @@ export default {
 	},
 	objects: [
 		{
+			//the render everybody talks about: a heroine before a sunset over the sea. A finished picture, as it takes too long to compute
+			id: 'heroine',
+			...monitor,
+			baseline: 1,
+			visible: g => g.flag('sawRender'),
+			picture: 'rooms/invex-sgi/heroine.png'
+		},
+		{
 			id: 'life',
 			baseline: 2,
 			draw: paintLife
@@ -83,14 +91,25 @@ export default {
 			useItem: copy
 		},
 		{
-			id: 'magnet',
-			name: 'invexSgi.magnet',
+			id: 'stand',
+			name: 'invexSgi.stand',
 			x: 10,
-			y: 80,
+			y: 105,
 			width: 50,
-			height: 67,
+			height: 42,
 			walkTo: { x: 40, y: 160, dir: 'N' },
 			look: g => g.say('invexSgi.someDemonstrationOnOtherSide') //Some demonstration on the other side. Data storage of the future, or something.
+		},
+		{
+			//nobody ever calls it a magnet, the paper clips have to do
+			id: 'magnet',
+			name: 'invexSgi.magnet',
+			x: 20,
+			y: 91,
+			width: 38,
+			height: 17,
+			walkTo: { x: 40, y: 160, dir: 'N' },
+			look: g => g.say('invexSgi.steelDrumWiredToDial') //A steel drum wired to a dial. Paper clips hold on to it all by themselves. Must be very good glue.
 		},
 		{
 			//the rope post and the two who watch stand in front of everybody
@@ -158,7 +177,6 @@ function paintBackground(context, width, height) {
 	], '#140a20', 0.35);
 
 	paintMachine(context);
-	paintHeroine(context);
 	paintDesk(context);
 	paintChair(context);
 	paintDemonstration(context);
@@ -327,57 +345,6 @@ export function paintSolid(context, x, y, radiusX, radiusY, colors, within = nul
 	}
 }
 
-//the render everybody talks about: a heroine before a sunset over the sea
-function paintHeroine(context) {
-	const { x, y, width, height } = monitor,
-		middle = x + 40,
-		skin = ['#8a4a38', '#b87050', '#d89470', '#ecb490', '#f8d0b0', '#ffe8d4'],
-		onScreen = (column, row) => column >= x && column < x + width && row >= y && row < y + height;
-
-	blend(context, x, y, width, 38, ['#2c2058', '#7a3068', '#d85840', '#f8a848'], 24);
-	glow(context, x + 64, y + 32, 14, 10, '#fff0a0', 0.6, 10);
-	ellipse(context, x + 64, y + 32, 8, 8, '#fff0a0');
-	blend(context, x, y + 37, width, height - 37, ['#a04858', '#3c2858', '#1c1840'], 16);
-	for (let line = 0; line < 9; line++)
-		rect(context, x + 59 - line % 3 * 2, y + 38 + line * 2, 10 + line % 3 * 4, 1, '#f8c060');
-
-	//the hair falls behind the shoulders, and shines in a ring
-	const hair = ['#2a100c', '#4a1c10', '#703018', '#984820', '#c87838', '#f8c880'];
-	paintSolid(context, middle, y + 23, 18, 20, hair);
-	paintSolid(context, middle - 14, y + 40, 8, 19, hair, onScreen);
-	paintSolid(context, middle + 14, y + 40, 8, 19, hair, onScreen);
-
-	paintSolid(context, middle, y + 62, 27, 17, skin, onScreen);
-	paintSolid(context, middle, y + 66, 28, 17, ['#400814', '#701020', '#a01c2c', '#c42838', '#e04850', '#f47870'],
-		(column, row) => onScreen(column, row) && row > y + 54 - Math.abs(column - middle) * 0.5);
-	rect(context, middle - 4, y + 36, 9, 11, skin[2]);
-	rect(context, middle - 4, y + 36, 9, 4, skin[0]);
-	rect(context, middle + 2, y + 40, 3, 7, skin[1]);
-	paintSolid(context, middle, y + 25, 11, 14, skin);
-
-	//the parted hair over the forehead
-	paintSolid(context, middle, y + 23, 18, 20, hair,
-		(column, row) => row < y + 17 + Math.abs(column - middle + 3) * 0.5 - 5 || Math.abs(column - middle) > 10 - (row - y - 25) * 0.08);
-
-	for (const side of [-5, 5]) {
-		const eye = middle + side;
-		rect(context, eye - 3, y + 20, 6, 1, '#5a2818');
-		rect(context, eye - 2, y + 23, 5, 1, '#2a100c');
-		rect(context, eye - 2, y + 24, 5, 2, '#ffffff');
-		rect(context, eye - 1, y + 24, 3, 2, '#2c8a6c');
-		rect(context, eye, y + 24, 1, 2, '#08201c');
-		rect(context, eye - 1, y + 24, 1, 1, '#ffffff');
-	}
-
-	rect(context, middle + 1, y + 26, 1, 4, skin[1]);
-	rect(context, middle - 1, y + 30, 3, 1, skin[1]);
-	rect(context, middle - 3, y + 33, 7, 1, '#b02838');
-	rect(context, middle - 2, y + 34, 5, 1, '#e04858');
-	rect(context, middle - 1, y + 34, 2, 1, '#ffa8a8');
-	for (const side of [-11, 11])
-		rect(context, middle + side, y + 30, 1, 2, '#f8e890');
-}
-
 //the desk before the machine: a keyboard, a mouse and room for an elbow
 function paintDesk(context) {
 	for (const x of [125, 192]) {
@@ -535,9 +502,10 @@ function paintBlink(context, time) {
 	if (time % 4300 > 160)
 		return;
 
-	for (const side of [-5, 5]) {
-		rect(context, monitor.x + 38 + side, monitor.y + 23, 5, 3, '#ecb490');
-		rect(context, monitor.x + 38 + side, monitor.y + 25, 5, 1, '#2a100c');
+	//where her eyes are: the left end of the upper lid, its width and its skin, the eye farther from us is narrower and in the sun
+	for (const [x, y, width, skin] of [[28, 23, 6, '#eac2b2'], [38, 22, 5, '#e0a48c']]) {
+		rect(context, monitor.x + x, monitor.y + y, width, 2, skin);
+		rect(context, monitor.x + x, monitor.y + y + 2, width, 1, '#6a403a');
 	}
 }
 

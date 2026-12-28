@@ -23,21 +23,26 @@ const view = camera([165, 40], 88, 250, -0.18),
 			name: 'vision.adventures',
 			left: -140,
 			color: '#c03030',
-			look: 'vision.castleOfSevenKeysMacrospore' //"Castle of the Seven Keys". Macrospore. 1,490 Kč. Our own game, and even I couldn't afford it.
+			look: g => g.say('vision.castleOfSevenKeysMacrospore') //"Castle of the Seven Keys". Macrospore. 1,490 Kč. Our own game, and even I couldn't afford it.
 		},
 		{
 			id: 'simulators',
 			name: 'vision.simulators',
 			left: -93,
 			color: '#30a050',
-			look: 'vision.zephyr301690' //"Zephyr 3.0". 1,690 Kč. Bob would sell his fireplace for it.
+			look: g => {
+				if (g.flag('knowsSimmers'))
+					return g.say('vision.zephyr301690'); //"Zephyr 3.0". 1,690 Kč. Bob would sell his fireplace for it.
+
+				return g.say('vision.zephyr301690PreviousAgent'); //"Zephyr 3.0". 1,690 Kč. The previous agent had one at the house. So that's where the expenses went.
+			}
 		},
 		{
 			id: 'sequels',
 			name: 'vision.sequels',
 			left: -46,
 			color: '#e0c040',
-			look: 'vision.spaceCourier21290' //"Space Courier 2". 1,290 Kč. The sequel nobody asked for, at a price nobody can pay.
+			look: g => g.say('vision.spaceCourier21290') //"Space Courier 2". 1,290 Kč. The sequel nobody asked for, at a price nobody can pay.
 		}
 	],
 	boards = [10, 34, 58], //the glass shelves, by their height
@@ -109,7 +114,7 @@ export default {
 			name: shelf.name,
 			...area(front, shelf.left, shelf.left + wide, 0, tall + 12),
 			walkTo: at(shelf.left + wide / 2, back - deep - 7, 'N'),
-			look: g => g.say(shelf.look),
+			look: shelf.look,
 			interact: g => g.say('vision.notOnMyWallet') //Not on my wallet. It's for pizza and films.
 		})),
 		{

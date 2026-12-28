@@ -41,12 +41,18 @@ describe('Act 2 walkthrough', () => {
 		it('the Vision shop shows what originals cost and sells nothing to Marinel', async () => {
 			const w = await Walkthrough.at('act2');
 			await w.interact('door');
+			expect(w.isDone('vision')).toBeFalse();
 			await w.interact('vision');
 			expect(w.room.id).toBe('visionOutside');
 			await w.interact('door');
 			expect(w.room.id).toBe('vision');
 			await w.look('adventures');
 			expect(w.said).toEqual(['vision.castleOfSevenKeysMacrospore']);
+			await w.look('simulators');
+			expect(w.said).toEqual(['vision.zephyr301690PreviousAgent']);
+			w.api.setFlag('knowsSimmers');
+			await w.look('simulators');
+			expect(w.said).toEqual(['vision.zephyr301690']);
 			await w.interact('simulators');
 			expect(w.said).toEqual(['vision.notOnMyWallet']);
 			await w.look('poster');
@@ -57,6 +63,7 @@ describe('Act 2 walkthrough', () => {
 			await w.interact('door');
 			await w.interact('map');
 			expect(w.room.id).toBe('pragueMap');
+			expect(w.isDone('vision')).toBeTrue();
 		});
 	});
 
@@ -376,25 +383,19 @@ describe('Act 2 walkthrough', () => {
 			expect(w.has('cassette')).toBeTrue();
 		});
 
-		it('Video-Boss rents nothing and names nobody before Bob names Fuk', async () => {
-			const w = await Walkthrough.at('act2');
-			await w.goTo('videoBoss', 'door');
-			await w.interact('scifi');
-			expect(w.said).toEqual(['videoBoss.notNowMacrosporeDoesntPay']);
-			await w.interact('cyberpunk');
-			expect(w.has('film')).toBeFalse();
-		});
-
-		it('Video-Boss rents nothing before Act 2', async () => {
-			const w = await Walkthrough.at('lair');
-			await w.goTo('videoBoss', 'door');
-			await w.interact('videoClerk');
-			expect(w.said).toEqual(['videoClerk.sciFiCyberpunkHorrorAction', 'videoClerk.justLooking']);
-			await w.interact('cyberpunk');
-			expect(w.said).toEqual(['videoBoss.notNowMacrosporeDoesntPay']);
-			expect(w.has('film')).toBeFalse();
-			await w.interact('horror');
-			expect(w.said).toEqual(['videoBoss.notNowMacrosporeDoesntPay']);
+		it('Video-Boss is closed until Bob names Fuk, and its place is not greyed out', async () => {
+			for (const checkpoint of ['pirate', 'act2']) {
+				const w = await Walkthrough.at(checkpoint);
+				await w.goTo('brnoMap');
+				await w.interact('videoBoss');
+				await w.look('door');
+				expect(w.said).toEqual(['videoBossOutside.backInMinutePaperHas']);
+				await w.interact('door');
+				expect(w.said).toEqual(['videoBossOutside.lockedJustAsWellMacrospore']);
+				expect(w.room.id).toBe('videoBossOutside');
+				await w.interact('map');
+				expect(w.isDone('videoBoss')).toBeFalse();
+			}
 		});
 	});
 

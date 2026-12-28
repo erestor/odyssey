@@ -59,7 +59,8 @@ const eye = [192, 44], //the vanishing point, at the height of the camera
 	table = { left: 244, right: 272, top: 94, bottom: floorY, from: 0, to: 0.08 },
 	phone = { left: 252, right: 264, top: 89, bottom: 94, from: 0.02, to: 0.06 },
 	radio = [46, 149], //on the crate by the bed
-	mug = [114, 92]; //on the desk, with the pencils in it
+	mug = [114, 92], //on the desk, with the pencils in it
+	hole = [237, floorY]; //the mouse hole in the skirting board, between the cellar door and the telephone
 
 export default {
 	name: 'rooms.house',
@@ -286,8 +287,11 @@ export default {
 		{
 			id: 'mouseHole',
 			name: 'house.mouseHole',
-			...area(leftWall, 0.17, 0.2, 0, 0.06),
-			walkTo: { x: 106, y: 136, dir: 'W' },
+			x: hole[0] - 5,
+			y: hole[1] - 8,
+			width: 11,
+			height: 10,
+			walkTo: { x: 220, y: 131, dir: 'E' },
 			look: g => g.say('house.thirtyYearsAgoTheredHave'), //Thirty years ago, there'd have been something in here.
 			interact: g => g.say('house.idRatherNotPut') //I'd rather not put my hand in there.
 		},
@@ -548,7 +552,7 @@ function paintCassettes(context, time, g) {
 //now and then and dust drifts in the light of the window
 function paintLife(context, time) {
 	const sway = Math.round(Math.sin(time / 900) * 2),
-		[holeX, holeY] = leftWall(0.185, 0.03),
+		[holeX, holeY] = hole,
 		[screenX, screenY] = project(130, 79, monitor.to),
 		drop = time % 1800 / 1800,
 		random = seeded(11);
@@ -564,9 +568,9 @@ function paintLife(context, time) {
 		rect(context, Math.round(screenX) + 4, Math.round(screenY) - 1, 2, 3, '#40e060');
 
 	if (time % 9000 < 1600) {
-		rect(context, Math.round(holeX), Math.round(holeY) - 1, 3, 3, '#8a8a8a');
-		rect(context, Math.round(holeX) + 1, Math.round(holeY) - 2, 1, 1, '#a89090');
-		rect(context, Math.round(holeX) + 2, Math.round(holeY) - 1, 1, 1, '#101010');
+		rect(context, holeX - 1, holeY - 3, 3, 3, '#8a8a8a');
+		rect(context, holeX, holeY - 4, 1, 1, '#a89090');
+		rect(context, holeX + 1, holeY - 3, 1, 1, '#101010');
 	}
 
 	for (let mote = 0; mote < 10; mote++) {
@@ -738,6 +742,10 @@ function paintBackground(context, width, height) {
 	paintFace(context, 0, 200, 228, floorY - 1, floorY, '#f8e0a0');
 	glow(context, 214, 118, 18, 5, '#f0c870', 0.7);
 
+	//the mouse hole gnawed into the skirting board
+	rect(context, hole[0] - 3, hole[1] - 5, 7, 5, '#140c06');
+	rect(context, hole[0] - 2, hole[1] - 6, 5, 1, '#140c06');
+
 	//the red hotline telephone on a little cabinet, its side towards the window lit, under a picture of Prague
 	paintFace(context, 0, 247, 269, 50, 68, '#3a2414');
 	paintShaded(context, onFace(0, 249, 267, 52, 66), ['#a8b8c8', '#d8c8a8'], 6);
@@ -792,7 +800,7 @@ function paintBackground(context, width, height) {
 	paintBlock(context, { left: 128, right: 142, top: 86, bottom: 101, from: 0.19, to: 0.2 }, { front: '#3a3a46', side: '#22222a', lid: '#5a5a68' });
 	paintFace(context, 0.2, 128, 129, 86, 101, '#6a6a74');
 
-	//on the left wall the sink with its tap under a mirror and a shelf, and the mouse hole
+	//on the left wall the sink with its tap under a mirror and a shelf
 	paintOn(context, leftWall, 0.04, 0.12, 0.46, 0.7, '#4a3424');
 	paintShaded(context, outline(leftWall, 0.05, 0.11, 0.48, 0.68), ['#d8dcd0', '#98aeb4', '#6a8088'], 8, true);
 	paintOn(context, leftWall, 0.04, 0.12, 0.42, 0.44, '#5a3e22');
@@ -800,7 +808,6 @@ function paintBackground(context, width, height) {
 	ellipse(context, ...project(103, 92, 0.08).map(Math.round), 5, 1, '#6a6a70');
 	rect(context, 88, 85, 2, 8, '#9a9aa2');
 	rect(context, 88, 85, 8, 2, '#b8b8c0');
-	ellipse(context, ...leftWall(0.185, 0.02).map(Math.round), 2, 3, '#140c06');
 
 	//the window on the roofs of Prague behind net curtains, with a radiator under it in the shadow of the sill
 	paintOn(context, leftWall, 0.3, 0.57, 0.3, 0.8, '#c8baa0');

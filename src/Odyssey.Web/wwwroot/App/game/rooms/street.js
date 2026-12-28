@@ -2,7 +2,7 @@ import { getGlyph } from '../../engine/font.js';
 import { blend, ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
 import { hotlineBooth, paintBoothBox, paintPuddles, rain, sideExit } from '../brno.js';
 import { paintPerson } from '../people.js';
-import { buyPaper, lookUpPirate, pawnshop, phone } from '../pirate.js';
+import { buyPaper, lookUpPirate, pawnPistol, pawnshop, phone } from '../pirate.js';
 import {
 	area, boxFaces, camera, lettering, outline, paintBox, paintDuskCloud, paintInFront, paintOn, paintShaded, paintShadows, partPainter, passers,
 	plane, shadeOn
@@ -51,6 +51,7 @@ const walkers = [
 	lampBase = (x, depth) => standing(x - 2, x + 5, depth - 2.5, depth + 5.5, 12),
 	lampPost = (x, depth) => view.facing(place(x), place(x) + 3.6, 12, 118, wall - depth - 3),
 	lampFoot = out(17.5, 53.5).map(Math.round),
+	hatch = { from: 117, to: 136, low: 0.21, high: 0.4 }, //the opening in the bars of the pawnshop
 	//the pigeons: where each walks about, and its size
 	pigeons = [[104, 176, 1], [122, 181, 1], [262, 170, 0.9], [84, 193, 1.3], [118, 195, 1.3]];
 
@@ -129,9 +130,10 @@ export default {
 			id: 'pawnshop',
 			name: 'street.pawnshop',
 			...area(front, 0.32, 0.47, 0.16, 0.47),
-			walkTo: stand(122, 19, 'N'),
+			walkTo: stand(114, 19, 'N'),
 			look: g => g.say('street.pawnshopWindowPawnbrokerBehind'), //A pawnshop window. A pawnbroker behind it, and tear gas and a police badge on the shelf. Charming town.
-			interact: pawnshop
+			interact: pawnshop,
+			useItem: { waterPistol: pawnPistol }
 		},
 		{
 			id: 'newsstand',
@@ -771,7 +773,7 @@ function paintPawnbroker(context, time, g) {
 	rect(context, clockX - 4, clockY - 9, 8, 9, '#7c4824');
 	ellipse(context, clockX, clockY - 5, 3, 3, '#f0ead0');
 	rect(context, clockX, clockY - 7, 1, 3, '#202020');
-	const [guitarX, guitarY] = at(138, 0.38);
+	const [guitarX, guitarY] = at(142, 0.4);
 	ellipse(context, guitarX, guitarY + 8, 3, 4, '#c07830');
 	rect(context, guitarX, guitarY - 8, 1, 14, '#5c3820');
 	ellipse(context, guitarX, guitarY + 7, 1, 1, '#301c10');
@@ -795,9 +797,20 @@ function paintPawnbroker(context, time, g) {
 		rect(context, badgeX, badgeY - 5, 1, 2, '#3858a0');
 	}
 
-	//the bars are in front of everything
-	for (let bar = 103; bar < 150; bar += 7)
-		paintFrontage(context, bar, bar + 1, 0.16, 0.465, '#1c1c20');
-	paintFrontage(context, 99, 150, 0.31, 0.318, '#1c1c20');
+	//the bars are in front of everything, but for the opening the pawnbroker deals through, in a brass frame with a ledge under it
+	for (let bar = 103; bar < 150; bar += 7) {
+		const cut = bar >= hatch.from && bar < hatch.to;
+		paintFrontage(context, bar, bar + 1, 0.16, cut ? hatch.low : 0.465, '#1c1c20');
+		if (cut)
+			paintFrontage(context, bar, bar + 1, hatch.high, 0.465, '#1c1c20');
+	}
+
+	paintFrontage(context, 99, hatch.from, 0.31, 0.318, '#1c1c20');
+	paintFrontage(context, hatch.to, 150, 0.31, 0.318, '#1c1c20');
 	paintFrontage(context, 99, 150, 0.45, 0.465, '#1c1c20');
+	paintFrontage(context, hatch.from - 1, hatch.from + 0.5, hatch.low, hatch.high, '#c89c3c');
+	paintFrontage(context, hatch.to - 0.5, hatch.to + 1, hatch.low, hatch.high, '#8c6828');
+	paintFrontage(context, hatch.from - 1, hatch.to + 1, hatch.high - 0.007, hatch.high + 0.007, '#e8c060');
+	paintFrontage(context, hatch.from - 3, hatch.to + 3, hatch.low - 0.014, hatch.low + 0.004, '#e8c060');
+	paintFrontage(context, hatch.from - 3, hatch.to + 3, hatch.low - 0.024, hatch.low - 0.014, '#7c5820');
 }

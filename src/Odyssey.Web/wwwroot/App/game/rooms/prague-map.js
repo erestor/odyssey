@@ -38,6 +38,7 @@ const embankment = [[150, 92], [144, 108], [140, 128], [138, 150], [136, 176], [
 
 //the map of Prague: places appear as they become known, by the underground lines in docs/ACT2.md.
 //the public places are there from the start of Act 2, the homes of the Score people once somebody names them.
+//a place is done only once the story needs nothing more from it in the act; the house and the station are never done.
 const map = {
 	name: 'rooms.pragueMap',
 	music: 'prague',
@@ -82,6 +83,7 @@ const map = {
 			picture: paintAirport,
 			visible: g => g.flag('haquelPaid'),
 			look: 'pragueMap.airportBusRideFromEdge', //The airport, a bus ride from the edge of the map.
+			done: g => g.flag(inAct2(g) ? 'kennedyDone' : 'dundyFree'),
 			exit: { room: 'airport', entry: 'map' }
 		}),
 		place({
@@ -93,6 +95,7 @@ const map = {
 			picture: paintKiosk,
 			visible: inAct2,
 			look: 'pragueMap.pizzaWindowWithMailboxNext', //A pizza window with a mailbox next to it. I. P. Pavlova, on the red line.
+			done: g => g.flag('vladaFed') && g.flag('cardPosted'),
 			exit: { room: 'pizzaWindow', entry: 'map' }
 		}),
 		place({
@@ -104,6 +107,7 @@ const map = {
 			picture: paintGlass,
 			visible: inAct2,
 			look: 'pragueMap.twoGlassBuildingsByNamesti', //Two glass buildings by Náměstí Republiky, on the yellow line. Orion Systems makes games, the exchange makes money.
+			done: g => g.flag('gotStrikeBox') && (g.has('gold') || g.flag('goldLeft')),
 			exit: { room: 'orionOutside', entry: 'map' }
 		}),
 		place({
@@ -115,6 +119,7 @@ const map = {
 			picture: context => paintShop(context, '#3060c0'),
 			visible: inAct2,
 			look: 'pragueMap.visionGameShopAtNarodni', //The Vision game shop, at Národní třída on the yellow line.
+			done: g => g.state.visited.vision, //only to look at
 			exit: { room: 'visionOutside', entry: 'map' }
 		}),
 		place({
@@ -126,6 +131,7 @@ const map = {
 			picture: paintCourt,
 			visible: inAct2,
 			look: 'pragueMap.basketballCourtByInvalidovna', //A basketball court by Invalidovna, on the yellow line.
+			done: g => g.flag('tookPepsi'),
 			exit: { room: 'basketballCourt', entry: 'map' }
 		}),
 		place({
@@ -136,6 +142,7 @@ const map = {
 			y: 104,
 			visible: g => inAct2(g) && g.flag('knowsIrena'),
 			look: 'pragueMap.irenasFamilyHouseBySkalka', //Irena's family house, by Skalka. The end of the green line.
+			done: g => g.flag('toldStory'),
 			exit: { room: 'irenaHouse', entry: 'map' }
 		}),
 		place({
@@ -147,6 +154,7 @@ const map = {
 			picture: paintBar,
 			visible: g => g.flag('knowsPeterLee'),
 			look: 'pragueMap.barWherePeterLeeDrinks', //The bar where Peter Lee drinks for the magazine. Anděl, on the yellow line.
+			done: g => g.flag('billPaid'),
 			exit: { room: 'barOutside', entry: 'map' }
 		}),
 		place({
@@ -158,6 +166,7 @@ const map = {
 			picture: paintPenguin,
 			visible: g => g.flag('knowsSimmers'),
 			look: 'pragueMap.penguinsHouseAtNoveButovice', //Penguin's house, at Nové Butovice. The end of the yellow line.
+			done: g => g.flag('penguinDone'),
 			exit: { room: 'penguinHouse', entry: 'map' }
 		}),
 		place({
@@ -169,6 +178,7 @@ const map = {
 			picture: paintShack,
 			visible: g => g.flag('knowsSimmers'),
 			look: 'pragueMap.bobsShackByRadlicka', //Bob's shack, by Radlická on the yellow line.
+			done: g => g.flag('bobDone'),
 			exit: { room: 'bobShack', entry: 'map' }
 		}),
 		place({
@@ -180,6 +190,7 @@ const map = {
 			picture: paintBunker,
 			visible: g => g.flag('knowsFuk'),
 			look: 'pragueMap.fuksBunkerByCeskomoravskaOther', //Fuk's bunker, by Českomoravská. The other end of the yellow line.
+			done: g => g.flag('fukRebuilt'), //after his four points he is still needed for the receiver
 			exit: { room: 'fukBunker', entry: 'map' }
 		}),
 		place({
@@ -191,6 +202,7 @@ const map = {
 			picture: paintCave,
 			visible: knowsTopEditors,
 			look: 'pragueMap.uvulasCaveUnderVysehrad', //Uvula's cave, under Vyšehrad on the red line. Bring gold, or don't bother.
+			done: g => g.flag('uvulaDone') && g.flag('gaveDiamond'),
 			exit: { room: 'uvulaCave', entry: 'map' }
 		}),
 		place({
@@ -201,6 +213,7 @@ const map = {
 			y: 152,
 			visible: knowsTopEditors,
 			look: 'pragueMap.cptVladasHouseByRoztyly', //Cpt. Vlada's house, by Roztyly on the red line. He never opens the door.
+			done: g => g.flag('vladaDone'),
 			exit: { room: 'vladaHouse', entry: 'map' }
 		}),
 		place({
@@ -212,6 +225,7 @@ const map = {
 			picture: paintBlock,
 			visible: g => g.flag('uvulaDone') && g.flag('vladaDone'),
 			look: 'pragueMap.icesBlockOfFlats', //Ice's block of flats in Jižní Město, by Háje at the end of the red line. The ugliest building in Prague, on purpose.
+			done: g => g.flag('iceDone'),
 			exit: { room: 'iceBlock', entry: 'map' }
 		}),
 		place({
@@ -223,6 +237,7 @@ const map = {
 			picture: paintTenement,
 			visible: g => g.flag('iceDone'),
 			look: 'pragueMap.andrewsTenementInMalaStrana', //Andrew's tenement in Malá Strana, by Malostranská on the green line. Mind the pavement.
+			done: g => g.flag('andrewDone'),
 			exit: { room: 'andrewStreet', entry: 'map' }
 		}),
 		place({

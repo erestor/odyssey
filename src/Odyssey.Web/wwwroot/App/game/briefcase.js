@@ -2,6 +2,8 @@
 //what was in it is kept in a flag, and he puts what he finds into his pocket.
 const stashes = ['dreamStash', 'gangStash', 'nyStash'];
 
+export const briefcaseColor = '#6a4226';
+
 export function hasBriefcase(g) {
 	return !stashes.some(stash => g.flag(stash));
 }

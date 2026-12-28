@@ -223,8 +223,8 @@ The airport has no underground station. It sits at the edge of the map, a bus ri
     A wrong answer earns "No points.", and Marinel can ask him to play again.
   - The right praise of the Spectrum music is "That's not a Spectrum. That's an orchestra in a rubber keyboard." Calling it nice ("Nice is
     for postcards.") or good for an 8-bit computer gets nothing. Calling the violin beautiful gets "Liar. I heard it too."
-  - The film is "Neon Rain", invented. Video-Boss rents it from the cyberpunk shelf once Bob has named Fuk, paid from the wallet. In Act 1 Marinel
-    will not rent anything: "Macrospore doesn't pay me to watch films." Fuk keeps the film and returns it to Brno himself.
+  - The film is "Neon Rain", invented. Video-Boss rents it from the cyberpunk shelf once Bob has named Fuk, paid from the wallet. Until then
+    the rental is closed ("Back in a minute." on a yellowed note), and Marinel does not mind: "Macrospore doesn't pay me to watch films." Fuk keeps the film and returns it to Brno himself.
   - The cassette is in a rack in the house in both acts.
   - With all four points Fuk names Uvula (a cave under Vyšehrad, "Bring gold, or don't bother.") and Cpt. Vlada (a house by Roztyly).
     Their places join the map only once Kennedy has talked too.

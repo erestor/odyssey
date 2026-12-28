@@ -63,6 +63,8 @@ describe('Act 1 walkthrough', () => {
 			await w.goTo('street', 'map');
 			await w.interact('pawnshop');
 			expect(w.said).toEqual(['pirate.tearGasNotToday']);
+			await w.use('waterPistol', 'pawnshop');
+			expect(w.said).toEqual(['pirate.tearGasNotToday']);
 			expect(w.has('waterPistol')).toBeTrue();
 		});
 
@@ -82,16 +84,41 @@ describe('Act 1 walkthrough', () => {
 
 			expect(w.has('receipt')).toBeTrue();
 			await w.goTo('street', 'map');
-			await w.interact('pawnshop');
+			await w.use('waterPistol', 'pawnshop');
+			expect(w.said).toContain('pirate.creditNeedsPledge');
 			await w.goTo('cejl', 'map');
 			await w.use('tearGas', 'gang');
 			expect(w.state.inventory).toEqual([...before, 'receipt']);
 			expect(hasBriefcase(w.api)).toBeTrue();
 		});
 
+		it('the gang walks away with the briefcase before Marinel comes round, and is back when he returns', async () => {
+			const w = await Walkthrough.at('dolphine'),
+				gang = ['gang', 'gangSmoker', 'gangTosser'],
+				say = w.say.bind(w),
+				present = {};
+
+			w.say = (actorId, text) => {
+				present[text] = [...gang, 'sheriff'].filter(id => w.canClick(id));
+				return say(actorId, text);
+			};
+			await w.answer('cejl.itsSealed').interact('cejl');
+			expect(present['cejl.oh']).toEqual([...gang, 'sheriff']);
+			expect(present['cejl.myBriefcaseGone']).toEqual([]);
+			expect(gang.some(id => w.canClick(id))).toBeFalse();
+			expect(w.player.toJSON()).toEqual(jasmine.objectContaining({ visible: true, sitting: false, pose: null }));
+
+			await w.interact('ludwig');
+			await w.interact('cejl');
+			expect(gang.every(id => w.canClick(id))).toBeTrue();
+			expect(w.canClick('sheriff')).toBeFalse();
+			expect(w.api.actor('gang').x).toBe(180);
+		});
+
 		it('the gang only eyes Marinel once the wallet is gone', async () => {
 			const w = await Walkthrough.at('dolphine');
 			await w.answer('cejl.itsSealed').interact('cejl');
+			await w.goTo('cejl', 'ludwig');
 			await w.look('gang');
 			expect(w.said).toEqual(['gang.gangTheyJustEyeMe']);
 			await w.interact('gang');
@@ -131,6 +158,27 @@ describe('Act 1 walkthrough', () => {
 			expect(w.flag('urbanekLecturing')).toBeFalse();
 			expect(w.canClick('kleinert')).toBeFalse();
 			expect(w.reached('kleinert')).toBeTrue();
+		});
+
+		it('Kleinert falls before Urbánek calls for help, and the ambulance men are gone with him in the end', async () => {
+			const w = await Walkthrough.at('ludwig'),
+				men = ['ambulanceMan', 'ambulanceMate'].map(id => w.actors.get(id)),
+				kleinert = w.actors.get('kleinert'),
+				say = w.say.bind(w),
+				seen = {};
+
+			w.say = (actorId, text) => {
+				seen[text] = { standing: kleinert.visible, card: w.canClick('chipCard'), men: men.filter(actor => actor.visible).length };
+				return say(actorId, text);
+			};
+			await w.goTo('informatics', 'door');
+			await w.answer('informatics.10WritelnHelloGoto10').interact('computer');
+			await w.use('receipt', 'kleinert');
+			expect(seen['informatics.tick']).toEqual({ standing: true, card: false, men: 0 });
+			expect(seen['informatics.kleinertKleinertSomebodyCallAmbulance']).toEqual({ standing: false, card: true, men: 0 });
+			expect(men.some(actor => actor.visible)).toBeFalse();
+			expect(kleinert.toJSON()).toEqual(jasmine.objectContaining({ visible: false, pose: null }));
+			expect(w.canClick('chipCard')).toBeTrue();
 		});
 
 		it('the classroom chats on its own until one GOTO program starts Urbánek lecturing, and geography stays locked', async () => {
@@ -224,6 +272,11 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('masks');
 			expect(w.said).toEqual(['shop.dolphinMaskIHaveNo']);
 			expect(w.has('mask')).toBeFalse();
+
+			await w.answer('shopAssistant.howMuchIsDolphinMask', 'shopAssistant.nothingThanks').interact('shopAssistant');
+			expect(w.said).toContain('shopAssistant.cashOnlySirNoCheques');
+			expect(w.said).not.toContain('shop.dolphinMaskIHaveNo');
+			expect(w.choices[1]).toContain('shopAssistant.howMuchIsDolphinMask');
 
 			await w.goTo('haquelVilla', 'map');
 			await w.look('reader');
@@ -492,7 +545,7 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('computer');
 			expect(w.said).toEqual(['house.iCouldFinishGame']);
 			await w.goTo('street', 'map');
-			await w.interact('pawnshop');
+			await w.use('waterPistol', 'pawnshop');
 			await w.goTo('cejl', 'map');
 			await w.use('tearGas', 'gang');
 			expect(w.has('floppy')).toBeTrue();
@@ -604,6 +657,19 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('masks');
 			expect(w.said).toEqual(['shop.oneDolphinIsEnough']);
 			expect(w.has('mask')).toBeTrue();
+		});
+
+		it('the shop assistant sells the dolphin mask in conversation, and then has an opinion on it', async () => {
+			const w = await Walkthrough.at('rescue');
+			await w.goTo('shop', 'street');
+			await w.answer('shop.dolphinMaskPlease').interact('shopAssistant');
+			expect(w.choices[0]).not.toContain('shopAssistant.howMuchIsDolphinMask');
+			expect(w.has('mask')).toBeTrue();
+			expect(w.has('cash')).toBeFalse();
+
+			await w.answer('shopAssistant.doesDolphinSuitMe', 'shopAssistant.nothingThanks').interact('shopAssistant');
+			expect(w.said).toContain('shopAssistant.betterThanWhatIsUnder');
+			expect(w.choices[0]).not.toContain('shop.dolphinMaskPlease');
 		});
 	});
 

@@ -1035,7 +1035,17 @@ function line(context, points, color, width) {
 
 //A rectangle on whole pixels, at least one of them. Its size does not depend on where it is, so an eye stays an eye while the head moves.
 function dot(context, x, y, width, height, color) {
-	const { a, d, e, f } = context.getTransform();
+	const { a, b, c, d, e, f } = context.getTransform();
+	if (b || c) {
+		//somebody who leans: it goes with him, but stays upright
+		const wide = Math.round(width * Math.hypot(a, b)),
+			tall = Math.round(height * Math.hypot(c, d)),
+			[middleX, middleY] = [x + width / 2, y + height / 2];
+
+		stamp(context, Math.round(middleX * a + middleY * c + e - wide / 2), Math.round(middleX * b + middleY * d + f - tall / 2), wide, tall, color);
+		return;
+	}
+
 	stamp(context, Math.round((a < 0 ? x + width : x) * a + e), Math.round(y * d + f), Math.round(width * Math.abs(a)), Math.round(height * d), color);
 }
 

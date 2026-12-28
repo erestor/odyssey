@@ -1,5 +1,7 @@
 import { ellipse, rect } from '../engine/paint.js';
+import { briefcaseColor } from './briefcase.js';
 import { paintFeathers } from './hats.js';
+import { paintHeld } from './people.js';
 
 //poses of the placeholder figure, held with g.pose or as the work of an actor: the arms, and whatever they hold, painted over a 16x48 figure,
 //which has its head in the rows 0-11 and its shoulders in the row 13
@@ -410,6 +412,32 @@ export const falling = {
 		rect(context, 9, 6, 1, 1, colors.eyes);
 		rect(context, 7, 9, 2, 3, colors.mouth);
 	}
+};
+
+//the briefcase held tight to the chest, and the same when a blow throws him back
+export const hugging = {
+	side: true,
+	hands: [[14.6, 19.6], [13.4, 25]],
+	under: brush => paintHeld(brush, [12.2, 15.6], 'E', { briefcase: briefcaseColor })
+};
+
+export const struck = { ...hugging, lean: -0.4 };
+
+//out cold, with his eyes shut
+export const stunned = {
+	side: true,
+	hands: [null, null],
+	paint: ({ dot, line }, index, colors) => {
+		dot(9.6, 6.2, 2.4, 1.8, colors.skin);
+		line([[9.8, 7.6], [11.6, 7.6]], colors.skinShade, 0.7);
+	}
+};
+
+//coming round, a hand on his head
+export const dazed = {
+	side: true,
+	lean: 0.3,
+	hands: [[10.6, 3.6], [15, 26]]
 };
 
 //the bullet launcher on the shoulder, and the moment it kicks

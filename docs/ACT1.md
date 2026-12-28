@@ -166,10 +166,11 @@ It replaces Francouz's cave from the screen notes, which was based on the French
 - **Steps:**
   1. The first time Marinel crosses Cejl, a street gang stops him. Talking does not help, whatever he picks ("Nice briefcase." "It's sealed."
      "We like sealed."). Then the Black Sheriffs arrive. "The law!" They join the gang.
+     They beat Marinel up from all sides, the boss picks up the briefcase, and they all walk away before Marinel comes round.
   2. Marinel wakes up on the same spot without his wallet and his briefcase, which is the inventory, so everything he had is gone.
      Until he gets it back he keeps what he finds in his coat pocket. Nothing in the briefcase is needed to get it back.
      A water pistol lies next to him, a toy that the gang's youngest forgot in the scuffle. Take it.
-     From now on the gang only eyes him, as he has nothing left worth taking.
+     The gang is back at the lamp when he returns to Cejl. From then on it only eyes him, as he has nothing left worth taking.
   3. Ludwig comes down in a bathrobe, annoyed. He talks to nobody about *Excalibur* and tells Marinel to go away, but stays in the doorway
      until Marinel leaves or says goodnight. He is short-sighted, so the water pistol looks real. Threaten him with it. He tells everything
      he knows, but only Kleinert knows everyone's secrets, and Kleinert wants proof of a subscription. "Everybody threatens me. The Pirate at
@@ -208,8 +209,9 @@ It replaces Francouz's cave from the screen notes, which was based on the French
   3. Show Ludwig's receipt. He would like the moon too, but lets it go.
   4. He reveals that a dark force controls them all: "It already took one of us. Ask his friend, ask... Tick... Tick..." and drops dead in the
      middle of the name. The "dark force" seems to be the game, as the player knows the words from the label, but he means the
-     Pirate, who rules through it. The "Tick... Tick..." sounds like a heart ticking its last, but it is Tickwa. A chip card falls out of his
-     pocket. He is carried out of the classroom, and the card stays on the floor until Marinel picks it up.
+     Pirate, who rules through it. The "Tick... Tick..." sounds like a heart ticking its last, but it is Tickwa. He clutches his heart, reels and
+     falls on his back, and a chip card flies out of his pocket. Two ambulance men carry him out on a stretcher, and the card stays on the floor
+     until Marinel picks it up.
   5. Look the name up in the phone directory on the shopping street to get the address of the villa of Haquel P. Tickwa.
 - **The truth:** he fakes his death, theatrically, to escape the Pirate's grip. The player learns
   this only in the credits, where someone offers him a new game at his funeral and he sits up.
@@ -316,8 +318,8 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 ### 9. The Pirate
 
 - **Steps:**
-  1. Buy tear gas on credit at the pawnshop window on the shopping street. Marinel pawns the water pistol. The
-     pawnbroker looks at it through the window: "Very realistic. That'll do as a pledge."
+  1. Buy tear gas on credit at the pawnshop window on the shopping street. The pawnbroker wants a pledge, and the
+     player has to give him the water pistol, which Marinel passes through the opening in the bars: "Very realistic. That'll do as a pledge."
      Marinel deals only once Ludwig has written the receipt: before that he still needs the pistol for the threat, and a wallet won back
      early would spoil Ludwig's receipt puzzle.
   2. Use it on the gang on Cejl, search them and get the wallet and the briefcase back, with everything in it.
@@ -359,7 +361,7 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 - **Napoleon's house**, the first contact, as soon as Marinel has read the letter.
 - **The Street** with the phone booth, the directory, the shop, the pawnshop window and the newsstand.
 - **The station.**
-- **Video-Boss**, the video rental, which rents nothing in Act 1.
+- **Video-Boss**, the video rental, which is still closed in Act 1. The place is not greyed out on the map, as it opens in Act 2.
 
 ## Optional flavor
 

@@ -51,9 +51,7 @@ const view = camera([160, 46], 72, 260),
 	popcorn = { left: -130, right: -112, high: 42, far: backZ, near: 236 };
 
 //before Act 2 Marinel has no film to rent and nobody to rent it for
-const notNow = 'videoBoss.notNowMacrosporeDoesntPay'; //Not now. Macrospore doesn't pay me to watch films.
-
-//inside Video-Boss: the film for Fuk is rented here, once Bob has named Fuk
+//inside Video-Boss: the film for Fuk is rented here; it is closed until Bob has named Fuk
 export default {
 	name: 'rooms.videoBoss',
 	music: 'indoors',
@@ -97,7 +95,7 @@ export default {
 			...area(onShelf, shelf.left, shelf.left + shelfWide, 0, shelfHigh + 11),
 			walkTo: at(shelf.left + shelfWide / 2, 231, 'N'),
 			look: g => g.say(shelf.look),
-			interact: shelf.id === 'cyberpunk' ? rentFilm : g => g.say(g.flag('knowsFuk') ? 'videoBoss.notThisOneFuk' : notNow) //Not this one. Fuk is a cyberpunk man.
+			interact: shelf.id === 'cyberpunk' ? rentFilm : g => g.say('videoBoss.notThisOneFuk') //Not this one. Fuk is a cyberpunk man.
 		})),
 		{
 			id: 'counter',
@@ -133,11 +131,6 @@ export default {
 
 //Marinel rents the film for Fuk with the money from the wallet
 async function rentFilm(g) {
-	if (!g.flag('knowsFuk')) {
-		await g.say(notNow);
-		return;
-	}
-
 	if (g.flag('rentedFilm')) {
 		await g.say('videoBoss.oneFilmIsEnoughFuk'); //One film is enough. Fuk has all of them anyway, probably.
 		return;

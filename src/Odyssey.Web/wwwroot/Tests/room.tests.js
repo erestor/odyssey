@@ -19,6 +19,13 @@ describe('Room', () => {
 		expect(object.baselineNow({ time: 170 })).toBe(170);
 	});
 
+	it('isDone follows the state and is false for an object without it', () => {
+		const [island, sea] = new Room('chart', { objects: [{ id: 'island', done: g => g.flag('dug') }, { id: 'sea' }] }).objects;
+		expect(island.isDone(api)).toBeFalse();
+		expect(island.isDone({ ...api, flag: () => true })).toBeTrue();
+		expect(sea.isDone(api)).toBeFalse();
+	});
+
 	it('scaleAt interpolates between top and bottom', () => {
 		expect(room.scaleAt(150)).toBe(0.75);
 	});

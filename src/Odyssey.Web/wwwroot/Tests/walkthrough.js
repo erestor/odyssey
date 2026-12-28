@@ -110,6 +110,11 @@ export class Walkthrough {
 		return !!this._target(id);
 	}
 
+	//whether a place on the current map is greyed out
+	isDone(id) {
+		return this.room.objects.find(object => object.id === id).isDone(this.api);
+	}
+
 	has(item) {
 		return this.state.inventory.includes(item);
 	}
@@ -161,6 +166,7 @@ export class Walkthrough {
 		this.state.visited[id] = true;
 		this.state.room = id;
 		this.room = room;
+		room.definition.beforeEnter?.(this.api, { from });
 		await room.definition.onEnter?.(this.api, { firstVisit, entry: entryName, from });
 	}
 

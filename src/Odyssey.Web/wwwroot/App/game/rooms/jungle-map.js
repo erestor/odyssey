@@ -19,7 +19,8 @@ const ink = '#4a3018',
 	];
 
 //the jungle map, a Tolkienesque forest: the town, the river and the airfield from the start,
-//the village and the research station once the vegetable seller tells, the terrorist camp after following the fisherman
+//the village and the research station once the vegetable seller tells, the terrorist camp after following the fisherman.
+//the airfield and the camp are never done: the camp is the last stop, and the way home leads from both
 const jungleMap = {
 	name: 'rooms.jungleMap',
 	music: 'jungle',
@@ -39,15 +40,17 @@ const jungleMap = {
 		},
 		place('airfield', 'jungleMap.airfield', ['Aeródromo'], [17, 146, 54, 34], 'jungleMap.airfieldAndPlaneHome', //The airfield, and the plane home.
 			{ room: 'brazilAirfield', entry: 'map' }, paintAirfield),
-		place('market', 'jungleMap.town', ['Cidade'], [60, 88, 38, 36], 'jungleMap.townWithMarket', { room: 'market', entry: 'map' }, paintTown), //The town with the market.
+		place('market', 'jungleMap.town', ['Cidade'], [60, 88, 38, 36], 'jungleMap.townWithMarket', { room: 'market', entry: 'map' }, paintTown, //The town with the market.
+			knowsVillage),
 		place('river', 'jungleMap.river', ['Rio'], [204, 134, 42, 36], 'jungleMap.riverVillagersAreAfraid', //The river. The villagers are afraid of it.
-			{ room: 'river', entry: 'map' }, paintRiver),
+			{ room: 'river', entry: 'map' }, paintRiver,
+			g => knowsCamp(g) && g.flag('caughtFish') && g.flag('caughtMagazine')),
 		place('village', 'jungleMap.village', ['Aldeia'], [122, 54, 42, 34], 'jungleMap.villageUpRiver', //The village, up the river.
-			{ room: 'village', entry: 'map' }, paintVillage, knowsVillage),
+			{ room: 'village', entry: 'map' }, paintVillage, g => g.flag('redFire'), knowsVillage),
 		place('station', 'jungleMap.researchStation', ['Posto', 'de pesquisa'], [223, 80, 68, 44], 'jungleMap.researchStationPastVillage', //The research station, past the village.
-			{ room: 'station', entry: 'map' }, paintStation, knowsVillage),
+			{ room: 'station', entry: 'map' }, paintStation, g => g.has('launcher') || g.has('loadedLauncher'), knowsVillage),
 		place('camp', 'jungleMap.terroristCamp', ['Acampamento', 'terrorista'], [236, 32, 68, 44], 'jungleMap.terroristCampWhereFishermanWent', //The terrorist camp, where the fisherman went.
-			{ room: 'camp', entry: 'map' }, paintCamp, knowsCamp),
+			{ room: 'camp', entry: 'map' }, paintCamp, undefined, knowsCamp),
 		{
 			id: 'life',
 			baseline: 199,
@@ -58,8 +61,8 @@ const jungleMap = {
 
 export default jungleMap;
 
-//a small picture with the name under it, in the language of the country
-function place(id, name, sign, [x, y, width, height], look, exit, paint, visible) {
+//a small picture with the name under it, in the language of the country; done tells when Marinel needs nothing more there
+function place(id, name, sign, [x, y, width, height], look, exit, paint, done, visible) {
 	return {
 		id,
 		name,
@@ -75,6 +78,7 @@ function place(id, name, sign, [x, y, width, height], look, exit, paint, visible
 			for (const [index, line] of sign.entries())
 				lettering(context, line, Math.round((width - line.length * 6) / 2), height - (sign.length - index) * 9, '#7c2018');
 		},
+		done,
 		visible,
 		look: g => g.say(look),
 		exit

@@ -1,4 +1,5 @@
 import { createSurface } from './canvas.js';
+import { grey } from './paint.js';
 
 //loads pictures for the current render profile; a picture is an image source together with its size in logical pixels,
 //so a 640x400 '@2x' background and a 320x200 one are both drawn as 320x200
@@ -31,6 +32,14 @@ export class Assets {
 		const { canvas, context } = createSurface(width, height, this.renderScale);
 		painter(context, width, height);
 		return { source: canvas, width, height };
+	}
+
+	//the same picture greyed out
+	greyed({ source, width, height }) {
+		return this.paint(width, height, context => {
+			context.drawImage(source, 0, 0, width, height);
+			grey(context);
+		});
 	}
 
 	image(path) {

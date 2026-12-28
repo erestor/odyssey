@@ -222,6 +222,7 @@ export class Game {
 			this.sounds.play(entry.sound);
 			player.restore({ room: room.isMap ? null : id, x: entry.x, y: entry.y, dir: entry.dir ?? 'S', sitting: entry.sitting });
 			this.state.visited[id] = true;
+			room.definition.beforeEnter?.(this.api, { from });
 			this._showRoom(room);
 			await this._fadeTo(0);
 			this._roomShown = this.time;

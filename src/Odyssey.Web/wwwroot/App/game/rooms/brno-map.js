@@ -3,6 +3,7 @@ import {
 	destination, lengthOf, paintCase, paintCity, paintFrame, paintGabled, paintHere, paintLabels, paintLegend, paintLines, paintShop,
 	paintSolid, paintStation, paintTree, paintWindows, plotOf, pointAt, ringRoad
 } from '../maps.js';
+import invexMap from './invex-map.js';
 
 const inAct1 = g => !g.flag('act2'),
 	knowsRuska = g => g.flag('tired') || g.state.dialogs.napoleon?.chosen.includes('others'); //Napoleon has named Ted Johnson
@@ -61,6 +62,7 @@ const ink = '#2a2418';
 //the map of Brno, by docs/ACT1.md and docs/SCREENS.md: the station, the Street, Invex, the school and Video-Boss are open from the start,
 //Napoleon's house once the letter is read, and the other places once the story names them.
 //Act 2 keeps only the station, Invex, the school and Video-Boss.
+//a place is done only once the story needs nothing more from it in the act; the station and the Street are needed until the end of Act 1.
 const map = {
 	name: 'rooms.brnoMap',
 	music: 'brno',
@@ -94,6 +96,7 @@ const map = {
 			y: 66,
 			visible: g => inAct1(g) && g.flag('readLetter'),
 			look: 'brnoMap.addressFromBackOfNapoleons', //The address from the back of Napoleon's letter.
+			done: g => g.flag('tired'),
 			exit: { room: 'napoleonHouse', entry: 'street' }
 		}),
 		place({
@@ -115,6 +118,7 @@ const map = {
 			y: 103,
 			picture: paintPavilion,
 			look: 'brnoMap.invexComputerFairAtBrno', //Invex, the computer fair at the Brno exhibition centre.
+			done: g => invexMap.objects.every(object => !object.done || object.done(g)),
 			exit: { room: 'invexMap' }
 		}),
 		place({
@@ -125,6 +129,7 @@ const map = {
 			y: 36,
 			picture: paintSchool,
 			look: 'brnoMap.slovanskeNamestiWithGrammarSchool', //Slovanské náměstí, with the grammar school and a park.
+			done: g => g.flag(inAct1(g) ? 'leftNote' : 'madeBattery'), //the leaf for the Pirate, and the lesson on the battery
 			exit: { room: 'square', entry: 'map' }
 		}),
 		place({
@@ -135,6 +140,7 @@ const map = {
 			y: 68,
 			picture: context => paintShop(context, '#c03030'),
 			look: 'brnoMap.videoBossVideoRental', //The Video-Boss video rental, in the centre of Brno.
+			done: g => g.flag('rentedFilm'), //closed until there is something to rent
 			exit: { room: 'videoBossOutside', entry: 'map' }
 		}),
 		place({
@@ -146,6 +152,7 @@ const map = {
 			picture: paintStreet,
 			visible: g => inAct1(g) && knowsRuska(g),
 			look: 'brnoMap.ruskaWhereTedJohnsonWalks', //Ruská, where Ted Johnson walks around all day.
+			done: g => g.flag('tedComing'),
 			interact: goToRuska
 		}),
 		place({
@@ -157,6 +164,7 @@ const map = {
 			picture: paintBlock,
 			visible: g => inAct1(g) && g.flag('tedComing'),
 			look: 'brnoMap.blockOfFlatsWhereSilver', //The block of flats where Silver lives.
+			done: g => g.flag('knowsDolphine'),
 			exit: { room: 'silverBlock', entry: 'map' }
 		}),
 		place({
@@ -168,6 +176,7 @@ const map = {
 			picture: paintShack,
 			visible: g => inAct1(g) && g.flag('knowsDolphine'),
 			look: 'brnoMap.dolphinesShackBigShotLives', //Dolphine's shack. The big shot lives modestly.
+			done: g => g.flag('knowsLudwig'),
 			exit: { room: 'dolphineHouse', entry: 'map' }
 		}),
 		place({
@@ -179,6 +188,7 @@ const map = {
 			picture: paintStreet,
 			visible: g => inAct1(g) && g.flag('knowsLudwig'),
 			look: 'brnoMap.cejlOnWayToMartin', //Cejl, on the way to Martin Ludwig. Lovely neighbourhood, I hear.
+			done: g => g.flag('gassedGang') && g.flag('dundyFree'), //Ludwig pays for reviews as long as there are flights to Brazil
 			exit: { room: 'cejl', entry: 'map' }
 		}),
 		place({
@@ -190,6 +200,7 @@ const map = {
 			picture: paintVilla,
 			visible: g => inAct1(g) && g.flag('knowsHaquel'),
 			look: 'brnoMap.villaOfHaquelPTickwa', //The villa of Haquel P. Tickwa, from the phone directory.
+			done: g => g.flag('readNote'),
 			exit: { room: 'haquelVilla', entry: 'map' }
 		}),
 		place({
@@ -200,6 +211,7 @@ const map = {
 			y: 10,
 			visible: g => inAct1(g) && g.flag('knowsCharvatska'),
 			look: 'brnoMap.houseOnCharvatskaThatShadow', //The house on Charvatská that Shadow named.
+			done: g => g.flag('visitedCharvatska'),
 			exit: { room: 'charvatska', entry: 'map' }
 		})
 	]

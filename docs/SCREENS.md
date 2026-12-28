@@ -11,7 +11,8 @@ The screen list of `screens.txt` matched to the story. Quests are in [ACT1.md](A
 - **Houses** become available when Marinel has their address, in both acts.
 - The station is a destination on the Prague and Brno maps, not a screen. The same goes for the bus to the airport.
 - **The train** between the two cities is a short cutscene: a red line creeps along the railway on an old map of the country while a train
-  rolls over the bottom of it. A click hurries it up.
+  rolls over the bottom of it. A click hurries it up. About every third train is late and stops on the way: a cow, a red signal, an engine taken
+  away in Kolín. Never two in a row, and no reason comes again until all of them have been there.
 
 ## Prologue
 
@@ -75,6 +76,8 @@ In the cellar of the house, down the stairs from the cellar door.
 ### Map of Prague
 Places appear as they become known, sharp on a typical view of Prague, blurred as if seen through glass, by the metro lines in [ACT2.md](ACT2.md).
 In Act 1 only the house, the station and, after Haquel pays the trip, the airport. The public places listed in ACT2 appear at the start of Act 2.
+On this map, and on those of Brno, Invex and the jungle, a place where nothing more is needed in the act is greyed out, but it can still be visited.
+The stations, the house, the Street, Mr. Olda's building, the airfield and the terrorist camp never are.
 
 ## Prague airport (both acts)
 
@@ -165,7 +168,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 
 ### A: Silicon Graphics stand
 - **People:** saleswoman.
-- **Objects:** chair, supercomputer, disk drive, a demonstration stand on the other side (a magnet, never named). The render does not fit on the house floppy disk: "Not enough room. Somebody
+- **Objects:** chair, supercomputer, disk drive, a demonstration stand on the other side with a steel drum on it (a magnet, never named, but paper clips hold on to it). The render does not fit on the house floppy disk: "Not enough room. Somebody
   kept a lot of holiday reports."
 - **Get:** disk with the render, corrupted by the magnet on the way out.
 - **Scenery:** the showcase render on the monitor.
@@ -177,7 +180,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **Get:** deed of gift.
 
 ### Cejl
-- **People:** street gang, later the Black Sheriffs. The gang attacks only the first time, then only eyes Marinel.
+- **People:** street gang, later the Black Sheriffs. The gang attacks only the first time and walks away with the briefcase. Once Marinel returns, it is back and only eyes him.
 - **Objects:** water pistol (after the mugging).
 - **Scenery:** the Radost theatre, a well-known stage on Cejl. It must be recognisable in the picture.
 - **Get:** wallet and briefcase back with everything in it, after the tear gas and a search.
@@ -231,8 +234,8 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
   the player to Slovanské náměstí.
 
 ### Street
-- **People:** newsagent, pawnbroker in a window, passers-by.
-- **Objects:** shop, pawnshop window (tear gas on credit for the pawned water pistol, badge), newsstand (newspaper), phone booth, phone directory.
+- **People:** newsagent, pawnbroker behind bars with an opening to talk and deal through, passers-by.
+- **Objects:** shop, pawnshop window (tear gas on credit once the player gives the water pistol as a pledge, badge), newsstand (newspaper), phone booth, phone directory.
 - **Get:** tear gas, police badge, newspaper.
 - **Directory:** gives Haquel's address (after Kleinert's last word) and the numbers of the Pirate (the name is on his bell) and of the Software Police.
 - **Exits:** shop, Shadow's and the Pirate's houses, Brno map.
@@ -406,7 +409,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
   Seven Keys, 1,490 Kč), simulators (Zephyr 3.0, 1,690 Kč) and sequels (Space Courier 2, 1,290 Kč). The wallet is for pizza and films only.
 
 ### Video-Boss, outside (Brno)
-- **Objects:** entrance. On the map of Brno in both acts; the film is rented only in Act 2.
+- **Objects:** entrance. On the map of Brno in both acts; closed, with the neon off, until Bob names Fuk in Act 2.
 
 ### Video-Boss rental
 - **People:** shop assistant, who looks like Big Boss, the frontman of Root: shaved head, long dark beard, all in black.

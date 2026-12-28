@@ -4,7 +4,7 @@ import { board, buyTicket } from './rooms/airport.js';
 import { drinks, drunk, payBill } from './rooms/bar.js';
 import { giveInvitation } from './rooms/bob-inside.js';
 import { cutFree, takeApart, talkToDundy } from './rooms/camp.js';
-import { gasGang } from './rooms/cejl.js';
+import { brawlPoses, gasGang, raisesTruncheon, smokerCostume, swingsTruncheon, tosserCostume } from './rooms/cejl.js';
 import { giveCassette, giveFilm, rebuildReceiver } from './rooms/fuk-inside.js';
 import * as poses from './poses.js';
 import {
@@ -16,7 +16,7 @@ import { takePepsi } from './rooms/basketball-court.js';
 import { serve } from './rooms/vlada-hall.js';
 import { advise, openBriefcase } from './rooms/olda-office.js';
 import { sendAway } from './rooms/chemistry.js';
-import { showReceipt, talkToKleinert } from './rooms/informatics.js';
+import { ambulanceCostume, ambulanceMateCostume, dyingPoses, showReceipt, talkToKleinert } from './rooms/informatics.js';
 import { claimPrize } from './rooms/invex-escom.js';
 import { buyDisks } from './rooms/invex-vr.js';
 import { irenaCostume } from './irena.js';
@@ -44,6 +44,18 @@ const peterLeeLines = [
 	'actors.masterIsAlmostAlmostReady', //The master is almost... almost ready to speak.
 	'actors.almostOneMoreBottle' //Almost. One more. The bottle at the end of the shelf.
 ];
+
+const gangFriend = {
+	name: 'cejl.friends',
+	room: 'cejl',
+	dir: 'W',
+	walkTo: { x: 156, y: 178, dir: 'E' },
+	look: g => g.actor('gang').definition.look(g),
+	interact: g => g.actor('gang').definition.interact(g),
+	useItem: {
+		tearGas: gasGang
+	}
+};
 
 export default {
 	//Marinel, the Macrospore agent
@@ -346,7 +358,8 @@ export default {
 		dir: 'W',
 		costume: {
 			colors: { shirt: '#3a3a3a', shirtShade: '#2a2a2a', pants: '#2a2a4a', hair: '#1a1a1a', inner: '#8a2020', trim: '#e0e0e0' },
-			style: { build: 'large', top: 'open', hair: 'tousled' }
+			style: { build: 'large', top: 'open', hair: 'tousled' },
+			poses: brawlPoses
 		},
 		look: g => g.say(g.flag('gassedGang') ? 'gang.gangStillWeepingNobodyHas' : //The gang, still weeping. Nobody has ever been this sorry.
 			'gang.gangTheyJustEyeMe'), //The gang. They just eye me now. Nothing left worth taking.
@@ -354,6 +367,21 @@ export default {
 		useItem: {
 			tearGas: gasGang
 		}
+	},
+	//the rest of the gang, who lean at the lamp and leave the talking to their boss
+	gangSmoker: {
+		...gangFriend,
+		x: 200,
+		y: 167,
+		work: g => g.flag('gassedGang') ? 'cries' : 'smokes',
+		costume: smokerCostume
+	},
+	gangTosser: {
+		...gangFriend,
+		x: 216,
+		y: 169,
+		work: g => g.flag('gassedGang') ? 'cries' : 'tosses',
+		costume: tosserCostume
 	},
 	sheriff: {
 		name: 'actors.sheriff',
@@ -365,7 +393,8 @@ export default {
 		visible: false,
 		costume: {
 			colors: { shirt: '#101010', shirtShade: '#080808', pants: '#101010', hair: '#3a2a1a', inner: '#383838' },
-			style: { top: 'jacket', moustache: true }
+			style: { top: 'jacket', moustache: true },
+			poses: { windsUp: raisesTruncheon, punches: swingsTruncheon }
 		}
 	},
 	ludwig: {
@@ -406,7 +435,8 @@ export default {
 		dir: 'W',
 		costume: {
 			colors: { shirt: '#4a6a4a', shirtShade: '#3a5a3a', pants: '#3a3a3a', hair: '#5a3a1a' },
-			style: { top: 'sweater' }
+			style: { top: 'sweater' },
+			poses: { ...dyingPoses, stunned: poses.stunned }
 		},
 		look: g => g.say(g.flag('knowsKleinert') ? 'kleinert.janKleinertHeKnowsEveryones' : 'kleinert.manTalkingToTeacherTalking'), //Jan Kleinert. He knows everyone's secrets, says Ludwig. | A man talking to the teacher. Talking and talking.
 		interact: talkToKleinert,
@@ -432,6 +462,19 @@ export default {
 			else
 				await g.say('urbanek', 'urbanek.oneMomentYoungManKleinert'); //One moment, young man. Kleinert is wrong about something.
 		}
+	},
+	//the two who carry Kleinert out
+	ambulanceMan: {
+		room: 'informatics',
+		dir: 'E',
+		visible: false,
+		costume: ambulanceCostume
+	},
+	ambulanceMate: {
+		room: 'informatics',
+		dir: 'E',
+		visible: false,
+		costume: ambulanceMateCostume
 	},
 	jarosova: {
 		name: 'actors.jarosova',
@@ -767,7 +810,8 @@ export default {
 		x: 104,
 		y: 149,
 		dir: 'S',
-		walkTo: { x: 104, y: 163, dir: 'N' },
+		//by the till, so that Marinel does not stand in front of her
+		walkTo: { x: 136, y: 163, dir: 'W' },
 		work: 'labelling',
 		costume: {
 			colors: { shirt: '#d05050', shirtShade: '#b03838', pants: '#3a3a4a', hair: '#e0b060' },
@@ -776,7 +820,11 @@ export default {
 			hat: shopGear
 		},
 		look: g => g.say('shopAssistant.shopAssistantSheSellsEverything'), //The shop assistant. She sells everything, and approves of nothing.
-		interact: buyMask,
+		interact: async g => {
+			faceMarinel(g, 'shopAssistant');
+			await g.say('shopAssistant', 'shopAssistant.nextPlease'); //Next, please!
+			await g.dialog('shopAssistant');
+		},
 		useItem: {
 			cash: buyMask
 		}
@@ -1118,11 +1166,7 @@ export default {
 			hat: metalGear
 		},
 		look: g => g.say('videoClerk.clerkOfVideoBossShaved'), //The clerk of Video-Boss. A shaved head, a long beard and black from head to toe. He looks like he fronts a band.
-		interact: async g => {
-			await g.say('videoClerk', 'videoClerk.sciFiCyberpunkHorrorAction'); //Sci-fi, cyberpunk, horror, action. Pick a shelf.
-			if (!g.flag('act2'))
-				await g.say('videoClerk.justLooking'); //Just looking.
-		}
+		interact: g => g.say('videoClerk', 'videoClerk.sciFiCyberpunkHorrorAction') //Sci-fi, cyberpunk, horror, action. Pick a shelf.
 	},
 	fuk: {
 		name: 'actors.fuk',

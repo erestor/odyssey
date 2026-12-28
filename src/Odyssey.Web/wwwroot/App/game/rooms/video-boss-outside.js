@@ -10,7 +10,8 @@ const front = plane(40, streetFloor, 126, 280, 146, 90),
 		{ speed: 0.045, period: 41000, offset: 30000, dir: -1, coat: '#8c4c3c', hair: '#c8a050', basket: '#d8c040' }
 	],
 	films = ['#4868c8', '#e8a030', '#f0f0e0', '#c83828', '#38a878'],
-	posters = [0.66, 0.745, 0.83];
+	posters = [0.66, 0.745, 0.83],
+	isOpen = g => g.flag('knowsFuk'); //there is nothing to rent before Bob names Fuk
 
 
 //the street in front of the Video-Boss rental in the centre of Brno
@@ -56,8 +57,17 @@ export default {
 			name: 'videoBossOutside.door',
 			...area(front, 0.43, 0.57, 0, 0.54),
 			walkTo: { x: 160, y: 172, dir: 'N' },
-			look: g => g.say('videoBossOutside.doorOfRentalRewindBefore'), //The door of the rental. "Rewind before returning."
-			exit: { room: 'videoBoss', entry: 'door' }
+			draw: (context, time, g) => isOpen(g) || paintNote(context),
+			look: g => g.say(isOpen(g) ? 'videoBossOutside.doorOfRentalRewindBefore' : 'videoBossOutside.backInMinutePaperHas'), //The door of the rental. "Rewind before returning." | "Back in a minute." The paper has gone yellow.
+			interact: async g => {
+				if (isOpen(g)) {
+					await g.goTo('videoBoss', 'door');
+					return;
+				}
+
+				g.sound('locked');
+				await g.say('videoBossOutside.lockedJustAsWellMacrospore'); //Locked. Just as well. Macrospore doesn't pay me to watch films.
+			}
 		}
 	]
 };
@@ -202,6 +212,14 @@ function paintDoor(context) {
 	polygon(context, [147, 154, 177, 153, 179, 157, 145, 158], '#84382c');
 }
 
+//while the rental is closed: no light behind the glass of the door, and a yellowed note on it
+function paintNote(context) {
+	on(context, 0.455, 0.545, 0.2, 0.5, fade('#0a0c1c', 0.5));
+	on(context, 0.465, 0.535, 0.36, 0.46, '#e8d898');
+	for (const up of [0.385, 0.415])
+		on(context, 0.475, 0.525, up, up + 0.012, '#5c4c30');
+}
+
 //cobbles and a kerb, a lamp, a tree in its grate, a tram stop, the rack of bargain cassettes and a bicycle
 function paintStreet(context, width, height) {
 	const random = seeded(11);
@@ -260,8 +278,9 @@ function paintStreet(context, width, height) {
 	rect(context, 230, 130, 5, 1, '#18181c');
 }
 
-//the film on the television and its light on the pavement, the neon over the door, which drops a letter now and then, and the turning reel
-function paintLife(context, time) {
+//the film on the television and its light on the pavement, the neon over the door, which drops a letter now and then and is off
+//while the rental is closed, and the turning reel
+function paintLife(context, time, g) {
 	const film = films[Math.floor(time / 1400) % films.length],
 		out = time % 9000 < 700 && Math.floor(time / 60) % 2 ? Math.floor(time / 9000) % 4 : -1;
 
@@ -270,7 +289,7 @@ function paintLife(context, time) {
 	on(context, 0.175, 0.255, 0.27 + time / 2000 % 1 * 0.19, 0.28 + time / 2000 % 1 * 0.19, '#ffffff30');
 	polygon(context, [...front(0.12), ...front(0.32), front(0.32)[0] + 8, 158, front(0.12)[0] - 6, 159], fade(film, 0.16));
 	for (const [index, letter] of [...'OPEN'].entries())
-		lettering(context, letter, 148 + index * 6, 69, index === out ? '#5c2444' : '#ff58b4', 0.054);
+		lettering(context, letter, 148 + index * 6, 69, index === out || !isOpen(g) ? '#5c2444' : '#ff58b4', 0.054);
 
 	ellipse(context, 153, 58, 7, 7, '#f0d040');
 	for (let hole = 0; hole < 3; hole++) {

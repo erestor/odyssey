@@ -1,5 +1,5 @@
 import { createSurface } from '../App/engine/canvas.js';
-import { blend, finish, ramp } from '../App/engine/paint.js';
+import { blend, finish, grey, ramp } from '../App/engine/paint.js';
 
 describe('paint', () => {
 	const colorsOf = context => {
@@ -47,6 +47,14 @@ describe('paint', () => {
 		blend(context, 0, 0, 64, 64, ['#000000', '#ff4080', '#40ff80', '#ffffff'], 64);
 		finish(context, 64, 64, { colors: 16 });
 		expect(colorsOf(context).size).toBeLessThanOrEqual(16);
+	});
+
+	it('grey takes the color out and leaves empty places empty', () => {
+		const { context } = createSurface(2, 1, 1);
+		blend(context, 0, 0, 1, 1, ['#ff0000', '#ff0000'], 2);
+		grey(context);
+		const [red, green, blue, alpha, , , , empty] = context.getImageData(0, 0, 2, 1).data;
+		expect([green, blue, alpha, empty]).toEqual([red, red, 255, 0]);
 	});
 
 	it('finish at a higher render scale darkens the same logical pixels', () => {

@@ -21,6 +21,11 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('newsstand');
 			expect(w.said).toEqual(['pirate.noMoneyGangHas']);
 			await w.interact('pawnshop');
+			expect(w.said).toContain('pirate.creditNeedsPledge');
+			expect(w.has('tearGas')).toBeFalse();
+			expect(w.has('waterPistol')).toBeTrue();
+			await w.use('waterPistol', 'pawnshop');
+			expect(w.said).not.toContain('pirate.creditNeedsPledge');
 			expect(w.has('tearGas')).toBeTrue();
 			expect(w.has('waterPistol')).toBeFalse();
 			await w.interact('pawnshop');
@@ -45,6 +50,8 @@ describe('Act 1 walkthrough', () => {
 			expect(w.has('waterPistol')).toBeTrue();
 			await w.interact('pawnshop');
 			expect(w.said).toEqual(['pirate.pawnbrokerTapsSignBuy']);
+			await w.use('waterPistol', 'pawnshop');
+			expect(w.has('waterPistol')).toBeTrue();
 
 			await w.interact('map');
 			await w.interact('school');

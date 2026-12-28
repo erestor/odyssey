@@ -22,6 +22,7 @@ import quarrel from './dialogs/quarrel.js';
 import receptionist from './dialogs/receptionist.js';
 import saleswoman from './dialogs/saleswoman.js';
 import shadow from './dialogs/shadow.js';
+import shopAssistant from './dialogs/shop-assistant.js';
 import taxi from './dialogs/taxi.js';
 import uvula from './dialogs/uvula.js';
 import vlada from './dialogs/vlada.js';
@@ -156,6 +157,7 @@ export default {
 		haquel,
 		fisherman,
 		shadow,
+		shopAssistant,
 		pirate,
 		keeper,
 		irena,

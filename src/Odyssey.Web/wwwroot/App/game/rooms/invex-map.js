@@ -1,6 +1,6 @@
 import { blend, ellipse, fade, finish, glow, paintDots, polygon, rect, seeded, speckle, track } from '../../engine/paint.js';
 import { paintLegend, pointAt } from '../maps.js';
-import { lettering, oval, paintShaded, paintShadows } from '../view.js';
+import { lettering, oval, paintInFront, paintShaded, paintShadows } from '../view.js';
 
 //the lamp over the map shines from the upper left; the shadows on the paper are of this ink
 const ink = '#2a2418';
@@ -27,6 +27,12 @@ const routes = [
 	flags = [[20, 92], [40, 92], [88, 92], [108, 92], [164, 94], [222, 94], [246, 94], [302, 94], [250, 158], [306, 158]],
 	signs = [{ color: '#c02020' }, { color: '#3060c0' }, { color: '#2a9a3a' }];
 
+//the pavilions with their signs in the background, which are greyed out once Marinel needs nothing more there
+const sigma = [oval(64, 55, 37, 30, 24), oval(64, 56, 47, 16, 24), [18, 56, 111, 56, 111, 69, 18, 69], oval(64, 68, 47, 17, 24), [60, 23, 69, 23, 69, 27, 60, 27],
+		oval(64, 18, 9, 9)],
+	pavilionA = [arch(191, 89, 24, 49), [191, 40, 271, 24, 285, 40, 295, 72, 210, 89, 191, 89], oval(191, 33, 9, 9)],
+	pavilionB = [[151, 141, 155, 124, 160, 126, 240, 124, 240, 164, 151, 164], oval(162, 121, 9, 9)];
+
 //the map of Invex: pavilions Sigma, A and B. Entrance is free for "the press".
 export default {
 	name: 'rooms.invexMap',
@@ -43,10 +49,12 @@ export default {
 			baseline: 1000,
 			draw: paintLife
 		},
-		pavilion('sigma', 'invexMap.pavilionSigma', 'invexMap.whatIsInSigma', [18, 20, 92, 68], 'invexMap.scoreMagazineStandAndExhibition', //The Score magazine stand and an exhibition on the history of computers.
-			{ room: 'invexScore', entry: 'map' }),
-		pavilion('a', 'invexMap.pavilion', 'invexMap.whatIsInA', [168, 20, 126, 70], 'invexMap.virtualRealityAndSiliconGraphics', { room: 'invexVr', entry: 'map' }), //Virtual reality and Silicon Graphics.
-		pavilion('b', 'invexMap.pavilionB', 'invexMap.whatIsInB', [150, 120, 92, 46], 'invexMap.escomWithPrizeDraw', { room: 'invexEscom', entry: 'map' }), //ESCOM, with a prize draw.
+		...pavilion('sigma', 'invexMap.pavilionSigma', 'invexMap.whatIsInSigma', [18, 20, 92, 68], 'invexMap.scoreMagazineStandAndExhibition', //The Score magazine stand and an exhibition on the history of computers.
+			{ room: 'invexScore', entry: 'map' }, sigma, g => g.flag('knowsIrena')),
+		...pavilion('a', 'invexMap.pavilion', 'invexMap.whatIsInA', [168, 20, 126, 70], 'invexMap.virtualRealityAndSiliconGraphics', //Virtual reality and Silicon Graphics.
+			{ room: 'invexVr', entry: 'map' }, pavilionA, g => g.flag('copiedRender')),
+		...pavilion('b', 'invexMap.pavilionB', 'invexMap.whatIsInB', [150, 120, 92, 46], 'invexMap.escomWithPrizeDraw', //ESCOM, with a prize draw.
+			{ room: 'invexEscom', entry: 'map' }, pavilionB, g => g.flag('wonComputer')),
 		{
 			id: 'brno',
 			name: 'invexMap.brno',
@@ -59,19 +67,32 @@ export default {
 	]
 };
 
-//a pavilion takes up a rectangle of the map: left, top, width, height
-function pavilion(id, name, label, [x, y, width, height], description, exit) {
-	return {
-		id,
-		name,
-		label,
-		x,
-		y,
-		width,
-		height,
-		look: g => g.say(description),
-		exit
-	};
+//A pavilion takes up a rectangle of the map: left, top, width, height. Its picture is cut out of the background by the shapes, which
+//takes the whole map, so it is an object of its own.
+function pavilion(id, name, label, [x, y, width, height], description, exit, shapes, done) {
+	return [
+		{
+			id,
+			name,
+			label,
+			x,
+			y,
+			width,
+			height,
+			done,
+			look: g => g.say(description),
+			exit
+		},
+		{
+			id: `${id}Picture`,
+			x: 0,
+			y: 0,
+			width: 320,
+			height: 200,
+			done,
+			picture: (context, wide, tall) => paintInFront(context, wide, tall, shapes, paintBackground)
+		}
+	];
 }
 
 //The grounds drawn on paper under a lamp at the upper left: the light falls off towards the lower right corner, and whatever

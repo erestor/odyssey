@@ -26,6 +26,8 @@ export class Room {
 		room.background = await assets.picture(definition.background, room.width, room.height);
 		await Promise.all(room.objects.map(async object => {
 			object.picture = await assets.picture(object.definition.picture, object.width, object.height);
+			if (object.picture && object.definition.done)
+				object.donePicture = assets.greyed(object.picture);
 		}));
 		return room;
 	}
@@ -81,6 +83,7 @@ export class RoomObject {
 		this.polygon = definition.polygon ? toPoints(definition.polygon) : null;
 		this.baseline = definition.baseline ?? -1;
 		this.picture = null;
+		this.donePicture = null; //shown instead once the player is done with the object
 	}
 
 	get interactive() {
@@ -99,6 +102,11 @@ export class RoomObject {
 		return !this.definition.visible || this.definition.visible(api);
 	}
 
+	//whether nothing more is to be done with the object; it still works as before
+	isDone(api) {
+		return !!this.definition.done?.(api);
+	}
+
 	//something that moves nearer and farther gives its baseline as a function
 	baselineNow(api) {
 		return typeof this.baseline === 'function' ? this.baseline(api) : this.baseline;
@@ -112,8 +120,9 @@ export class RoomObject {
 	}
 
 	draw(context, time, api) {
-		if (this.picture)
-			context.drawImage(this.picture.source, this.x, this.y, this.picture.width, this.picture.height);
+		const picture = this.donePicture && this.isDone(api) ? this.donePicture : this.picture;
+		if (picture)
+			context.drawImage(picture.source, this.x, this.y, picture.width, picture.height);
 
 		this.definition.draw?.(context, time, api);
 	}

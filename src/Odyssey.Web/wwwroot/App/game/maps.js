@@ -82,21 +82,23 @@ export function destination({ x, label, picture, look, ...rest }) {
 	};
 }
 
-//the labels of the places that show, each on a plate under its picture, in the language of the game
+//the labels of the places that show, each on a plate under its picture, in the language of the game; those of the places the player
+//is done with are greyed out like their pictures
 export function paintLabels(context, g, places) {
 	for (const place of places) {
 		if (!place.label || place.visible && !place.visible(g))
 			continue;
 
-		const text = g.translate(place.label),
+		const done = place.done?.(g),
+			text = g.translate(place.label),
 			wide = measureText(text) + 5,
 			x = place.x + Math.round((place.width - wide) / 2),
 			y = place.y + iconTall + 1;
 
 		rect(context, x + 1, y + 1, wide, plateTall, fade(ink, 0.45));
-		rect(context, x, y, wide, plateTall, '#f4ecd4');
-		rect(context, x, y + plateTall - 1, wide, 1, '#b8a880');
-		lettering(context, text, x + 3, y + 1, '#3a2a1c');
+		rect(context, x, y, wide, plateTall, done ? '#c0bcb0' : '#f4ecd4');
+		rect(context, x, y + plateTall - 1, wide, 1, done ? '#98948a' : '#b8a880');
+		lettering(context, text, x + 3, y + 1, done ? '#78746a' : '#3a2a1c');
 	}
 }
 

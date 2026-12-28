@@ -111,6 +111,17 @@ function crowd(people) {
 	});
 }
 
+//a train whistles and sets off: its wheels knock on so many joints of the rails, over a rumble of so many seconds
+function trainRuns(joints, length) {
+	return [
+		{ wave: 'square', pitch: 370, length: 0.7, attack: 0.08, gain: 0.13, hold: true, lowpass: 1500 },
+		{ wave: 'square', pitch: 466, length: 0.7, attack: 0.08, gain: 0.13, hold: true, lowpass: 1500 },
+		{ noise: 'lowpass', pitch: [500, 150], at: 0.8, length: 0.12, gain: 1.4, times: joints, every: 0.6 },
+		{ noise: 'lowpass', pitch: [450, 130], at: 0.95, length: 0.12, gain: 1.1, times: joints, every: 0.6 },
+		{ noise: 'lowpass', pitch: 220, at: 0.6, length, attack: 0.5, gain: 0.5, hold: true }
+	];
+}
+
 //breathing in through a loose throat: it flutters unevenly, faster and louder as the breath goes on, and sounds through the nose
 function rasp(at, length) {
 	const flutters = [];
@@ -712,12 +723,22 @@ export default {
 	train: {
 		gain: 0.6,
 		reverb: 0.15,
+		layers: trainRuns(10, 6.2)
+	},
+	//the same train when it has to stop on the way: only its first few seconds, and the brakes with a sigh of air at the end
+	trainLeaves: {
+		gain: 0.6,
+		reverb: 0.15,
+		layers: trainRuns(4, 2.4)
+	},
+	trainBrakes: {
+		gain: 0.4,
+		reverb: 0.3,
 		layers: [
-			{ wave: 'square', pitch: 370, length: 0.7, attack: 0.08, gain: 0.13, hold: true, lowpass: 1500 },
-			{ wave: 'square', pitch: 466, length: 0.7, attack: 0.08, gain: 0.13, hold: true, lowpass: 1500 },
-			{ noise: 'lowpass', pitch: [500, 150], at: 0.8, length: 0.12, gain: 1.4, times: 10, every: 0.6 },
-			{ noise: 'lowpass', pitch: [450, 130], at: 0.95, length: 0.12, gain: 1.1, times: 10, every: 0.6 },
-			{ noise: 'lowpass', pitch: 220, at: 0.6, length: 6.2, attack: 0.5, gain: 0.5, hold: true }
+			{ wave: 'sawtooth', pitch: [2150, 1900], length: 1.15, attack: 0.3, gain: 0.12, hold: true, tremolo: { rate: 23, depth: 0.5 } },
+			{ noise: 'bandpass', pitch: [2900, 2300], q: 8, length: 1.15, attack: 0.3, gain: 1.2, hold: true },
+			{ noise: 'lowpass', pitch: [300, 90], at: 1.12, length: 0.25, gain: 1.8 },
+			{ noise: 'highpass', pitch: 2600, at: 1.4, length: 0.8, attack: 0.03, gain: 0.35 }
 		]
 	},
 	takeOff: {

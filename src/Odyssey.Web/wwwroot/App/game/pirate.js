@@ -16,13 +16,8 @@ export async function pawnshop(g) {
 	}
 
 	if (!g.flag('pawned')) {
-		await g.say('pirate.tearGasPleaseOnCredit'); //The tear gas, please. On credit.
-		await g.say('pawnbroker', 'pirate.creditNeedsPledge'); //Credit needs a pledge.
-		await g.narrate('pirate.marinelHoldsWaterPistolUp'); //Marinel holds the water pistol up to the glass.
-		await g.say('pawnbroker', 'pirate.veryRealisticThatllDo'); //Very realistic. That'll do as a pledge.
-		g.take('waterPistol');
-		g.give('tearGas');
-		g.setFlag('pawned');
+		await askForCredit(g);
+		await g.say('pirate.pledgeWhatHaveIGot'); //A pledge. What have I got that anybody would want?
 		return;
 	}
 
@@ -40,6 +35,29 @@ export async function pawnshop(g) {
 	g.give('waterPistol');
 	await g.say('pirate.thatsWhatWorriesMe'); //That's what worries me.
 	g.setFlag('redeemed');
+}
+
+//the water pistol handed in through the opening in the bars; until Ludwig has given the receipt, and once it is back, it is no pledge
+export async function pawnPistol(g) {
+	if (!g.flag('gotReceipt') || g.flag('redeemed')) {
+		await pawnshop(g);
+		return;
+	}
+
+	if (!g.flag('askedForCredit'))
+		await askForCredit(g);
+
+	await g.narrate('pirate.marinelPassesWaterPistolThrough'); //Marinel passes the water pistol through the opening in the bars.
+	g.take('waterPistol');
+	await g.say('pawnbroker', 'pirate.veryRealisticThatllDo'); //Very realistic. That'll do as a pledge.
+	g.give('tearGas');
+	g.setFlag('pawned');
+}
+
+async function askForCredit(g) {
+	await g.say('pirate.tearGasPleaseOnCredit'); //The tear gas, please. On credit.
+	await g.say('pawnbroker', 'pirate.creditNeedsPledge'); //Credit needs a pledge.
+	g.setFlag('askedForCredit');
 }
 
 //the newsstand sells the daily, with the Pirate's own advert on the back; Marinel knows it for his once he has the Pirate's number

@@ -95,9 +95,10 @@ function paintWings(context, width) {
 	//the big window of the classroom on the left, with plants on its sill, and the ones above the canopy
 	paintWindow(context, 2, 30, 40, 74, 2);
 	for (const [x, color] of [[8, '#4c8444'], [17, '#5c944c'], [30, '#44783c']]) {
-		rect(context, x, 94, 5, 5, '#b86840');
-		ellipse(context, x + 2, 91, 4, 4, color);
-		rect(context, x, 90, 2, 2, fade('#f8e8a8', 0.35));
+		rect(context, x + 5, 100, 2, 4, fade(shadow, 0.25));
+		rect(context, x, 99, 5, 5, '#b86840');
+		ellipse(context, x + 2, 96, 4, 4, color);
+		rect(context, x, 95, 2, 2, fade('#f8e8a8', 0.35));
 	}
 
 	rect(context, 0, 104, 45, 3, '#f4eedc');

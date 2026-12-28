@@ -201,7 +201,21 @@ export function finish(context, width, height, { light, shade, tone = 0.25, vign
 	context.putImageData(image, 0, 0);
 }
 
-const vignetteStep = 0.06;
+//takes the colour out of what is painted and fades it towards a pale grey, for what the player is done with; empty places stay empty
+export function grey(context) {
+	const { canvas } = context,
+		image = context.getImageData(0, 0, canvas.width, canvas.height),
+		data = image.data;
+
+	for (let i = 0; i < data.length; i += 4) {
+		const brightness = data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11;
+		data[i] = data[i + 1] = data[i + 2] = toVga(brightness + (paleGrey - brightness) * 0.45);
+	}
+	context.putImageData(image, 0, 0);
+}
+
+const vignetteStep = 0.06,
+	paleGrey = 168;
 
 //leaves the pixels (rgba) with at most count colours: the set of colours is cut in two along the channel in which it differs most,
 //again and again, and each part becomes the average of its pixels

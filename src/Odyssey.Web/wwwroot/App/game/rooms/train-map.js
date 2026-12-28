@@ -1,5 +1,6 @@
 import { clamp, createSurface } from '../../engine/canvas.js';
 import { ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { nextIdleAction } from '../../engine/rules.js';
 import { measureText } from '../../engine/text.js';
 import { readLetter } from '../items.js';
 import { pointAt } from '../maps.js';
@@ -55,11 +56,97 @@ const strip = 142,
 	coaches = 4;
 
 const rideTime = 6000,
-	letterTime = 14000;
+	letterTime = 14000,
+	//a delayed train runs, brakes, stands and pulls out again
+	runTime = 2600,
+	brakeTime = 1200,
+	standTime = 2500,
+	restTime = 4000;
 
-//the leg of the journey under way: how far along the line it starts and ends (0-1), when it started and how long it takes.
+//how far a train that brakes or pulls out has got in a part of the time, both 0-1; at full speed it would get twice as far
+const braking = part => part * (2 - part),
+	pullingOut = part => part * part;
+
+//why a train is late: how far from Prague it stops (0-1), and what is said when it stops, what Marinel thinks of it, and when it goes on
+const delays = {
+	field: {
+		at: 0.54,
+		lines: [
+			'trainMap.trainStopsInMiddleOfField', //The train stops in the middle of a field.
+			'trainMap.nobodyGotOnNobodyGotOff', //Nobody got on. Nobody got off. Even the field didn't move.
+			'trainMap.fiftyMinutesLater' //Fifty minutes later...
+		]
+	},
+	engine: {
+		at: 0.266,
+		lines: [
+			'trainMap.kolinEngineIsTakenAway', //Kolín. The engine is taken away. Another one will come.
+			'trainMap.theyDidntSayWhen', //They didn't say when. I noticed that they didn't say when.
+			'trainMap.fortyMinutesLaterSameEngine' //Forty minutes later, the same engine comes back...
+		]
+	},
+	connection: {
+		at: 0.438,
+		lines: [
+			'trainMap.pardubiceTrainWaitsForConnection', //Pardubice. The train waits for a connection, which is late.
+			'trainMap.somewhereAnotherTrainIsWaiting', //And somewhere another train is waiting for us.
+			'trainMap.hourLaterConnectionArrives' //An hour later, the connection arrives. Nobody changes...
+		]
+	},
+	loudspeaker: {
+		at: 0.655,
+		lines: [
+			'trainMap.ceskaTrebovaLoudspeakerAnnounces', //Česká Třebová. The loudspeaker announces something important.
+			'trainMap.iGotAttentionAndPlatform', //I got "attention" and "platform". And possibly "soup".
+			'trainMap.halfAnHourLaterEverybody' //Half an hour later, everybody else seems to have understood...
+		]
+	},
+	signal: {
+		at: 0.35,
+		lines: [
+			'trainMap.redSignalManWhoTurns', //A red signal. The man who turns it green is having his lunch.
+			'trainMap.twoCoursesByLookOfIt', //Two courses, by the look of it.
+			'trainMap.afterDessertAndCoffee' //After the dessert and a coffee...
+		]
+	},
+	cow: {
+		at: 0.76,
+		lines: [
+			'trainMap.cowIsStandingOnLine', //A cow is standing on the line.
+			'trainMap.idTryEverythingIHave', //I'd try everything I have on her, but the window doesn't open.
+			'trainMap.cowHasFinishedEating' //The cow has finished eating. The train goes on...
+		]
+	},
+	conductor: {
+		at: 0.48,
+		lines: [
+			'trainMap.conductorAnnouncesDelay', //The conductor announces a delay of five minutes.
+			'trainMap.fiveOfMyMinutes', //Five of my minutes, or five of the railway's?
+			'trainMap.fiveRailwayMinutesLater' //Five railway minutes later...
+		]
+	},
+	early: {
+		at: 0.6,
+		lines: [
+			'trainMap.trainStopsItIsAhead', //The train stops. It is ahead of the timetable.
+			'trainMap.thisHasNeverHappened', //This has never happened before. Nobody knows what to do.
+			'trainMap.leadHasBeenLost' //The lead has been lost. The train may go on...
+		]
+	},
+	disk: {
+		at: 0.7,
+		lines: [
+			'trainMap.pleaseInsertDisk', //Please insert disk 4 and press any key.
+			'trainMap.wholeRailwayRunsFromFloppies', //The whole railway runs from floppy disks. That would explain a lot.
+			'trainMap.loadingRestOfLine' //Loading the rest of the line...
+		]
+	}
+};
+
+//the leg of the journey under way: how far along the line it starts and ends (0-1), when it started and how long it takes,
+//how it changes its speed (braking or pullingOut, nothing at full speed), and how long the train had been rolling before it.
 //It only places what is painted, so it is not kept in the saved game
-let leg = { from: 0, to: 0, since: 0, ms: 1 },
+let leg = { from: 0, to: 0, since: 0, ms: 1, rolled: 0 },
 	toBrno = true,
 	ghost = null;
 
@@ -75,20 +162,29 @@ export default {
 			draw: paintJourney
 		}
 	],
-	onEnter: async (g, { from }) => {
+	//the train is back at its start before the map fades in
+	beforeEnter: (g, { from }) => {
 		toBrno = from !== 'brnoMap';
-		leg = { from: 0, to: 0, since: g.time, ms: 1 };
+		leg = { from: 0, to: 0, since: g.time, ms: 1, rolled: 0 };
+	},
+	onEnter: async g => {
 		await g.cutscene(async () => {
-			g.sound('train');
-			if (toBrno && !g.flag('readLetter')) {
+			const byTrain = toBrno ? 'trainMap.byTrainToBrno' : 'trainMap.byTrainToPrague', //By train to Brno... / By train to Prague...
+				reads = toBrno && !g.flag('readLetter'),
+				delay = nextDelay(g, reads);
+
+			g.sound(delay ? 'trainLeaves' : 'train');
+			if (reads) {
 				ride(g, 0.9, letterTime);
-				await g.narrate('trainMap.byTrainToBrno'); //By train to Brno...
+				await g.narrate(byTrain);
 				await g.say('trainMap.plentyOfTimeToRead'); //Plenty of time to read that letter at last.
 				await readLetter(g);
 			}
+			else if (delay)
+				await rideLate(g, byTrain, delay);
 			else {
 				ride(g, 1, rideTime);
-				await g.narrate(toBrno ? 'trainMap.byTrainToBrno' : 'trainMap.byTrainToPrague', rideTime); //By train to Brno... / By train to Prague...
+				await g.narrate(byTrain, rideTime);
 			}
 
 			//the rest of the way, also after a click has put the lines away
@@ -98,13 +194,56 @@ export default {
 	}
 };
 
+//the delay of this ride, or nothing when the train is on time, as it always is when Marinel has a letter to read. About every third train
+//is late: never two in a row, and never more than three on time between them. No delay comes again until all of them have been there
+function nextDelay(g, reads) {
+	const onTime = g.flag('trainsOnTime') ?? 0;
+	if (reads || g.random([1, 2, 3]) > onTime) {
+		g.setFlag('trainsOnTime', onTime + 1);
+		return null;
+	}
+
+	const had = nextIdleAction(Object.keys(delays), g.flag('trainDelays') ?? []);
+	g.setFlag('trainsOnTime', 0);
+	g.setFlag('trainDelays', had);
+	return delays[had.at(-1)];
+}
+
+//a ride with a stop on the way; every click hurries up the part under way
+async function rideLate(g, byTrain, { at, lines: [stop, remark, goesOn] }) {
+	const stopAt = toBrno ? at : 1 - at;
+
+	//the train starts to brake where it gets to the stop without a jump in its speed
+	ride(g, stopAt * runTime / (runTime + brakeTime / 2), runTime);
+	await g.narrate(byTrain, runTime);
+	g.sound('trainBrakes');
+	ride(g, stopAt, brakeTime, braking);
+	await g.wait(brakeTime);
+	await g.narrate(stop, standTime);
+	await g.say(remark);
+	g.sound('trainLeaves');
+	ride(g, 1, restTime, pullingOut);
+	await g.narrate(goesOn, restTime);
+}
+
 //goes on from where the train is now
-function ride(g, to, ms) {
-	leg = { from: progressAt(g.time), to, since: g.time, ms };
+function ride(g, to, ms, speed) {
+	leg = { from: progressAt(g.time), to, since: g.time, ms, speed, rolled: rolledAt(g.time) };
+}
+
+function legPart(time) {
+	return clamp((time - leg.since) / leg.ms, 0, 1);
 }
 
 function progressAt(time) {
-	return leg.from + (leg.to - leg.from) * clamp((time - leg.since) / leg.ms, 0, 1);
+	const part = legPart(time);
+	return leg.from + (leg.to - leg.from) * (leg.speed?.(part) ?? part);
+}
+
+//how long the train would have been rolling at full speed to get where it is, for its wheels and what goes by; at full speed it rolls on
+//after the end of the leg too
+function rolledAt(time) {
+	return leg.rolled + (leg.speed ? leg.speed(legPart(time)) * leg.ms / 2 : time - leg.since);
 }
 
 function paintBackground(context, width, height) {
@@ -238,7 +377,7 @@ function paintJourney(context, time, g) {
 		along = part => pointAt(railway, toBrno ? part : 1 - part),
 		[headX, headY] = along(progress).map(Math.round);
 
-	paintGhost(context, time, progress);
+	paintGhost(context, rolledAt(time), progress);
 	for (const [shift, color] of [[1, fade(ink, 0.25)], [0, red]]) {
 		for (let part = 0; part <= progress; part += 0.004) {
 			const [x, y] = along(part);
@@ -269,7 +408,7 @@ function paintCity(context, name, [x, y], side) {
 }
 
 //The train with its track, painted apart so that the map shows evenly through all of it. It always runs to the right there and is
-//mirrored on the way to Prague. It gains on the picture as the journey goes on.
+//mirrored on the way to Prague. It gains on the picture as the journey goes on. The time is how long it has been rolling.
 function paintGhost(context, time, progress) {
 	ghost = ghost ?? createSurface(320, stripTall, 1);
 	const surface = ghost.context,

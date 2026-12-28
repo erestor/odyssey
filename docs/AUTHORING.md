@@ -46,6 +46,7 @@ export default {
 	walkArea: { outer: [...], holes: [[...], [...]] },   //or just a flat polygon; omitted = the whole room
 	scaling: { top: 148, topScale: 0.8, bottom: 199, bottomScale: 1.05 },   //actors get smaller towards the top
 	entries: { start: { x: 60, y: 176, dir: 'E' } },     //where the player appears; g.goTo(room, entry). sitting: true seats him
+	beforeEnter: (g, { from }) => {},                        //before the room is seen, to put its actors in their places
 	onEnter: async (g, { firstVisit, entry, from }) => {},   //from is the room the player came from
 	onLeave: async g => {},
 	onUpdate: g => {},                                      //every step while no script runs, for actors who react to the player
@@ -129,6 +130,12 @@ export default {
 The first screen of a location leads back with an object such as `exit: { room: 'map' }` (no entry is needed),
 with a `side`, so that it is easy to find: the whole side of the screen leads to the map, except where another object or a character is.
 Any script can return to the map with `await g.goTo('map')`. Use `visible` to reveal destinations as the story goes on.
+
+Give a destination `done: g => g.flag('foundTreasure')` to grey it out once the story needs nothing more from it. It is only a hint: the picture
+is shown in grey and the place can still be visited. Hold it back until everything needed there is over, as a place should not come back to life
+within an act, and leave out the places which only lead on. What is only optional (small talk, scenery) does not count.
+The label is up to the map; those painted by `paintLabels` in `game/maps.js` turn grey too.
+
 Several maps are just several map rooms.
 
 ## Actors (`actors.js`)

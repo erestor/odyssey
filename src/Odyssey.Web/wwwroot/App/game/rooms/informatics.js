@@ -1,4 +1,8 @@
+import { clamp } from '../../engine/canvas.js';
+import { ground } from '../../engine/figure.js';
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { dressed, paintPerson } from '../people.js';
+import { stunned } from '../poses.js';
 import { lettering, outline, paintOn, paintShaded, partPainter, plane, smallLettering } from '../view.js';
 
 //the computer classroom, where Kleinert and Professor Urbánek talk about computer science of 1994 for as long as anyone listens.
@@ -99,7 +103,18 @@ const wall = plane(14, 112, 95, 320, 120, 103),
 		'informatics.writelnHello', //writeln('Hello');
 		'informatics.forI1To10', //for i := 1 to 10 do writeln(i);
 		'informatics.10WritelnHelloGoto10' //10: writeln('Hello'); goto 10;
-	];
+	],
+	fallTime = 480,
+	cardTime = 520,
+	liftTime = 450, //how long the stretcher takes down to the floor or up from it
+	loadTime = 700,
+	bearers = ['ambulanceMan', 'ambulanceMate'], //the one on the left first
+	stretcher = { x: 270, y: 188, high: 23, half: 36 }; //where it is put down, how high it is carried and how far from its middle they walk
+
+//when Kleinert fell, when the stretcher was put down, when he was laid on it and when it was lifted, and when his card dropped;
+//only the picture depends on them, so they are not kept in the saved game
+let moments = {},
+	droppedAt = -Infinity;
 
 export default {
 	name: 'rooms.informatics',
@@ -154,16 +169,30 @@ export default {
 			look: g => g.say('informatics.schoolPcWithTurboPascal'), //A school PC with Turbo Pascal on the screen.
 			interact: program
 		},
+		//Kleinert on the floor and then on the stretcher, which is where the two men who carry it are
+		{
+			id: 'fallen',
+			baseline: () => moments.loaded ? stretcher.y - 0.5 : 174,
+			visible: g => !g.actor('kleinert').visible && !!g.actor('kleinert').pose,
+			draw: paintFallen
+		},
+		{
+			id: 'stretcher',
+			baseline: stretcher.y - 1,
+			visible: g => g.actor('ambulanceMan').visible,
+			draw: paintStretcher
+		},
 		{
 			id: 'chipCard',
 			name: 'informatics.chipCard',
-			x: 262,
-			y: 176,
-			width: 8,
-			height: 5,
+			x: 257,
+			y: 177,
+			width: 13,
+			height: 8,
+			baseline: 180,
 			item: 'chipCard',
 			visible: g => g.flag('kleinertDead'),
-			draw: context => rect(context, 262, 176, 8, 5, '#d0c040'),
+			draw: paintCard,
 			look: g => g.say('informatics.chipCardItFellOut') //A chip card. It fell out of Kleinert's pocket.
 		}
 	]
@@ -614,23 +643,237 @@ export async function showReceipt(g) {
 	}
 
 	await g.cutscene(async () => {
-		const kleinert = g.actor('kleinert');
 		await g.say('kleinert', 'informatics.paidInFullTenYears'); //"Paid in full, ten years in advance." Ludwig wrote this? He would like the moon too, I suppose. Fine.
 		await g.say('kleinert', 'informatics.listenDarkForceControlsUs'); //Listen. A dark force controls us all.
 		await g.say('kleinert', 'informatics.itAlreadyTookOne'); //It already took one of us. Ask his friend, ask... Tick...
 		g.sound('heartbeat');
+		g.pose('clutches', 'kleinert');
 		await g.say('kleinert', 'informatics.tick'); //Tick...
-		await g.wait(800);
-		g.sound('thud');
-		await g.narrate('informatics.kleinertDropsDead'); //Kleinert drops dead.
+		await dropDead(g);
+		g.take('receipt');
+		await g.walk(272, 168, 'urbanek');
+		g.face('S', 'urbanek');
 		await g.say('urbanek', 'informatics.kleinertKleinertSomebodyCallAmbulance'); //Kleinert? Kleinert! Somebody call an ambulance!
 		g.sound('siren');
-		await g.narrate('informatics.ambulanceMenCarryKleinertOut'); //The ambulance men carry Kleinert out of the classroom.
-		kleinert.visible = false;
-		g.take('receipt');
-		g.setFlag('kleinertDead');
+		await g.wait(2600);
+		await fetchKleinert(g);
 		g.setFlag('urbanekLecturing', false);
 		await g.say(['informatics.tickTickHisHeartTicking', 'informatics.darkForceDarkForceLike']); //Tick... tick... His heart, ticking its last. | A dark force. Dark Force, like the label on the leaked disks?
 		await g.say('urbanek', 'informatics.poorKleinertHeAlwaysSaid'); //Poor Kleinert. He always said BASIC would be the death of him. Where was I?
+		await g.walk(236, 170, 'urbanek');
+		g.face('E', 'urbanek');
+		await waitTillGone(g);
 	});
 }
+
+//Kleinert reels forward with his hands on his heart, Marinel makes room for him, and he falls on his back; the card flies out of his pocket
+async function dropDead(g) {
+	const kleinert = g.actor('kleinert'),
+		aside = g.walk(206, 176);
+
+	for (const [x, y] of [[258, 171], [250, 173], [244, 174]]) {
+		const step = g.walk(x, y, 'kleinert');
+		g.pose('clutches', 'kleinert');
+		await step;
+		g.face('W', 'kleinert');
+		await g.wait(260);
+	}
+
+	await aside;
+	g.face('E');
+	g.pose('swoons', 'kleinert');
+	await g.wait(700);
+	moments = { fell: g.time };
+	kleinert.visible = false;
+	await g.wait(fallTime);
+	g.sound('thud');
+	g.setFlag('kleinertDead');
+	droppedAt = g.time;
+	await g.wait(cardTime + 500);
+}
+
+//two ambulance men come in with a stretcher, lay Kleinert on it and set off with him, feet first
+async function fetchKleinert(g) {
+	const men = bearers.map(id => g.actor(id)),
+		[man, mate] = men;
+
+	for (const [index, actor] of men.entries()) {
+		actor.x = -84 + index * stretcher.half * 2;
+		actor.y = stretcher.y;
+		actor.visible = true;
+	}
+
+	g.sound('door');
+	carry(g, stretcher.x);
+	while (men.some(actor => actor.walking))
+		await g.wait(50);
+
+	mate.face('W');
+	moments.lowered = g.time;
+	crouch(g, 'bends');
+	await g.wait(liftTime + 250);
+	moments.loaded = g.time;
+	crouch(g, 'heaves');
+	await g.wait(loadTime);
+	crouch(g, 'bends');
+	await g.wait(350);
+	man.face('W');
+	moments.raised = g.time;
+	g.pose('leads', 'ambulanceMan');
+	g.pose('follows', 'ambulanceMate');
+	await g.wait(liftTime / 2);
+	men.forEach(actor => {
+		actor.sitting = false;
+	});
+	await g.wait(liftTime / 2 + 300);
+	carry(g, -80);
+	g.face('W', 'urbanek');
+	while (mate.x > g.player.x)
+		await g.wait(50);
+
+	g.face('W');
+}
+
+//waits until the ambulance men are out of the door
+async function waitTillGone(g) {
+	const men = bearers.map(id => g.actor(id));
+	while (men.some(actor => actor.walking))
+		await g.wait(50);
+
+	men.forEach(actor => {
+		actor.visible = false;
+	});
+	g.actor('kleinert').pose = null;
+}
+
+//the ambulance men walk in step, with the middle of the stretcher to x; not g.walk, as they come and go past the side of the screen
+function carry(g, x) {
+	const right = x > g.actor('ambulanceMan').x;
+	for (const [index, id] of bearers.entries()) {
+		g.actor(id).walk([{ x: x + (index * 2 - 1) * stretcher.half, y: stretcher.y }]);
+		g.pose((index === 1) === right ? 'leads' : 'follows', id);
+	}
+}
+
+function crouch(g, pose) {
+	for (const id of bearers) {
+		g.actor(id).sitting = true;
+		g.pose(pose, id);
+	}
+}
+
+//how much of something that began at the moment and takes so long is over (0-1)
+function passed(time, moment, takes) {
+	return clamp((time - (moments[moment] ?? Infinity)) / takes, 0, 1);
+}
+
+//the middle of the stretcher between its men, and the row of its canvas
+function stretcherAt(time, g) {
+	const [man, mate] = bearers.map(id => g.actor(id)),
+		up = 1 - passed(time, 'lowered', liftTime) + passed(time, 'raised', liftTime);
+
+	return { x: Math.round((man.x + mate.x) / 2), y: Math.round(stretcher.y - 4 - (stretcher.high - 4) * up), up };
+}
+
+//Kleinert falls on his back with his feet where he stood. He is laid on the stretcher, and an arm hangs from it once it is up
+function paintFallen(context, time, g) {
+	const { x, y, scale, definition } = g.actor('kleinert'),
+		tall = ground * scale,
+		fallen = passed(time, 'fell', fallTime) ** 2,
+		loaded = passed(time, 'loaded', loadTime),
+		place = loaded ? stretcherAt(time, g) : { x: 0, y: 0, up: 0 },
+		feetX = x + (place.x - tall / 2 - x) * loaded,
+		feetY = y + (place.y - y) * loaded - Math.sin(loaded * Math.PI) * 9;
+
+	if (loaded < 1)
+		ellipse(context, Math.round(x + tall / 2 * fallen), Math.round(y), Math.round(8 + 20 * fallen), 3, fade('#1c1820', 0.3 * (1 - loaded)));
+
+	paintPerson(context, feetX, feetY, tall, definition.costume,
+		{ dir: 'W', pose: fallen < 1 ? 'swoons' : loaded === 1 && place.up > 0.5 ? 'dangles' : 'stunned', time, lying: 'E', fallen });
+}
+
+//two poles with a canvas between them, which gives way under Kleinert, and the feet it stands on
+function paintStretcher(context, time, g) {
+	const { x, y } = stretcherAt(time, g),
+		loaded = passed(time, 'loaded', loadTime) === 1,
+		shadow = fade('#1c1820', 0.3);
+
+	ellipse(context, x, stretcher.y, 32, 3, shadow);
+	rect(context, x - 34, y - 2, 68, 1, '#8c8c90');
+	polygon(context, [x - 27, y - 2, x + 27, y - 2, x + 28, y + 1, x - 28, y + 1], '#c8602c');
+	rect(context, x - 27, y - 2, 54, 1, '#e88848');
+	if (loaded)
+		rect(context, x - 20, y + 2, 40, 1, '#8c3c1c');
+
+	for (const foot of [-24, 22])
+		rect(context, x + foot, y + 2, 2, 2, '#505058');
+
+	rect(context, x - 34, y + 1, 68, 1, '#d8d8dc');
+	for (const handle of [-35, 31])
+		rect(context, x + handle, y + 1, 4, 1, '#28282c');
+}
+
+//the chip card on the floor, where it has flown out of the pocket, turning over on the way
+function paintCard(context, time) {
+	const flown = clamp((time - droppedAt) / cardTime, 0, 1),
+		x = Math.round(250 + flown * 8),
+		y = Math.round(166 + flown * 12 - Math.sin(flown * Math.PI) * 12);
+
+	if (flown < 1 && Math.floor(flown * 6) % 2) {
+		rect(context, x + 1, y + 2, 9, 1, '#f8eca0');
+		rect(context, x + 1, y + 3, 9, 1, '#a08424');
+		return;
+	}
+
+	if (flown === 1)
+		polygon(context, [x + 2, y + 2, x + 12, y + 2, x + 11, y + 7, x, y + 7], fade('#1c1820', 0.4));
+
+	//it lies aslant: each row begins farther to the left than the one behind it
+	for (const [row, color] of ['#f8eca0', '#ecd868', '#ecd868', '#e8d25c', '#e4cc50'].entries())
+		rect(context, x + 2 - Math.floor(row / 2), y + row, 10, 1, color);
+
+	rect(context, x, y + 5, 10, 1, '#b89c34');
+
+	//the chip with its contacts, and the print
+	rect(context, x + 3, y + 1, 3, 1, '#f8f4e4');
+	rect(context, x + 2, y + 2, 3, 1, '#b8a474');
+	rect(context, x + 3, y + 2, 1, 1, '#6c5420');
+	rect(context, x + 7, y + 1, 4, 1, '#b04c24');
+	for (const digit of [2, 4, 6, 7])
+		rect(context, x + digit, y + 4, 1, 1, '#806414');
+}
+
+//the hands on the heart, the last moment on his feet, and an arm that hangs from the stretcher and swings
+export const dyingPoses = {
+	clutches: { side: true, lean: 0.2, hands: [[12.4, 18.6], [13, 21]] },
+	swoons: { side: true, lean: -0.14, hands: [[3, 5.4], [12.6, 19]] },
+	dangles: {
+		...stunned,
+		frames: 4,
+		fps: 4,
+		hands: index => [[-4, 18 + [0, 1, 2, 1][index]], null]
+	}
+};
+
+//they carry the stretcher behind the back or in front, squat over it and lift Kleinert on it
+const bearerPoses = {
+	leads: { side: true, hands: [[3.6, 28.6], [2.8, 28.2]], paint: paintCross },
+	follows: { side: true, hands: [[12.6, 28.6], [13.4, 28.2]], paint: paintCross },
+	bends: { side: true, lean: 0.7, hands: [[16.6, 25.6], [15.4, 24.6]] },
+	heaves: { side: true, lean: 0.5, hands: [[19.6, 19], [18.6, 18]] }
+};
+
+//the red cross on the sleeve, whose arms are a pixel apart at the size of the men, so that it keeps its shape as they walk
+function paintCross({ dot }) {
+	const pixel = 0.97;
+	dot(6.4, 17.4 + pixel, pixel * 3, pixel, '#d02020');
+	dot(6.4 + pixel, 17.4, pixel, pixel * 3, '#d02020');
+}
+
+export const ambulanceCostume = dressed({
+	coat: '#f0f0ec', pants: '#dcdcd8', shoes: '#e8e8e4', hair: '#3a2a1c', moustache: true, poses: bearerPoses
+});
+
+export const ambulanceMateCostume = dressed({
+	coat: '#f0f0ec', pants: '#dcdcd8', shoes: '#e8e8e4', hair: '#b08848', build: 'large', cut: 'receding', poses: bearerPoses
+});

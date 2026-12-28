@@ -82,6 +82,7 @@ describe('Act 1 walkthrough', () => {
 		});
 
 		it('the train goes to the other city and back', async () => {
+			spyOn(Math, 'random').and.returnValue(0.99);
 			const w = await Walkthrough.at('napoleon');
 			await w.goTo('brnoMap');
 			await w.interact('station');
@@ -90,6 +91,37 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('station');
 			expect(w.said).toEqual(['trainMap.byTrainToBrno']);
 			expect(w.room.id).toBe('brnoMap');
+		});
+
+		it('a late train stops on the way and still arrives, never twice in a row and at the latest after three on time', async () => {
+			const random = spyOn(Math, 'random').and.returnValue(0),
+				w = await Walkthrough.at('napoleon'),
+				ride = async () => {
+					await w.interact('station');
+					return w.said.length > 1;
+				};
+
+			await w.goTo('brnoMap');
+			expect([await ride(), await ride(), await ride(), await ride()]).toEqual([false, true, false, true]);
+			expect(w.room.id).toBe('brnoMap');
+			random.and.returnValue(0.99);
+			expect([await ride(), await ride(), await ride(), await ride(), await ride()]).toEqual([false, false, false, true, false]);
+			expect(w.room.id).toBe('pragueMap');
+		});
+
+		it('a delay of the train does not come again until all of them have been there', async () => {
+			spyOn(Math, 'random').and.returnValue(0);
+			const w = await Walkthrough.at('napoleon'),
+				stops = [];
+
+			await w.goTo('brnoMap');
+			while (new Set(stops).size === stops.length) {
+				await w.interact('station');
+				if (w.said.length > 1)
+					stops.push(w.said[1]);
+			}
+			expect(stops.length).toBe(10);
+			expect(stops.at(-1)).not.toBe(stops.at(-2));
 		});
 	});
 

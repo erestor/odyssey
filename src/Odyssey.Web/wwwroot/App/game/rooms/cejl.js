@@ -1,7 +1,9 @@
+import { clamp } from '../../engine/canvas.js';
+import { ground } from '../../engine/figure.js';
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
-import { loseBriefcase, regainBriefcase } from '../briefcase.js';
+import { briefcaseColor, loseBriefcase, regainBriefcase } from '../briefcase.js';
 import { sideExit, streetFloor, streetRoom } from '../brno.js';
-import { paintPerson } from '../people.js';
+import { dressed, paintHeld, paintPerson } from '../people.js';
 import { lettering, paintBricks, paintDuskCloud, paintOn, paintShaded, paintShadows, partPainter, plane, shadeOn } from '../view.js';
 
 //the Radost theatre stands on its own across a wide street with a tram line, seen at its corner: the front on the left,
@@ -12,7 +14,16 @@ const front = plane(82, 118, 60, 200, 126, 82),
 	houseLeft = plane(0, 119, 92, 18, 121, 98),
 	houseRight = plane(18, 121, 98, 72, 114, 64),
 	lamp = { x: 222, y: 60 }, //the light of the only lamp that works
-	tram = { rail: 133, length: 226, every: 38000, takes: 7000 };
+	tram = { rail: 133, length: 226, every: 38000, takes: 7000 },
+	muggers = ['gang', 'gangSmoker', 'gangTosser', 'sheriff'],
+	blows = ['gang', 'sheriff', 'gangTosser', 'gangSmoker', 'gang', 'gangSmoker', 'sheriff', 'gangTosser'], //who hits, one after another
+	blowTime = 330, //the pace of the sound of the punches, which has four of them
+	fallTime = 420,
+	dustTime = 700;
+
+//when and where Marinel was last hit and when he fell; only the picture depends on them, so they are not kept in the saved game
+let blow = { at: -Infinity, x: 0, y: 0 },
+	fellAt = -Infinity;
 
 //Cejl, on the way to Ludwig: the gang mugs Marinel the first time, then only eyes him
 export default {
@@ -24,6 +35,8 @@ export default {
 		map: { x: 30, y: 182, dir: 'E' },
 		ludwig: { x: 290, y: 182, dir: 'W' }
 	},
+	//the gang, gone with the briefcase, is back at the lamp the next time
+	beforeEnter: g => muggers.forEach(id => g.actor(id).reset()),
 	onEnter: async g => {
 		if (!g.flag('mugged'))
 			await g.cutscene(mugging);
@@ -47,22 +60,28 @@ export default {
 			polygon: [82, 58, 122, 40, 142, 22, 162, 34, 200, 42, 232, 52, 314, 78, 314, 117, 232, 123, 200, 126, 82, 118],
 			look: g => g.say('cejl.radostTheatrePuppetsForChildren') //The Radost theatre. Puppets for children by day. Tonight the show is me.
 		},
-		//the rest of the gang, who leave the talking to their boss
 		{
-			id: 'friends',
-			name: 'cejl.friends',
-			x: 192,
-			y: 122,
-			width: 28,
-			height: 47,
-			baseline: 169,
-			walkTo: { x: 156, y: 178, dir: 'E' },
-			draw: paintFriends,
-			look: g => g.actor('gang').definition.look(g),
-			interact: g => g.actor('gang').definition.interact(g),
-			useItem: {
-				tearGas: gasGang
-			}
+			id: 'pastimes',
+			baseline: 170,
+			draw: paintPastimes
+		},
+		//Marinel on the ground, and the briefcase he has dropped until the boss picks it up
+		{
+			id: 'fallen',
+			baseline: 180,
+			visible: g => !g.player.visible,
+			draw: paintFallen
+		},
+		{
+			id: 'briefcase',
+			baseline: 183,
+			visible: g => !g.player.visible && !g.flag('gangStash'),
+			draw: paintDropped
+		},
+		{
+			id: 'blows',
+			baseline: 200,
+			draw: paintBlows
 		},
 		{
 			id: 'pistol',
@@ -107,15 +126,116 @@ async function mugging(g) {
 	await g.walk(250, 176, 'sheriff');
 	await g.say('cejl.lawOfficersTheseMen'); //The law! Officers, these men...
 	await g.say('sheriff', 'cejl.blackSheriffsWeKeepPeace'); //Black Sheriffs. We keep the peace around here.
+	const smoker = closeIn(g, 'gangSmoker', 98, 182),
+		tosser = closeIn(g, 'gangTosser', 130, 163);
+
 	await g.say('gang', 'cejl.eveningBoys'); //Evening, boys.
 	await g.say('sheriff', 'cejl.evening'); //Evening.
+	const others = [smoker, tosser, closeIn(g, 'sheriff', 107, 166), closeIn(g, 'gang', 142, 182)];
+	g.pose('hugging');
 	await g.say('cejl.oh'); //...oh.
-	g.sound('punches');
+	await Promise.all(others);
+	await beatUp(g);
+	await rob(g);
+	await walkAway(g);
 	await g.narrate('cejl.someTimeLater'); //Some time later...
-	sheriff.visible = false;
-	loseBriefcase(g);
+	await comeRound(g);
+	g.pose('neck');
+	await g.say('cejl.myBriefcaseGone'); //My wallet. And the briefcase, with everything in it.
+	g.pose('pocket');
+	await g.say('cejl.theyLeftMePockets'); //They left me my pockets. Generous.
+	g.pose(null);
+}
+
+//the side to turn to, also to somebody who stands more behind than beside, as the fight is seen from the side
+function sideOf(actor, other) {
+	return other.x < actor.x ? 'W' : 'E';
+}
+
+//one of them comes up to Marinel, a fist ready
+async function closeIn(g, id, x, y) {
+	await g.walk(x, y, id);
+	g.face(sideOf(g.actor(id), g.player), id);
+	g.pose('windsUp', id);
+}
+
+//blows from all sides, and one more from the boss, for which the others make room
+async function beatUp(g) {
+	for (const [index, id] of blows.entries()) {
+		if (index % 4 === 0)
+			g.sound('punches');
+
+		await hit(g, id);
+		g.pose('windsUp', id);
+		g.pose('hugging');
+		await g.wait(blowTime / 2);
+	}
+
+	g.face('E');
+	await g.walk(54, 185, 'gangSmoker');
+	g.face('E', 'gangSmoker');
+	g.sound('doorBang');
+	await hit(g, 'gang');
+	g.player.visible = false;
+	fellAt = g.time;
+	await g.wait(fallTime);
+	g.sound('thud');
 	g.setFlag('mugged');
-	await g.say(['cejl.myBriefcaseGone', 'cejl.theyLeftMePockets']); //My wallet. And the briefcase, with everything in it. | They left me my pockets. Generous.
+	await g.wait(dustTime);
+}
+
+async function hit(g, id) {
+	const { player } = g,
+		attacker = g.actor(id);
+
+	g.face(sideOf(player, attacker));
+	g.pose('punches', id);
+	g.pose('struck');
+	blow = { at: g.time, x: player.x + Math.sign(attacker.x - player.x) * 5, y: player.y - 38 };
+	await g.wait(blowTime / 2);
+}
+
+//the boss picks up the briefcase, while one of his men goes through the pockets
+async function rob(g) {
+	const boss = g.actor('gang'),
+		smoker = g.actor('gangSmoker');
+
+	g.pose(null, 'gangTosser');
+	g.pose(null, 'sheriff');
+	g.pose(null, 'gang');
+	await g.walk(80, 185, 'gangSmoker');
+	g.face('E', 'gangSmoker');
+	for (const [id, actor] of [['gangSmoker', smoker], ['gang', boss]]) {
+		actor.sitting = true;
+		g.pose('grabs', id);
+		await g.wait(500);
+	}
+
+	g.sound('item');
+	loseBriefcase(g);
+}
+
+//they leave past the side of the screen, the boss with the briefcase
+async function walkAway(g) {
+	const actors = muggers.map(id => g.actor(id));
+	actors.forEach(actor => actor.walk([{ x: 345, y: actor.y }])); //not g.walk, as they go on past the side of the screen
+	g.pose('carries', 'gang');
+	while (actors.some(actor => actor.walking))
+		await g.wait(50);
+
+	actors.forEach(actor => {
+		actor.visible = false;
+	});
+}
+
+//Marinel sits up and gets to his feet
+async function comeRound(g) {
+	const { player } = g;
+	player.visible = true;
+	player.sitting = true;
+	g.pose('dazed');
+	await g.wait(900);
+	player.sitting = false;
 }
 
 //The light: an autumn dusk, a little later than at Napoleon's. The sun is low on the left behind the camera, about to set: it warms
@@ -554,42 +674,151 @@ function paintFront(context) {
 	polygon(context, [lamp.x - 8, 55, lamp.x + 4, 54, lamp.x + 4, 59, lamp.x - 8, 59], '#2c3430');
 }
 
+//a fist drawn back and thrown, a squat to take something from the ground, and the walk away with the briefcase
+export const brawlPoses = {
+	windsUp: { side: true, lean: -0.1, hands: [[2.4, 17.6], [14.4, 17]] },
+	punches: { side: true, lean: 0.24, hands: [[20.8, 14.6], [12, 20]] },
+	grabs: { side: true, lean: 0.7, hands: [[16.6, 25.6], [15.4, 24.6]] },
+	carries: { side: true, hands: [[9.4, 28.6], null], paint: brush => paintHeld(brush, [9.4, 30.4], 'E', { briefcase: briefcaseColor }) }
+};
+
+//the Black Sheriff does the same with his truncheon
+export const raisesTruncheon = {
+	side: true,
+	lean: -0.1,
+	hands: [[5, 5.4], [14.4, 17]],
+	paint: ({ line }) => line([[5.4, 5.6], [2, -3]], '#18181c', 1.6)
+};
+
+export const swingsTruncheon = {
+	side: true,
+	lean: 0.24,
+	hands: [[19.6, 14], [12, 20]],
+	paint: ({ line }) => line([[20.4, 14.6], [27, 8.6]], '#18181c', 1.6)
+};
+
 const friendPoses = {
+		...brawlPoses,
 		smokes: { side: true, lean: -0.08, hands: [[14.6, 12.4], null], paint: ({ line }) => line([[12.4, 10.2], [16, 9.8]], '#f0f0f0', 0.9) },
 		tosses: { side: true, lean: -0.08, hands: [[15, 22], null] },
-		//the hands go up to the eyes, and tears run down
-		cries: {
-			frames: 2,
-			side: true,
-			lean: 0.16,
-			hands: index => [[12.6, 7.4 + index * 0.6], [13, 7 + index * 0.6]],
-			paint: ({ dot }, index) => dot(14, 11 + index * 3, 1, 1.6, '#a0d8f8')
-		}
-	},
-	friends = [
-		{ coat: '#8a3430', inner: '#d8d0c0', trim: '#e8c860', top: 'open', pants: '#34405a', skin: '#b87c50', hair: '#241a16', poses: friendPoses },
-		{ coat: '#3a5a48', top: 'sweater', pants: '#2c2c34', skin: '#6e4228', hair: '#14100e', cap: '#b02830', poses: friendPoses }
-	];
+		cries: cries(0)
+	};
+
+//the hands go up to the eyes, and tears run down; two who cry side by side sob in turns
+function cries(turn) {
+	const sob = index => (index + turn) % 2;
+	return {
+		frames: 2,
+		fps: 3.8,
+		side: true,
+		lean: 0.16,
+		hands: index => [[12.6, 7.4 + sob(index) * 0.6], [13, 7 + sob(index) * 0.6]],
+		paint: ({ dot }, index) => dot(14, 11 + sob(index) * 3, 1, 1.6, '#a0d8f8')
+	};
+}
 
 //two more of the gang lean at the lamp; one smokes, the other tosses a coin. After the gas they only cry
-function paintFriends(context, time, g) {
-	const gassed = g.flag('gassedGang'),
-		sob = gassed ? Math.floor(time / 260) % 2 : 0;
+export const smokerCostume = dressed({
+	coat: '#8a3430', inner: '#d8d0c0', trim: '#e8c860', top: 'open', pants: '#34405a', skin: '#b87c50', hair: '#241a16', poses: friendPoses
+});
 
-	paintPerson(context, 200, 167, 50, friends[0], { dir: 'W', pose: gassed ? 'cries' : 'smokes', index: sob });
-	paintPerson(context, 216, 169, 50, friends[1], { dir: 'W', pose: gassed ? 'cries' : 'tosses', index: 1 - sob });
-	if (gassed)
+export const tosserCostume = dressed({
+	coat: '#3a5a48', top: 'sweater', pants: '#2c2c34', skin: '#6e4228', hair: '#14100e', cap: '#b02830', poses: { ...friendPoses, cries: cries(1) }
+});
+
+//the smoke and the coin, while they lean at the lamp and nothing else is going on
+function paintPastimes(context, time, g) {
+	const idles = id => {
+		const actor = g.actor(id);
+		return actor.visible && !actor.walking && !actor.pose && !actor.attending && actor.x === actor.definition.x;
+	};
+
+	if (g.flag('gassedGang'))
 		return;
 
-	const glow = time % 3600 < 900,
-		toss = Math.abs(Math.sin(time / 380)) * 9;
-
-	rect(context, 192, 126, 1, 1, glow ? '#ffb040' : '#c04020');
-	for (let puff = 0; puff < 3; puff++) {
-		const rise = (time / 90 + puff * 12) % 36;
-		rect(context, 190 - Math.sin(rise / 6) * 2, 123 - rise, 2 + rise / 12, 2, fade('#d0d0d8', 0.4 * (1 - rise / 36)));
+	if (idles('gangSmoker')) {
+		rect(context, 192, 124, 1, 1, time % 3600 < 900 ? '#ffb040' : '#c04020');
+		for (let puff = 0; puff < 3; puff++) {
+			const rise = (time / 90 + puff * 12) % 36;
+			rect(context, 190 - Math.sin(rise / 6) * 2, 121 - rise, 2 + rise / 12, 2, fade('#d0d0d8', 0.4 * (1 - rise / 36)));
+		}
 	}
-	rect(context, 209, 137 - toss, 2, 2, '#f0f0f8');
+
+	if (idles('gangTosser'))
+		rect(context, 209, 135 - Math.abs(Math.sin(time / 380)) * 9, 2, 2, '#f0f0f8');
+}
+
+//how far Marinel has fallen (0-1), faster and faster
+function fallenAt(time) {
+	return clamp((time - fellAt) / fallTime, 0, 1) ** 2;
+}
+
+//Marinel falls on his back and stays there with stars round his head
+function paintFallen(context, time, g) {
+	const { x, y, scale, definition } = g.player,
+		fallen = fallenAt(time);
+
+	paintPerson(context, x, y, ground * scale, definition.costume, { dir: 'E', pose: 'stunned', lying: 'W', fallen });
+	if (fallen < 1)
+		return;
+
+	for (let star = 0; star < 3; star++) {
+		const angle = time / 300 + star * Math.PI * 2 / 3;
+		paintStar(context, x - 48 * scale + Math.cos(angle) * 9, y - 15 + Math.sin(angle) * 3);
+	}
+}
+
+function paintStar(context, x, y) {
+	const left = Math.round(x),
+		top = Math.round(y);
+
+	rect(context, left - 1, top, 3, 1, '#ffe060');
+	rect(context, left, top - 1, 1, 3, '#ffe060');
+	rect(context, left, top, 1, 1, '#ffffff');
+}
+
+//the briefcase drops from his arms
+function paintDropped(context, time) {
+	const fallen = fallenAt(time),
+		x = 124 + Math.round(fallen * 8),
+		y = 156 + Math.round(fallen * 17);
+
+	rect(context, x - 2, y, 5, 1, '#241c18');
+	rect(context, x - 2, y, 1, 2, '#241c18');
+	rect(context, x + 2, y, 1, 2, '#241c18');
+	rect(context, x - 6, y + 2, 13, 8, briefcaseColor);
+	rect(context, x - 6, y + 2, 13, 1, '#a07850');
+	rect(context, x - 6, y + 9, 13, 1, '#40261a');
+	rect(context, x, y + 3, 1, 1, '#d8b050');
+}
+
+//a flash where a blow lands, and the dust when Marinel hits the pavement
+function paintBlows(context, time) {
+	const flash = (time - blow.at) / 130,
+		dust = (time - fellAt - fallTime) / dustTime;
+
+	if (flash >= 0 && flash < 1) {
+		const size = 4 + Math.round(flash * 3);
+		polygon(context, burst(blow.x, blow.y, size), '#f8c840');
+		polygon(context, burst(blow.x, blow.y, size * 0.6), '#ffffff');
+	}
+
+	if (dust < 0 || dust >= 1)
+		return;
+
+	for (const [x, dir, size] of [[66, -1, 5], [78, -1, 4], [94, 1, 3], [112, 1, 4], [120, 1, 5]])
+		ellipse(context, Math.round(x + dir * dust * 9), Math.round(181 - dust * size), size + dust * 4, 2 + dust * 2,
+			fade('#b8a8a8', 0.5 * (1 - dust)));
+}
+
+//a star with eight points
+function burst(x, y, size) {
+	return Array.from({ length: 16 }, (_, point) => {
+		const angle = point * Math.PI / 8,
+			away = point % 2 ? size * 0.45 : size;
+
+		return [x + Math.cos(angle) * away, y + Math.sin(angle) * away];
+	}).flat();
 }
 
 //what moves here: the puppet, the tram with its sparks, a cat, and the light of the lamp

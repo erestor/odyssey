@@ -34,9 +34,10 @@ const poses = {
 //- poses: as in a costume
 //The state is { dir, walk: how far he has walked (see walked) or null, sitting, talking, pose, time, low: the row of the screen below which
 //he is hidden, tint: a color with its strength that is laid over him, index: the frame of the pose instead of the one of the time,
-//lying: 'W' or 'E', where the head of somebody is who lies on what is at y }.
+//lying: 'W' or 'E', where the head of somebody is who lies on what is at y, fallen: how far he has got there, from 0 to 1 }.
 export function paintPerson(context, x, y, tall, look,
-	{ dir = 'S', walk = null, sitting = false, talking = false, pose = null, time = 0, low = Infinity, tint = null, index = null, lying = null } = {}) {
+	{ dir = 'S', walk = null, sitting = false, talking = false, pose = null, time = 0, low = Infinity, tint = null, index = null,
+		lying = null, fallen = 1 } = {}) {
 	const scale = tall / ground,
 		costume = costumeOf(look),
 		moment = index === null ? time : (index + 0.5) * 1000 / (costume.poses[pose]?.fps ?? 1),
@@ -58,8 +59,8 @@ export function paintPerson(context, x, y, tall, look,
 	context.save();
 	context.imageSmoothingEnabled = false;
 	if (lying) {
-		context.translate(Math.round(x), Math.round(y - 5 * scale));
-		context.rotate(lying === 'E' ? Math.PI / 2 : -Math.PI / 2);
+		context.translate(Math.round(x), Math.round(y - 5 * scale * fallen));
+		context.rotate((lying === 'E' ? Math.PI / 2 : -Math.PI / 2) * fallen);
 		context.translate(-Math.round(x), -Math.round(y));
 	}
 	context.translate(frame.flip ? left + width : left, top);
@@ -85,7 +86,8 @@ function costumeOf(look) {
 	return costumes.get(look);
 }
 
-function dressed(look) {
+//the costume of a look, also for an actor
+export function dressed(look) {
 	const { build, top, skirt, shorts, moustache, rolled, cut } = look,
 		bagged = look.bag || look.briefcase || look.basket;
 
@@ -101,7 +103,7 @@ function dressed(look) {
 }
 
 //what somebody has in his hand while the arm hangs down
-function paintHeld({ fill, line, dot }, [x, y], facing, { bag, briefcase, basket }) {
+export function paintHeld({ fill, line, dot }, [x, y], facing, { bag, briefcase, basket }) {
 	if (bag) {
 		const wide = facing === 'E' ? 4.6 : 3.2;
 		line([[x - 1.4, y + 3], [x, y - 1], [x + 1.4, y + 3]], bag, 0.8);
