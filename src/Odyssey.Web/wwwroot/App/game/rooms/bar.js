@@ -89,7 +89,7 @@ export default {
 	walkArea: {
 		outer: [0, 199, 0, 160, ...floor([-62, 252], [-62, 272], [176, 272], [184, 322], [254, 322], [256, 304], [283, 304]),
 			wide - 1, 140, 438, 151, 505, 199],
-		holes: [floor([-60, 228], [20, 228], [20, 192], [-60, 192])]
+		holes: [floor([-60, 228], [28, 228], [28, 192], [-60, 192])]
 	},
 	scaling: { top: 108, topScale: 0.9, bottom: 199, bottomScale: 1.6 },
 	entries: {
@@ -157,7 +157,8 @@ export default {
 		//the table by the wall stands in front of the guest behind it, the one out in the room in front of whoever walks behind it,
 		//and the nearest one in front of everybody
 		layer('wallTable', place(130, tables[1].near)[1], () => tableShapes(tables[1])),
-		layer('roomTable', place(-20, tables[2].near)[1], () => [...tableShapes(tables[2]), ...chairShapes(chairs[3]), ...chairShapes(chairs[4])]),
+		layer('roomTable', place(tables[2].right, tables[2].near)[1],
+			() => [...tableShapes(tables[2]), ...chairShapes(chairs[3]), ...chairShapes(chairs[4])]),
 		layer('nearTable', 1000, () => [
 			...faces({ ...nearTable, low: 0 }), ...faces(nearCandle), ...faces(nearWick),
 			...nearGlasses.flatMap(place => faces(glass(place, 2.4)))

@@ -180,7 +180,7 @@ export async function startMeeting(g) {
 	const pirate = g.actor('hoodedPirate');
 	await g.cutscene(async () => {
 		await g.narrate('pirate.twoOclockNextDay'); //Two o'clock, the next day.
-		placeOfficers(g, 'houses', 330);
+		placeOfficers(g, 'houses', 330, 157); //on the pavement behind the parked car
 		await Promise.all([g.walk(150, 176, 'officer'), g.walk(176, 180, 'officer2')]);
 		await g.say('officer', 'pirate.softwarePoliceSomebodyCalledAbout'); //Software Police. Somebody called about a pirate.
 		if (g.has('softwareBadge')) {
@@ -200,12 +200,12 @@ export async function startMeeting(g) {
 	g.setFlag('meeting');
 }
 
-export function placeOfficers(g, room, x) {
+export function placeOfficers(g, room, x, y = 176) {
 	for (const [id, offset] of [['officer', 0], ['officer2', 26]]) {
 		const officer = g.actor(id);
 		officer.room = room;
 		officer.x = x + offset;
-		officer.y = 176 + offset / 13;
+		officer.y = y + offset / 13;
 		officer.visible = true;
 	}
 }

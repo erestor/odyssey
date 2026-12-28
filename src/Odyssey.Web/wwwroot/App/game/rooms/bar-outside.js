@@ -25,6 +25,7 @@ const scaleAt = (along, down) => 264 / (264 + 0.403 * along + 0.915 * down),
 	gap = [-121, 3], //between these places along their street the trams can be seen
 	tramEvery = 27000,
 	deliveryEvery = 40000,
+	pigeons = [[104, 172, '#7c8494'], [118, 178, '#8c94a4'], [92, 181, '#6c7484'], [131, 174, '#a89c94']], //where each is, and its colour
 	neon = ['#ff58b0', '#48e8f0', '#f8e850'];
 
 //the street in front of Peter Lee's bar on Anděl
@@ -77,11 +78,11 @@ export default {
 			baseline: g => deliveryAt(g.time).y,
 			draw: paintDelivery
 		},
-		{
-			id: 'pigeons',
-			baseline: 178,
-			draw: paintPigeons
-		}
+		...pigeons.map(([x, y, body], index) => ({
+			id: `pigeon${index}`,
+			baseline: y,
+			draw: (context, time) => paintPigeon(context, time, index, x, y, body)
+		}))
 	]
 };
 
@@ -788,33 +789,30 @@ function paintBarrel(context, x, y, radius, turn, line) {
 	}
 }
 
-//pigeons after the crumbs at the kerb. They fly up before the barrel comes and are back when the man has gone.
-function paintPigeons(context, time) {
-	const round = time % deliveryEvery;
-	for (const [index, [x, y, body]] of [[104, 172, '#7c8494'], [118, 178, '#8c94a4'], [92, 181, '#6c7484'],
-		[131, 174, '#a89c94']].entries()) {
-		const flight = Math.min(round - 9500 - index * 160, 21500 + index * 300 - round) / 1500,
-			left = x + Math.floor(time / 2300 + index * 1.7) % 3 * 3,
-			peck = Math.floor(time / 260 + index * 3) % 5 < 2 ? 3 : 0;
+//a pigeon after the crumbs at the kerb. They fly up before the barrel comes and are back when the man has gone.
+function paintPigeon(context, time, index, x, y, body) {
+	const round = time % deliveryEvery,
+		flight = Math.min(round - 9500 - index * 160, 21500 + index * 300 - round) / 1500,
+		left = x + Math.floor(time / 2300 + index * 1.7) % 3 * 3,
+		peck = Math.floor(time / 260 + index * 3) % 5 < 2 ? 3 : 0;
 
-		if (flight > 1)
-			continue;
+	if (flight > 1)
+		return;
 
-		if (flight > 0) {
-			const birdX = Math.round(left - flight * 90),
-				birdY = Math.round(y - Math.sin(flight * Math.PI / 2) * 150);
+	if (flight > 0) {
+		const birdX = Math.round(left - flight * 90),
+			birdY = Math.round(y - Math.sin(flight * Math.PI / 2) * 150);
 
-			rect(context, birdX, birdY, 5, 2, body);
-			rect(context, birdX + 1, birdY + (Math.floor(time / 90 + index) % 2 ? -3 : 2), 2, 3, '#b4bcc8');
-			continue;
-		}
-
-		rect(context, left + 1, y + 1, 5, 1, '#00000030');
-		rect(context, left, y - 3, 5, 3, body);
-		rect(context, left + 4, y - 2, 3, 1, '#4c5464');
-		rect(context, left + 1, y - 2, 3, 1, '#b4bcc8');
-		rect(context, left - 1, y - 5 + peck, 2, 2, '#4c7c74');
-		rect(context, left - 2, y - 4 + peck, 1, 1, '#d8a050');
-		rect(context, left + 2, y, 1, 1, '#c86050');
+		rect(context, birdX, birdY, 5, 2, body);
+		rect(context, birdX + 1, birdY + (Math.floor(time / 90 + index) % 2 ? -3 : 2), 2, 3, '#b4bcc8');
+		return;
 	}
+
+	rect(context, left + 1, y + 1, 5, 1, '#00000030');
+	rect(context, left, y - 3, 5, 3, body);
+	rect(context, left + 4, y - 2, 3, 1, '#4c5464');
+	rect(context, left + 1, y - 2, 3, 1, '#b4bcc8');
+	rect(context, left - 1, y - 5 + peck, 2, 2, '#4c7c74');
+	rect(context, left - 2, y - 4 + peck, 1, 1, '#d8a050');
+	rect(context, left + 2, y, 1, 1, '#c86050');
 }

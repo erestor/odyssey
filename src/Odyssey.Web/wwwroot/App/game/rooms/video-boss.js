@@ -41,6 +41,7 @@ const view = camera([160, 46], 72, 260),
 	],
 	nearRack = { left: -120, right: -30, high: 28, far: 136, near: 120 },
 	counter = { left: 84, right: rightX, high: 32, far: 228, near: 208 },
+	counterFoot = place(counter.left, counter.far)[1],
 	onCounter = (right, up) => view.spot(right, up, counter.near),
 	rewinder = { left: 97, right: 107, low: 32, high: 37, far: 224, near: 214 },
 	cards = { left: 87, right: 94, low: 32, high: 36, far: 222, near: 214 },
@@ -60,8 +61,9 @@ export default {
 	//the carpet between the shelves and the door, round the racks: he walks between them and behind them
 	walkArea: {
 		outer: [42, 127, 253, 127, 256, 138, 320, 138, 320, 199, 108, 199, 106, 180, 0, 180, 0, 132, 40, 132],
-		holes: racks.map(({ left, right, far, near }) => [...place(left - 4, far + 3), ...place(right + 4, far + 3), ...place(right + 4, near - 3),
-			...place(left - 4, near - 3)])
+		//wide enough for nobody to be half hidden by the rack beside him
+		holes: racks.map(({ left, right, far, near }) => [...place(left - 10, far + 3), ...place(right + 10, far + 3),
+			...place(right + 10, near - 3), ...place(left - 10, near - 3)])
 	},
 	scaling: { top: 127, topScale: 1.08, bottom: 199, bottomScale: 1.55 },
 	entries: {
@@ -101,18 +103,18 @@ export default {
 			id: 'counter',
 			name: 'videoBoss.counter',
 			...area(onCounter, counter.left, counter.right, 0, counter.high + 6),
-			baseline: place(counter.left, counter.near)[1] + 1,
+			baseline: counterFoot + 1,
 			draw: paintRewinder,
 			look: g => g.say('videoBoss.counterWithRewinderAndSign') //The counter, with a rewinder and a sign: "Be kind, rewind."
 		},
 		{
-			//the counter is in front of the clerk
+			//the counter is in front of the clerk, but not of who stands at its end
 			id: 'counterFront',
 			x: 0,
 			y: 0,
 			width: 320,
 			height: 200,
-			baseline: place(counter.left, counter.near)[1],
+			baseline: counterFoot,
 			picture: (context, width, height) => paintInFront(context, width, height,
 				[...faces(counter), ...faces(rewinder), ...faces(cards), ...faces(till)], paintBackground)
 		},

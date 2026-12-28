@@ -39,8 +39,7 @@ const opened = g => g.flag('gateOpen'),
 	//the street lamp near the camera: a place on it, so far to the right of its middle and so high
 	onLamp = (right, up) => view.spot(50 + right, up, fence - 50),
 	lampPost = [...onLamp(-1.8, 104), ...onLamp(1.8, 104), ...onLamp(1.8, 14), ...onLamp(-1.8, 14)],
-	lampBase = { left: 46, right: 54, high: 16, far: fence - 46, near: fence - 54 },
-	gateFoot = Math.round(onWall(184, 156)[1]) + 1;
+	lampBase = { left: 46, right: 54, high: 16, far: fence - 46, near: fence - 54 };
 
 export default {
 	name: 'rooms.haquelVilla',
@@ -74,7 +73,7 @@ export default {
 			id: 'gate',
 			name: 'haquelVilla.gate',
 			...area(onWall, 136, 184, 108, 156),
-			baseline: gateFoot,
+			baseline: 2,
 			visible: g => !opened(g),
 			walkTo: stand(150, 'N'),
 			draw: paintGate,
@@ -87,7 +86,7 @@ export default {
 		},
 		{
 			id: 'openGate',
-			baseline: gateFoot,
+			baseline: 2,
 			visible: opened,
 			draw: paintOpenGate
 		},

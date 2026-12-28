@@ -131,7 +131,7 @@ export default {
 			y: 0,
 			width: 320,
 			height: 200,
-			baseline: Math.round(view.spot(counter.left, 0, counter.near)[1]),
+			baseline: Math.round(view.spot(counter.left, 0, counter.far)[1]), //whoever stands at its end is in front of it
 			picture: (context, width, height) => paintInFront(context, width, height, [...faces(counter), ...faces(till)], paintBackground)
 		},
 		{

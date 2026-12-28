@@ -73,7 +73,7 @@ export default {
 			y: loaf[1] - 8,
 			width: 20,
 			height: 10,
-			baseline: loaf[1] + 4,
+			baseline: loaf[1] + 1,
 			visible: g => !g.flag('brokeBread'),
 			draw: context => {
 				ellipse(context, loaf[0], loaf[1] - 3, 9, 4, '#c89050');

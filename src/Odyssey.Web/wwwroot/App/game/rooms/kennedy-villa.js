@@ -117,7 +117,7 @@ export default {
 			y: 122,
 			width: 148,
 			height: 58,
-			baseline: 178,
+			baseline: 161, //only the way to the door is behind it, whoever comes round its nose is in front
 			visible: g => g.flag('kennedyDone'),
 			draw: paintLimousine,
 			walkTo: { x: 120, y: 172, dir: 'E' },

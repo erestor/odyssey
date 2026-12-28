@@ -69,16 +69,17 @@ export default {
 			draw: (context, time) => paintPuddles(context, time, [[58, 193, 18], [150, 181, 14], [214, 190, 18]])
 		},
 		{
-			//the Škoda at the kerb and the street lamp stand in front of everybody
+			//the Škoda at the kerb stands in front of whoever is on the pavement behind it, but not of who comes round its nose
 			id: 'car',
 			x: 0,
 			y: 0,
 			width: 320,
 			height: 200,
-			baseline: 190,
+			baseline: at(ground, car.left, car.far)[1],
 			picture: (context, width, height) => paintInFront(context, width, height, carFaces().map(([face]) => face), paintBackground)
 		},
 		{
+			//the street lamp stands in front of everybody
 			id: 'lamp',
 			x: 0,
 			y: 0,

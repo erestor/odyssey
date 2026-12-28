@@ -27,7 +27,7 @@ const view = camera([160, 44], 70, 260, 0.42),
 	magazines = { left: 27, right: 44, high: 6, far: 141, near: 124 },
 	games = [['#c03030', '#3060c0'], ['#30a050', '#c0a030']], //the colours of the boxes on the Sierra shelf and in the bookcase
 	faces = box => Object.values(boxFaces(view, box)).filter(Boolean),
-	tableFoot = Math.round(view.spot(table.left, 0, table.near)[1]),
+	tableFoot = Math.round(view.spot(table.right, 0, table.near)[1]),
 	swingTime = 400,
 	shutsAt = 1300; //when the door starts to shut again
 
@@ -153,7 +153,8 @@ export default {
 			look: g => g.say('silverFlat.tvWithSegaPlugged') //A TV with a Sega plugged in. Ted pretends not to see it.
 		},
 		{
-			//the low table stands in front of Silver on his sofa and of whoever walks behind it
+			//the low table stands in front of Silver on his sofa and of whoever walks behind it; its front edge rises to the right, so
+			//its right corner counts, or it would hide who passes in front of that end
 			id: 'table',
 			x: 0,
 			y: 0,

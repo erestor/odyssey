@@ -30,6 +30,7 @@ const view = camera([125, 64], 100, 345, -0.5),
 	sill = pane.y + pane.height,
 	gnome = floor([-186, 338]),
 	post = floor([gate[0], fence.away]), //the foot of the gate post that the cat sits on
+	posts = [gate[0] - 8, gate[1]], //the left sides of both gate posts
 	leaves = ['#8a5a28', '#b0742c', '#c8983c'],
 	frame = '#f4f0e4', //the white of the window frames in the sun
 	shadow = '#263050', //what the shadows of the low morning sun lean to
@@ -60,18 +61,26 @@ export default {
 			draw: context => paintFence(context, -420, gate[0] - 8)
 		},
 		{
-			//the posts of the gate with its open wing
+			//the far post of the gate with its open wing, which whoever comes up the path passes in front of
 			id: 'gate',
-			baseline: post[1],
+			baseline: floor([door - 14, 322])[1],
 			draw: paintGate
 		},
 		{
-			//the fence on the near side of the gate with the letter box and the dustbins before it, which stand in front of everybody
+			//the near post, and the fence with the letter box beside it, stand in front of who is on the path but not on the pavement
+			id: 'nearPost',
+			baseline: floor([gate[1], fence.away])[1],
+			draw: context => {
+				paintPost(context, posts[1]);
+				paintFence(context, gate[1] + 8, 80);
+				paintLetterBox(context);
+			}
+		},
+		{
+			//the dustbins stand in front of everybody
 			id: 'bins',
 			baseline: 1000,
 			draw: context => {
-				paintFence(context, gate[1] + 8, 80);
-				paintLetterBox(context);
 				for (const [right, away] of bins)
 					paintBin(context, right, away);
 			}
@@ -618,7 +627,7 @@ function paintFence(context, from, to) {
 	}
 }
 
-//the posts of the gate with their caps, its wing, which stands open into the garden, and the cat on the far post
+//the far post of the gate, its wing, which stands open into the garden, and the cat on the post
 function paintGate(context, time) {
 	const { away, high } = fence,
 		wing = (along, up) => view.spot(gate[0] + 1, up, along);
@@ -628,13 +637,16 @@ function paintGate(context, time) {
 	for (let bar = away + 13; bar < away + 35; bar += 4)
 		track(context, [wing(bar, 5), wing(bar, high - 2)], '#3c5c48', 1);
 
-	for (const left of [gate[0] - 8, gate[1]]) {
-		paintBox(context, view, { left, right: left + 8, high: 30, far: away + 8, near: away }, { side: '#ece4d4', front: '#c8bca4' });
-		paintBox(context, view, { left: left - 1, right: left + 9, low: 30, high: 33, far: away + 9, near: away - 1 },
-			{ top: '#f4ecd8', side: '#e0d4bc', front: '#a89c88' });
-	}
-
+	paintPost(context, posts[0]);
 	paintCat(context, time);
+}
+
+//a post of the gate with its cap
+function paintPost(context, left) {
+	const { away } = fence;
+	paintBox(context, view, { left, right: left + 8, high: 30, far: away + 8, near: away }, { side: '#ece4d4', front: '#c8bca4' });
+	paintBox(context, view, { left: left - 1, right: left + 9, low: 30, high: 33, far: away + 9, near: away - 1 },
+		{ top: '#f4ecd8', side: '#e0d4bc', front: '#a89c88' });
 }
 
 //the letter box, which hangs on the fence by the gate

@@ -105,7 +105,7 @@ export default {
 			y: 0,
 			width: 320,
 			height: 200,
-			baseline: 150,
+			baseline: place(counter.left, counter.near)[1],
 			picture: (context, width, height) => paintInFront(context, width, height, counterShapes(), paintBackground)
 		},
 		{

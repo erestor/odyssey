@@ -1,7 +1,7 @@
 import { blend, clipped, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { paintTrolleybus, rain, sideExit, streetRoom, trolleybusComing, trolleybusDistance, trolleybusEvery } from '../brno.js';
 import { paintPerson, strolled } from '../people.js';
-import { outline, paintDuskCloud, paintOn, paintShaded, paintShadows, plane, shadeOn } from '../view.js';
+import { outline, oval, paintDuskCloud, paintInFront, paintOn, paintShaded, paintShadows, plane, shadeOn } from '../view.js';
 
 //Slovanské náměstí with the park and the grammar school. Haquel hides in a pile of leaves once Marinel has read his note,
 //and comes out when Marinel brings Dundy home.
@@ -36,7 +36,16 @@ const shadow = '#2a2440', //what the shadows of the low sun lean to
 			top: Math.round(y - half * 3.4),
 			xs: [-1, 1].map(side => Math.round(middle + side * half * 1.25))
 		};
-	});
+	}),
+	trunk = [258, 118, 260, 84, 264, 84, 267, 118], //of the bare tree
+	poleShapes = ({ y, thick, top, xs }) => xs.map(x => [x, top - 1, x + thick + 1, top - 1, x + thick + 1, y, x, y]),
+	//what of the background stands on the lawn in front of whoever walks behind it, by the height of its foot
+	standing = [
+		{ id: 'tree', foot: 118, shapes: () => [trunk] },
+		{ id: 'farPoles', foot: spans[1].y, shapes: () => poleShapes(spans[1]) },
+		{ id: 'nearPoles', foot: spans[2].y, shapes: () => poleShapes(spans[2]) },
+		{ id: 'heap', foot: 176, shapes: () => [oval(36, 172, 20, 8)] }
+	];
 
 export default {
 	name: 'rooms.square',
@@ -82,6 +91,7 @@ export default {
 			y: 128,
 			width: 60,
 			height: 16,
+			baseline: 145,
 			walkTo: { x: 42, y: 152, dir: 'N' },
 			draw: paintBenches,
 			look: g => g.say('square.parkBenchesPensionersKeepThem'), //Park benches. Pensioners keep them warm in shifts.
@@ -120,6 +130,15 @@ export default {
 			look: g => g.say('square.pileOfLeavesWithEyes'), //A pile of leaves. With eyes.
 			interact: g => g.dialog('haquel')
 		},
+		...standing.map(({ id, foot, shapes }) => ({
+			id,
+			x: 0,
+			y: 0,
+			width: 320,
+			height: 200,
+			baseline: foot,
+			picture: (context, width, height) => paintInFront(context, width, height, shapes(), paintBackground)
+		})),
 		rain
 	]
 };
@@ -158,7 +177,7 @@ async function comeOut(g) {
 }
 
 //the trolleybus that runs through the park, now away into the street beside the school and now back from it.
-//It is two objects, so that it passes behind Marinel while it is far and in front of him once it is near.
+//It is two objects, one for while it is far and one for once it is near, and passes behind whoever is nearer than it is at the moment.
 function trolleybus(id, near) {
 	const here = g => {
 		const distance = trolleybusDistance(g.time);
@@ -172,7 +191,7 @@ function trolleybus(id, near) {
 		y: near ? 100 : 76,
 		width: near ? 110 : 60,
 		height: near ? 99 : 74,
-		baseline: near ? 199 : road + 1,
+		baseline: g => Math.round(roadY(trolleybusDistance(g.time))),
 		visible: here,
 		draw: (context, time) => {
 			const y = Math.round(roadY(trolleybusDistance(time)));
@@ -437,7 +456,7 @@ function paintPoplar(context, x, tall) {
 //a tree that has lost nearly all its leaves, its trunk lit on the left
 function paintBareTree(context) {
 	const random = seeded(21);
-	polygon(context, [258, 118, 260, 84, 264, 84, 267, 118], '#54402e');
+	polygon(context, trunk, '#54402e');
 	track(context, [[258, 117], [260, 85]], '#9a7a54', 1);
 	for (const [branch, size] of [[[[262, 92], [250, 76], [244, 58]], 2], [[[262, 88], [263, 66], [259, 46]], 2], [[[263, 94], [276, 78], [282, 60]], 2],
 		[[[250, 76], [240, 72]], 1], [[[247, 66], [252, 54]], 1], [[[263, 68], [270, 54]], 1], [[[276, 78], [288, 74]], 1], [[[279, 70], [274, 60]], 1]])

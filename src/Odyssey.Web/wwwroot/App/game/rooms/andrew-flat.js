@@ -50,7 +50,7 @@ export default {
 	name: 'rooms.andrewFlat',
 	music: 'indoors',
 	background: paintBackground,
-	walkArea: [...floor([-186, 284], [-150, 284], [-150, 271], [-40, 271], [-40, 268], [-12, 268], [-12, 258], [6, 258], [6, 233], [32, 233],
+	walkArea: [...floor([-186, 284], [-150, 284], [-150, 271], [-40, 271], [-40, 268], [-12, 268], [-12, 258], [-3, 258], [-3, 233], [32, 233],
 		[32, 258], [50, 258], [44, 230], [16, 230], [16, 198], [-42, 174], [-42, 183], [-78, 183], [-78, 162], [-118, 160]), 2, 170, 2, 149,
 		...floor([-186, 226])],
 	scaling: { top: 133, topScale: 1, bottom: 188, bottomScale: 1.55 },
@@ -155,7 +155,7 @@ export default {
 			y: 0,
 			width: 320,
 			height: 200,
-			baseline: place(19, seat.near)[1],
+			baseline: place(seat.left, seat.near)[1],
 			picture: (context, width, height) => paintInFront(context, width, height, chairShapes(), paintBackground)
 		},
 		{
