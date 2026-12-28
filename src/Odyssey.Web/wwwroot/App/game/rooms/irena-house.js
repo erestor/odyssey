@@ -29,7 +29,6 @@ const view = camera([125, 64], 100, 345, -0.5),
 	bar = Math.round(front((room.left + room.right) / 2)[0]),
 	sill = pane.y + pane.height,
 	gnome = floor([-186, 338]),
-	post = floor([gate[0], fence.away]), //the foot of the gate post that the cat sits on
 	posts = [gate[0] - 8, gate[1]], //the left sides of both gate posts
 	leaves = ['#8a5a28', '#b0742c', '#c8983c'],
 	frame = '#f4f0e4', //the white of the window frames in the sun
