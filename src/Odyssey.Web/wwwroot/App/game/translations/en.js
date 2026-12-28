@@ -765,7 +765,8 @@ export default {
 
 	'square.brno': 'Brno',
 	'square.school': 'Grammar school',
-	'square.grammarSchoolOnSlovanskeNamesti': 'The grammar school on Slovanské náměstí. Grey, solid and full of children.',
+	'square.primarySchool': 'Primary school',
+	'square.standHereForAges': 'The primary school. It says: "Stand here for ages, lead, protect, defy."',
 	'square.benches': 'Benches',
 	'square.parkBenchesPensionersKeepThem': 'Park benches. Pensioners keep them warm in shifts.',
 	'square.leaves': 'Leaves',

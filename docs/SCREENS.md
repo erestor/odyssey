@@ -192,10 +192,10 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 
 ### Slovanské náměstí
 - **People:** Haquel, hidden in a pile of leaves, after Marinel has read the note on his door. Out of the pile after the rescue.
-- **Objects:** benches (wait for 16:00), leaves.
+- **Objects:** benches (wait for 16:00), leaves, the primary school (only to look at, with its inscription).
 - **Take:** leaf.
 - **Get:** Brazil ticket, cash, coin, look at the postcard (Haquel).
-- **Exits:** school, Brno map.
+- **Exits:** grammar school (the right side of the screen), Brno map.
 - **Rule:** waiting on the bench is offered only once Marinel has the mask. Otherwise he says what he still misses, in a hint.
 
 ### School

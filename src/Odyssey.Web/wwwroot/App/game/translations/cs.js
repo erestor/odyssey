@@ -765,7 +765,8 @@ export default {
 
 	'square.brno': 'Brno',
 	'square.school': 'Gymnázium',
-	'square.grammarSchoolOnSlovanskeNamesti': 'Gymnázium na Slovanském náměstí. Šedé, solidní a plné dětí.',
+	'square.primarySchool': { text: 'Základní škola', acc: 'Základní školu' },
+	'square.standHereForAges': 'Po věky zde stůj, veď, chraň, vzdoruj.',
 	'square.benches': 'Lavičky',
 	'square.parkBenchesPensionersKeepThem': 'Lavičky v parku. Důchodci je zahřívají na směny.',
 	'square.leaves': 'Listí',

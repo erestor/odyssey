@@ -3,8 +3,8 @@ import { paintTrolleybus, rain, sideExit, streetRoom, trolleybusComing, trolleyb
 import { paintPerson, strolled } from '../people.js';
 import { outline, oval, paintDuskCloud, paintInFront, paintOn, paintShaded, paintShadows, plane, shadeOn } from '../view.js';
 
-//Slovanské náměstí with the park and the grammar school. Haquel hides in a pile of leaves once Marinel has read his note,
-//and comes out when Marinel brings Dundy home.
+//Slovanské náměstí with the park and the primary school; the grammar school is past the right side of the screen. Haquel hides in a pile
+//of leaves once Marinel has read his note, and comes out when Marinel brings Dundy home.
 const hidden = g => g.flag('readNote') && !g.flag('dundyFree'),
 	ground = 96, //the park is seen from a first floor window, so most of the screen is its ground
 	road = 104;
@@ -56,7 +56,7 @@ export default {
 	background: paintBackground,
 	entries: {
 		map: { x: 30, y: 182, dir: 'E' },
-		school: { x: 196, y: 110, dir: 'S' },
+		school: { x: 290, y: 182, dir: 'W' },
 		rescue: { x: 150, y: 180, dir: 'E' }
 	},
 	onEnter: async (g, { entry }) => {
@@ -71,18 +71,18 @@ export default {
 			draw: paintLife
 		},
 		sideExit('map', 'square.brno', 'left'),
+		sideExit('school', 'square.school', 'right', 'school', 'square'),
 		trolleybus('trolleybus', false),
 		trolleybus('trolleybusNear', true),
 		{
-			id: 'school',
-			name: 'square.school',
+			id: 'primarySchool',
+			name: 'square.primarySchool',
 			x: 148,
 			y: 30,
 			width: 96,
 			height: 64,
 			walkTo: { x: 196, y: 106, dir: 'N' },
-			look: g => g.say('square.grammarSchoolOnSlovanskeNamesti'), //The grammar school on Slovanské náměstí. Grey, solid and full of children.
-			exit: { room: 'school', entry: 'square' }
+			look: g => g.say('square.standHereForAges') //The primary school. It says: "Stand here for ages, lead, protect, defy."
 		},
 		{
 			id: 'benches',
