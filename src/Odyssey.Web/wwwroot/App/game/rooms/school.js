@@ -36,6 +36,7 @@ export default {
 			height: 0
 		},
 		sideExit('square', 'school.slovanskeNamesti', 'left', 'square', 'school'),
+		sideExit('map', 'school.brno', 'right'),
 		{
 			id: 'entrance',
 			name: 'school.entrance',

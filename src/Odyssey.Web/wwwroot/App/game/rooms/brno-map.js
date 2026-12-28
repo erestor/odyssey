@@ -68,7 +68,7 @@ const map = {
 	background: paintBackground,
 	onEnter: (g, { from }) => {
 		if (from)
-			g.setFlag('brnoFrom', from);
+			g.setFlag('brnoFrom', from === 'school' ? 'square' : from); //the grammar school is on the square, one place on the map
 	},
 	objects: [
 		{

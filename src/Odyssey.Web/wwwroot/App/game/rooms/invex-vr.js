@@ -21,7 +21,7 @@ export default {
 	...hallRoom,
 	background: paintBackground,
 	entries: {
-		map: { x: 30, y: 180, dir: 'E' },
+		map: { x: 160, y: 194, dir: 'N' },
 		sgi: { x: 290, y: 180, dir: 'W' }
 	},
 	objects: [
@@ -35,7 +35,14 @@ export default {
 			baseline: 3,
 			draw: paintFront
 		},
-		sideExit('map', 'invexVr.invex', 'left', 'invexMap'),
+		{
+			id: 'map',
+			name: 'invexVr.invex',
+			side: 'bottom',
+			polygon: [0, 189, 306, 189, 306, 199, 0, 199],
+			walkTo: { x: 160, y: 198, dir: 'S' },
+			exit: { room: 'invexMap' }
+		},
 		sideExit('sgi', 'invexVr.siliconGraphics', 'right', 'invexSgi', 'vr'),
 		{
 			id: 'goggles',

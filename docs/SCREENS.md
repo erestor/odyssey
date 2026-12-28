@@ -161,7 +161,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **Objects:** disk stand, queue (joining it is hopeless).
 - **Get:** floppy disks, on expenses.
 - **Scenery:** monitor showing what the man sees.
-- **Exits:** Silicon Graphics stand, map of Invex.
+- **Exits:** Silicon Graphics stand (right), map of Invex (the bottom of the screen).
 
 ### A: Silicon Graphics stand
 - **People:** saleswoman.
@@ -200,7 +200,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 
 ### School
 - **Objects:** entrance.
-- **Exits:** corridor, Slovanské náměstí.
+- **Exits:** corridor, Slovanské náměstí (left), Brno map (right).
 
 ### School corridor
 - **Objects:** the doors of chemistry on the left, of physics and informatics on the right and of geography at the end (locked, with the name

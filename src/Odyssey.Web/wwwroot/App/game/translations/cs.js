@@ -1928,6 +1928,7 @@ export default {
 	'invexVr.illPutItOnExpenses': 'Dám to na útraty.',
 
 	'school.slovanskeNamesti': 'Slovanské náměstí',
+	'school.brno': 'Brno',
 	'school.entrance': 'Vchod',
 
 	'napoleon.veryTallManInDressing': 'Velmi vysoký muž v županu, na prahu vlastního domu.',

@@ -198,6 +198,14 @@ describe('Act 1 walkthrough', () => {
 			expect(w.reached('haquel')).toBeTrue();
 		});
 
+		it('the grammar school leads straight to the map of Brno, which marks the square as the place Marinel has come from', async () => {
+			const w = await Walkthrough.at('ludwig');
+			await w.goTo('school', 'corridor');
+			await w.interact('map');
+			expect(w.room.id).toBe('brnoMap');
+			expect(w.flag('brnoFrom')).toBe('square');
+		});
+
 		it('the directory means nothing before Kleinert dies', async () => {
 			const w = await Walkthrough.at('ludwig');
 			await w.goTo('street', 'map');
