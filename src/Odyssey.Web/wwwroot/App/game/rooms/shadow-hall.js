@@ -1,5 +1,6 @@
 import { ellipse, fade, finish, glow, polygon, ramp, rect, seeded, track } from '../../engine/paint.js';
 import { paintPuddles } from '../brno.js';
+import { moment } from '../moments.js';
 import { area, boxFaces, camera, paintBox, paintInFront, paintOn, paintShaded, paintShadows, shadeOn, smallLettering } from '../view.js';
 
 //The hall is narrow and seen along its length from beside the dressing table, from a little above a man's head: the door is on the wall
@@ -42,6 +43,9 @@ const view = camera([176, 52], 66, 200),
 	phone = { left: -68, right: -59, low: 22, high: 26, far: 93, near: 84 },
 	handset = { left: -70, right: -57, low: 28, high: 30.5, far: 93, near: 90 },
 	shadowPlace = at(24, 142, 'S'),
+	reader = at(-1, 135, 'E'), //where Marinel picks up a feather
+	lostTime = 2400,
+	lost = moment(),
 	nearShapes = () => [table, phoneTable, phone, handset].flatMap(faces);
 
 //Shadow's hall: the calendar, the umbrella he forgets, and the computer with the notepad. The pencil rubbing gives the password,
@@ -140,6 +144,12 @@ export default {
 			interact: useComputer
 		},
 		{
+			id: 'lostFeather',
+			baseline: 300,
+			visible: g => lost.since(g) >= 0 && lost.since(g) < lostTime,
+			draw: (context, time, g) => paintLostFeather(context, lost.since(g))
+		},
+		{
 			id: 'feathers',
 			name: 'shadowHall.feathers',
 			x: 152,
@@ -153,7 +163,7 @@ export default {
 				for (let feather = 0; feather < 26; feather++)
 					paintFeather(context, 156 + Math.round(random() * 62), 140 + Math.round(random() * 18), feather % 3 - 1, feather % 4 ? '#c8e4f0' : '#88b8c8');
 			},
-			walkTo: at(-1, 135, 'E'),
+			walkTo: reader,
 			look: g => g.say('shadowHall.shadowsFeathersAllOverFloor'), //Shadow's feathers, all over the floor.
 			interact: readFeather
 		},
@@ -177,9 +187,15 @@ async function readFeather(g) {
 		return;
 	}
 
+	g.pose('stoops');
+	await g.wait(500);
+	g.pose('readsFeather');
 	await g.say('shadowHall.thereIsWritingInsideFeather'); //There is writing inside the feather. An address, "in case I forget"...
 	await g.say('shadowHall.itsHouseNextDoorPirate'); //It's the house next door! The Pirate lives next door to Shadow. I've been standing in front of it all the time.
-	await g.narrate('shadowHall.featherFloatsOutOfMarinels'); //The feather floats out of Marinel's fingers.
+	g.pose('letsGo');
+	lost.start(g);
+	await g.wait(lostTime);
+	g.pose(null);
 	await g.say('shadowHall.neverMindIHaveAddress'); //Never mind. I have the address anyway.
 	g.setFlag('knowsPirate');
 	g.setFlag('raining', false);
@@ -793,6 +809,17 @@ function paintScreen(context, time, g) {
 	rect(context, x, y, width, 1, '#ffffff20');
 	if (stage(g) !== 'done' && time % 2300 < 180)
 		rect(context, lightX, lightY, 2, 1, '#f0a040');
+}
+
+//the feather that floats out of Marinel's fingers, up a little and then down to the others
+function paintLostFeather(context, since) {
+	const gone = since / lostTime,
+		size = view.scale(135, -1),
+		swing = gone * 13,
+		x = reader.x + 11 * size + gone * 26 + Math.sin(swing) * 8 * Math.min(1, gone * 4),
+		y = reader.y - 45 * size - Math.sin(Math.min(1, gone * 3) * Math.PI) * 7 + 45 * size * Math.max(0, (gone - 0.15) / 0.85);
+
+	paintFeather(context, Math.round(x), Math.round(y), Math.cos(swing) > 0 ? 1 : -1, '#d8f0f8');
 }
 
 //a vane on a quill, 5 pixels long and leaning as given (-1 to 1)

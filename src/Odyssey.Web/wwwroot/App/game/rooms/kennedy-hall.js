@@ -110,7 +110,9 @@ export default {
 
 //with the jail behind him, Kennedy talks, but he does not know where Olda lives either
 export async function thinkHard(g) {
-	await g.narrate('kennedyHall.kennedyThinksHard'); //Kennedy thinks hard.
+	g.pose('ponders', 'kennedy');
+	await g.wait(2500);
+	g.pose(null, 'kennedy');
 	await g.say('kennedy', [
 		'kennedyHall.noIdeaOldaMoved', //No idea. Olda moved, and he didn't fax me the new address.
 		'kennedyHall.askTwoAtTop', //Ask the two at the top of the masthead. Uvula lives in a cave under Vyšehrad.

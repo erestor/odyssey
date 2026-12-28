@@ -193,7 +193,7 @@ Elaborate and interactive, but only milestones, from the 1970s until just after 
 - **People:** Ludwig in a bathrobe, after ringing. He is short-sighted. He stays in the doorway until Marinel leaves or says goodnight, and talks only once the
   water pistol is pointed at him.
 - **Objects:** doorbells, door.
-- **Get:** receipt, fee for a review (saved on the floppy disk).
+- **Get:** receipt, fee for a review (for showing him the floppy disk it is saved on).
 - **Exits:** Cejl.
 
 ### Slovanské náměstí
@@ -513,7 +513,7 @@ appear once the vegetable seller tells, the terrorist camp after following the f
 | Wallet | prologue | gang, pawnshop debt, badge, newspaper, sting, film, pizza | kept |
 | Wax, paper, forged letter | Elba | Campbell | left in the dream |
 | Pencils (4) | house | notepad, badge, leaf, box, recommendation, card; three into the kiln | one kept |
-| Floppy disk (almost full) | house | reviews | kept |
+| Floppy disk (almost full) | house | reviews, shown to Ludwig | kept |
 | Floppy disks | Invex A | copy of the render | one to Dolphine |
 | Survey ticket, ID card | Invex B | aquarium, prize | gone |
 | Deed of gift | Invex B | Dolphine | gone |

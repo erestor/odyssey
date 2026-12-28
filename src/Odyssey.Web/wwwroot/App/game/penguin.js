@@ -1,4 +1,5 @@
 import { rect } from '../engine/paint.js';
+import { flaunting } from './poses.js';
 
 //Penguin is painted by hand, dressed like his house and as round: a black cardigan that does not close over a white shirt, a small orange bow
 //and a pilot's headset. He rocks from side to side as he walks.
@@ -63,5 +64,6 @@ export const penguinCostume = {
 	//his arms hang over his sides like flippers
 	style: { build: { shoulder: 6.9, hip: 6.4, arm: 1.05, leg: 1.12, out: 2.4 }, rock: 0.09 },
 	parts,
+	poses: flaunting,
 	hat: headset
 };

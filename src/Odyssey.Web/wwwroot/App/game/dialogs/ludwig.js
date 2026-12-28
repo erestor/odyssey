@@ -9,12 +9,34 @@ export async function threatenLudwig(g) {
 	g.setFlag('threatenedLudwig');
 }
 
-//the side quest for another ticket to Brazil: Ludwig pays for a review on the floppy disk by the page, grumbling
-async function payReview(g) {
-	await g.say('ludwig', 'ludwig.keepThatPistolWhere'); //Keep that pistol where I can see it. Which I can't. Give me the disk.
+//the side quest for another ticket to Brazil: Marinel tells Ludwig about a review, and Ludwig wants to see the floppy disk with it
+async function offerReview(g) {
+	await g.say('ludwig', 'ludwig.keepThatPistolWhere'); //Keep that pistol where I can see it. Which I can't. Show me the disk.
+	g.setFlag('offeredReview');
+}
+
+//once the player shows him the disk, he pays for the review by the page, grumbling
+export async function showDisk(g) {
+	if (g.has('fee')) {
+		await g.say('ludwig', 'ludwig.iHavePaidYouAlready'); //I have paid you already. One fee at a time.
+		return;
+	}
+
+	if (!g.flag('reviewReady')) {
+		await g.say('ludwig', 'ludwig.holidayReportsIPayFor'); //Holiday reports? I pay for reviews.
+		return;
+	}
+
+	if (!g.flag('offeredReview')) {
+		await g.say('ludwig.iWroteGameReview'); //I wrote a game review for Excalibur.
+		await offerReview(g);
+	}
+
+	await g.say('ludwig.hereItsOnThisDisk'); //Here. It's on this disk.
 	await g.say('ludwig', 'ludwig.twoPagesIPay'); //Two pages. I pay by the page. Here is your fee, and not a crown more.
 	await g.say('ludwig.justEnoughForPlaneTicket'); //Just enough for a plane ticket. Economy. Very economy.
 	g.setFlag('reviewReady', false);
+	g.setFlag('offeredReview', false);
 	g.sound('coins');
 	g.give('fee');
 }
@@ -48,8 +70,9 @@ export default {
 				{
 					id: 'review',
 					text: 'ludwig.iWroteGameReview', //I wrote a game review for Excalibur.
-					when: g => g.flag('reviewReady') && !g.has('fee'),
-					run: payReview
+					when: g => g.flag('reviewReady') && g.has('floppy') && !g.has('fee'),
+					end: true,
+					run: offerReview
 				},
 				{
 					id: 'bye',

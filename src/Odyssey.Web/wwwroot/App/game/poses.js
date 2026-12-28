@@ -146,17 +146,36 @@ export const chicken = {
 //a hand on the chin
 export const think = {
 	paint: (context, index, colors, talking) => {
-		rect(context, 1, 14, 2, 8, colors.shirt);
-		rect(context, 1, 21, 10, 2, colors.shirtShade);
-		rect(context, 13, 14, 2, 7, colors.shirt);
-		rect(context, 10, 14, 3, 8, colors.shirtShade);
-		rect(context, 8, 11, 4, 3, colors.skin);
-		rect(context, 8, 13, 4, 1, colors.skinShade);
+		holdChin(context, colors);
 		look(context, colors, 1, -1);
 		if (talking)
 			rect(context, 7, 10, 2, 1, colors.mouth);
 	}
 };
+
+//the same for somebody who thinks hard: the eyes search the ceiling and shut tight, and a finger taps the cheek
+export const ponders = {
+	frames: 12,
+	fps: 4,
+	paint: (context, index, colors) => {
+		holdChin(context, colors);
+		if (index > 8)
+			closeEyes(context, colors);
+		else
+			look(context, colors, [-1, 0, 1][Math.floor(index / 3)], -1);
+
+		rect(context, 11, index % 2 ? 8 : 9, 1, 3, colors.skinShade);
+	}
+};
+
+function holdChin(context, colors) {
+	rect(context, 1, 14, 2, 8, colors.shirt);
+	rect(context, 1, 21, 10, 2, colors.shirtShade);
+	rect(context, 13, 14, 2, 7, colors.shirt);
+	rect(context, 10, 14, 3, 8, colors.shirtShade);
+	rect(context, 8, 11, 4, 3, colors.skin);
+	rect(context, 8, 13, 4, 1, colors.skinShade);
+}
 
 //a thumb at the ear and a little finger at the mouth: a telephone
 export const call = {
@@ -549,9 +568,325 @@ function shutEye({ dot, line }, index, colors) {
 	line([[9.8, 7.6], [11.6, 7.6]], colors.skinShade, 0.7);
 }
 
+//the dolphin mask, lifted to the face, worn, and worn at the telephone
+export const dons = {
+	side: true,
+	lean: 0.1,
+	hands: [[16.4, 14], [14.6, 15.4]],
+	paint: ({ fill }) => paintDolphin(fill, 5, 5)
+};
+
+export const masked = {
+	side: true,
+	hands: [null, null],
+	hat: context => paintDolphin((points, color) => context.shape(points, color))
+};
+
+export const phonesMasked = {
+	side: true,
+	hands: [[9.4, 8.6], [14.8, 11.6]],
+	hat: masked.hat,
+	paint: ({ line }) => {
+		line([[8.6, 4.4], [9.4, 10.4]], '#18181e', 2);
+		line([[9.4, 10.4], [12.4, 12]], '#18181e', 1.6);
+	}
+};
+
+//from the side, moved from where it covers the face
+function paintDolphin(shape, right = 0, down = 0) {
+	const moved = points => points.map(([x, y]) => [x + right, y + down]);
+	for (const [points, color] of [
+		[[[6.4, 1.4], [5.4, -4], [10, -0.8]], '#4880c0'],
+		[[[6, 3], [8, -0.6], [11.4, -1], [13.6, 2.4], [19.4, 5.6], [20, 7.2], [14.4, 9], [11, 11.6], [7.6, 11], [6, 7]], '#78b4e8'],
+		[[[8.6, 9.6], [13.6, 7.6], [19.8, 7], [18.8, 8.6], [14, 10], [11, 12], [8.4, 11.6]], '#e8f4fc'],
+		[[[10.4, 2.8], [12.8, 2.8], [12.8, 5.4], [10.4, 5.4]], '#f8fcff'],
+		[[[11.6, 3.4], [12.8, 3.4], [12.8, 5.2], [11.6, 5.2]], '#0c0814']
+	])
+		shape(moved(points), color);
+}
+
+//both hands tear at the pillow, and what was in it, fanned out
+export const rips = {
+	side: true,
+	frames: 2,
+	fps: 9,
+	lean: 0.4,
+	hands: index => [[16 + index * 1.6, 22], [15 - index * 1.6, 24]]
+};
+
+export const fansNotes = {
+	hands: [[5.4, 19.6], [10.8, 20.4]],
+	paint: ({ fill, dot }) => {
+		for (const [x, lean, color] of [[2.6, -3, '#6a9a78'], [5.4, -1, '#a8c8a0'], [8, 1, '#7aac88'], [10.6, 3, '#b8d4ac']]) {
+			fill([[x, 20], [x + lean, 11.6], [x + lean + 3.4, 11.6], [x + 2.8, 20]], color, false);
+			dot(x + lean * 0.6 + 1, 14, 1.4, 1.8, '#3a6a4a');
+		}
+	}
+};
+
+//flying a simulator with a joystick held in both hands, and leaning into the turns
+export const pilots = {
+	side: true,
+	frames: 6,
+	fps: 3,
+	lean: index => [0, 0.08, 0.14, 0.06, -0.06, -0.12][index],
+	hands: index => [[16 + [0, 0.6, 1, 0.4, -0.4, -0.8][index], 21.4], [15, 24.6]],
+	paint: ({ line, dot }, index) => {
+		const tilt = [0, 0.8, 1.4, 0.6, -0.6, -1.2][index];
+		dot(13, 24.4, 6.4, 2.4, '#2a2a30');
+		line([[16, 24.4], [16 + tilt, 18.6]], '#4a4a54', 1.4);
+		dot(15.4 + tilt, 17.6, 1.4, 1.4, '#e03020');
+	}
+};
+
+//a blade or a file drawn back and forth over something in front of him
+export const cuts = {
+	side: true,
+	frames: 4,
+	fps: 9,
+	lean: 0.08,
+	hands: index => [[17 + [0, 1.4, 2.6, 1.4][index], 17], [16.4, 21]],
+	paint: ({ line }, index) => {
+		const x = 17 + [0, 1.4, 2.6, 1.4][index];
+		line([[x - 1.4, 17.6], [x + 1.4, 17]], '#5a4a3a', 1.6);
+		line([[x + 1.4, 17], [x + 8.4, 15.4]], '#d8dce8', 1.1);
+	}
+};
+
+export const files = {
+	side: true,
+	frames: 4,
+	fps: 7,
+	lean: index => [0, 0.03, 0.06, 0.03][index],
+	hands: index => [[10.6 + [0, 1.4, 2.8, 1.4][index], 16.4], [15.2, 10.6]],
+	paint: ({ line }, index) => {
+		const x = 10.6 + [0, 1.4, 2.8, 1.4][index];
+		line([[x - 1.6, 16.8], [x + 1.2, 16.4]], '#a06828', 1.7);
+		line([[x + 1.2, 16.4], [x + 8, 15.6]], '#a0a8b8', 1.2);
+	}
+};
+
+//both arms thrown up, free at last
+export const cheers = {
+	frames: 2,
+	fps: 4,
+	hands: index => [[-0.4 - index, 5 - index * 2], [16.4 + index, 5 - index * 2]]
+};
+
+//a hand that takes something back, and the box it has got, held away from everybody
+export const snatches = {
+	side: true,
+	lean: 0.26,
+	hands: [[20.4, 21], [19, 24]]
+};
+
+export const clutches = {
+	side: true,
+	lean: -0.12,
+	hands: [[15.2, 18.6], [14, 24]],
+	under: brush => paintSequel(brush, 10.6, 15.6)
+};
+
+//down to something on the floor
+export const stoops = {
+	side: true,
+	lean: 0.9,
+	hands: [[16.4, 25], [14, 26.4]]
+};
+
+//a feather in the fingers, close to the eyes, and the fingers that have let go of it
+export const readsFeather = {
+	side: true,
+	hands: [[16.4, 11.6], [12, 26]],
+	paint: ({ line }) => {
+		line([[16, 11.4], [18.8, 5.6]], '#c8e4f0', 2);
+		line([[16, 11.4], [19, 5.2]], '#f8ffff', 0.6);
+	}
+};
+
+export const letsGo = {
+	side: true,
+	frames: 2,
+	fps: 4,
+	hands: index => [[18, 11.4 - index], [12, 26]]
+};
+
+//somebody plays the violin nearby
+export const coversEars = {
+	frames: 2,
+	fps: 5,
+	hands: index => [[2.6 - index * 0.3, 6.4], [13.4 + index * 0.3, 6.4]],
+	paint: shutEyes
+};
+
+//from the front, over open eyes
+function shutEyes({ dot, line }, index, colors) {
+	dot(5.2, 6, 5.6, 2.2, colors.skin);
+	for (const x of [5.4, 8.6])
+		line([[x, 7.4], [x + 2, 7.4]], colors.eyes, 0.7);
+}
+
+//Fuk mends a receiver with a screwdriver, and something jumps out of it now and then
+export const repairs = {
+	frames: 10,
+	fps: 6,
+	hands: index => [[3.4, 22], [12.6 + index % 2, 18 - index % 3 * 0.7]],
+	under: ({ dot, line }) => {
+		dot(2.6, 17, 11, 8, '#7a4a28');
+		dot(2.6, 17, 11, 1, '#b07a48');
+		dot(3.8, 19, 4, 4, '#e8d8a0');
+		dot(9, 19, 3.4, 4, '#2a2018');
+		line([[4, 17], [1, 9]], '#c8c8d0', 0.7);
+	},
+	paint: ({ dot, line }, index, colors) => {
+		line([[12.4 + index % 2, 17.6 - index % 3 * 0.7], [10.4, 20.6]], '#d8dce8', 0.9);
+		dot(6, 6.2, 1.2, 1.4, colors.skin);
+		dot(9, 6.2, 1.2, 1.4, colors.skin);
+		dot(6.2, 7.4, 1, 1, colors.eyes);
+		dot(9.2, 7.4, 1, 1, colors.eyes);
+		if (index === 3 || index === 4)
+			dot(11 + (index - 3) * 3, 14 - (index - 3) * 2, 1.6, 1.6, '#e0b840');
+		if (index > 6) {
+			dot(9 + (index - 7) * 1.6, 17.6 - (index - 7) * 1.8, 0.9, 0.9, '#fff8c0');
+			dot(9 - (index - 7) * 1.2, 17 - (index - 7) * 1.4, 0.9, 0.9, '#f8c040');
+		}
+	}
+};
+
+//his fingers all over the rubber keys, and his head goes with the beat
+export const types = {
+	side: true,
+	frames: 4,
+	fps: 9,
+	lean: index => 0.12 + (index < 2 ? 0 : 0.05),
+	hands: index => [[17.6 + index % 2, 25.4 - index % 2 * 1.6], [16.4 - index % 2, 24 + index % 2 * 1.6]]
+};
+
+//from behind, up to something on the wall
+export const reachesUp = {
+	away: true,
+	hands: [null, [13, 3]]
+};
+
+//the violin under his chin, with his eyes shut for all the beauty of it
+export const fiddles = {
+	frames: 6,
+	fps: 6,
+	lean: index => [-0.04, -0.02, 0.02, 0.04, 0.02, -0.02][index],
+	hands: index => [bowHand(index), [20.4, 14.6]],
+	paint: (brush, index, colors) => {
+		const { fill, line } = brush,
+			[x, y] = bowHand(index);
+
+		shutEyes(brush, index, colors);
+		fill([[7.4, 13.4], [9.6, 11.2], [11.8, 12.4], [14, 11.4], [16, 13.6], [14.4, 16.2], [12, 15.4], [9.6, 16.6]], '#b8642a');
+		line([[10, 13.8], [22.4, 13]], '#2a1a10', 1.1);
+		line([[11, 13.5], [20, 12.9]], '#e8d8a0', 0.4);
+		line([[x, y], [x + 11.4, y - 11]], '#e8d0a0', 0.8);
+	}
+};
+
+//the hand with the bow, down and up again
+function bowHand(index) {
+	const drawn = [0, 1, 2, 3, 2, 1][index];
+	return [6.4 - drawn * 1.4, 17 + drawn * 1.4];
+}
+
+//Penguin with the box of a game that does not exist: he admires it, reaches for the computer with it behind him, and has it no more. Then the card:
+//the stamp goes up and down on it, and he holds it out
+export const flaunting = {
+	admires: {
+		side: true,
+		hands: [[18.6, 20], [18, 23]],
+		under: brush => paintSequel(brush, 16.4, 13.4)
+	},
+	reaches: {
+		side: true,
+		lean: 0.12,
+		hands: [[20.6, 15.6], [1.4, 25]],
+		under: brush => paintSequel(brush, -4, 21)
+	},
+	gropes: {
+		side: true,
+		frames: 2,
+		fps: 4,
+		lean: 0.12,
+		hands: index => [[20.6, 14.6 + index], [20, 18.4 - index]]
+	},
+	inks: {
+		side: true,
+		hands: [[18, 9.4], [18.4, 22.4]],
+		paint: brush => {
+			paintCard(brush, 16.4, 20);
+			paintStamp(brush, 18, 9.4);
+		}
+	},
+	stamps: {
+		side: true,
+		lean: 0.06,
+		hands: [[19, 16], [18.4, 22.4]],
+		paint: brush => {
+			paintCard(brush, 16.4, 20);
+			paintStamp(brush, 19, 16);
+		}
+	},
+	offers: {
+		side: true,
+		hands: [[20.6, 15], [12, 26]],
+		paint: brush => paintCard(brush, 19.6, 12, true)
+	}
+};
+
+function paintCard({ fill, dot }, x, y, stamped = false) {
+	fill([[x, y], [x + 7, y - 0.6], [x + 7, y + 3.4], [x, y + 4]], '#f8f0d8', false);
+	if (stamped)
+		dot(x + 2.6, y + 0.6, 2, 2.6, '#1a1c26');
+}
+
+function paintStamp({ dot }, x, y) {
+	dot(x - 0.8, y - 1.6, 1.8, 3.4, '#8a4a20');
+	dot(x - 1.8, y + 1.6, 3.8, 1.8, '#2a2a30');
+}
+
+function paintSequel({ dot }, x, y) {
+	dot(x, y, 7, 9, '#20386c');
+	dot(x + 0.8, y + 0.8, 5.4, 1.6, '#f0c040');
+	dot(x + 0.8, y + 3.2, 5.4, 3.4, '#6aa8e0');
+	dot(x + 1.8, y + 4.4, 3.4, 1, '#d8dce8');
+	dot(x + 0.8, y + 7.4, 3, 0.9, '#c83028');
+}
+
+//Andrew does not turn round for it
+export const tosses = {
+	away: true,
+	hands: [null, [18, 3]]
+};
+
 //Peter Lee signs a cheque: the pen goes up like a blade and comes down in one stroke, and he holds out what is left of the cheque.
 //Then he sits less and less upright, and ends with his head on the bar, one arm still up in the crane stance
 export const signing = {
+	lifts: {
+		side: true,
+		hands: [[17.4, 14], [11.4, 25]],
+		paint: brush => paintDrink(brush, 17.4, 14, 0, true)
+	},
+	drains: {
+		side: true,
+		frames: 2,
+		fps: 5,
+		lean: index => -0.22 - index * 0.05,
+		hands: [[14.6, 8.4], [11.4, 25]],
+		paint: (brush, index, colors) => {
+			shutEye(brush, index, colors);
+			paintDrink(brush, 14.6, 7.4, 1.9, index === 0);
+		}
+	},
+	slams: {
+		side: true,
+		lean: 0.12,
+		hands: [[19, 22], [11.4, 25]],
+		paint: brush => paintDrink(brush, 19, 22, 0, false)
+	},
 	raisesPen: {
 		side: true,
 		lean: -0.14,
@@ -599,6 +934,14 @@ export const signing = {
 		paint: shutEye
 	}
 };
+
+//a glass in the hand at x, y, turned so far towards his mouth
+function paintDrink({ fill }, x, y, turn, full) {
+	const at = (across, up) => [x + across * Math.cos(turn) - up * Math.sin(turn), y - across * Math.sin(turn) - up * Math.cos(turn)];
+	fill([at(-1.8, 5), at(1.8, 5), at(1.4, -1.6), at(-1.4, -1.6)], '#d8ecf0a0', false);
+	if (full)
+		fill([at(-1.6, 3.4), at(1.6, 3.4), at(1.4, -1.4), at(-1.4, -1.4)], '#e0a030', false);
+}
 
 function paintCheque({ fill, line }, x, y) {
 	fill([[x, y], [x + 7, y - 0.8], [x + 7.2, y + 3], [x + 0.2, y + 3.8]], '#f0f0dc', false);
@@ -801,7 +1144,6 @@ export const smug = {
 	}
 };
 
-//an officer counts disks: one out of the pile in his hand, held up, and down into the box beside him
 //an officer searches a shelf or a bed with both hands and throws what he finds over his shoulder
 export const searches = {
 	away: true,
@@ -815,6 +1157,7 @@ export const searches = {
 	}
 };
 
+//an officer counts disks: one out of the pile in his hand, held up, and down into the box beside him
 export const counting = {
 	frames: 8,
 	fps: 4,

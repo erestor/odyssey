@@ -182,8 +182,15 @@ export async function serveDrink(g) {
 		}
 		g.sound('pour');
 		await g.say('barman', drink.barman);
+		g.pose('lifts', 'peterLee');
+		await g.wait(600);
+		g.pose('drains', 'peterLee');
 		g.sound('gulp');
-		await g.narrate('bar.peterLeeEmptiesGlass'); //Peter Lee empties the glass.
+		await g.wait(1300);
+		g.pose('slams', 'peterLee');
+		g.sound('thud');
+		await g.wait(500);
+		g.pose(null, 'peterLee');
 		await g.say('peterLee', drink.peterLee);
 	});
 	g.setFlag('drinks', count + 1);

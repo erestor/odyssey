@@ -282,8 +282,9 @@ The house lab also holds copper sulphate (green), table salt (yellow) and potass
 - Before boarding without any of the chemicals, Marinel thinks twice and voices his doubts. The player can still go.
 - Marinel can fly home and back again, but another ticket costs more than his wallet ever holds, so it takes a side quest.
   The reviews are needed for nothing else. Haquel's cash pays only for the first trip.
-- **Side quest: game reviews for Ludwig.** Marinel finishes a game on the computer in the house and saves a review on the floppy disk. Ludwig, still wary of the
-  water pistol, pays by the page, and the miserable fee just covers another ticket. It echoes the game prices in the ending.
+- **Side quest: game reviews for Ludwig.** Marinel finishes a game on the computer in the house and saves a review on the floppy disk.
+  He tells Ludwig about it, and then the player has to show Ludwig the disk. Ludwig, still wary of the water pistol, pays by the page, and
+  the miserable fee just covers another ticket. It echoes the game prices in the ending.
   - A game is finished through a short puzzle, such as finding a cheat or a password, so it needs no minigame.
   - A review can be written early, but Ludwig pays only once Marinel can reach him, and he is gone in Act 2.
   - It repeats with a new game each time, so the player never runs out of tickets.

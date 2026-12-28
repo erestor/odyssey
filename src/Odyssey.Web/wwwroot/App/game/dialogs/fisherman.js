@@ -13,11 +13,21 @@ export default {
 				{
 					id: 'catch',
 					text: 'fisherman.catchingAnything', //Catching anything?
-					run: g => g.say('fisherman', doubts(g) ? 'fisherman.nothingYouWereRight' : 'fisherman.notYetIHaveBeen') //Nothing. You were right. | Not yet. I have been here since dawn.
+					once: true,
+					run: g => g.say('fisherman', 'fisherman.notYetIHaveBeen') //Not yet. I have been here since dawn.
+				},
+				//he can be asked once more when he has given up on the river
+				{
+					id: 'catchAgain',
+					text: 'fisherman.catchingAnything', //Catching anything?
+					once: true,
+					when: doubts,
+					run: g => g.say('fisherman', 'fisherman.nothingYouWereRight') //Nothing. You were right.
 				},
 				{
 					id: 'bait',
 					text: 'fisherman.whatDoYouFishFor', //What do you fish for?
+					once: true,
 					run: g => g.say('fisherman', 'fisherman.piranhasTheyBiteAtAnything') //Piranhas. They bite at anything. Even at me, once.
 				},
 				{

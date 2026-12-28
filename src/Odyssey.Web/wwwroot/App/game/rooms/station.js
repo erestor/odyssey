@@ -58,7 +58,9 @@ export default {
 //the ordinary wood is the wrong wood, after long deliberation; Marinel promises whatever they ask for, if they build him a weapon
 export async function showOrdinaryWood(g) {
 	await g.say('professor', 'station.woodLetUsDeliberate'); //Wood! Let us deliberate.
-	await g.narrate('station.professorDeliberatesAtLength'); //The professor deliberates. At length.
+	g.pose('ponders', 'professor');
+	await g.narrate('station.professorDeliberatesAtLength', 3500); //The professor deliberates. At length.
+	g.pose(null, 'professor');
 	await g.say('professor', 'station.itIsWrongWood'); //It is the wrong wood.
 	g.take('ordinaryWood');
 	await promiseWeapon(g);

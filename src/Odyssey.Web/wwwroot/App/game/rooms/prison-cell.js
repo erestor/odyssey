@@ -1,4 +1,7 @@
 import { ellipse, fade, finish, glow, polygon, rect, speckle, track } from '../../engine/paint.js';
+import { moment } from '../moments.js';
+import { paintPerson, strolled } from '../people.js';
+import { stoops } from '../poses.js';
 import { area, boxFaces, camera, paintBox, paintInFront, paintShaded, paintShadows, partPainter, smallLettering } from '../view.js';
 
 //a New York prison cell: bread with a file baked in, and bars that lead to the guard room
@@ -30,6 +33,7 @@ const view = camera([185, 40], 72, 135, 0.25),
 	drip = 11.5, //and where the pipe drips
 	bulb = [31, 78],
 	loaf = place(43, 80),
+	filed = [224, 91], //where the file bites into the bar
 	//the bars: one every barGap, and the door between two of them
 	barGap = 5,
 	door = { far: 90, near: 60, high: 57 },
@@ -38,7 +42,19 @@ const view = camera([185, 40], 72, 135, 0.25),
 	guardDoor = { left: 70, right: 94, high: 62 },
 	//nearest to the camera: a stool with a tin mug
 	stool = { left: 32, right: 48, low: 13, high: 16, far: 54, near: 40 },
-	mug = { left: 38, right: 42, low: 16, high: 21.5, far: 50, near: 46 };
+	mug = { left: 38, right: 42, low: 16, high: 21.5, far: 50, near: 46 },
+	//the guard who brings the dinner: from the guard room to the bars, down with the loaf, and back
+	jailer = { coat: '#2a3a6a', pants: '#1e2a4e', top: 'uniform', trim: '#c8a848', cap: '#1a2a4a', poses: { stoops } },
+	comeTime = 1500,
+	slideTime = 500,
+	bendTime = 1000,
+	dinnerTime = 2 * comeTime + bendTime,
+	filingTime = 6500,
+	dinner = moment(),
+	filing = moment();
+
+//the game in which the dinner is still to come; loading a save finds the bread in the cell
+let hungry = null;
 
 export default {
 	name: 'rooms.prisonCell',
@@ -49,14 +65,23 @@ export default {
 	entries: {
 		arrest: stand(36, 78, 'W')
 	},
+	beforeEnter: g => {
+		hungry = g.state;
+	},
 	onEnter: async (g, { entry }) => {
-		if (entry !== 'arrest')
+		if (entry !== 'arrest') {
+			hungry = null;
 			return;
+		}
 
 		await g.cutscene(async () => {
 			g.sound('cellDoor');
 			await g.narrate('prisonCell.doorSlamsKeyTurnsSteps'); //The door slams. The key turns. The steps fade towards the guard room.
-			await g.narrate('prisonCell.guardSlidesLoafOfBread'); //A guard slides a loaf of bread through the bars. "Dinner."
+			dinner.start(g);
+			await g.wait(comeTime);
+			hungry = null;
+			g.player.dir = 'E';
+			await g.narrate('prisonCell.guardSlidesLoafOfBread', dinnerTime - comeTime); //A guard slides a loaf of bread through the bars. "Dinner."
 			await g.say('prisonCell.breadInNewYorkThey'); //Bread. In New York. They could have made it a bagel, at least.
 		});
 	},
@@ -74,12 +99,18 @@ export default {
 			width: 20,
 			height: 10,
 			baseline: loaf[1] + 1,
-			visible: g => !g.flag('brokeBread'),
-			draw: context => {
-				ellipse(context, loaf[0], loaf[1] - 3, 9, 4, '#c89050');
-				rect(context, loaf[0] - 6, loaf[1] - 6, 12, 1, '#e0b070');
-				for (let x = loaf[0] - 5; x < loaf[0] + 6; x += 4)
-					rect(context, x, loaf[1] - 5, 1, 3, '#a87030');
+			visible: g => !g.flag('brokeBread') && hungry !== g.state,
+			draw: (context, time, g) => {
+				const slid = dinner.since(g) - comeTime,
+					left = slid < 0 ? 1 : Math.min(1, slid / slideTime),
+					[fromX, fromY] = place(barsX + 2, 80),
+					x = Math.round(loaf[0] + (fromX - loaf[0]) * (1 - left) ** 2),
+					y = Math.round(loaf[1] + (fromY - loaf[1]) * (1 - left) ** 2);
+
+				ellipse(context, x, y - 3, 9, 4, '#c89050');
+				rect(context, x - 6, y - 6, 12, 1, '#e0b070');
+				for (let cut = x - 5; cut < x + 6; cut += 4)
+					rect(context, cut, y - 5, 1, 3, '#a87030');
 
 			},
 			walkTo: stand(29, 82, 'E'),
@@ -121,6 +152,29 @@ export default {
 			interact: g => g.say('prisonCell.itLooksAtMeLike') //It looks at me like I'm the new one here. I am.
 		},
 		{
+			id: 'jailer',
+			baseline: 3,
+			visible: g => dinner.since(g) >= 0 && dinner.since(g) < dinnerTime,
+			draw: (context, time, g) => paintJailer(context, dinner.since(g))
+		},
+		{
+			//the bars again, in front of him
+			id: 'jailerBars',
+			x: 0,
+			y: 0,
+			width: 320,
+			height: 200,
+			baseline: 4,
+			visible: g => dinner.since(g) >= 0 && dinner.since(g) < dinnerTime,
+			picture: (context, width, height) => paintInFront(context, width, height, barShapes(), paintBackground)
+		},
+		{
+			id: 'filing',
+			baseline: 1001,
+			visible: g => filing.since(g) >= 0,
+			draw: (context, time, g) => paintFiling(context, filing.since(g))
+		},
+		{
 			//the stool stands in front of everybody
 			id: 'near',
 			x: 0,
@@ -145,9 +199,64 @@ async function fileBars(g) {
 	await g.cutscene(async () => {
 		g.take('file');
 		g.sound('filing');
-		await g.narrate('prisonCell.marinelFilesThroughBars'); //Marinel files through the bars. It takes most of the night. From the guard room, nothing but snoring.
+		g.pose('files');
+		filing.start(g);
+		const caption = g.narrate('prisonCell.marinelFilesThroughBars', filingTime); //Marinel files through the bars. It takes most of the night. From the guard room, nothing but snoring.
+		await g.wait(filingTime / 2);
+		g.sound('filing');
+		await caption;
 	});
 	await g.goTo('guardRoom', 'cell');
+	filing.stop();
+}
+
+//the guard walks along the corridor, bends down at the bars and goes back
+function paintJailer(context, since) {
+	const back = since > comeTime + bendTime,
+		gone = back ? (dinnerTime - since) / comeTime : since / comeTime,
+		walks = since < comeTime || back,
+		near = Math.min(1, gone),
+		right = 76 - 12 * near,
+		away = 112 - 32 * near,
+		[x, y] = place(right, away);
+
+	paintPerson(context, x, y, 56 * view.scale(away, right), jailer,
+		{ dir: back ? 'N' : walks ? 'S' : 'W', walk: walks ? strolled(since) : null, pose: walks ? null : 'stoops', tint: fade('#101018', 0.25) });
+}
+
+//the bars and their rails as shapes
+function barShapes() {
+	const shapes = [2, 38, 75].map(up => view.along(barsX, up, up + 3, backZ, nearZ));
+	shapes.push(view.along(barsX, door.high, door.high + 3, door.far, door.near), view.along(barsX, 25, 36, door.near + 7, door.near + 1));
+	for (let away = backZ; away > nearZ; away -= barGap) {
+		const [x, foot] = side(away).map(Math.round),
+			top = Math.round(side(away, ceiling)[1]),
+			right = x + barWidth(away);
+
+		shapes.push([x, top, right, top, right, foot, x, foot]);
+	}
+
+	return shapes;
+}
+
+function barWidth(away) {
+	return Math.max(1, Math.round(view.scale(away, barsX) * 1.1)) + (away === backZ || away === door.far || away === door.near ? 2 : 0);
+}
+
+//sparks fly from the file, and the night falls and passes
+function paintFiling(context, since) {
+	const night = Math.min(1, since / (filingTime * 0.6)),
+		[x, y] = filed;
+
+	rect(context, 0, 0, 320, 200, fade('#04041c', 0.62 * night));
+	glow(context, x, y, 9, 8, '#ffd070', 0.3 + Math.sin(since / 40) * 0.12);
+	for (let spark = 0; spark < 7; spark++) {
+		const age = (since / 420 + spark / 7) % 1,
+			spread = Math.sin(spark * 2.4) * 11 - 3;
+
+		rect(context, Math.round(x + spread * age), Math.round(y - 5 * age + 22 * age * age), 1, 1,
+			age < 0.4 ? '#fff8d0' : age < 0.75 ? '#f8b040' : '#b04818');
+	}
 }
 
 //the rat runs along the wall under the bunk to its hole and back, and stops to sniff at the crumbs
@@ -442,10 +551,9 @@ function paintCorridor(context) {
 function paintBars(context) {
 	const [keyX, keyY] = side(door.near + 4, 31).map(Math.round);
 	for (let away = backZ; away > nearZ; away -= barGap) {
-		const post = away === backZ || away === door.far || away === door.near,
-			[x, foot] = side(away).map(Math.round),
+		const [x, foot] = side(away).map(Math.round),
 			top = Math.round(side(away, ceiling)[1]),
-			wide = Math.max(1, Math.round(view.scale(away, barsX) * 1.1)) + (post ? 2 : 0);
+			wide = barWidth(away);
 
 		rect(context, x, top, wide, foot - top, wide > 1 ? '#2a2a2e' : '#34343a');
 		if (wide > 1)

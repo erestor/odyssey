@@ -1,4 +1,5 @@
 import { ellipse, fade, finish, glow, polygon, rect, track } from '../../engine/paint.js';
+import { moment } from '../moments.js';
 import { area, boxFaces, camera, paintBox, paintInFront, paintOn, paintShaded, shadeOn } from '../view.js';
 
 //the four things that win Fuk over; he keeps score aloud as they come, in any order
@@ -41,7 +42,18 @@ const view = camera([160, 56], 84, 460, -0.55),
 	reel = [-111, 10.5, 268, 10.5], //its hub: how far right, how high and how far away, and its radius
 	toolTin = [-71, 281],
 	//the colours the film throws into the room
-	film = ['#3a6a8a', '#a0c0f8', '#f8e0a0', '#40686c', '#f0a070', '#c0e0b0', '#283c5c'];
+	film = ['#3a6a8a', '#a0c0f8', '#f8e0a0', '#40686c', '#f0a070', '#c0e0b0', '#283c5c'],
+	//where Fuk works, where he goes to play, and where Marinel listens: from the Spectrum the notes rise straight, from the violin they stagger
+	workshop = [180, 167],
+	concerts = {
+		spectrum: { x: 127, y: 156, listener: [186, 169], from: [144, 118], length: 3600, colors: ['#60e0f0', '#f0e060', '#f070d0', '#70f080'] },
+		violin: { x: 214, y: 168, listener: [150, 166], from: [226, 112], length: 4600, colors: ['#e0a060', '#c87850', '#d8c080'], stagger: 1 }
+	},
+	played = moment();
+
+//what he plays now, and the game in which the violin is off the wall
+let concert = null,
+	violinTaken = null;
 
 //inside Fuk's bunker: computers old and new, robot parts, a violin and a piano
 export default {
@@ -97,6 +109,24 @@ export default {
 			walkTo: at(-152, 312, 'E'),
 			look: g => g.say('fukInside.violinOnWallWellKept'), //A violin on the wall. Well kept. Whether it is well played is another question.
 			interact: g => g.say('fuk', 'fukInside.askAndIPlay') //Ask, and I play.
+		},
+		{
+			//the bare wall while he plays it
+			id: 'violinPlace',
+			x: 0,
+			y: 0,
+			width: 320,
+			height: 200,
+			baseline: 1,
+			visible: g => violinTaken === g.state,
+			picture: (context, width, height) => paintInFront(context, width, height, [[...front(-147, 82), ...front(-132, 82), ...front(-132, 45),
+				...front(-147, 45)]], (picture, wide, high) => paintBackground(picture, wide, high, false))
+		},
+		{
+			id: 'notes',
+			baseline: 400,
+			visible: g => played.since(g) >= 0 && played.since(g) < concert.length,
+			draw: (context, time, g) => paintNotes(context, played.since(g))
 		},
 		{
 			id: 'piano',
@@ -165,8 +195,10 @@ export async function rebuildReceiver(g) {
 	g.take('deadReceiver');
 	await g.say('fuk', 'fukInside.whatDidYouDo'); //What did you do to it? This was a perfectly good receiver. A Tesla. They built them to survive a war.
 	await g.say('fukInside.blackout'); //A blackout.
+	g.pose('repairs', 'fuk');
 	g.sound('repair');
-	await g.narrate('fukInside.fukTakesReceiverApartSwears'); //Fuk takes the receiver apart, swears in three languages and fits a part from the pile.
+	await g.narrate('fukInside.fukTakesReceiverApartSwears', 4000); //Fuk takes the receiver apart, swears in three languages and fits a part from the pile.
+	g.pose(null, 'fuk');
 	await g.say('fuk', [
 		'fukInside.thereButThatPartWants', //There. But that part wants a battery nobody has made for thirty years. No shop sells one.
 		'fukInside.batteryIsOnlyChemistryThough' //A battery is only chemistry, though. Zinc, carbon, a few salts. Got a cellar full of chemicals?
@@ -180,8 +212,12 @@ export async function rebuildReceiver(g) {
 
 //the most shameless flattery is the right answer
 export async function playSpectrum(g) {
-	g.sound('spectrum');
-	await g.narrate('fukInside.fukPlaysTuneOnSpectrum'); //Fuk plays a tune on the Spectrum. Three channels of beeps, all of them busy.
+	await goAndPlay(g, 'spectrum', async () => {
+		g.pose('types', 'fuk');
+		g.sound('spectrum');
+		played.start(g);
+		await g.narrate('fukInside.fukPlaysTuneOnSpectrum', concert.length); //Fuk plays a tune on the Spectrum. Three channels of beeps, all of them busy.
+	});
 	const praise = 'fukInside.thatsNotSpectrumThatsOrchestra', //That's not a Spectrum. That's an orchestra in a rubber keyboard.
 		answers = ['fukInside.nice', 'fukInside.veryGoodFor8Bit', praise, 'fukInside.couldYouTurnItDown'], //Nice. | Very good, for an 8-bit computer. | Could you turn it down a bit?
 		answer = answers[await g.choose(answers, { shuffle: true })];
@@ -198,8 +234,16 @@ export async function playSpectrum(g) {
 
 //the violin is dreadful, so the praise must not be an outright lie
 export async function playViolin(g) {
-	g.sound('violin');
-	await g.narrate('fukInside.fukPlaysViolinSomewhere'); //Fuk plays the violin. Somewhere in Prague, a dog howls along.
+	await goAndPlay(g, 'violin', async () => {
+		await reachForViolin(g, true);
+		g.pose('fiddles', 'fuk');
+		g.pose('coversEars');
+		g.sound('violin');
+		played.start(g);
+		await g.narrate('fukInside.fukPlaysViolinSomewhere', concert.length); //Fuk plays the violin. Somewhere in Prague, a dog howls along.
+		g.pose(null);
+		await reachForViolin(g, false);
+	});
 	const truth = 'fukInside.iveNeverHeardAnythingLike', //I've never heard anything like it.
 		answers = ['fukInside.beautifulTrulyBeautiful', 'fukInside.maybeLittleOutOfTune', truth, 'fukInside.isThereCatInIt'], //Beautiful. Truly beautiful. | Maybe a little out of tune? | Is there a cat in it?
 		answer = answers[await g.choose(answers, { shuffle: true })];
@@ -214,6 +258,31 @@ export async function playViolin(g) {
 	await score(g, 'fukViolin');
 }
 
+//Fuk leaves his work, plays, and comes back to hear what Marinel has to say
+async function goAndPlay(g, instrument, play) {
+	const fuk = g.actor('fuk'),
+		{ x, y } = g.player;
+
+	concert = concerts[instrument];
+	await g.cutscene(async () => {
+		await Promise.all([g.walk(concert.x, concert.y, 'fuk'), g.walk(...concert.listener)]);
+		fuk.dir = 'E';
+		g.face(fuk);
+		await play();
+		g.pose(null, 'fuk');
+		await Promise.all([g.walk(...workshop, 'fuk'), g.walk(x, y)]);
+		fuk.face(g.player);
+		g.face(fuk);
+	});
+}
+
+async function reachForViolin(g, isTaken) {
+	g.pose('reachesUp', 'fuk');
+	await g.wait(400);
+	violinTaken = isTaken ? g.state : null;
+	await g.wait(300);
+}
+
 async function score(g, flag) {
 	g.setFlag(flag);
 	const count = points.filter(point => g.flag(point)).length;
@@ -226,13 +295,41 @@ async function score(g, flag) {
 async function thinkHard(g) {
 	await g.say('fuk', 'fukInside.oldasOrdersDontCoverPerfect'); //Olda's orders don't cover perfect scores. Ask.
 	await g.say('fukInside.whereDoesMrOldaLive'); //Where does Mr. Olda live?
-	await g.narrate('fukInside.fukThinksHard'); //Fuk thinks hard.
+	g.pose('ponders', 'fuk');
+	await g.wait(2500);
+	g.pose(null, 'fuk');
 	await g.say('fuk', [
 		'fukInside.noIdeaButTwo', //No idea. But the two at the top of the masthead might know.
 		'fukInside.uvulaLivesInCaveUnder', //Uvula lives in a cave under Vyšehrad. Bring gold, or don't bother.
 		'fukInside.andCptVladaHasHouse' //And Cpt. Vlada has a house by Roztyly. He never opens the door. State your business and be quick.
 	]);
 	g.setFlag('fukDone');
+}
+
+//the notes float up from the instrument, one after another
+function paintNotes(context, since) {
+	const { from: [x, y], length, colors, stagger = 0 } = concert,
+		life = 1500;
+
+	for (let note = 0; note * 260 < length - life; note++) {
+		const age = (since - note * 260) / life;
+		if (age < 0 || age > 1)
+			continue;
+
+		const color = fade(colors[note % colors.length], Math.min(1, (1 - age) * 2)),
+			noteX = Math.round(x + (note * 7 % 5 - 2) * 5 * age + Math.sin(age * 9 + note) * (2 + stagger * 5)),
+			noteY = Math.round(y - 44 * age + (stagger ? Math.sin(age * 14 + note) * 4 : 0));
+
+		rect(context, noteX, noteY, 3, 2, color);
+		rect(context, noteX + 2, noteY - 6, 1, 6, color);
+		if (note % 2)
+			rect(context, noteX + 3, noteY - 6, 2, 2, color);
+		else {
+			rect(context, noteX + 3, noteY - 6, 4, 1, color);
+			rect(context, noteX + 7, noteY - 6, 1, 6, color);
+			rect(context, noteX + 5, noteY, 3, 2, color);
+		}
+	}
 }
 
 //a shape turned so that it runs clockwise: shapes that run against each other would cut holes into each other where they overlap
@@ -319,7 +416,7 @@ function toolShapes() {
 	return [[x - 5, y - 14, x - 2, y - 14, x - 1, y, x - 4, y], [x + 1, y - 11, x + 4, y - 12, x + 4, y, x + 1, y]];
 }
 
-function paintBackground(context, width, height) {
+function paintBackground(context, width, height, hasViolin = true) {
 	paintShell(context, width, height);
 	paintConcrete(context);
 	paintDoor(context);
@@ -329,7 +426,7 @@ function paintBackground(context, width, height) {
 	polygon(context, view.flat(-214, -172, 0, 310, 298), '#c0a060', '#8c4434', 0.5);
 	paintVideo(context);
 	paintDesk(context);
-	paintMusic(context);
+	paintMusic(context, hasViolin);
 	paintPile(context);
 	paintJunk(context);
 	finish(context, width, height, { light: '#f8e0b0', shade: '#16161e', tone: 0.2, vignette: 0.36, colors: 192 });
@@ -536,7 +633,7 @@ function paintDesk(context) {
 }
 
 //the violin on its hook with the bow, the music stand, and the upright piano with sheet music
-function paintMusic(context) {
+function paintMusic(context, hasViolin) {
 	const [x, y] = front(-141, 56).map(Math.round),
 		stand = [-127, 326],
 		[standX, standY] = place(...stand),
@@ -544,13 +641,15 @@ function paintMusic(context) {
 		onKeys = onto(keys.near),
 		wide = (piano.right - piano.left - 4) / 26;
 
-	ellipse(context, x, y, 5, 6, '#a85a20');
-	ellipse(context, x, y - 9, 4, 5, '#a85a20');
-	rect(context, x - 1, y - 6, 3, 3, '#8a4418');
-	rect(context, x, y - 27, 1, 20, '#2a1a10');
-	rect(context, x - 1, y - 29, 3, 3, '#2a1a10');
-	rect(context, x, y - 8, 1, 12, '#e8d8a0');
-	track(context, [front(-134, 78), front(-135.5, 48)], '#c8a868', 1);
+	if (hasViolin) {
+		ellipse(context, x, y, 5, 6, '#a85a20');
+		ellipse(context, x, y - 9, 4, 5, '#a85a20');
+		rect(context, x - 1, y - 6, 3, 3, '#8a4418');
+		rect(context, x, y - 27, 1, 20, '#2a1a10');
+		rect(context, x - 1, y - 29, 3, 3, '#2a1a10');
+		rect(context, x, y - 8, 1, 12, '#e8d8a0');
+		track(context, [front(-134, 78), front(-135.5, 48)], '#c8a868', 1);
+	}
 
 	track(context, [[standX, standY], [deskX, deskY]], '#2c2c30', 1);
 	track(context, [[standX - 6, standY + 1], [standX, standY - 8], [standX + 6, standY + 1]], '#2c2c30', 1);

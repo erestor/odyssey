@@ -167,6 +167,7 @@ async function callPirate(g) {
 		return;
 	}
 
+	g.pose('phonesMasked');
 	g.sound('dial');
 	await g.narrate('pirate.marinelSpeaksThroughDolphinMask'); //Marinel speaks through the dolphin mask.
 	await g.say('pirate.helloIWantGamesHundred'); //Hello. I want games. A hundred of them. Cash.
@@ -174,6 +175,7 @@ async function callPirate(g) {
 	await g.say('pirate.buyerWithLotOfFriends'); //A buyer. With a lot of friends.
 	await g.say('hoodedPirate', 'pirate.tomorrowAtTwoInFront'); //Tomorrow at two. In front of my house. Bring cash.
 	g.sound('hangUp');
+	g.pose(null);
 	g.setFlag('calledPirate');
 	g.take('mask');
 	await g.say('pirate.maskHasDoneItsJob'); //The mask has done its job. I leave it in the booth. Somebody will have a nice carnival.

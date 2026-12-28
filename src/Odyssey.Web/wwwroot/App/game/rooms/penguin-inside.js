@@ -147,6 +147,7 @@ export default {
 
 //Penguin admires the forged sequel; praise it and ask for the interview before he reaches for the computer
 export async function showSequel(g) {
+	g.pose('admires', 'penguin');
 	await g.say('penguin', [
 		'penguinInside.strikeCaptainIiNineteenNinety', //Strike Captain II?! Nineteen ninety-five?!
 		'penguinInside.thatsNotEvenAnnouncedNobody' //That's not even announced! Nobody has this!
@@ -175,11 +176,31 @@ export async function showSequel(g) {
 
 		await g.say('penguin', choice === interview ? 'penguinInside.interviewLaterFirstLetsSee' : //Interview? Later. First let's see it run.
 			choice === planes ? 'penguinInside.mmLetsSeeItRun' : 'penguinInside.wellLetsSeeItRun'); //Mm. Let's see it run. | Well. Let's see it run.
-		await g.narrate('penguinInside.penguinReachesForComputerMarinel'); //Penguin reaches for the computer. Marinel snatches the box back.
+		await snatchBack(g);
 		await g.say('penguinInside.itsCollectorsEditionUnopened'); //It's... a collector's edition. Unopened is worth more.
+		g.actor('penguin').face(g.player);
+		g.pose(null, 'penguin');
 		await g.say('penguin', 'penguinInside.unopenedOfCourseCan'); //Unopened. Of course. Can I hold it again?
+		g.pose(null);
 		return;
 	}
+}
+
+//Penguin turns to the computer with the box in his other hand, and Marinel snatches it back
+async function snatchBack(g) {
+	const penguin = g.actor('penguin');
+	penguin.dir = 'E';
+	g.pose('reaches', 'penguin');
+	if (g.player.x > penguin.x)
+		await g.walk(penguin.x - 26, penguin.y);
+
+	g.face(penguin);
+	await g.wait(900);
+	g.pose('snatches');
+	await g.wait(250);
+	g.pose('gropes', 'penguin');
+	g.pose('clutches');
+	await g.wait(900);
 }
 
 async function giveInterview(g) {
@@ -192,13 +213,21 @@ async function giveInterview(g) {
 		'penguinInside.noIdeaHeMovesMore', //No idea. He moves more often than I upgrade.
 		'penguinInside.bobMightKnowMore' //Bob might know more. But Bob trusts nobody except pilots.
 	]);
+	g.pose('inks', 'penguin');
+	await g.wait(500);
+	g.pose('stamps', 'penguin');
 	g.sound('stamp');
-	await g.narrate('penguinInside.penguinStampsCardWithPenguin'); //Penguin stamps a card with a penguin and hands it over.
+	const caption = g.narrate('penguinInside.penguinStampsCardWithPenguin'); //Penguin stamps a card with a penguin and hands it over.
+	await g.wait(400);
+	g.pose('offers', 'penguin');
+	await caption;
 	g.give('recommendation');
+	g.pose('admires', 'penguin');
 	await g.say('penguin', 'penguinInside.gamersRecommendationFill'); //A gamer's recommendation. Fill in your name and show it to Bob.
 	await g.say('penguinInside.keepBoxButDontOpen'); //Keep the box. But don't open it.
 	g.take('sequelBox');
 	await g.say('penguin', 'penguinInside.neverItGoesStraightInto'); //Never. It goes straight into the glass case.
+	g.pose(null, 'penguin');
 	g.setFlag('penguinDone');
 }
 

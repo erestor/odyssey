@@ -2,6 +2,7 @@ import { createCanvas } from '../../engine/canvas.js';
 import { blend, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
 import { jungleExit, paintEarth, paintForest, paintLeaf, paintTufts } from '../brazil.js';
 import { guardGear } from '../hats.js';
+import { moment } from '../moments.js';
 import { paintPerson } from '../people.js';
 import { paintShaded } from '../view.js';
 import { ink, paintFlames, paintSmoke, reed } from './village.js';
@@ -42,6 +43,8 @@ const guarded = g => !g.flag('guardInPit'),
 //in the saved game
 let shotAt = -Infinity,
 	fallAt = Infinity;
+
+const cut = moment(); //when Marinel cut the ropes
 
 export default {
 	name: 'rooms.camp',
@@ -84,7 +87,7 @@ export default {
 		{
 			id: 'ropes',
 			baseline: 157,
-			draw: paintRopes
+			draw: (context, time, g) => g.flag('dundyFree') ? paintCutRopes(context, cut.since(g)) : paintRopes(context)
 		},
 		{
 			id: 'campfire',
@@ -186,11 +189,19 @@ export async function takeApart(g) {
 //the sharp blade of the bayonet cuts the ropes
 export async function cutFree(g) {
 	await g.cutscene(async () => {
+		await g.walk(231, 166);
+		g.face(g.actor('dundy'));
+		g.pose('cuts');
 		g.sound('ropes');
-		await g.narrate('camp.marinelCutsRopes'); //Marinel cuts the ropes.
+		await g.wait(1300);
+		cut.start(g);
+		g.setFlag('dundyFree');
+		g.pose(null);
+		await g.wait(500);
+		g.pose('cheers', 'dundy');
 		await g.say('dundy', 'camp.freeHaquelSentYou'); //Free! Haquel sent you? Of course he did. Did I ever tell you about the time in Lima...
+		g.pose(null, 'dundy');
 	});
-	g.setFlag('dundyFree');
 	g.setFlag('knowsShadow');
 	await g.goTo('flightMap');
 }
@@ -661,6 +672,18 @@ function paintRopes(context) {
 	}
 	rect(context, 245, 150, 10, 1, '#e8d09c');
 	rect(context, 245, 151, 10, 1, '#6c4c28');
+}
+
+//what is left of them slides down over him and stays on the ground
+function paintCutRopes(context, since) {
+	const fallen = since < 0 ? 1 : Math.min(1, since / 450) ** 2;
+	for (const [x, y, wide] of [[238, 131, 11], [250, 134, 13], [243, 150, 9]]) {
+		const foot = Math.round(y + (158 - y) * fallen),
+			sag = 1 + Math.round((1 - fallen) * 3);
+
+		track(context, [[x, foot + 1], [x + wide / 2, foot + 1 + sag], [x + wide, foot + 1]], '#6c4c28', 1);
+		track(context, [[x, foot], [x + wide / 2, foot + sag], [x + wide, foot]], '#e8d09c', 1);
+	}
 }
 
 function paintCampfire(context, time) {

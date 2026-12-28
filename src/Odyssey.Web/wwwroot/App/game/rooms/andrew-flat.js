@@ -1,4 +1,5 @@
 import { ellipse, fade, finish, glow, polygon, rect, speckle, track } from '../../engine/paint.js';
+import { moment } from '../moments.js';
 import { area, boxFaces, camera, paintBox, paintInFront, paintShaded, paintShadows } from '../view.js';
 
 //the flat is lit only by the monitor, and dark after the fuses until the electrician has come round
@@ -43,7 +44,12 @@ const view = camera([96, 74], 64, 310, -0.42),
 	black = { top: '#3a3a3a', side: '#101010', front: '#1a1a1a' },
 	tin = { top: '#c8c8c8', side: '#801818', front: '#c02020' },
 	onDesk = (right, up) => view.spot(right, up, pc.near),
-	monitorAt = view.spot(21, 38, monitor.near).map(Math.round);
+	monitorAt = view.spot(21, 38, monitor.near).map(Math.round),
+	tossTime = 750,
+	tossed = moment();
+
+//where the receiver Andrew tosses over his shoulder lands, beside Marinel
+let landing = [0, 0];
 
 //Andrew's flat: curtains drawn, a gamer's corner, a Sega, and the fuses behind the shoes in the shoe cabinet
 export default {
@@ -148,6 +154,12 @@ export default {
 			look: g => g.say(g.flag('fusesOut') ? 'andrewFlat.fusesUnscrewedTurnEnough' : 'andrewFlat.threeScrewInFusesWhole'), //The fuses, unscrewed a turn. Enough. | Three screw-in fuses. The whole flat runs through these.
 			interact: blowFuses
 		},
+		{
+			id: 'tossed',
+			baseline: 400,
+			visible: g => tossed.since(g) >= 0 && !g.flag('andrewDone'),
+			draw: (context, time, g) => paintTossed(context, tossed.since(g))
+		},
 		//what stands between the figures and the camera: the chair under Andrew, and the piles on the floor
 		{
 			id: 'chair',
@@ -207,15 +219,46 @@ export async function andrewReports(g) {
 	await g.walk(...place(1, 250), 'andrew');
 	Object.assign(g.actor('andrew'), gaming);
 	await g.say('andrewFlat.heNeverMissesWhat'); //He never misses the what?
+	const caption = g.narrate('andrewFlat.andrewDoesNotHearAnother'); //Andrew does not hear another word. Then, to be left alone, he tosses something over his shoulder.
+	await g.wait(1600);
+	landing = [g.player.x + (g.player.x < gaming.x ? 17 : -17), g.player.y + 1];
+	g.pose('tosses', 'andrew');
+	tossed.start(g);
+	await g.wait(tossTime);
 	g.sound('thud');
-	await g.narrate('andrewFlat.andrewDoesNotHearAnother'); //Andrew does not hear another word. Then, to be left alone, he tosses something over his shoulder.
+	g.pose(null, 'andrew');
+	await caption;
 	await g.say('andrew', [
 		'andrewFlat.hereMyReceiverBlackoutKilled', //Here. My receiver. The blackout killed it, just before tonight's broadcast.
 		'andrewFlat.radiosShowOldaNeverMisses' //Radio's show. Olda never misses it.
 	]);
+	g.face({ x: landing[0], y: g.player.y });
+	g.pose('stoops');
+	await g.wait(500);
 	g.give('deadReceiver');
 	g.setFlag('andrewDone');
+	await g.wait(300);
+	g.pose(null);
 	await g.say('andrewFlat.deadRadioAndRiddle'); //A dead radio and a riddle. For Macrospore, that counts as progress.
+}
+
+//the receiver flies in an arc from over his shoulder, turning, bounces once and stays lying there
+function paintTossed(context, since) {
+	const gone = Math.min(1, since / tossTime),
+		bounce = Math.max(0, Math.min(1, (since - tossTime) / 220)),
+		[fromX, fromY] = [gaming.x + 13, gaming.y - 62],
+		x = fromX + (landing[0] - fromX) * gone,
+		y = fromY + (landing[1] - 5 - fromY) * gone - Math.sin(gone * Math.PI) * 26 - Math.sin(bounce * Math.PI) * 5,
+		angle = gone * Math.PI * 4,
+		turned = (...points) => points.flatMap(([right, down]) => [
+			x + right * Math.cos(angle) - down * Math.sin(angle), y + right * Math.sin(angle) + down * Math.cos(angle)
+		]);
+
+	polygon(context, turned([-9, -5], [9, -5], [9, 5], [-9, 5]), '#3c2c28');
+	polygon(context, turned([-9, -5], [9, -5], [9, -4], [-9, -4]), '#6a5248');
+	polygon(context, turned([-7, -3], [0, -3], [0, 3], [-7, 3]), '#1c1614');
+	polygon(context, turned([2, -3], [8, -3], [8, 0], [2, 0]), '#a89868');
+	polygon(context, turned([6, -5], [7, -5], [3, -12], [2, -12]), '#c8c8d0');
 }
 
 //the lid of the open pizza box, leaning back, as the corners of a polygon

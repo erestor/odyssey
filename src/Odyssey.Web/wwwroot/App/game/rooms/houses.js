@@ -204,7 +204,10 @@ export async function wearMask(g) {
 
 	const shadow = g.actor('shadow');
 	await g.cutscene(async () => {
-		await g.narrate('houses.marinelPutsOnDolphinMask'); //Marinel puts on the dolphin mask.
+		g.pose('dons');
+		await g.wait(900);
+		g.pose('masked');
+		await g.wait(500);
 		await g.say('houses.imDolphine'); //I'm Dolphine.
 		await g.say('shadow', 'houses.dolphineComeInMindHouse'); //Dolphine! Come in. Mind the house, I'll be back before dark.
 		await g.walk(330, 158, 'shadow');

@@ -1,4 +1,5 @@
 import { blend, ellipse, fade, finish, glow, polygon, rect, speckle, track } from '../../engine/paint.js';
+import { moment } from '../moments.js';
 import { paintPerson } from '../people.js';
 import { paintInFront, paintShaded, paintShadows, smallLettering } from '../view.js';
 
@@ -49,7 +50,9 @@ const jewels = ['#e02040', '#20c040', '#4060e0', '#e0e040'],
 let movedAt = -Infinity,
 	movedIn = null;
 
-const moving = g => movedIn === g.state && !g.flag('gaveDiamond');
+const countTime = 400, //for each of his legs
+	counting = moment(),
+	moving = g => movedIn === g.state && !g.flag('gaveDiamond');
 
 //Uvula's cave under Vyšehrad: skulls, a sign asking for gold, and Uvula, a human head on a spider's body
 export default {
@@ -150,7 +153,8 @@ export default {
 			height: 40,
 			baseline: stone[1] + 3,
 			visible: isOut,
-			draw: (context, time) => moved(context, stone[0] - 160, stone[1] - 160, () => paintUvula(context, time)),
+			draw: (context, time, g) => moved(context, stone[0] - 160, stone[1] - 160,
+				() => paintUvula(context, time, counting.since(g) < 0 ? -1 : Math.floor(counting.since(g) / countTime))),
 			walkTo: { x: stone[0], y: 144, dir: 'N' },
 			look: g => g.say('uvulaCave.uvulaHumanHeadOnSpiders'), //Uvula. A human head on a spider's body, on a pile of gold. He takes it for granted, so I try to as well.
 			interact: g => g.dialog('uvula'),
@@ -264,7 +268,8 @@ async function giveDiamond(g) {
 
 //Uvula speaks this when asked where Olda lives
 export async function uvulaThinks(g) {
-	await g.narrate('uvulaCave.uvulaThinksHardCounting'); //Uvula thinks hard, counting on eight legs.
+	counting.start(g);
+	await g.narrate('uvulaCave.uvulaThinksHardCounting', 9 * countTime); //Uvula thinks hard, counting on eight legs.
 	await g.say('uvula', [
 		'uvulaCave.oldaNoIdeaHeMoved', //Olda? No idea. He moved, and he sent no gold to say where.
 		'uvulaCave.twoAtVeryTopMight', //The two at the very top might know. Ice, the editor-in-chief, and Andrew.
@@ -354,14 +359,17 @@ function paintMoving(context, time) {
 
 const uvulaFace = { coat: '#6a5040', skin: '#d8b090', hair: '#5a4a3a', cut: 'tousled', beard: '#5a4a3a' };
 
-function paintUvula(context, time) {
+//the leg he counts on, from 0 to 7, is up in the air
+function paintUvula(context, time, counted = -1) {
 	const step = Math.floor(time / 300) % 2;
 
 	for (let leg = 0; leg < 4; leg++) {
 		for (const side of [-1, 1]) {
-			const lift = (leg + step + (side > 0 ? 1 : 0)) % 2;
-			track(context, [[160 + side * 10, 130 + leg * 2], [160 + side * (22 + leg * 3), 120 + leg * 4 - lift],
-				[160 + side * (28 + leg * 4), 138 + leg * 5 - lift]], '#5a4a3a', 2);
+			const lift = (leg + step + (side > 0 ? 1 : 0)) % 2,
+				isUp = counted === (side < 0 ? 3 - leg : 4 + leg);
+
+			track(context, [[160 + side * 10, 130 + leg * 2], [160 + side * (22 + leg * 3), 120 + leg * 4 - lift - (isUp ? 6 : 0)],
+				[160 + side * (28 + leg * 4), isUp ? 100 + leg * 5 : 138 + leg * 5 - lift]], isUp ? '#8a7258' : '#5a4a3a', 2);
 		}
 	}
 

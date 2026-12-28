@@ -1,4 +1,4 @@
-import { threatenLudwig } from './dialogs/ludwig.js';
+import { showDisk, threatenLudwig } from './dialogs/ludwig.js';
 import { deliverLetter, endDream, watchingSea } from './elba.js';
 import { board, buyTicket } from './rooms/airport.js';
 import { drinks, drunk, payBill } from './rooms/bar.js';
@@ -424,7 +424,8 @@ export default {
 
 				await g.say('ludwig.talkOrElse'); //Talk. Or else.
 				await threatenLudwig(g);
-			}
+			},
+			floppy: g => g.flag('threatenedLudwig') ? showDisk(g) : talkToLudwig(g)
 		}
 	},
 	kleinert: {
@@ -707,7 +708,9 @@ export default {
 		look: g => g.say('professor.professorHeDecidesEverythingAfter'), //The professor. He decides everything after long deliberation, and wrongly.
 		interact: async g => {
 			await g.say('professor', 'professor.questionLetMeDeliberate'); //A question? Let me deliberate on whether to answer.
-			await g.narrate('professor.professorDeliberates'); //The professor deliberates.
+			g.pose('ponders', 'professor');
+			await g.wait(2200);
+			g.pose(null, 'professor');
 			await g.say('professor', 'professor.no'); //No.
 		},
 		useItem: {
@@ -1282,7 +1285,8 @@ export default {
 		dir: 'W',
 		costume: {
 			colors: { shirt: '#f0f0f0', shirtShade: '#c8c8c8', pants: '#e8e8e0', hair: '#c8a040', inner: '#c0d8f0', tie: '#d06080' },
-			style: { top: 'jacket' }
+			style: { top: 'jacket' },
+			poses
 		},
 		look: g => g.say('kennedy.kennedyScoreFreelancerWhoGot'), //Kennedy. A Score freelancer who got rich in New York, nobody knows how. In a white suit, at home.
 		interact: async g => {
@@ -1384,7 +1388,8 @@ export default {
 		visible: false,
 		costume: {
 			colors: { shirt: '#3a3a3a', shirtShade: '#2a2a2a', pants: '#4a4a6a', skin: '#f0e0d8', skinShade: '#d8c8c0', hair: '#4a3a2a', trim: '#b0ffb0' },
-			style: { top: 'tee', hair: 'tousled' }
+			style: { top: 'tee', hair: 'tousled' },
+			poses
 		},
 		look: g => g.say('andrew.andrewDeputyEditorInChief'), //Andrew, the deputy editor-in-chief. Pale as a screen, and about as easy to switch off.
 		interact: async g => {

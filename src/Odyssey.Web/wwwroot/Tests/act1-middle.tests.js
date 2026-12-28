@@ -409,6 +409,7 @@ describe('Act 1 walkthrough', () => {
 			expect(w.said).toEqual(['fisherman.forWhatIAmFishing']);
 			await w.answer('fisherman.catchingAnything', 'fisherman.goodLuck').interact('fisherman');
 			expect(w.choices[0]).not.toContain('fisherman.sinceDawnAndNotOne');
+			expect(w.choices[1]).not.toContain('fisherman.catchingAnything');
 			await w.answer('fisherman.whatDoYouFishFor', 'fisherman.sinceDawnAndNotOne', 'fisherman.goodLuck').interact('fisherman');
 			expect(w.said).toContain('fisherman.notThatIBroughtAny');
 			await w.use('coin', 'fisherman');
@@ -550,6 +551,24 @@ describe('Act 1 walkthrough', () => {
 			expect(w.flag('dundyFree')).toBeFalsy();
 		});
 
+		it('Ludwig pays for the floppy disk only with a review on it, and only once he talks', async () => {
+			const w = await Walkthrough.at('dolphine');
+			w.api.give('waterPistol');
+			await w.goTo('ludwigHouse', 'cejl');
+			await w.interact('doorbells');
+			await w.use('floppy', 'ludwig');
+			expect(w.said).toContain('ludwigHouse.iTalkToNobodyAbout');
+			await w.use('waterPistol', 'ludwig');
+			await w.use('floppy', 'ludwig');
+			expect(w.said).toEqual(['ludwig.holidayReportsIPayFor']);
+			expect(w.has('fee')).toBeFalse();
+
+			w.state.flags.reviewReady = true;
+			await w.use('floppy', 'ludwig');
+			expect(w.said.slice(0, 3)).toEqual(['ludwig.iWroteGameReview', 'ludwig.keepThatPistolWhere', 'ludwig.hereItsOnThisDisk']);
+			expect(w.has('fee')).toBeTrue();
+		});
+
 		it('a game review sold to Ludwig pays for another ticket, but a second salt is no use once the fire burns red', async () => {
 			const w = await Walkthrough.at('brazil');
 			w.state.flags.hutStarted = true;
@@ -587,10 +606,16 @@ describe('Act 1 walkthrough', () => {
 			await w.interact('computer');
 			expect(w.said).toEqual(['house.thereIsReviewOnFloppy']);
 			await w.goTo('ludwigHouse', 'cejl');
-			await w.answer('ludwig.iWroteGameReview', 'ludwig.goodnight').interact('doorbells');
-			expect(w.said).toContain('ludwig.twoPagesIPay');
+			await w.answer('ludwig.iWroteGameReview').interact('doorbells');
+			expect(w.said).toContain('ludwig.keepThatPistolWhere');
+			expect(w.has('fee')).toBeFalse();
+			await w.use('floppy', 'ludwig');
+			expect(w.said).toEqual(['ludwig.hereItsOnThisDisk', 'ludwig.twoPagesIPay', 'ludwig.justEnoughForPlaneTicket']);
 			expect(w.has('fee')).toBeTrue();
+			expect(w.has('floppy')).toBeTrue();
 			expect(w.flag('reviewReady')).toBeFalse();
+			await w.use('floppy', 'ludwig');
+			expect(w.said).toEqual(['ludwig.iHavePaidYouAlready']);
 
 			await w.goTo('airport', 'map');
 			await w.use('fee', 'counter');

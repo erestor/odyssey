@@ -1,4 +1,5 @@
-import { ellipse, fade, finish, glow, polygon, rect, seeded } from '../../engine/paint.js';
+import { clipped, ellipse, fade, finish, glow, polygon, rect, seeded, track } from '../../engine/paint.js';
+import { moment } from '../moments.js';
 import { area, outline, paintOn, paintShaded } from '../view.js';
 import { marketNews } from './exchange.js';
 
@@ -60,7 +61,12 @@ const eye = [192, 44], //the vanishing point, at the height of the camera
 	phone = { left: 252, right: 264, top: 89, bottom: 94, from: 0.02, to: 0.06 },
 	radio = [46, 149], //on the crate by the bed
 	mug = [114, 92], //on the desk, with the pencils in it
-	hole = [237, floorY]; //the mouse hole in the skirting board, between the cellar door and the telephone
+	hole = [237, floorY], //the mouse hole in the skirting board, between the cellar door and the telephone
+	burstTime = 2600,
+	burst = moment(), //of the pillow
+	flight = moment(); //of Zephyr, on the monitor
+
+let flightPart = null; //which part of it: 'missions', 'landing', 'crash' or 'credits'
 
 export default {
 	name: 'rooms.house',
@@ -114,6 +120,10 @@ export default {
 			name: 'house.pillow',
 			...blockArea(pillow),
 			walkTo: { x: 106, y: 140, dir: 'W' },
+			draw: (context, time, g) => {
+				if (g.flag('rippedPillow'))
+					paintTear(context);
+			},
 			look: g => g.say(g.flag('rippedPillow') ? 'house.pillowRippedOpenFeathersNow' : 'house.lumpyPillowItRustles'), //A pillow, ripped open. Feathers now, only feathers. | A lumpy pillow. It rustles.
 			interact: ripPillow
 		},
@@ -301,6 +311,25 @@ export default {
 			draw: paintLife
 		},
 		{
+			id: 'flight',
+			baseline: 2,
+			visible: g => flight.since(g) >= 0,
+			draw: (context, time, g) => paintFlight(context, flight.since(g))
+		},
+		{
+			//Marinel in the bed
+			id: 'sleeper',
+			baseline: 3,
+			visible: g => !g.player.visible,
+			draw: paintSleeper
+		},
+		{
+			id: 'burst',
+			baseline: 400,
+			visible: g => burst.since(g) >= 0 && burst.since(g) < burstTime,
+			draw: (context, time, g) => paintBurst(context, burst.since(g))
+		},
+		{
 			id: 'night',
 			baseline: 1000,
 			visible: g => g.flag('night'),
@@ -323,8 +352,10 @@ async function sleep(g) {
 	if (g.flag('act2')) {
 		await g.cutscene(async () => {
 			await g.say('house.goodNightPrague'); //Good night, Prague.
+			g.player.visible = false;
+			await g.wait(600);
 			g.sound('snore');
-			await g.narrate('house.marinelSleeps'); //Marinel sleeps.
+			await g.wait(3400);
 		});
 		if (g.has('workingReceiver'))
 			await nightShow(g);
@@ -341,7 +372,8 @@ async function sleep(g) {
 
 	await g.cutscene(async () => {
 		await g.say('house.finallyBedJetLagNapoleon'); //Finally. A bed. Jet lag, Napoleon, Czechoslovakia... I mean, the Czech Republic...
-		await g.wait(800);
+		g.player.visible = false;
+		await g.wait(1600);
 		await g.narrate('house.marinelDreams'); //Marinel dreams...
 	});
 
@@ -389,18 +421,35 @@ async function flyZephyr(g) {
 	}
 
 	await g.say('house.zephyr30PreviousAgents'); //Zephyr 3.0. The previous agent's save: mission one, crashed into a hangar.
+	//beside the monitor, so that the flight can be seen
+	await g.walk(158, 131);
+	g.player.dir = 'W';
+	g.pose('pilots');
+	flightPart = 'missions';
+	flight.start(g);
 	g.sound('flyingGame');
-	await g.narrate('house.marinelFliesMissionAfterMission'); //Marinel flies mission after mission, until the last one.
+	await g.narrate('house.marinelFliesMissionAfterMission', 4000); //Marinel flies mission after mission, until the last one.
+	flightPart = 'landing';
+	flight.start(g);
 	await g.say('house.lastMissionFuelLowCrosswind'); //The last mission. Fuel low, a crosswind, the runway ahead. The manual says: "Always land..."
 	if (await g.choose(['house.withWindBehindYou', 'house.intoWind', 'house.onHangarLikePreviousAgent'], { shuffle: true }) !== 1) { //...with the wind behind you, for speed." | ...into the wind." | ...on the hangar, like the previous agent."
+		flightPart = 'crash';
+		flight.start(g);
 		g.sound('crash');
+		await g.wait(900);
+		g.pose(null);
 		await g.say('house.crashedPreviousAgent'); //Crashed. The previous agent and I have that in common now.
+		flight.stop();
 		return;
 	}
 
+	flightPart = 'credits';
+	flight.start(g);
+	g.pose(null);
 	g.sound('fanfare');
-	await g.narrate('house.endCreditsRollThenPassword'); //The end credits roll. Then a password: CONTRAIL.
+	await g.narrate('house.endCreditsRollThenPassword', 4000); //The end credits roll. Then a password: CONTRAIL.
 	await g.say('house.onlyOnePilotInThousand'); //Only one pilot in a thousand sees this. Now I'm one of them.
+	flight.stop();
 	g.setFlag('zephyrDone');
 }
 
@@ -510,11 +559,17 @@ async function ripPillow(g) {
 		return;
 	}
 
+	g.pose('rips');
 	g.sound('rip');
+	await g.wait(700);
 	g.setFlag('rippedPillow');
-	g.give('savings');
-	await g.narrate('house.marinelRipsPillowOpenFeathers'); //Marinel rips the pillow open. Feathers, and banknotes.
+	burst.start(g);
+	await g.wait(1100);
+	g.pose('fansNotes');
+	await g.wait(700);
 	await g.say('house.previousAgentsSavingsNotEnough'); //The previous agent's savings. Not enough for a pile of gold. Unless it grows.
+	g.pose(null);
+	g.give('savings');
 }
 
 //the morning after the Pirate's arrest, the start of Act 2
@@ -546,6 +601,136 @@ function paintCassettes(context, time, g) {
 		const up = 0.645 - row * 0.037;
 		paintOn(context, leftWall, 0.195, 0.24, up - 0.026, up, row === 0 && g.flag('tookCassette') ? '#2a1a0c' : spines[row]);
 	}
+}
+
+//Marinel under the blanket, with his head on the pillow; the blanket rises and falls, and a Z leaves him now and then
+function paintSleeper(context, time) {
+	const breath = Math.sin(time / 900) * 0.9,
+		//the ridge of the blanket over him, from his shoulders to his feet, and its edges on the bed
+		ridge = [[0.35, 2], [0.4, 5.4 + breath], [0.47, 4.8 + breath * 0.6], [0.55, 3.4], [0.6, 5], [0.63, 1.4]],
+		edge = right => ridge.map(([out]) => [right, bed.top, out]),
+		top = ridge.map(([out, high]) => [109, bed.top - high, out]),
+		[headX, headY] = project(109, pillow.top - 1.6, 0.31).map(Math.round);
+
+	polygon(context, corners(...edge(101), ...top.toReversed()), '#cc6a5e');
+	polygon(context, corners(...top, ...edge(119).toReversed()), '#94383a');
+	track(context, top.map(([x, y, out]) => project(x, y, out)), '#e08a78', 1);
+	polygon(context, corners([102, bed.top - 1, 0.345], [109, bed.top - 3.4, 0.345], [118, bed.top - 1, 0.345], [118, bed.top - 1, 0.375],
+		[109, bed.top - 5 - breath, 0.385], [102, bed.top - 1, 0.375]), '#f4ead8');
+
+	ellipse(context, headX - 1, headY - 1, 6, 5, '#4a2c14');
+	ellipse(context, headX, headY + 1, 5, 4, '#e0a878');
+	rect(context, headX - 4, headY - 3, 7, 2, '#4a2c14');
+	rect(context, headX - 3, headY + 1, 2, 1, '#3a2010');
+	rect(context, headX + 1, headY + 1, 2, 1, '#3a2010');
+	rect(context, headX - 1, headY + 3, 2, 1, breath > 0 ? '#7a3a2a' : '#b87a58');
+
+	for (let letter = 0; letter < 2; letter++) {
+		const risen = (time / 2600 + letter / 2) % 1,
+			size = 2 + Math.round(risen * 3),
+			x = Math.round(headX + 6 + risen * 12 + Math.sin(risen * 8) * 2),
+			y = Math.round(headY - 7 - risen * 24),
+			color = fade('#f0f0ff', Math.min(1, (1 - risen) * 2));
+
+		rect(context, x, y, size + 1, 1, color);
+		rect(context, x, y + size, size + 1, 1, color);
+		for (let step = 1; step < size; step++)
+			rect(context, x + size - step, y + step, 1, 1, color);
+	}
+}
+
+//the tear in the pillow, with the feathers that stayed
+function paintTear(context) {
+	polygon(context, corners([102, 97, 0.29], [106, 97, 0.275], [111, 97, 0.29], [116, 97, 0.28], [112, 97, 0.31], [106, 97, 0.32]), '#8a7a68');
+	for (const [x, out, color] of [[104, 0.31, '#ffffff'], [109, 0.28, '#ffffff'], [113, 0.32, '#e8e8f0'], [118, 0.37, '#ffffff'],
+		[107, 0.39, '#e8e8f0']])
+		rect(context, ...project(x, x > 116 || out > 0.35 ? bed.top - 1 : 96, out).map(Math.round), 3, 1, color);
+}
+
+//what was in the pillow: feathers that shoot up and swing down again, and banknotes among them
+function paintBurst(context, since) {
+	const random = seeded(23),
+		[startX, startY] = project(109, 96, 0.3);
+
+	for (let piece = 0; piece < 40; piece++) {
+		const isNote = piece % 5 === 0,
+			age = Math.min(1, since / (burstTime * (0.65 + random() * 0.35))),
+			aside = (random() - 0.4) * 76,
+			high = 16 + random() * 34,
+			foot = 18 + random() * 26,
+			rise = Math.min(1, age * 4),
+			drop = Math.max(0, (age - 0.25) / 0.75),
+			swing = age * 12 + piece,
+			x = Math.round(startX + aside * (rise * 0.5 + drop * 0.5) + Math.sin(swing) * 3 * drop),
+			y = Math.round(startY - high * Math.sin(rise * Math.PI / 2) + (high + foot) * drop),
+			alpha = Math.min(1, (1 - age) * 4);
+
+		if (isNote) {
+			rect(context, x, y, 5, Math.cos(swing) > 0 ? 3 : 2, fade('#7aac88', alpha));
+			rect(context, x + 2, y, 1, 2, fade('#2e5a3e', alpha));
+		}
+		else {
+			rect(context, x, y, 3, 1, fade('#ffffff', alpha));
+			rect(context, x + (Math.cos(swing) > 0 ? 2 : 0), y - 1, 2, 1, fade('#dce4f0', alpha));
+		}
+	}
+}
+
+//Zephyr on the monitor
+function paintFlight(context, since) {
+	const [left, top] = project(128, 76, 0.055).map(Math.round),
+		[right, low] = project(142, 87, 0.055).map(Math.round),
+		wide = right - left,
+		high = low - top,
+		//the ground up to a horizon that tilts by so many pixels
+		horizon = (y, tilt, sky, ground) => {
+			rect(context, left, top, wide, high, sky);
+			polygon(context, [left - 2, top + y - tilt, right + 2, top + y + tilt, right + 2, low + 9, left - 2, low + 9], ground);
+		};
+
+	clipped(context, [[left, top, wide, high]], () => {
+		if (flightPart === 'missions') {
+			const places = [['#4890e0', '#3a8a40'], ['#f0a060', '#8a5a30'], ['#101840', '#283858'], ['#78b8f0', '#e8e8f0']],
+				[sky, ground] = places[Math.floor(since / 1000) % places.length],
+				hit = since % 1000 > 720,
+				enemy = left + 3 + Math.floor(since % 1000 / 90);
+
+			horizon(7, Math.sin(since / 330) * 4, sky, ground);
+			rect(context, enemy, top + 3, hit ? 3 : 2, hit ? 3 : 1, hit ? '#fff0a0' : '#202020');
+			rect(context, left + (wide >> 1), top + 5, 1, 3, '#60ff60');
+			rect(context, left + (wide >> 1) - 1, top + 6, 3, 1, '#60ff60');
+		}
+		else if (flightPart === 'landing') {
+			const near = Math.min(1, since / 9000),
+				middle = left + wide / 2 + Math.sin(since / 500) * 1.6;
+
+			horizon(5 - near, Math.sin(since / 700) * 1.6, '#8a98b0', '#4a6a40');
+			polygon(context, [middle - 0.6 - near, top + 5, middle + 0.6 + near, top + 5, middle + 2 + near * 5, low + 1,
+				middle - 2 - near * 5, low + 1], '#50505a');
+			rect(context, Math.round(middle), top + 7, 1, 2, '#f0f0f0');
+			rect(context, Math.round(middle), top + 10, 1, 2, '#f0f0f0');
+			if (since % 600 < 300)
+				rect(context, left + 1, top + 1, 2, 2, '#ff3020');
+		}
+		else if (flightPart === 'crash') {
+			rect(context, left, top, wide, high, since < 160 ? '#ffffff' : since < 1000 ? '#e05018' : '#200808');
+			if (since < 1000)
+				ellipse(context, left + (wide >> 1), top + 7, 2 + Math.round(since / 220), 2 + Math.round(since / 300), '#ffd860');
+			else
+				track(context, [[left + 3, top + 6], [left + 6, top + 4], [left + 8, top + 7], [left + 11, top + 5]], '#c02020', 1);
+		}
+		else {
+			rect(context, left, top, wide, high, '#080818');
+			for (let line = 0; line < 9; line++) {
+				const y = Math.round(low + line * 3 - since / 90);
+				rect(context, left + 4 - line % 3, y, 7 + line % 3 * 2, 1, line % 3 ? '#a8b0c8' : '#f0d060');
+			}
+			if (since > 3400 && since % 700 < 500)
+				rect(context, left + 2, top + 5, wide - 4, 2, '#60ff80');
+		}
+	});
+
+	glow(context, (left + right) >> 1, (top + low) >> 1, 17, 14, flightPart === 'crash' && since < 1000 ? '#f08030' : '#80c0f0', 0.3);
 }
 
 //what moves in the room: the tap drips, the bulb sways on its cord, the cursor blinks, the mouse looks out of its hole
